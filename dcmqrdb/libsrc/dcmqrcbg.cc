@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1993-2025, OFFIS e.V.
+ *  Copyright (C) 1993-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -302,6 +302,10 @@ void DcmQueryRetrieveGetContext::getNextImage(DcmQueryRetrieveDatabaseStatus * d
         cond = performGetSubOp(subImgSOPClass, subImgSOPInstance, subImgFileName);
 
         if (getCancelled) {
+            /* no further sub-operations will be performed, so let the database
+             * release the matches and the lock of this request
+             */
+            dbHandle.cancelMoveRequest(dbStatus);
             dbStatus->setStatus(STATUS_GET_Cancel_SubOperationsTerminatedDueToCancelIndication);
             DCMQRDB_INFO("Get SCP: Received C-Cancel RQ");
        }

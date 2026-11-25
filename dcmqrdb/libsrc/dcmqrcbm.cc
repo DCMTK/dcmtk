@@ -94,6 +94,10 @@ void DcmQueryRetrieveMoveContext::callbackHandler(
              */
             cond = buildSubAssociation(request);
             if (cond == QR_EC_InvalidPeer) {
+                /* no sub-operations will be performed, so let the database
+                 * release the matches and the lock of this request
+                 */
+                dbHandle.cancelMoveRequest(&dbStatus);
                 dbStatus.setStatus(STATUS_MOVE_Refused_MoveDestinationUnknown);
             } else if (cond.bad()) {
                 /* failed to build association, must fail move */
