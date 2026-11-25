@@ -2164,6 +2164,8 @@ AA_4_IndicateAPAbort(PRIVATE_NETWORKKEY ** /*network*/,
 ** Return Values:
 **
 ** Notes:
+**      The transport connection has been closed by the peer, so the local
+**      end of the connection (i.e. the socket) is closed as well.
 **
 ** Algorithm:
 **      Description of the algorithm (optional) and any other notes.
@@ -2174,6 +2176,7 @@ AA_5_StopARTIMtimer(PRIVATE_NETWORKKEY ** /*network*/,
          PRIVATE_ASSOCIATIONKEY ** association, int nextState, void * /*params*/)
 {
     (*association)->timerStart = 0;
+    closeTransport(association);
     (*association)->protocolState = nextState;
     return EC_Normal;
 }
