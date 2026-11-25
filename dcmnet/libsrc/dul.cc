@@ -170,6 +170,7 @@ receiveTransportConnectionTCP(PRIVATE_NETWORKKEY ** network,
 
 
 static void destroyAssociationKey(PRIVATE_ASSOCIATIONKEY ** key);
+static void closeSocket(DcmNativeSocketType sock);
 #if 0
 static OFCondition writeDataPDU(PRIVATE_ASSOCIATIONKEY ** key, DUL_DATAPDU * pdu);
 static OFCondition dropPDU(PRIVATE_ASSOCIATIONKEY ** association, unsigned long l);
@@ -1934,6 +1935,7 @@ receiveTransportConnectionTCP(PRIVATE_NETWORKKEY ** network,
         stream << "TCP Initialization Error: " << OFStandard::getLastNetworkErrorCode().message()
                << ", setsockopt failed on socket " << sock << OFStringStream_ends;
         OFSTRINGSTREAM_GETOFSTRING(stream, msg)
+        closeSocket(sock);
         return makeDcmnetCondition(DULC_TCPINITERROR, OF_error, msg.c_str());
     }
     reuse = 1;
@@ -1948,6 +1950,7 @@ receiveTransportConnectionTCP(PRIVATE_NETWORKKEY ** network,
         stream << "TCP Initialization Error: " << OFStandard::getLastNetworkErrorCode().message()
                << ", setsockopt failed on socket " << sock << OFStringStream_ends;
         OFSTRINGSTREAM_GETOFSTRING(stream, msg)
+        closeSocket(sock);
         return makeDcmnetCondition(DULC_TCPINITERROR, OF_error, msg.c_str());
     }
     setTCPBufferLength(sock);
@@ -1994,6 +1997,7 @@ receiveTransportConnectionTCP(PRIVATE_NETWORKKEY ** network,
         stream << "TCP Initialization Error: " << OFStandard::getLastNetworkErrorCode().message()
                << ", setsockopt failed on socket " << sock << OFStringStream_ends;
         OFSTRINGSTREAM_GETOFSTRING(stream, msg)
+        closeSocket(sock);
         return makeDcmnetCondition(DULC_TCPINITERROR, OF_error, msg.c_str());
       }
 #ifdef DISABLE_NAGLE_ALGORITHM
@@ -2077,12 +2081,7 @@ receiveTransportConnectionTCP(PRIVATE_NETWORKKEY ** network,
 
         if (! dcmtk_hosts_access(&request))
         {
-#ifdef HAVE_WINSOCK_H
-          (void) shutdown(sock,  1 /* SD_SEND */);
-          (void) closesocket(sock);
-#else
-          (void) close(sock);
-#endif
+          closeSocket(sock);
           OFOStringStream stream;
           stream << "TCP wrapper: denied connection from " << client_dns_name
                  << " (" << client_ip_address << ")" << OFStringStream_ends;
@@ -2102,12 +2101,7 @@ receiveTransportConnectionTCP(PRIVATE_NETWORKKEY ** network,
 
     if ((*association)->connection == NULL)
     {
-#ifdef HAVE_WINSOCK_H
-      (void) shutdown(sock,  1 /* SD_SEND */);
-      (void) closesocket(sock);
-#else
-      (void) close(sock);
-#endif
+      closeSocket(sock);
       OFString msg = "TCP Initialization Error: ";
       msg += OFStandard::getLastNetworkErrorCode().message();
       return makeDcmnetCondition(DULC_TCPINITERROR, OF_error, msg.c_str());
@@ -2520,6 +2514,34 @@ destroyAssociationKey(PRIVATE_ASSOCIATIONKEY ** key)
     if (*key && (*key)->connection) delete (*key)->connection;
     free(*key);
     *key = NULL;
+}
+
+
+/* closeSocket
+**
+** Purpose:
+**      Close a socket that is not (yet) managed by a transport connection.
+**
+** Parameter Dictionary:
+**      sock  The socket to be closed.
+**
+** Return Values:
+**
+**
+** Notes:
+**
+** Algorithm:
+**      Description of the algorithm (optional) and any other notes.
+*/
+static void
+closeSocket(DcmNativeSocketType sock)
+{
+#ifdef HAVE_WINSOCK_H
+    (void) shutdown(sock,  1 /* SD_SEND */);
+    (void) closesocket(sock);
+#else
+    (void) close(sock);
+#endif
 }
 
 
