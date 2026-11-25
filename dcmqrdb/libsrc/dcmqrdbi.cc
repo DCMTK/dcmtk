@@ -2079,6 +2079,9 @@ OFCondition DcmQueryRetrieveIndexDatabaseHandle::startMoveRequest(
     /* free what a previous request might have left behind */
     DB_FreeElementList (handle_->findRequestList) ;
     handle_->findRequestList = NULL ;
+    DB_FreeCounterList (handle_->moveCounterList) ;
+    handle_->moveCounterList = NULL ;
+    handle_->NumberRemainOperations = 0 ;
 
     int elemCount = (int)(moveRequestIdentifiers->card());
     for (int elemIndex=0; elemIndex<elemCount; elemIndex++) {
@@ -2342,6 +2345,9 @@ OFCondition DcmQueryRetrieveIndexDatabaseHandle::nextMoveResponse(
 #ifdef DEBUG
         DCMQRDB_DEBUG("DB_nextMoveResponse : STATUS_MOVE_Failed_UnableToProcess");
 #endif
+        DB_FreeCounterList (handle_->moveCounterList) ;
+        handle_->moveCounterList = NULL ;
+        handle_->NumberRemainOperations = 0 ;
         status->setStatus(STATUS_MOVE_Failed_UnableToProcess);
 
         DB_unlock();
@@ -2369,13 +2375,9 @@ OFCondition DcmQueryRetrieveIndexDatabaseHandle::nextMoveResponse(
 
 OFCondition DcmQueryRetrieveIndexDatabaseHandle::cancelMoveRequest (DcmQueryRetrieveDatabaseStatus *status)
 {
-    DB_CounterList *plist ;
-
-    while (handle_->moveCounterList) {
-        plist  = handle_->moveCounterList ;
-        handle_->moveCounterList = handle_->moveCounterList->next ;
-        free (plist) ;
-    }
+    DB_FreeCounterList (handle_->moveCounterList) ;
+    handle_->moveCounterList = NULL ;
+    handle_->NumberRemainOperations = 0 ;
 
     status->setStatus(STATUS_MOVE_Cancel_SubOperationsTerminatedDueToCancelIndication);
 
@@ -3327,6 +3329,7 @@ DcmQueryRetrieveIndexDatabaseHandle::~DcmQueryRetrieveIndexDatabaseHandle()
       DB_FreeElementList (handle_ -> findRequestList);
       DB_FreeElementList (handle_ -> findResponseList);
       DB_FreeUidList (handle_ -> uidList);
+      DB_FreeCounterList (handle_ -> moveCounterList);
 
       delete handle_;
     }

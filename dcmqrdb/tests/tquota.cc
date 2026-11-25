@@ -17,7 +17,8 @@
  *
  *  Purpose: test program for the quota mechanism of the index database
  *           handle (deletion of the oldest study or of the oldest images
- *           of a study) and for the replacement of a duplicate instance.
+ *           of a study), for the replacement of a duplicate instance and
+ *           for retrieve requests that are not processed to the end.
  *
  */
 
@@ -210,6 +211,102 @@ OFTEST(dcmqrdb_duplicateInstanceReplacesFile)
 
     /* clean up */
     OFStandard::deleteFile(file2);
+    OFString indexFile = storageDir;
+    indexFile += PATH_SEPARATOR;
+    indexFile += DBINDEXFILE;
+    OFStandard::deleteFile(indexFile);
+}
+
+/* Test for retrieve (C-MOVE/C-GET) requests that are not processed to the
+ * end, i.e. the caller does not fetch all matches. dcmqrscp does this, e.g.,
+ * if the move destination is unknown or the association is lost.
+ *
+ * The test stores three instances of one study and then
+ *  - starts a C-MOVE request for this study and, without fetching any match,
+ *    starts the same request again,
+ *  - fetches one match of the second request and checks that two matches
+ *    remain, i.e. that the second request is not affected by the first one,
+ *  - cancels the request and checks that no further match is returned,
+ *  - starts the request a third time and destroys the database handle while
+ *    all three matches are pending.
+ *
+ * Before the fix, the handle leaked the pending matches when the next request
+ * was started and when it was destroyed (reported by a leak checker only),
+ * and fetching a match after the cancel request crashed with a NULL pointer
+ * dereference.
+ */
+OFTEST(dcmqrdb_abandonedMoveRequest)
+{
+    /* create an empty index database in a temporary storage area */
+    OFTempFile temp;
+    OFString storageDir = createStorageDir(temp);
+    OFCHECK(!storageDir.empty());
+    if (storageDir.empty()) return;
+
+    const OFString study = "1.2.276.0.7230010.3.1.2.1787205428.6";
+    OFString files[3];
+    {
+        /* the handle only lives in this block, so it is destroyed (and checked
+         * for leaks) before the files are removed
+         */
+        OFCondition cond;
+        DcmQueryRetrieveIndexDatabaseHandle handle(storageDir.c_str(), 2, 1048576, cond);
+        OFCHECK(cond.good());
+        if (cond.bad()) return;
+
+        /* store three instances of the same study */
+        for (int i = 0; i < 3; ++i)
+        {
+            char suffix[16];
+            OFStandard::snprintf(suffix, sizeof(suffix), ".1.%d", i + 1);
+            OFCHECK(storeInstance(handle, study, study + suffix, files[i]));
+        }
+
+        /* identifier of a C-MOVE request that matches all three instances,
+         * and the variables that receive the result of nextMoveResponse()
+         */
+        const char *moveModel = UID_MOVEStudyRootQueryRetrieveInformationModel;
+        DcmDataset query;
+        OFCHECK(query.putAndInsertString(DCM_QueryRetrieveLevel, "STUDY").good());
+        OFCHECK(query.putAndInsertOFStringArray(DCM_StudyInstanceUID, study).good());
+        DcmQueryRetrieveDatabaseStatus status;
+        DIC_UI sopClass, sopInstance;
+        char fileName[MAXPATHLEN + 1];
+        unsigned short remaining = 0;
+
+        /* Start the request twice without fetching the matches of the first
+         * one, then fetch one match. A caller does not always fetch all matches
+         * of a retrieve request. The remaining matches used to be leaked when
+         * the next request was started. The second request is not affected by
+         * the first one: two of its three matches remain.
+         */
+        OFCHECK(handle.startMoveRequest(moveModel, &query, &status).good());
+        OFCHECK_EQUAL(status.status(), STATUS_Pending);
+        OFCHECK(handle.startMoveRequest(moveModel, &query, &status).good());
+        OFCHECK_EQUAL(status.status(), STATUS_Pending);
+        OFCHECK(handle.nextMoveResponse(sopClass, sizeof(sopClass), sopInstance,
+            sizeof(sopInstance), fileName, sizeof(fileName), &remaining, &status).good());
+        OFCHECK_EQUAL(status.status(), STATUS_Pending);
+        OFCHECK_EQUAL(remaining, 2);
+
+        /* cancel the request and try to fetch another match: nothing is
+         * pending after a cancel request, so the status is "success"
+         */
+        OFCHECK(handle.cancelMoveRequest(&status).good());
+        OFCHECK(handle.nextMoveResponse(sopClass, sizeof(sopClass), sopInstance,
+            sizeof(sopInstance), fileName, sizeof(fileName), &remaining, &status).good());
+        OFCHECK_EQUAL(status.status(), STATUS_Success);
+
+        /* start the request again: the handle is destroyed at the end of this
+         * block while all matches of this request are pending
+         */
+        OFCHECK(handle.startMoveRequest(moveModel, &query, &status).good());
+        OFCHECK_EQUAL(status.status(), STATUS_Pending);
+    }
+
+    /* clean up */
+    for (int i = 0; i < 3; ++i)
+        OFStandard::deleteFile(files[i]);
     OFString indexFile = storageDir;
     indexFile += PATH_SEPARATOR;
     indexFile += DBINDEXFILE;
