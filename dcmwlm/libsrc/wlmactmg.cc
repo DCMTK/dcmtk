@@ -539,11 +539,8 @@ OFCondition WlmActivityManager::WaitForAssociation( T_ASC_Network * net )
   cond = NegotiateAssociation( assoc );
   if( cond.bad() )
   {
-    if( !opt_singleProcess )
-    {
-      ASC_dropAssociation( assoc );
-      ASC_destroyAssociation( &assoc );
-    }
+    ASC_dropAssociation( assoc );
+    ASC_destroyAssociation( &assoc );
     return( EC_Normal );
   }
 
@@ -564,11 +561,8 @@ OFCondition WlmActivityManager::WaitForAssociation( T_ASC_Network * net )
   cond = ASC_acknowledgeAssociation( assoc );
   if( cond.bad() )
   {
-    if( !opt_singleProcess )
-    {
-      ASC_dropAssociation( assoc );
-      ASC_destroyAssociation( &assoc );
-    }
+    ASC_dropAssociation( assoc );
+    ASC_destroyAssociation( &assoc );
     return( EC_Normal );
   }
 
