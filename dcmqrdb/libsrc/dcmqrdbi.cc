@@ -637,6 +637,19 @@ static OFCondition DB_FreeElementList (DB_ElementList *lst)
 }
 
 /*******************
+ *    Free a counter list
+ */
+
+static void DB_FreeCounterList (DB_CounterList *lst)
+{
+    while (lst != NULL) {
+        DB_CounterList *curlst = lst;
+        lst = lst->next;
+        free (curlst);
+    }
+}
+
+/*******************
  *    Is the specified tag supported
  */
 
@@ -1364,6 +1377,8 @@ OFCondition DcmQueryRetrieveIndexDatabaseHandle::startFindRequest(
     if (handle_->findRequestConverter && handle_->findRequestConverter.getSourceCharacterSet() != handle_->findRequestCharacterSet)
         handle_->findRequestConverter.clear();
 
+    /* free what a previous request might have left behind */
+    DB_FreeElementList (handle_->findRequestList) ;
     handle_->findRequestList = NULL ;
 
     int elemCount = OFstatic_cast(int, findRequestIdentifiers->card());
@@ -1377,6 +1392,8 @@ OFCondition DcmQueryRetrieveIndexDatabaseHandle::startFindRequest(
             if (elem.ValueLength == 0) {
                 elem.PValueField = NULL ;
             } else if ((elem.PValueField = OFstatic_cast(char*, malloc(OFstatic_cast(size_t, elem.ValueLength+1)))) == NULL) {
+                DB_FreeElementList (handle_->findRequestList) ;
+                handle_->findRequestList = NULL ;
                 status->setStatus(STATUS_FIND_Refused_OutOfResources);
                 return (QR_EC_IndexDatabaseError) ;
             } else {
@@ -1419,6 +1436,8 @@ OFCondition DcmQueryRetrieveIndexDatabaseHandle::startFindRequest(
                 else {
                     if (elem. PValueField)
                         free (elem. PValueField) ;
+                    DB_FreeElementList (handle_->findRequestList) ;
+                    handle_->findRequestList = NULL ;
 #ifdef DEBUG
                     DCMQRDB_DEBUG("DB_startFindRequest () : Illegal query level (" << level << ")");
 #endif
@@ -1434,6 +1453,10 @@ OFCondition DcmQueryRetrieveIndexDatabaseHandle::startFindRequest(
 
                     plist = new DB_ElementList ;
                     if (plist == NULL) {
+                        if (elem. PValueField)
+                            free (elem. PValueField) ;
+                        DB_FreeElementList (handle_->findRequestList) ;
+                        handle_->findRequestList = NULL ;
                         status->setStatus(STATUS_FIND_Refused_OutOfResources);
                         return (QR_EC_IndexDatabaseError) ;
                     }
@@ -2053,6 +2076,10 @@ OFCondition DcmQueryRetrieveIndexDatabaseHandle::startMoveRequest(
     **** of query identifiers
     ***/
 
+    /* free what a previous request might have left behind */
+    DB_FreeElementList (handle_->findRequestList) ;
+    handle_->findRequestList = NULL ;
+
     int elemCount = (int)(moveRequestIdentifiers->card());
     for (int elemIndex=0; elemIndex<elemCount; elemIndex++) {
 
@@ -2064,6 +2091,8 @@ OFCondition DcmQueryRetrieveIndexDatabaseHandle::startMoveRequest(
             if (elem.ValueLength == 0) {
                 elem.PValueField = NULL ;
             } else if ((elem.PValueField = (char*)malloc((size_t)(elem.ValueLength+1))) == NULL) {
+                DB_FreeElementList (handle_->findRequestList) ;
+                handle_->findRequestList = NULL ;
                 status->setStatus(STATUS_MOVE_Failed_UnableToProcess);
                 return (QR_EC_IndexDatabaseError) ;
             } else {
@@ -2105,6 +2134,9 @@ OFCondition DcmQueryRetrieveIndexDatabaseHandle::startMoveRequest(
                                   strlen (IMAGE_LEVEL_STRING)) == 0)
                     handle_->queryLevel = IMAGE_LEVEL ;
                 else {
+                    free (elem. PValueField) ;
+                    DB_FreeElementList (handle_->findRequestList) ;
+                    handle_->findRequestList = NULL ;
 #ifdef DEBUG
                     DCMQRDB_DEBUG("DB_startMoveRequest : STATUS_MOVE_Failed_UnableToProcess");
 #endif
@@ -2121,6 +2153,10 @@ OFCondition DcmQueryRetrieveIndexDatabaseHandle::startMoveRequest(
 
                 plist = new DB_ElementList ;
                 if (plist == NULL) {
+                    if (elem. PValueField)
+                        free (elem. PValueField) ;
+                    DB_FreeElementList (handle_->findRequestList) ;
+                    handle_->findRequestList = NULL ;
                     status->setStatus(STATUS_FIND_Refused_OutOfResources);
                     return (QR_EC_IndexDatabaseError) ;
                 }
@@ -2214,7 +2250,16 @@ OFCondition DcmQueryRetrieveIndexDatabaseHandle::startMoveRequest(
         if (MatchFound) {
             pidxlist = (DB_CounterList *) malloc (sizeof( DB_CounterList ) ) ;
             if (pidxlist == NULL) {
+                DB_FreeCounterList (handle_->moveCounterList) ;
+                handle_->moveCounterList = NULL ;
+                handle_->NumberRemainOperations = 0 ;
+                handle_->idxCounter = -1 ;
+                DB_FreeElementList (handle_->findRequestList) ;
+                handle_->findRequestList = NULL ;
                 status->setStatus(STATUS_FIND_Refused_OutOfResources);
+
+                DB_unlock();
+
                 return (QR_EC_IndexDatabaseError) ;
             }
 
