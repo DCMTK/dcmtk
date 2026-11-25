@@ -629,6 +629,10 @@ DUL_RequestAssociation(
 ** Return Values:
 **
 **
+** Notes:
+**      An error is also returned if the peer closes the transport connection,
+**      or sends another PDU, instead of an association request.
+**
 ** Algorithm:
 **      Description of the algorithm (optional) and any other notes.
 */
@@ -737,6 +741,19 @@ DUL_ReceiveAssociationRQ(
         (void) PRV_StateMachine(NULL, association,
                                 A_ASSOCIATE_RESPONSE_REJECT,
                                 (*association)->protocolState, &abortItems);
+    }
+    else if (cond.good() && (event != A_ASSOCIATE_RQ_PDU_RCV))
+    {
+        /* The state machine has handled the event without an error, but no
+         * association request has been received. Report this to the caller,
+         * since there is no association that could be acknowledged or rejected.
+         */
+        if (event == TRANS_CONN_CLOSED)
+            cond = DUL_NETWORKCLOSED;
+        else if (event == A_ABORT_PDU_RCV)
+            cond = DUL_PEERABORTEDASSOCIATION;
+        else
+            cond = DUL_UNEXPECTEDPDU;
     }
     return cond;
 }

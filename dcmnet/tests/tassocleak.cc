@@ -399,4 +399,36 @@ OFTEST(dcmnet_receiveAssociation_early_close_no_socket_leak)
     dcmDisableGethostbyaddr.set(oldLookup);
 }
 
+
+/* If the peer does not send an A-ASSOCIATE-RQ at all, the DUL state machine
+ * handles this without an error. ASC_receiveAssociation() must nevertheless
+ * not report a success in this case, since there is no association that the
+ * caller could acknowledge or reject.
+ */
+OFTEST(dcmnet_receiveAssociation_fails_without_association_request)
+{
+    OFStandard::initializeNetwork();
+    const OFBool oldLookup = dcmDisableGethostbyaddr.get();
+    dcmDisableGethostbyaddr.set(OFTrue);
+    OFBool transportClosed = OFFalse;
+
+    // connection closed without any data
+    OFCHECK(receive_from_closing_client(NULL, 0, transportClosed) == DUL_NETWORKCLOSED);
+
+    // connection closed within the PDU header
+    unsigned char partialHeader[] = { DUL_TYPEASSOCIATERQ, 0x00, 0x00 };
+    OFCHECK(receive_from_closing_client(partialHeader, sizeof(partialHeader), transportClosed) == DUL_NETWORKCLOSED);
+
+    // A-ABORT PDU instead of an A-ASSOCIATE-RQ PDU
+    unsigned char abortPDU[] = { DUL_TYPEABORT, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00 };
+    OFCHECK(receive_from_closing_client(abortPDU, sizeof(abortPDU), transportClosed) == DUL_PEERABORTEDASSOCIATION);
+    OFCHECK(transportClosed);
+
+    // A-RELEASE-RQ PDU instead of an A-ASSOCIATE-RQ PDU
+    unsigned char releasePDU[] = { DUL_TYPERELEASERQ, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00 };
+    OFCHECK(receive_from_closing_client(releasePDU, sizeof(releasePDU), transportClosed) == DUL_UNEXPECTEDPDU);
+
+    dcmDisableGethostbyaddr.set(oldLookup);
+}
+
 #endif // WITH_THREADS
