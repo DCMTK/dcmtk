@@ -239,6 +239,15 @@ private:
   /// private unimplemented copy assignment operator
   DcmJSONReader& operator=(const DcmJSONReader&);
 
+  /** move a token pointer to the next token in the token array. The pointer
+   *  is not moved beyond the dummy token that terminates the array, i.e. it
+   *  can always be dereferenced. This is important since the number of tokens
+   *  announced by a JSON object or array may be larger than the number of
+   *  tokens that actually follow, e.g. in an incomplete document.
+   *  @param t token pointer, must point to a token in the token array
+   */
+  void nextToken(OFJsmnTokenPtr& t) const;
+
   /** helper function to retrieve the content of the token.
    *  There is no check on boundaries!
    *  @param value the result string

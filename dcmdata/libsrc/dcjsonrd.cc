@@ -213,7 +213,10 @@ OFCondition DcmJSONReader::reserveTokens()
     memset(tokenArray_, 0, (tokenNum+1) * sizeof(OFJsmnToken));
 
     // fill dummy token at the end of the array with values
-    // that allow the loop in parseElement() to reliably terminate
+    // that allow the loop in parseElement() to reliably terminate.
+    // It also marks the end of the array: nextToken() does not move
+    // a token pointer beyond it, and since its type is JSMN_UNDEFINED,
+    // it is not accepted where a JSON string, object or array is expected.
     tokenArray_[tokenNum].start = INT_MAX;
     tokenArray_[tokenNum].end = INT_MAX;
     tokenArray_[tokenNum].size = 0;
@@ -223,6 +226,13 @@ OFCondition DcmJSONReader::reserveTokens()
 
     DCMDATA_TRACE("JSMN tokens reserved: " << tokenNum);
     return EC_Normal;
+}
+
+
+void DcmJSONReader::nextToken(OFJsmnTokenPtr& t) const
+{
+    // tokenArray_[tokenNumber_] is the dummy token at the end of the array
+    if (t < tokenArray_ + tokenNumber_) ++t;
 }
 
 
@@ -625,7 +635,7 @@ OFCondition DcmJSONReader::parseElement(
     DcmTag dcmTag(tagkey);
 
     // the next token contains the whole element encapsulated into a JSON object.
-    current++;
+    nextToken(current);
     if (current->type != JSMN_OBJECT)
     {
         DCMDATA_ERROR("not a valid DICOM JSON dataset: element content must be a JSON object");
@@ -635,7 +645,7 @@ OFCondition DcmJSONReader::parseElement(
     // number of attributes for the element
     int contentSize = current->size;
     DcmElement* newElem = NULL;
-    current++;
+    nextToken(current);
 
     // examine the attributes
     OFJsmnTokenPtr vrToken = NULL, valueToken = NULL;
@@ -646,7 +656,7 @@ OFCondition DcmJSONReader::parseElement(
         getTokenContent(attrName, current);
         attrName = OFStandard::toLower(attrName);
         DCMDATA_TRACE("attribute '" << attrName << "' token at " << current->start << " - " << current->end);
-        current++;
+        nextToken(current);
 
         if (attrName == "vr")
         {
@@ -676,7 +686,7 @@ OFCondition DcmJSONReader::parseElement(
         // find the next token in the current hierarchy
         OFJsmnTokenPtr tmpToken = current;
         while (current->start < tmpToken->end)
-            current++;
+            nextToken(current);
     }
 
     OFString vr = "";
@@ -940,7 +950,7 @@ OFCondition DcmJSONReader::parseSequence(
     int sqStart = current->start;
 
     DCMDATA_TRACE("sequence start: " << sqStart << " with size: " << sqSize);
-    current++;
+    nextToken(current);
 
     // iterate over sequence items
     for (int i = 0; i < sqSize; i++)
@@ -992,7 +1002,7 @@ OFCondition DcmJSONReader::parseDataSet(
     int dsStart = current->start;
 
     DCMDATA_TRACE("dataset start " << dsStart << " - size: " << dsSize);
-    current++;
+    nextToken(current);
     for (int i = 0; i < dsSize; i++)
     {
         // read each entry in the content object as a DICOM element
@@ -1023,7 +1033,7 @@ OFCondition DcmJSONReader::parsePersonName(
     OFVector<OFString> pn(3);
     for (int i = 0; i < size; i++)
     {
-        current++;
+        nextToken(current);
         if (current->type != JSMN_STRING)
         {
             DCMDATA_ERROR("not a valid DICOM JSON dataset: PN values must be JSON strings");
@@ -1049,7 +1059,7 @@ OFCondition DcmJSONReader::parsePersonName(
         }
 
         // if pn[idx] is not empty, it will be overwritten.
-        current++;
+        nextToken(current);
         if (current->type != JSMN_STRING)
         {
             DCMDATA_ERROR("not a valid DICOM JSON dataset: PN values must be JSON strings");
@@ -1090,7 +1100,7 @@ OFCondition DcmJSONReader::parseElementValueArray(
     for (int count = 0; count < vm; count++)
     {
         value.clear();
-        current++;
+        nextToken(current);
         if (newElem->ident() == EVR_PN)
         {
             // special handling for person names (PN)
@@ -1297,7 +1307,7 @@ OFCondition DcmJSONReader::readAndConvertJSONFile(
             // this is a JSON array containing a single DICOM dataset.
             // Silently ignore the array structure and parse the dataset
             DCMDATA_DEBUG("DcmJSONReader: parsing JSON array containing a single dataset");
-            current++;
+            nextToken(current);
             result = parseDataSet(dataset, metaheader, 0, current);
         }
         else
@@ -1335,7 +1345,7 @@ OFCondition DcmJSONReader::readAndConvertJSONFile(
                         << " from JSON array containing " << current->size << " DICOM datasets");
 
                     // move "current" to the token representing the first dataset
-                    current++;
+                    nextToken(current);
 
                     // number of datasets to skip
                     signed long tokensToSkip = arrayHandlingPolicy_ - 1;
@@ -1344,7 +1354,7 @@ OFCondition DcmJSONReader::readAndConvertJSONFile(
                     while (tokensToSkip > 0)
                     {
                       tokensToSkip += current->size;
-                      current++;
+                      nextToken(current);
                       tokensToSkip--;
                     }
 

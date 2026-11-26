@@ -185,5 +185,8 @@ OFTEST_REGISTER(dcmdata_condition_tagname);
 OFTEST_REGISTER(dcmdata_fhstrm_single);
 OFTEST_REGISTER(dcmdata_fhstrm_lazy);
 OFTEST_REGISTER(dcmdata_fhstrm_multi);
+OFTEST_REGISTER(dcmdata_jsonReader_tokenBounds);
+OFTEST_REGISTER(dcmdata_jsonReader_incompleteDocument);
+OFTEST_REGISTER(dcmdata_jsonReader_selectDataset);
 
 OFTEST_MAIN("dcmdata")
