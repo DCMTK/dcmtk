@@ -298,3 +298,102 @@ OFTEST(dcmdata_jsonReader_emptyString)
         }
     }
 }
+
+
+/* Tests DcmJSONReader::urlDecode() with incomplete and invalid URL codes,
+ * which must be rejected, and with valid ones. The method used to access
+ * characters behind the end of the string if a URL code was incomplete, and
+ * it decoded a '%' that was the result of decoding "%25" a second time.
+ */
+OFTEST(dcmdata_jsonReader_urlDecode)
+{
+    const DcmJSONReader reader;
+
+    // '%' not followed by two hex digits: must be rejected
+    const char *invalid[] = { "%", "%4", "abc%", "abc%4", "%zz", "%4z", "a%%41", "%41%" };
+    for (size_t i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i)
+    {
+        OFString uri(invalid[i]);
+        if (reader.urlDecode(uri) != EC_UnsupportedURIType)
+            OFCHECK_FAIL("URL decoding should have failed: " << invalid[i]);
+    }
+
+    // pairs of encoded and decoded string: each code is decoded exactly once
+    const char *valid[][2] =
+    {
+        { "", "" },
+        { "abc", "abc" },
+        { "hello%20world", "hello world" },
+        { "%41%42%43", "ABC" },
+        { "%4a%4B", "JK" },
+        { "100%25", "100%" },
+        { "%25%25", "%%" },
+        { "%2520", "%20" },
+        { "%252520", "%2520" }
+    };
+    for (size_t i = 0; i < sizeof(valid) / sizeof(valid[0]); ++i)
+    {
+        OFString uri(valid[i][0]);
+        if (reader.urlDecode(uri).good())
+            OFCHECK_EQUAL(uri, valid[i][1]);
+        else
+            OFCHECK_FAIL("URL decoding failed: " << valid[i][0]);
+    }
+}
+
+
+/* Tests the methods of DcmJSONReader that classify a BulkDataURI and convert
+ * a file URI to a file path. isHttpURI() and fileURItoPath() used to access
+ * characters behind the end of URIs that are shorter than the prefix checked
+ * or that have no path, so the test contains such URIs in particular.
+ */
+OFTEST(dcmdata_jsonReader_fileURI)
+{
+    const DcmJSONReader reader;
+
+    // classification of URIs, including URIs shorter than "http://"
+    OFCHECK(reader.isHttpURI("http://"));
+    OFCHECK(reader.isHttpURI("http://host/path"));
+    OFCHECK(reader.isHttpURI("https://host/path"));
+    OFCHECK(!reader.isHttpURI(""));
+    OFCHECK(!reader.isHttpURI("abc"));
+    OFCHECK(!reader.isHttpURI("http:/"));
+    OFCHECK(!reader.isHttpURI("https:/"));
+    OFCHECK(!reader.isHttpURI("file:/path"));
+    OFCHECK(reader.isFileURI("file:/path"));
+    OFCHECK(!reader.isFileURI(""));
+    OFCHECK(!reader.isFileURI("file"));
+
+    OFString path;
+    size_t offset = 0;
+    size_t length = 0;
+
+    // URIs without path, with incomplete URL code or for another host:
+    // must be rejected
+    OFCHECK(reader.fileURItoPath("file:/", path, offset, length) == EC_UnsupportedURIType);
+    OFCHECK(reader.fileURItoPath("file:/?offset=1", path, offset, length) == EC_UnsupportedURIType);
+    OFCHECK(reader.fileURItoPath("file://?offset=1", path, offset, length) == EC_UnsupportedURIType);
+    OFCHECK(reader.fileURItoPath("file:///tmp/x%", path, offset, length) == EC_UnsupportedURIType);
+    OFCHECK(reader.fileURItoPath("file:///tmp/x?offset=%3", path, offset, length) == EC_UnsupportedURIType);
+    OFCHECK(reader.fileURItoPath("file://example.com/tmp/x", path, offset, length) == EC_UnsupportedURIType);
+
+    // valid URIs: check path (which uses the path separator of the
+    // operating system), offset and length
+    OFString expected;
+    expected += PATH_SEPARATOR;
+    expected += "tmp";
+    expected += PATH_SEPARATOR;
+
+    OFCHECK(reader.fileURItoPath("file:///tmp/a%20b?offset=1&length=2", path, offset, length).good());
+    OFCHECK_EQUAL(path, expected + "a b");
+    OFCHECK_EQUAL(offset, 1u);
+    OFCHECK_EQUAL(length, 2u);
+
+    OFCHECK(reader.fileURItoPath("file:/tmp/100%25", path, offset, length).good());
+    OFCHECK_EQUAL(path, expected + "100%");
+    OFCHECK_EQUAL(offset, 0u);
+    OFCHECK_EQUAL(length, 0u);
+
+    OFCHECK(reader.fileURItoPath("file://localhost/tmp/a%2520b", path, offset, length).good());
+    OFCHECK_EQUAL(path, expected + "a%20b");
+}

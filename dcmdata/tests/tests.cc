@@ -189,5 +189,7 @@ OFTEST_REGISTER(dcmdata_jsonReader_tokenBounds);
 OFTEST_REGISTER(dcmdata_jsonReader_incompleteDocument);
 OFTEST_REGISTER(dcmdata_jsonReader_selectDataset);
 OFTEST_REGISTER(dcmdata_jsonReader_emptyString);
+OFTEST_REGISTER(dcmdata_jsonReader_urlDecode);
+OFTEST_REGISTER(dcmdata_jsonReader_fileURI);
 
 OFTEST_MAIN("dcmdata")

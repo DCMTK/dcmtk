@@ -1388,21 +1388,22 @@ OFBool DcmJSONReader::isFileURI(const OFString& uri) const
 
 OFBool DcmJSONReader::isHttpURI(const OFString& uri) const
 {
-    OFString s = uri.substr(0, 8);
-    if (s == "https://") return OFTrue;
-    s.erase(7);
-    return (s == "http://");
+    // the URI may be shorter than the prefixes checked here
+    return (uri.substr(0, 7) == "http://") || (uri.substr(0, 8) == "https://");
 }
 
 
 OFCondition DcmJSONReader::urlDecode(OFString& uri) const
 {
-    size_t pos;
+    size_t pos = 0;
     unsigned int val = 0;
     char c;
-    while (OFString_npos != (pos = uri.find("%")))
+    // continue the search behind the character decoded last, since this
+    // character may be a '%' that must not be decoded a second time
+    while (OFString_npos != (pos = uri.find("%", pos)))
     {
-       if (uri.length() + 3 < pos)
+       // the '%' must be followed by two characters
+       if (uri.length() - pos < 3)
        {
             DCMDATA_ERROR("incomplete URL code: " << uri.substr(pos, 3));
             return EC_UnsupportedURIType;
@@ -1429,6 +1430,7 @@ OFCondition DcmJSONReader::urlDecode(OFString& uri) const
        }
        uri[pos] = OFstatic_cast(char, val);
        uri.erase(pos+1, 2);
+       ++pos;
     }
     return EC_Normal;
 }
@@ -1470,8 +1472,9 @@ OFCondition DcmJSONReader::fileURItoPath(const OFString& uri, OFString& filepath
     result = urlDecode(filePath);
     if (result.bad()) return result;
 
-    // check if we have a URI of type "file:/path" or "file://host/path"
-    if (filePath[1] == '/') // we have checked earlier that the URI is long enough for this
+    // check if we have a URI of type "file:/path" or "file://host/path".
+    // The path may consist of the leading slash only, e.g. in "file:/?offset=1".
+    if ((filePath.length() > 1) && (filePath[1] == '/'))
     {
         // URI type: file://host/path
         if (filePath.substr(1, 3) == "///")
