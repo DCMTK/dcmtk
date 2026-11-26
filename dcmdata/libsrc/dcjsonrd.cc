@@ -683,10 +683,14 @@ OFCondition DcmJSONReader::parseElement(
                 return EC_InvalidJSONContent;
             }
         }
-        // find the next token in the current hierarchy
+        // find the next token in the current hierarchy, i.e. skip the value
+        // token and all tokens nested in it. The value token itself is always
+        // skipped: for an empty string, its start and end position are equal.
         OFJsmnTokenPtr tmpToken = current;
-        while (current->start < tmpToken->end)
+        do
+        {
             nextToken(current);
+        } while (current->start < tmpToken->end);
     }
 
     OFString vr = "";

@@ -246,3 +246,55 @@ OFTEST(dcmdata_jsonReader_selectDataset)
     DcmFileFormat rejectFile;
     OFCHECK(convertJSON(document, OFTrue /* stopOnError */, rejectFile, -1).bad());
 }
+
+
+/* Converts documents in which the value of a JSON attribute is an empty
+ * string. The reader accepts an empty "vr" (the VR is then taken from the
+ * data dictionary) and an empty "InlineBinary" (the element remains empty).
+ * It used to take the empty string for the name of the next attribute or
+ * for the tag of the next element, though, so the conversion failed or, if
+ * errors were ignored, elements were lost. The test checks that all three
+ * elements of each document are converted, with both error policies.
+ */
+OFTEST(dcmdata_jsonReader_emptyString)
+{
+    const char *documents[] =
+    {
+        // empty "InlineBinary" as the last attribute of an element
+        "{\"00100020\":{\"vr\":\"LO\",\"Value\":[\"ID\"]},"
+        "\"00420011\":{\"vr\":\"OB\",\"InlineBinary\":\"\"},"
+        "\"00100030\":{\"vr\":\"DA\",\"Value\":[\"20200101\"]}}",
+        // empty "InlineBinary" followed by another attribute
+        "{\"00100020\":{\"vr\":\"LO\",\"Value\":[\"ID\"]},"
+        "\"00420011\":{\"InlineBinary\":\"\",\"vr\":\"OB\"},"
+        "\"00100030\":{\"vr\":\"DA\",\"Value\":[\"20200101\"]}}",
+        // empty "vr" followed by the value
+        "{\"00100020\":{\"vr\":\"\",\"Value\":[\"ID\"]},"
+        "\"00420011\":{\"vr\":\"OB\"},"
+        "\"00100030\":{\"vr\":\"DA\",\"Value\":[\"20200101\"]}}",
+        // empty "vr" as the last attribute of an element
+        "{\"00100020\":{\"Value\":[\"ID\"],\"vr\":\"\"},"
+        "\"00420011\":{\"vr\":\"OB\"},"
+        "\"00100030\":{\"vr\":\"DA\",\"Value\":[\"20200101\"]}}"
+    };
+    const size_t numDocuments = sizeof(documents) / sizeof(documents[0]);
+
+    for (size_t i = 0; i < numDocuments; ++i)
+    {
+        // the result must not depend on the "stop on error" policy
+        for (int stopOnError = 0; stopOnError < 2; ++stopOnError)
+        {
+            DcmFileFormat fileformat;
+            const OFCondition result = convertJSON(documents[i], (stopOnError != 0), fileformat);
+            if (result.bad())
+                OFCHECK_FAIL("conversion failed (" << result.text() << "): " << documents[i]);
+            // two elements with value, EncapsulatedDocument is empty
+            DcmDataset *dataset = fileformat.getDataset();
+            OFCHECK_EQUAL(dataset->card(), 3u);
+            checkString(*dataset, DCM_PatientID, "ID");
+            checkString(*dataset, DCM_PatientBirthDate, "20200101");
+            OFCHECK(dataset->tagExists(DCM_EncapsulatedDocument));
+            OFCHECK(!dataset->tagExistsWithValue(DCM_EncapsulatedDocument));
+        }
+    }
+}
