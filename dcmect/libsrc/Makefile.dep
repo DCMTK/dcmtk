@@ -118,7 +118,9 @@ enhanced_ct.o: enhanced_ct.cc \
  ../../dcmdata/include/dcmtk/dcmdata/dcvrobow.h \
  ../../dcmfg/include/dcmtk/dcmfg/concatenationcreator.h \
  ../../dcmfg/include/dcmtk/dcmfg/concatenationloader.h \
- ../../dcmiod/include/dcmtk/dcmiod/iodutil.h
+ ../../dcmiod/include/dcmtk/dcmiod/iodutil.h \
+ ../../dcmdata/include/dcmtk/dcmdata/dcvrda.h \
+ ../../dcmdata/include/dcmtk/dcmdata/dcvrtm.h
 types.o: types.cc ../../config/include/dcmtk/config/osconfig.h \
  ../include/dcmtk/dcmect/types.h ../include/dcmtk/dcmect/def.h \
  ../../ofstd/include/dcmtk/ofstd/ofexport.h \
