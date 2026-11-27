@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2012-2023, OFFIS e.V.
+ *  Copyright (C) 2012-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -166,7 +166,8 @@ public:
      ** @param  thresh  threshold value specifying percentage of histogram border which
      *                  shall be ignored (default: 5%).
      *
-     *  @return EC_Normal if successful, else an error code
+     *  @return EC_Normal if successful, else an error code (e.g.\ if the value range of the
+     *          pixel data is too large for computing a histogram)
      */
     OFCondition setHistogramWindow(const double thresh = 0.05)
     {

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1996-2022, OFFIS e.V.
+ *  Copyright (C) 1996-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -219,9 +219,11 @@ class DCMTK_DCMIMGLE_EXPORT DiMonoImage
     /** set automatically calculated histogram window.
      *  possibly active VOI LUT is implicitly disabled.
      *
-     ** @param  thresh  threshold value specifying percentage of histogram border which shall be ignored
+     ** @param  thresh  threshold value specifying percentage of histogram border which shall
+     *                  be ignored
      *
-     ** @return true if successful, false otherwise
+     ** @return true if successful, false otherwise (e.g.\ if the value range of the pixel data
+     *          is too large for computing a histogram)
      */
     int setHistogramWindow(const double thresh);
 

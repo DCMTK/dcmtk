@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1996-2014, OFFIS e.V.
+ *  Copyright (C) 1996-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -137,7 +137,8 @@ class DCMTK_DCMIMGLE_EXPORT DiMonoPixel
      *  @param  center  reference to storage area for window center value
      *  @param  width   reference to storage area for window width value
      *
-     ** @return status, true if successful, false otherwise
+     ** @return status, true if successful, false otherwise (e.g.\ if the value range of the
+     *          pixel data is too large for computing a histogram)
      */
     virtual int getHistogramWindow(const double thresh,
                                    double &center,

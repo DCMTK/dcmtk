@@ -634,7 +634,8 @@ class DCMTK_DCMIMGLE_EXPORT DicomImage
      ** @param  thresh  threshold value specifying percentage of histogram border which
      *                  shall be ignored (default: 5%).
      *
-     ** @return true if successful, false otherwise
+     ** @return true if successful, false otherwise (e.g.\ if the value range of the pixel data
+     *          is too large for computing a histogram)
      */
     inline int setHistogramWindow(const double thresh = 0.05)
     {

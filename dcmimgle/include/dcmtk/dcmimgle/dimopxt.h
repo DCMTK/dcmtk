@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1996-2025, OFFIS e.V.
+ *  Copyright (C) 1996-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -61,7 +61,7 @@ class DiMonoPixelTemplate
         MaxValue[1] = 0;
         // allocate buffer of given size
 
-        /* use a non-throwing new here (if available) because the allocated buffer can be huge */
+        /* use a non-throwing new here because the allocated buffer can be huge */
         Data = new (std::nothrow) T[Count];
         if (Data == NULL)
             DCMIMGLE_DEBUG("cannot allocate memory buffer for 'Data' in DiMonoPixelTemplate constructor");
@@ -250,7 +250,8 @@ class DiMonoPixelTemplate
      *  @param  center  reference to storage area for window center value
      *  @param  width   reference to storage area for window width value
      *
-     ** @return status, true if successful, false otherwise
+     ** @return status, true if successful, false otherwise (e.g.\ if the value range
+     *          of the pixel data exceeds 24 bits, i.e.\ more than 2^24 histogram entries)
      */
     int getHistogramWindow(const double thresh,                 // could be optimized if necessary (see diinpxt.h)!
                            double &center,
@@ -258,8 +259,11 @@ class DiMonoPixelTemplate
     {
         if ((Data != NULL) && (MinValue[0] < MaxValue[0]))
         {
-            const Uint32 count = OFstatic_cast(Uint32, MaxValue[0] - MinValue[0] + 1);
-            Uint32 *quant = new Uint32[count];
+            const Uint32 range = OFstatic_cast(Uint32, MaxValue[0]) - OFstatic_cast(Uint32, MinValue[0]);
+            /* limit the number of histogram entries to 2^24 (i.e. a value range of at most 24 bits) */
+            const Uint32 count = (range < 16777216) ? range + 1 : 0;
+            /* use a non-throwing new here because the allocated buffer can still be quite large (up to 64 MB) */
+            Uint32 *quant = (count > 0) ? new (std::nothrow) Uint32[count] : NULL;
             if (quant != NULL)
             {
                 unsigned long i;
@@ -294,6 +298,11 @@ class DiMonoPixelTemplate
                     width = OFstatic_cast(double, maxvalue) - OFstatic_cast(double, minvalue) + 1;
                     return (width > 0);
                 }
+            } else {
+                if (count == 0)
+                    DCMIMGLE_DEBUG("value range too large for histogram in DiMonoPixelTemplate::getHistogramWindow()");
+                else
+                    DCMIMGLE_DEBUG("cannot allocate memory buffer for 'quant' in DiMonoPixelTemplate::getHistogramWindow()");
             }
         }
         return 0;
