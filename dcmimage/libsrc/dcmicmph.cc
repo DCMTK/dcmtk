@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2021-2023, OFFIS e.V.
+ *  Copyright (C) 2021-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -1162,8 +1162,8 @@ OFCondition DicomImageComparison::copyReferenceImageAttributes(DcmItem *src, Dcm
     OFString patientOrientation;
     OFDateTime dt;
     if ((! dt.setCurrentDateTime()) ||
-        (! dt.getDate().getISOFormattedDate(contentDate, OFFalse)) ||
-        (! dt.getTime().getISOFormattedTime(contentTime, OFTrue, OFFalse, OFFalse, OFFalse)))
+        DcmDate::getDicomDateFromOFDate(dt.getDate(), contentDate).bad() ||
+        DcmTime::getDicomTimeFromOFTime(dt.getTime(), contentTime).bad())
     {
         DCMIMAGE_ERROR("Unable to retrieve current date/time");
         return makeOFCondition(OFM_dcmimage, 137, OF_error, "Unable to retrieve current date/time");

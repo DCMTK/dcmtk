@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2001-2025, OFFIS e.V.
+ *  Copyright (C) 2001-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -26,6 +26,9 @@
 #include "dcmtk/dcmdata/dcuid.h"           /* for UID_ defines */
 #include "dcmtk/ofstd/ofdatime.h"          /* for OFDateTime */
 #include "dcmtk/dcmdata/dcdatset.h"
+#include "dcmtk/dcmdata/dcvrda.h"
+#include "dcmtk/dcmdata/dcvrdt.h"
+#include "dcmtk/dcmdata/dcvrtm.h"
 
 
 I2DOutputPlugOphthalmicPhotography::I2DOutputPlugOphthalmicPhotography()
@@ -89,9 +92,9 @@ OFString I2DOutputPlugOphthalmicPhotography::isValid(DcmDataset& dataset) const
   OFString contentDate;
   OFString contentTime;
   OFString acquisitionDateTime;
-  now.getDate().getISOFormattedDate(contentDate, OFFalse);
-  now.getTime().getISOFormattedTime(contentTime, OFFalse, OFFalse, OFFalse, OFFalse);
-  now.getISOFormattedDateTime(acquisitionDateTime, OFFalse, OFFalse, OFFalse, OFFalse);
+  DcmDate::getDicomDateFromOFDate(now.getDate(), contentDate);
+  DcmTime::getDicomTimeFromOFTime(now.getTime(), contentTime, OFFalse /* seconds */);
+  DcmDateTime::getDicomDateTimeFromOFDateTime(now, acquisitionDateTime, OFFalse /* seconds */);
 
   // check and, if necessary, "invent" type 1 attributes
   err += checkAndInventType1Attrib(DCM_Modality, &dataset, "OP");

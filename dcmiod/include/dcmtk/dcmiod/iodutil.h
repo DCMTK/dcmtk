@@ -26,12 +26,13 @@
 #include "dcmtk/dcmdata/dcdatset.h"
 #include "dcmtk/dcmdata/dcelem.h"
 #include "dcmtk/dcmdata/dcsequen.h"
+#include "dcmtk/dcmdata/dcvrda.h"
+#include "dcmtk/dcmdata/dcvrtm.h"
 #include "dcmtk/dcmiod/ioddef.h"
 #include "dcmtk/dcmiod/iodrules.h"
 #include "dcmtk/dcmiod/iodtypes.h"
-#include "dcmtk/ofstd/ofdate.h"
+#include "dcmtk/ofstd/ofdatime.h"
 #include "dcmtk/ofstd/ofstring.h"
-#include "dcmtk/ofstd/oftime.h"
 #include "dcmtk/ofstd/oftraits.h" // for OFremove_pointer
 
 /** Class with helper functions used within the dcmiod module (and beyond)
@@ -937,18 +938,16 @@ public:
     template <typename ModuleType>
     static OFCondition setContentDateAndTimeNow(ModuleType& module)
     {
-        OFDate date;
-        date.setCurrentDate();
+        // use the same point in time for both date and time
+        const OFDateTime now = OFDateTime::getCurrentDateTime();
         OFString tempstr;
-        date.getISOFormattedDate(tempstr, OFFalse /* no delimiters */);
-        OFCondition result = module.setContentDate(tempstr);
+        OFCondition result = DcmDate::getDicomDateFromOFDate(now.getDate(), tempstr);
         if (result.good())
-        {
-            OFTime time;
-            time.setCurrentTime();
-            time.getISOFormattedTime(tempstr, OFTrue /* include seconds */, OFFalse, OFFalse, OFFalse);
+            result = module.setContentDate(tempstr);
+        if (result.good())
+            result = DcmTime::getDicomTimeFromOFTime(now.getTime(), tempstr);
+        if (result.good())
             result = module.setContentTime(tempstr);
-        }
         return result;
     }
 

@@ -25,9 +25,12 @@
 #include "dcmtk/dcmdata/dcitem.h"
 #include "dcmtk/dcmdata/dcuid.h"
 #include "dcmtk/dcmdata/dcfilefo.h"
+#include "dcmtk/dcmdata/dcvrda.h"
+#include "dcmtk/dcmdata/dcvrtm.h"
 #include "dcmtk/dcmiod/iodutil.h"
 #include "dcmtk/dcmfg/concatenationloader.h"
 #include "dcmtk/dcmfg/fgtypes.h"
+#include "dcmtk/ofstd/ofdatime.h"
 #include "dcmtk/ofstd/ofstd.h"
 
 //  --------------------------------- Public API ------------------------------
@@ -511,18 +514,16 @@ OFCondition ConcatenationLoader::insertDestinationAttributes()
     }
     if (result.good())
     {
-        OFDate date;
-        date.setCurrentDate();
+        // use the same point in time for both date and time
+        const OFDateTime now = OFDateTime::getCurrentDateTime();
         OFString tempstr;
-        date.getISOFormattedDate(tempstr, OFFalse /* no delimiters */);
-        result = m_Result->putAndInsertOFStringArray(DCM_ContentDate, tempstr);
+        result = DcmDate::getDicomDateFromOFDate(now.getDate(), tempstr);
         if (result.good())
-        {
-            OFTime time;
-            time.setCurrentTime();
-            time.getISOFormattedTime(tempstr, OFTrue /* include seconds */, OFFalse, OFFalse, OFFalse);
+            result = m_Result->putAndInsertOFStringArray(DCM_ContentDate, tempstr);
+        if (result.good())
+            result = DcmTime::getDicomTimeFromOFTime(now.getTime(), tempstr);
+        if (result.good())
             result = m_Result->putAndInsertOFStringArray(DCM_ContentTime, tempstr);
-        }
     }
     return result;
 }
