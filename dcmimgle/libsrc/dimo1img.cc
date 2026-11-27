@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1996-2010, OFFIS e.V.
+ *  Copyright (C) 1996-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -150,5 +150,5 @@ DiImage *DiMono1Image::createMono(const double,
                                   const double,
                                   const double) const
 {
-    return createImage(0, 0);
+    return createImage(0, NumberOfFrames);
 }
