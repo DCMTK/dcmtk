@@ -354,7 +354,7 @@ class DiMonoPixelTemplate
                          T maxvalue = 0,
                          const int mode = 0x1)
     {
-        if (Data != NULL)
+        if ((Data != NULL) && (Count > 0))
         {
             if (mode & 0x1)
             {
