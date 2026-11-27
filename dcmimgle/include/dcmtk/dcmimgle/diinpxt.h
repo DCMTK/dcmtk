@@ -676,13 +676,16 @@ class DiInputPixelTemplate
                             skip -= times * bitsof_T1;
                         }
                     }
-                    /* fill the remaining entry (if any) with the smallest value that is possible */
-                    if (q < Data + Count)
-                    {
-                        DCMIMGLE_TRACE("not enough data, filling last entry of input buffer with value = " << getAbsMinimum());
-                        *q = OFstatic_cast(T2, getAbsMinimum());
-                    }
-
+                }
+                /* fill the remaining entries (if any) with the smallest value that is possible. Since 'Data'
+                   is not initialized, this applies to all cases above, e.g. in case of odd-length input data. */
+                if (q < Data + Count)
+                {
+                    const unsigned long remaining = OFstatic_cast(unsigned long, Data + Count - q);
+                    const T2 fill = OFstatic_cast(T2, getAbsMinimum());
+                    DCMIMGLE_TRACE("  not enough data, filling remaining entries of input buffer with value = " << getAbsMinimum());
+                    for (i = remaining; i != 0; --i)
+                        *(q++) = fill;
                 }
             } else
                 DCMIMGLE_DEBUG("cannot allocate memory buffer for 'Data' in DiInputPixelTemplate::convert()");
