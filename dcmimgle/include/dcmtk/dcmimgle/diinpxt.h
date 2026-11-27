@@ -569,15 +569,17 @@ class DiInputPixelTemplate
                                 value >>= bitsAllocated;
                             }
                         }
-                        /* check whether there are any remaining pixel values to be processed */
-                        const signed int rest = OFstatic_cast(int, Count - length_T1 * times);
+                        /* check whether there are any remaining pixel values to be processed
+                           (compute with unsigned long to avoid a 32-bit overflow of the product) */
+                        const unsigned long done = OFstatic_cast(unsigned long, length_T1) * times;
+                        const unsigned long rest = (Count > done) ? (Count - done) : 0;
                         if (rest > 0)
                         {
                             /* usually, there is only a single final pixel value */
                             if (rest == 1)
-                                DCMIMGLE_TRACE("  there is still " << rest << " pixel value to be processed, so let's do it");
+                                DCMIMGLE_TRACE("  found trailing pixel at the end of input data ... processing value");
                             else
-                                DCMIMGLE_TRACE("  there are still " << rest << " pixel values to be processed, so let's do it");
+                                DCMIMGLE_TRACE("  found " << rest << " trailing pixels at the end of input data ... processing values");
                             value = *(p++) >> shift;
                             for (j = OFstatic_cast(Uint16, rest); j != 0; --j)
                             {
