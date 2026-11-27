@@ -2733,7 +2733,9 @@ static void cleanChildren(pid_t /* pid */, OFBool synch)
           OFLOG_WARN(storescpLogger, "wait for child failed: " << OFStandard::strerror(errno, buf, sizeof(buf)));
         }
       }
-      if (synch) options = 0; // break out of loop
+      // only the first call may block, afterwards just collect the
+      // child processes that have already terminated
+      options = WNOHANG;
     }
 #elif defined(WIN32)
     if (synch && ChildProcessEvent)
