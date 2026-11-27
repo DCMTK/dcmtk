@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1996-2025 OFFIS e.V.
+ *  Copyright (C) 1996-2026 OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -1348,103 +1348,113 @@ int DiMonoImage::removeAllOverlays()
 int DiMonoImage::flip(const int horz,
                       const int vert)
 {
-    switch (InterData->getRepresentation())
-    {
-        case EPR_Uint8:
-            {
-                DiFlipTemplate<Uint8> dummy(InterData, Columns, Rows, NumberOfFrames, horz, vert);
-            }
-            break;
-        case EPR_Sint8:
-            {
-                DiFlipTemplate<Sint8> dummy(InterData, Columns, Rows, NumberOfFrames, horz, vert);
-            }
-            break;
-        case EPR_Uint16:
-            {
-                DiFlipTemplate<Uint16> dummy(InterData, Columns, Rows, NumberOfFrames, horz, vert);
-            }
-            break;
-        case EPR_Sint16:
-            {
-                DiFlipTemplate<Sint16> dummy(InterData, Columns, Rows, NumberOfFrames, horz, vert);
-            }
-            break;
-        case EPR_Uint32:
-            {
-                DiFlipTemplate<Uint32> dummy(InterData, Columns, Rows, NumberOfFrames, horz, vert);
-            }
-            break;
-        case EPR_Sint32:
-            {
-                DiFlipTemplate<Sint32> dummy(InterData, Columns, Rows, NumberOfFrames, horz, vert);
-            }
-            break;
-    }
-    for (int i = 0; i < 2; ++i)
-    {
-        if ((Overlays[i] != NULL) && (Overlays[i]->getCount() > 0))
-        {
-            DiOverlay *old = Overlays[i];
-            Overlays[i] = new DiOverlay(old, horz, vert, Columns, Rows);
-            old->removeReference();
-        }
-    }
-    return 1;
-}
-
-
-int DiMonoImage::rotate(const int degree)
-{
-    const Uint16 old_cols = Columns;                // save old values
-    const Uint16 old_rows = Rows;
-    DiImage::rotate(degree);                        // swap width and height if necessary
-    if ((Columns > 1) && (Rows > 1))                // re-interpret pixel data for cols = 1 or rows = 1
+    /* only proceed if the image is valid and there is intermediate pixel data */
+    if ((InterData != NULL) && (ImageStatus == EIS_Normal))
     {
         switch (InterData->getRepresentation())
         {
             case EPR_Uint8:
                 {
-                    DiRotateTemplate<Uint8> dummy(InterData, old_cols, old_rows, Columns, Rows, NumberOfFrames, degree);
+                    DiFlipTemplate<Uint8> dummy(InterData, Columns, Rows, NumberOfFrames, horz, vert);
                 }
                 break;
             case EPR_Sint8:
                 {
-                    DiRotateTemplate<Sint8> dummy(InterData, old_cols, old_rows, Columns, Rows, NumberOfFrames, degree);
+                    DiFlipTemplate<Sint8> dummy(InterData, Columns, Rows, NumberOfFrames, horz, vert);
                 }
                 break;
             case EPR_Uint16:
                 {
-                    DiRotateTemplate<Uint16> dummy(InterData, old_cols, old_rows, Columns, Rows, NumberOfFrames, degree);
+                    DiFlipTemplate<Uint16> dummy(InterData, Columns, Rows, NumberOfFrames, horz, vert);
                 }
                 break;
             case EPR_Sint16:
                 {
-                    DiRotateTemplate<Sint16> dummy(InterData, old_cols, old_rows, Columns, Rows, NumberOfFrames, degree);
+                    DiFlipTemplate<Sint16> dummy(InterData, Columns, Rows, NumberOfFrames, horz, vert);
                 }
                 break;
             case EPR_Uint32:
                 {
-                    DiRotateTemplate<Uint32> dummy(InterData, old_cols, old_rows, Columns, Rows, NumberOfFrames, degree);
+                    DiFlipTemplate<Uint32> dummy(InterData, Columns, Rows, NumberOfFrames, horz, vert);
                 }
                 break;
             case EPR_Sint32:
                 {
-                    DiRotateTemplate<Sint32> dummy(InterData, old_cols, old_rows, Columns, Rows, NumberOfFrames, degree);
+                    DiFlipTemplate<Sint32> dummy(InterData, Columns, Rows, NumberOfFrames, horz, vert);
                 }
                 break;
         }
-    }
-    for (int i = 0; i < 2; ++i)
-    {
-        if ((Overlays[i] != NULL) && (Overlays[i]->getCount() > 0))
+        for (int i = 0; i < 2; ++i)
         {
-            DiOverlay *old = Overlays[i];
-            Overlays[i] = new DiOverlay(old, degree, Columns, Rows);
-            old->removeReference();
+            if ((Overlays[i] != NULL) && (Overlays[i]->getCount() > 0))
+            {
+                DiOverlay *old = Overlays[i];
+                Overlays[i] = new DiOverlay(old, horz, vert, Columns, Rows);
+                old->removeReference();
+            }
         }
+        return 1;
     }
-    return 1;
+    return 0;
+}
+
+
+int DiMonoImage::rotate(const int degree)
+{
+    /* only proceed if the image is valid and there is intermediate pixel data */
+    if ((InterData != NULL) && (ImageStatus == EIS_Normal))
+    {
+        const Uint16 old_cols = Columns;                // save old values
+        const Uint16 old_rows = Rows;
+        DiImage::rotate(degree);                        // swap width and height if necessary
+        if ((Columns > 1) && (Rows > 1))                // re-interpret pixel data for cols = 1 or rows = 1
+        {
+            switch (InterData->getRepresentation())
+            {
+                case EPR_Uint8:
+                    {
+                        DiRotateTemplate<Uint8> dummy(InterData, old_cols, old_rows, Columns, Rows, NumberOfFrames, degree);
+                    }
+                    break;
+                case EPR_Sint8:
+                    {
+                        DiRotateTemplate<Sint8> dummy(InterData, old_cols, old_rows, Columns, Rows, NumberOfFrames, degree);
+                    }
+                    break;
+                case EPR_Uint16:
+                    {
+                        DiRotateTemplate<Uint16> dummy(InterData, old_cols, old_rows, Columns, Rows, NumberOfFrames, degree);
+                    }
+                    break;
+                case EPR_Sint16:
+                    {
+                        DiRotateTemplate<Sint16> dummy(InterData, old_cols, old_rows, Columns, Rows, NumberOfFrames, degree);
+                    }
+                    break;
+                case EPR_Uint32:
+                    {
+                        DiRotateTemplate<Uint32> dummy(InterData, old_cols, old_rows, Columns, Rows, NumberOfFrames, degree);
+                    }
+                    break;
+                case EPR_Sint32:
+                    {
+                        DiRotateTemplate<Sint32> dummy(InterData, old_cols, old_rows, Columns, Rows, NumberOfFrames, degree);
+                    }
+                    break;
+            }
+        }
+        for (int i = 0; i < 2; ++i)
+        {
+            if ((Overlays[i] != NULL) && (Overlays[i]->getCount() > 0))
+            {
+                DiOverlay *old = Overlays[i];
+                Overlays[i] = new DiOverlay(old, degree, Columns, Rows);
+                old->removeReference();
+            }
+        }
+        return 1;
+    }
+    return 0;
 }
 
 

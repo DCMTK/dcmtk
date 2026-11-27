@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1996-2024, OFFIS e.V.
+ *  Copyright (C) 1996-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -373,27 +373,32 @@ DiImage *DiColorImage::createScale(const signed long left_pos,
 int DiColorImage::flip(const int horz,
                        const int vert)
 {
-    switch (InterData->getRepresentation())
+    /* only proceed if the image is valid and there is intermediate pixel data */
+    if ((InterData != NULL) && (ImageStatus == EIS_Normal))
     {
-        case EPR_Uint8:
-            {
-                DiFlipTemplate<Uint8> dummy(InterData, Columns, Rows, NumberOfFrames, horz, vert);
-            }
-            break;
-        case EPR_Uint16:
-            {
-                DiFlipTemplate<Uint16> dummy(InterData, Columns, Rows, NumberOfFrames, horz, vert);
-            }
-            break;
-        case EPR_Uint32:
-            {
-                DiFlipTemplate<Uint32> dummy(InterData, Columns, Rows, NumberOfFrames, horz, vert);
-            }
-            break;
-        default:
-            DCMIMAGE_WARN("invalid value for inter-representation");
+        switch (InterData->getRepresentation())
+        {
+            case EPR_Uint8:
+                {
+                    DiFlipTemplate<Uint8> dummy(InterData, Columns, Rows, NumberOfFrames, horz, vert);
+                }
+                break;
+            case EPR_Uint16:
+                {
+                    DiFlipTemplate<Uint16> dummy(InterData, Columns, Rows, NumberOfFrames, horz, vert);
+                }
+                break;
+            case EPR_Uint32:
+                {
+                    DiFlipTemplate<Uint32> dummy(InterData, Columns, Rows, NumberOfFrames, horz, vert);
+                }
+                break;
+            default:
+                DCMIMAGE_WARN("invalid value for inter-representation");
+        }
+        return 1;
     }
-    return 1;
+    return 0;
 }
 
 
@@ -407,36 +412,41 @@ DiImage *DiColorImage::createFlip(const int horz,
 
 int DiColorImage::rotate(const int degree)
 {
-    const Uint16 old_cols = Columns;                // save old values
-    const Uint16 old_rows = Rows;
-    DiImage::rotate(degree);                        // swap width and height if necessary
-    if ((Columns > 1) && (Rows > 1))
+    /* only proceed if the image is valid and there is intermediate pixel data */
+    if ((InterData != NULL) && (ImageStatus == EIS_Normal))
     {
-        switch (InterData->getRepresentation())
+        const Uint16 old_cols = Columns;                // save old values
+        const Uint16 old_rows = Rows;
+        DiImage::rotate(degree);                        // swap width and height if necessary
+        if ((Columns > 1) && (Rows > 1))
         {
-            case EPR_Uint8:
-                {
-                    DiRotateTemplate<Uint8> dummy(InterData, old_cols, old_rows, Columns, Rows,
-                        NumberOfFrames, degree);
-                }
-                break;
-            case EPR_Uint16:
-                {
-                    DiRotateTemplate<Uint16> dummy(InterData, old_cols, old_rows, Columns, Rows,
-                        NumberOfFrames, degree);
-                }
-                break;
-            case EPR_Uint32:
-                {
-                    DiRotateTemplate<Uint32> dummy(InterData, old_cols, old_rows, Columns, Rows,
-                        NumberOfFrames, degree);
-                }
-                break;
-            default:
-                DCMIMAGE_WARN("invalid value for inter-representation");
+            switch (InterData->getRepresentation())
+            {
+                case EPR_Uint8:
+                    {
+                        DiRotateTemplate<Uint8> dummy(InterData, old_cols, old_rows, Columns, Rows,
+                            NumberOfFrames, degree);
+                    }
+                    break;
+                case EPR_Uint16:
+                    {
+                        DiRotateTemplate<Uint16> dummy(InterData, old_cols, old_rows, Columns, Rows,
+                            NumberOfFrames, degree);
+                    }
+                    break;
+                case EPR_Uint32:
+                    {
+                        DiRotateTemplate<Uint32> dummy(InterData, old_cols, old_rows, Columns, Rows,
+                            NumberOfFrames, degree);
+                    }
+                    break;
+                default:
+                    DCMIMAGE_WARN("invalid value for inter-representation");
+            }
         }
+        return 1;
     }
-    return 1;
+    return 0;
 }
 
 
