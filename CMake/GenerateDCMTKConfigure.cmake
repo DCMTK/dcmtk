@@ -1151,25 +1151,6 @@ function(DCMTK_TEST_LATEST_CXX_STANDARD)
   endforeach()
 endfunction()
 
-# Enable a certain STL feature without checking whether or
-# not the related header file is present. We use this for
-# STL features that are guaranteed to be present in the
-# oldest C++ language version supported by DCMTK.
-function(DCMTK_ENABLE_BASELINE_STL_FEATURE NAME)
-  string(TOUPPER "${NAME}" FEATURE)
-  if(DCMTK_ENABLE_STL_${FEATURE} STREQUAL "INFERRED")
-    set(DCMTK_ENABLE_STL_${FEATURE} ${DCMTK_ENABLE_STL})
-  endif()
-  if(DCMTK_ENABLE_STL_${FEATURE})
-    set(RESULT 1)
-    set(TEXT_RESULT "enabled")
-  else()
-    set(RESULT 0)
-    set(TEXT_RESULT "disabled")
-  endif()
-  set(HAVE_STL_${FEATURE} ${RESULT} CACHE INTERNAL "Set to 1 if the compiler/OS provides a working STL ${NAME} implementation.")
-  message(STATUS "Info: STL ${NAME} support ${TEXT_RESULT}")
-endfunction()
 
 # Enable a certain STL feature if and only if
 # the related header file is present. We use this for
@@ -1211,17 +1192,6 @@ endif()
 
 # Check which modern C++ standards can be enabled
 DCMTK_TEST_LATEST_CXX_STANDARD()
-DCMTK_ENABLE_BASELINE_STL_FEATURE("algorithm")
-DCMTK_ENABLE_BASELINE_STL_FEATURE("atomic")
-DCMTK_ENABLE_BASELINE_STL_FEATURE("list")
-DCMTK_ENABLE_BASELINE_STL_FEATURE("map")
-DCMTK_ENABLE_BASELINE_STL_FEATURE("memory")
-DCMTK_ENABLE_BASELINE_STL_FEATURE("stack")
-DCMTK_ENABLE_BASELINE_STL_FEATURE("string")
-DCMTK_ENABLE_BASELINE_STL_FEATURE("system_error")
-DCMTK_ENABLE_BASELINE_STL_FEATURE("tuple")
-DCMTK_ENABLE_BASELINE_STL_FEATURE("type_traits")
-DCMTK_ENABLE_BASELINE_STL_FEATURE("vector")
 
 # if at least one modern C++ standard should be supported,
 # enforce setting of __cplusplus macro in VS 2017 and above

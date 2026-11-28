@@ -698,40 +698,6 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 /* The path on the Android device that should be used for temporary files */
 #cmakedefine ANDROID_TEMPORARY_FILES_LOCATION "@ANDROID_TEMPORARY_FILES_LOCATION@"
 
-/* Define if we are supposed to use STL's algorithms */
-#cmakedefine HAVE_STL_ALGORITHM @HAVE_STL_ALGORITHM@
-
-/* Define if we are supposed to use STL's atomic */
-#cmakedefine HAVE_STL_ATOMIC @HAVE_STL_ATOMIC@
-
-/* Define if we are supposed to use STL's list */
-#cmakedefine HAVE_STL_LIST @HAVE_STL_LIST@
-
-/* Define if we are supposed to use STL's map */
-#cmakedefine HAVE_STL_MAP @HAVE_STL_MAP@
-
-/* Define if we are supposed to use STL's memory */
-#cmakedefine HAVE_STL_MEMORY @HAVE_STL_MEMORY@
-
-/* Define if we are supposed to use STL's stack */
-#cmakedefine HAVE_STL_STACK @HAVE_STL_STACK@
-
-/* Define if we are supposed to use STL's string */
-#cmakedefine HAVE_STL_STRING @HAVE_STL_STRING@
-
-/* Define if we are supposed to use STL's system_error */
-#cmakedefine HAVE_STL_SYSTEM_ERROR @HAVE_STL_SYSTEM_ERROR@
-
-/* Define if we are supposed to use STL's tuple */
-#cmakedefine HAVE_STL_TUPLE @HAVE_STL_TUPLE@
-
-/* Define if we are supposed to use STL's type_traits */
-#cmakedefine HAVE_STL_TYPE_TRAITS @HAVE_STL_TYPE_TRAITS@
-
-/* Define if we are supposed to use STL's vector */
-#cmakedefine HAVE_STL_VECTOR @HAVE_STL_VECTOR@
-
-
 /* Feature Tests for the OpenSSL Library */
 
 /* Define if your OpenSSL library provides the RAND_egd function */
@@ -777,7 +743,7 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 #cmakedefine HAVE_OPENSSL_PROVIDER_H @HAVE_OPENSSL_PROVIDER_H@
 
 
-/* Historical C/C++ language features and APIs that are guaranteed by C++98,
+/* Historical C/C++ language features and APIs that are guaranteed by C++11,
  * C99, or POSIX.1-2001 for Posix platforms, or are not used anywhere in DCMTK,
  * and thus not tested anymore.
  * These macros are deprecated and will be removed from a future version.
@@ -852,6 +818,18 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 #pragma GCC poison HAVE_STDLIB_H
 #pragma GCC poison HAVE_STD_NAMESPACE
 #pragma GCC poison HAVE_STD__NOTHROW
+#pragma GCC poison HAVE_STL
+#pragma GCC poison HAVE_STL_ALGORITHM
+#pragma GCC poison HAVE_STL_ATOMIC
+#pragma GCC poison HAVE_STL_LIST
+#pragma GCC poison HAVE_STL_MAP
+#pragma GCC poison HAVE_STL_MEMORY
+#pragma GCC poison HAVE_STL_STACK
+#pragma GCC poison HAVE_STL_STRING
+#pragma GCC poison HAVE_STL_SYSTEM_ERROR
+#pragma GCC poison HAVE_STL_TUPLE
+#pragma GCC poison HAVE_STL_TYPE_TRAITS
+#pragma GCC poison HAVE_STL_VECTOR
 #pragma GCC poison HAVE_STRCHR
 #pragma GCC poison HAVE_STRDUP
 #pragma GCC poison HAVE_STRERROR
@@ -950,6 +928,18 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 #define HAVE_STDLIB_H 1
 #define HAVE_STD_NAMESPACE 1
 #define HAVE_STD__NOTHROW 1
+#define HAVE_STL 1
+#define HAVE_STL_ALGORITHM 1
+#define HAVE_STL_ATOMIC 1
+#define HAVE_STL_LIST 1
+#define HAVE_STL_MAP 1
+#define HAVE_STL_MEMORY 1
+#define HAVE_STL_STACK 1
+#define HAVE_STL_STRING 1
+#define HAVE_STL_SYSTEM_ERROR 1
+#define HAVE_STL_TUPLE 1
+#define HAVE_STL_TYPE_TRAITS 1
+#define HAVE_STL_VECTOR 1
 #define HAVE_STRCHR 1
 #define HAVE_STRDUP 1
 #define HAVE_STRERROR 1

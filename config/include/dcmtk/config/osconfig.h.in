@@ -23,6 +23,20 @@
 #define ENVIRONMENT_PATH_SEPARATOR ';'
 #endif
 
+/* The C++11 STL header files are assumed to be present */
+#define HAVE_STL_ALGORITHM 1
+#define HAVE_STL_ATOMIC 1
+#define HAVE_STL_LIST 1
+#define HAVE_STL_MAP 1
+#define HAVE_STL_MEMORY 1
+#define HAVE_STL_STACK 1
+#define HAVE_STL_STRING 1
+#define HAVE_STL_SYSTEM_ERROR 1
+#define HAVE_STL_TUPLE 1
+#define HAVE_STL_TYPE_TRAITS 1
+#define HAVE_STL_VECTOR 1
+
+
 /* Define if __attribute__((aligned)) supports templates. */
 #undef ATTRIBUTE_ALIGNED_SUPPORTS_TEMPLATES
 
@@ -505,39 +519,6 @@ typedef unsigned short ushort;
 
 /* Define to 1 if you have the <stdlib.h> header file. */
 #undef HAVE_STDLIB_H
-
-/* Define if STL's algorithm should be used. */
-#undef HAVE_STL_ALGORITHM
-
-/* Define if STL's atomic should be used. */
-#undef HAVE_STL_ATOMIC
-
-/* Define if STL's list should be used. */
-#undef HAVE_STL_LIST
-
-/* Define if STL's map should be used. */
-#undef HAVE_STL_MAP
-
-/* Define if STL's memory should be used. */
-#undef HAVE_STL_MEMORY
-
-/* Define if STL's stack should be used. */
-#undef HAVE_STL_STACK
-
-/* Define if STL's string should be used. */
-#undef HAVE_STL_STRING
-
-/* Define if STL's system_error should be used. */
-#undef HAVE_STL_SYSTEM_ERROR
-
-/* Define if STL's tuple should be used. */
-#undef HAVE_STL_TUPLE
-
-/* Define if STL's type traits should be used. */
-#undef HAVE_STL_TYPE_TRAITS
-
-/* Define if STL's vector should be used. */
-#undef HAVE_STL_VECTOR
 
 /* Define to 1 if you have the <strings.h> header file. */
 #undef HAVE_STRINGS_H

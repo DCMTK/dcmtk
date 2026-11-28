@@ -366,9 +366,6 @@ if(DCMTK_BUILD_DATE)
     add_definitions(-DDCMTK_BUILD_DATE=${DCMTK_BUILD_DATE})
 endif()
 
-# make OFString(NULL) safe by default
-add_definitions(-DUSE_NULL_SAFE_OFSTRING)
-
 # tell the DCMTK that we are building the DCMTK
 add_definitions(-DDCMTK_BUILD_IN_PROGRESS)
 
