@@ -9,15 +9,12 @@ DCMTK_ADD_LIBRARY(ofstd
   ofcrc32.cc
   ofdate.cc
   ofdatime.cc
-  oferror.cc
   offile.cc
   offilsys.cc
   offname.cc
   ofipc.cc
   ofjsmn.cc
-  oflist.cc
   ofstd.cc
-  ofstring.cc
   ofstrutl.cc
   ofthread.cc
   oftime.cc
