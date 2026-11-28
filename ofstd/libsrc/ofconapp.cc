@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1999-2024, OFFIS e.V.
+ *  Copyright (C) 1999-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -176,23 +176,8 @@ void OFConsoleApplication::printHeader(const OFBool hostInfo,
         /* indicate that shared library support is enabled */
         (*output) << " shared";
 #endif
-#ifdef HAVE_CXX11
-        /* indicate that C++11 is used */
-        (*output) << " cxx11";
-#endif
-#if defined(HAVE_STL_ALGORITHM) && defined(HAVE_STL_LIST) &&  defined(HAVE_STL_MAP) && \
-    defined(HAVE_STL_MEMORY) && defined(HAVE_STL_STACK) && defined(HAVE_STL_STRING) && \
-    defined(HAVE_STL_SYSTEM_ERROR) && defined(HAVE_STL_TUPLE) && defined(HAVE_STL_TYPE_TRAITS) && \
-    defined(HAVE_STL_VECTOR)
-        /* indicate that the C++ STL is used */
-        (*output) << " stl";
-#elif defined(HAVE_STL_ALGORITHM) || defined(HAVE_STL_LIST) || defined(HAVE_STL_MAP) || \
-    defined(HAVE_STL_MEMORY) || defined(HAVE_STL_STACK) || defined(HAVE_STL_STRING) || \
-    defined(HAVE_STL_SYSTEM_ERROR) || defined(HAVE_STL_TUPLE) || defined(HAVE_STL_TYPE_TRAITS) || \
-    defined(HAVE_STL_VECTOR)
-        /* indicate that parts of the C++ STL are used */
-        (*output) << " (stl)";
-#endif
+        /* indicate (unconditionally) that C++11 and the STL are used */
+        (*output) << " cxx11 stl";
 #ifdef WITH_THREADS
         /* indicate that MT support is enabled */
         (*output) << " threads";

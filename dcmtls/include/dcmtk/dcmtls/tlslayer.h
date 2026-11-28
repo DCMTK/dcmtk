@@ -153,9 +153,6 @@ public:
    */
   void clear();
 
-#ifdef HAVE_CXX11
-  explicit
-#endif // HAVE_CXX11
   /** Query whether this object has been initialized successfully,
    *  i.e.\ whether it owns a successfully created OpenSSL context.
    *  @return OFTrue if *this owns refers to a valid OpenSSL context,
@@ -166,7 +163,7 @@ public:
    *    with caution when C++11 support is unavailable, as <i>*this</i> might
    *    be converted to a boolean value automatically where it shouldn't.
    */
-  operator OFBool() const;
+  explicit operator OFBool() const;
 
   /** Query whether this object has not been initialized, e.g.\ has been
    *  constructed using the default constructor or the initialization failed.

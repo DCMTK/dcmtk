@@ -35,7 +35,8 @@
  *  @see @ref ofvisit_variant "OFvisit" &ndash; @copybrief ofvisit_variant
  */
 
-#ifdef HAVE_CXX11
+#ifndef DOXYGEN
+
 #include <type_traits>
 #include <cassert>
 #include <limits>
@@ -132,8 +133,7 @@ public:
         new (m_Content) typename traits::first_alternative;
     }
 
-    // index_of<T>* = nullptr is used as a workaround for VS 2017 when
-    // compiling with HAVE_CXX11 enabled.
+    // index_of<T>* = nullptr is used as a workaround for VS 2017
     template<typename T>
     OFvariant( T&& t, index_of<T>* = nullptr )
     : m_Content()
@@ -390,12 +390,7 @@ ReturnType OFvisit( FN&& fn, const OFvariant<Alternatives...>& v )
 
 #include DCMTK_DIAGNOSTIC_POP
 
-#elif !defined(DOXYGEN) // fallback implementation
-
-// Include the actual implementation (that emulates variadic templates)
-#include "dcmtk/ofstd/variadic/variant.h"
-
-#else // NOT C++11 && NOT DOXYGEN
+#else // DOXYGEN
 
 /** A class template that represents a type-safe union.
  *  <b><em>#include</em> "dcmtk/ofstd/ofvriant.h"</b> for using this class<br>

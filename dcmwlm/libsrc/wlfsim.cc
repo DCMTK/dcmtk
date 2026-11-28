@@ -697,29 +697,15 @@ OFBool WlmFileSystemInteractionManager::IsUniversalMatch( DcmSequenceOfItems& qu
 {
   DcmItem* pQueryItem = OFstatic_cast( DcmItem*, query.nextInContainer( OFnullptr ) );
   if( pQueryItem ) {
-#ifdef HAVE_CXX11
       for( auto& key : matchingKeys.keys )
       {
-#else
-      // remove this bloated version of the code if C++11 ever becomes a requirement of DCMTK
-      for( OFVector<OFPair<DcmTagKey,OFBool> >::const_iterator it = matchingKeys.keys.begin(); it != matchingKeys.keys.end(); ++it )
-      {
-        const OFPair<DcmTagKey,OFBool>& key = *it;
-#endif
         DcmElement* query_elem = OFnullptr;
         if( pQueryItem->findAndGetElement( key.first, query_elem, OFFalse ).good() && query_elem && !query_elem->isUniversalMatch( normalize, normalizeWildCards && key.second ) )
           return OFFalse;
       }
 
-#ifdef HAVE_CXX11
       for( auto& combinedKey : matchingKeys.combinedKeys )
       {
-#else
-      // remove this bloated version of the code if C++11 ever becomes a requirement of DCMTK
-      for( OFVector<OFPair<DcmTagKey,DcmTagKey> >::const_iterator it = matchingKeys.combinedKeys.begin(); it != matchingKeys.combinedKeys.end(); ++it )
-      {
-        const OFPair<DcmTagKey,DcmTagKey>& combinedKey = *it;
-#endif
         DcmElement* query_elem = OFnullptr;
         if( pQueryItem->findAndGetElement( combinedKey.first, query_elem, OFFalse ).good() && query_elem && !query_elem->isUniversalMatch( normalize, normalizeWildCards ) )
           return OFFalse;
@@ -728,15 +714,8 @@ OFBool WlmFileSystemInteractionManager::IsUniversalMatch( DcmSequenceOfItems& qu
       }
 
       // sequence matching
-#ifdef HAVE_CXX11
       for( auto& sequenceKey : matchingKeys.sequenceKeys )
       {
-#else
-      // remove this bloated version of the code if C++11 ever becomes a requirement of DCMTK
-      for( OFVector<OFPair<DcmTagKey,MatchingKeys> >::const_iterator it = matchingKeys.sequenceKeys.begin(); it != matchingKeys.sequenceKeys.end(); ++it )
-      {
-        const OFPair<DcmTagKey,MatchingKeys>& sequenceKey = *it;
-#endif
         DcmElement* query_elem = OFnullptr;
         if( pQueryItem->findAndGetElement( sequenceKey.first, query_elem, OFFalse ).good() && query_elem && query_elem->ident() == EVR_SQ && !IsUniversalMatch( OFstatic_cast( DcmSequenceOfItems&, *query_elem ), sequenceKey.second, normalize, normalizeWildCards ) )
           return OFFalse;
@@ -761,15 +740,8 @@ OFBool WlmFileSystemInteractionManager::MatchSequences( DcmSequenceOfItems& cand
 OFBool WlmFileSystemInteractionManager::DatasetMatchesSearchMask( DcmItem& dataset, DcmItem& searchMask,
                                                                   const MatchingKeys& matchingKeys )
 {
-#ifdef HAVE_CXX11
   for( auto& key : matchingKeys.keys )
   {
-#else
-  // remove this bloated version of the code if C++11 ever becomes a requirement of DCMTK
-  for( OFVector<OFPair<DcmTagKey,OFBool> >::const_iterator it = matchingKeys.keys.begin(); it != matchingKeys.keys.end(); ++it )
-  {
-    const OFPair<DcmTagKey,OFBool>& key = *it;
-#endif
     DcmElement* query = OFnullptr;
     if( searchMask.findAndGetElement( key.first, query, OFFalse ).good() && query && !query->isUniversalMatch() )
     {
@@ -779,15 +751,8 @@ OFBool WlmFileSystemInteractionManager::DatasetMatchesSearchMask( DcmItem& datas
     }
   }
 
-#ifdef HAVE_CXX11
   for( auto& combinedKey : matchingKeys.combinedKeys )
   {
-#else
-  // remove this bloated version of the code if C++11 ever becomes a requirement of DCMTK
-  for( OFVector<OFPair<DcmTagKey,DcmTagKey> >::const_iterator it = matchingKeys.combinedKeys.begin(); it != matchingKeys.combinedKeys.end(); ++it )
-  {
-    const OFPair<DcmTagKey,DcmTagKey>& combinedKey = *it;
-#endif
     DcmElement* query = OFnullptr;
     if( searchMask.findAndGetElement( combinedKey.first, query, OFFalse ).good() && query && !query->isUniversalMatch() )
     {
@@ -816,15 +781,8 @@ OFBool WlmFileSystemInteractionManager::DatasetMatchesSearchMask( DcmItem& datas
 
   // sequence matching
 
-#ifdef HAVE_CXX11
   for( auto& sequenceKey : matchingKeys.sequenceKeys )
   {
-#else
-  // remove this bloated version of the code if C++11 ever becomes a requirement of DCMTK
-  for( OFVector<OFPair<DcmTagKey,MatchingKeys> >::const_iterator it = matchingKeys.sequenceKeys.begin(); it != matchingKeys.sequenceKeys.end(); ++it )
-  {
-    const OFPair<DcmTagKey,MatchingKeys>& sequenceKey = *it;
-#endif
     DcmElement* query = OFnullptr;
     if( searchMask.findAndGetElement( sequenceKey.first, query, OFFalse ).good() && query && query->ident() == EVR_SQ && !IsUniversalMatch( OFstatic_cast( DcmSequenceOfItems&, *query ), sequenceKey.second ) )
     {

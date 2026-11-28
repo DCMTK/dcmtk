@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2024, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -32,11 +32,6 @@
 #define DCMTK_OFSTD_EXPORT DCMTK_DECL_IMPORT
 #endif
 
-/* define OFconstexpr to 'constexpr' or '' if not supported */
-#ifdef HAVE_CXX11
 #define OFconstexpr constexpr
-#else // C++11
-#define OFconstexpr
-#endif // NOT C++11
 
 #endif

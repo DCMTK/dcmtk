@@ -142,10 +142,7 @@ public:
     /** check whether this object refers to a valid encoder.
      *  @result OFTrue if this refers to a valid encoder, OFFalse otherwise.
      */
-#ifdef HAVE_CXX11
-    explicit
-#endif
-    operator OFBool() const;
+    explicit operator OFBool() const;
 
     /** check whether this object does not refer to a valid encoder.
      *  @result OFFalse if this refers to a valid encoder, OFTrue otherwise.

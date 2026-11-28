@@ -65,11 +65,7 @@ class DCMTK_DCMDATA_EXPORT DcmSpecificCharacterSet
      *  @return OFTrue if selectCharacterSet() was successfully called before,
      *    OFFalse if not (or clear() has been called in the meantime).
      */
-    virtual
-#ifdef HAVE_CXX11
-    explicit
-#endif
-    operator OFBool() const;
+    virtual explicit operator OFBool() const;
 
     /** query whether selectCharacterSet() has <b>not</b> been called before,
      *  i.e.\ convertString() would fail.

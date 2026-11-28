@@ -54,13 +54,8 @@ struct IODImagePixelVariantBaseVisitor
  *  The class Image Pixel Module, the Floating Point Image Pixel module
  *  and the Double Floating Point Image Pixel module
  */
-#ifdef HAVE_CXX11
 template <typename... Types>
 class IODImagePixelVariant : public OFvariant<OFmonostate, Types...>
-#else
-template <OFVARIADIC_DECLARE_TEMPLATE_PARAMETER_PACK_WITH_DEFAULTS(T)>
-class IODImagePixelVariant : public OFvariant<OFmonostate, OFVARIADIC_TEMPLATE_PARAMETER_PACK(T)>
-#endif
 {
 
 public:

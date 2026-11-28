@@ -258,10 +258,7 @@ public:
     /** Test whether this object may be used for matching, i.e.\ whether it is not empty.
      *  @return OFTrue if this object may be used for matching, OFFalse otherwise.
      */
-#ifdef HAVE_CXX11
-    explicit
-#endif
-    operator OFBool() const;
+    explicit operator OFBool() const;
 
     /** Test whether this object cannot be used for matching, i.e.\ whether it is empty.
      *  @return OFTrue if this object cannot be used for matching, OFFalse otherwise.

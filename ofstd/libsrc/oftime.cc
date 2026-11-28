@@ -55,14 +55,8 @@ END_EXTERN_C
  *  constant definitions  *
  *------------------------*/
 
-// use "Not a Number" (NaN) if available, an invalid value otherwise
-#ifdef HAVE_CXX11
 const double OFTime::unspecifiedSecond = OFnumeric_limits<double>::quiet_NaN();
 const double OFTime::unspecifiedTimeZone = OFnumeric_limits<double>::quiet_NaN();
-#else
-const double OFTime::unspecifiedSecond = OFnumeric_limits<double>::max();
-const double OFTime::unspecifiedTimeZone = OFnumeric_limits<double>::max();
-#endif
 
 // any value outside the valid range of [-720,+840] minutes (i.e. [-12:00,+14:00]) would work here
 const OFTime::TimeZoneType OFTime::invalidTimeZone = OFnumeric_limits<OFTime::TimeZoneType>::max();
@@ -1107,11 +1101,7 @@ OFoptional<OFTime::SecondStruct> OFTime::convertSecond(const double second)
 
 OFBool OFTime::isSecondSpecified(const double second)
 {
-#ifdef HAVE_CXX11
     return !(OFMath::isnan)(second);
-#else
-    return (second != unspecifiedSecond);
-#endif
 }
 
 
@@ -1243,11 +1233,7 @@ OFBool OFTime::parseISOFormattedTimeZone(const char *formattedTimeZone,
 
 OFBool OFTime::isTimeZoneSpecified(const double timeZone)
 {
-#ifdef HAVE_CXX11
     return !(OFMath::isnan)(timeZone);
-#else
-    return (timeZone != unspecifiedTimeZone);
-#endif
 }
 
 

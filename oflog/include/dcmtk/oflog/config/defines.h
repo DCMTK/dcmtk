@@ -233,11 +233,8 @@
 #define DCMTK_LOG4CPLUS_HAVE___SYNC_SUB_AND_FETCH
 #endif
 
-/* Defined if the compiler provides C++11 <atomic> header and increment,
-   decrement operations. */
-#ifdef HAVE_CXX11_ATOMICS
+/* */
 #define DCMTK_LOG4CPLUS_HAVE_CXX11_ATOMICS
-#endif
 
 /* */
 #ifdef HAVE_C99_VARIADIC_MACROS

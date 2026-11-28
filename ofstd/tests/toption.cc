@@ -102,11 +102,7 @@ OFTEST(ofstd_optional)
     OFCHECK( o1 && *o1 == 23 );
 #endif
 
-#ifdef HAVE_CXX11
     OFoptional<test> o3( 2, OFFalse );
-#else // C++11
-    OFoptional<test> o3( test( 2, OFFalse ) );
-#endif // NOT C++11
     OFCHECK( o3 && o3->doit() );
 
 #if defined(HAVE_DEFAULT_CONSTRUCTOR_DETECTION_VIA_SFINAE) || defined(_MSC_VER)
@@ -123,12 +119,7 @@ OFTEST(ofstd_optional)
     OFCHECK( !o3 );
 #endif
 
-#ifdef HAVE_CXX11
     o3.emplace( 0, OFFalse );
-#else // C++11
-    o3 = test( 0, OFFalse );
-#endif // NOT C++11
-
     OFCHECK( o3 && o3->doit() );
 
     int i = 8;

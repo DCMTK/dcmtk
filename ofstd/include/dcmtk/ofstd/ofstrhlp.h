@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2025, OFFIS e.V.
+ *  Copyright (C) 2025-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -24,7 +24,7 @@
 
 #include "dcmtk/config/osconfig.h"     /* include OS specific configuration first */
 #include "dcmtk/ofstd/ofstring.h"      /* for class OFString */
-#include <string>                      /* for std::string */
+#include "dcmtk/ofstd/oftypes.h"
 
 /** convert OFString to std::string.
  *  This helper function converts an OFString object into an equivalent std::string.
@@ -33,12 +33,8 @@
  */
 inline STD_NAMESPACE string OFString_to_std_string(const OFString& arg)
 {
-#ifdef HAVE_STL_STRING
   // OFString is just a typedef for std::string
   return arg;
-#else
-  return STD_NAMESPACE string(arg.c_str(), arg.length());
-#endif
 }
 
 /** convert std::string to OFString.
@@ -48,12 +44,8 @@ inline STD_NAMESPACE string OFString_to_std_string(const OFString& arg)
  */
 inline OFString std_string_to_OFString(const STD_NAMESPACE string& arg)
 {
-#ifdef HAVE_STL_STRING
   // OFString is just a typedef for std::string
   return arg;
-#else
-  return OFString(arg.c_str(), arg.length());
-#endif
 }
 
 #endif /* OFSTRHLP_H */

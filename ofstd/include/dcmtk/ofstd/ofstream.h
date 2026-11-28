@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2002-2025, OFFIS e.V.
+ *  Copyright (C) 2002-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -55,14 +55,8 @@ typedef STD_NAMESPACE istringstream OFIStringStream;
 
 #define OFStringStream_ends ""
 
-#ifdef HAVE_STL_STRING
 #define OFSTRINGSTREAM_GETOFSTRING(oss, strng) \
     OFString strng((oss).str());
-#else
-#define OFSTRINGSTREAM_GETOFSTRING(oss, strng) \
-    STD_NAMESPACE string strng##__((oss).str()); \
-    OFString strng(strng##__.c_str(), strng##__.length());
-#endif
 
 // The following two macros define a block structure. Please note that variables
 // declared between xxx_GETSTR and xxx_FREESTR are only valid within this scope.
