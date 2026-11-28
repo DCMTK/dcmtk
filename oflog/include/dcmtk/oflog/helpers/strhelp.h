@@ -32,6 +32,7 @@
 
 #include "dcmtk/oflog/tstring.h"
 #include "dcmtk/ofstd/ofvector.h"
+#include "dcmtk/ofstd/oftypes.h"
 
 //#include <algorithm>
 //#include <limits>

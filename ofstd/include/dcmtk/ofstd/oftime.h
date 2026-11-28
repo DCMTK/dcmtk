@@ -32,6 +32,7 @@ END_EXTERN_C
 #include "dcmtk/ofstd/ofstring.h"      /* for class OFString */
 #include "dcmtk/ofstd/ofdtfmt.h"       /* for E_ISOFormatCheck */
 #include "dcmtk/ofstd/ofoption.h"      /* for class OFoptional */
+#include "dcmtk/ofstd/oftypes.h"
 
 
 /*---------------------*

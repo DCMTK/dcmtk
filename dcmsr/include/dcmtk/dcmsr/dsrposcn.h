@@ -30,6 +30,7 @@
 
 #include "dcmtk/ofstd/ofstring.h"
 #include "dcmtk/ofstd/oflist.h"
+#include "dcmtk/ofstd/oftypes.h"
 
 
 /*---------------------*

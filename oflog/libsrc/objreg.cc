@@ -21,6 +21,7 @@
 #include "dcmtk/oflog/spi/objreg.h"
 #include "dcmtk/oflog/thread/syncpub.h"
 #include "dcmtk/oflog/thread/threads.h"
+#include "dcmtk/ofstd/ofutil.h"
 
 
 namespace dcmtk {

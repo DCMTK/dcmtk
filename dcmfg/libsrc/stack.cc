@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -22,6 +22,7 @@
 #include "dcmtk/config/osconfig.h"
 
 #include "dcmtk/dcmfg/stack.h"
+#include "dcmtk/ofstd/ofutil.h"
 
 FGStack::FGStack(const OFString& stackID, const OFMap<Uint32, Uint32> frameNumbers)
     : m_StackID(stackID)

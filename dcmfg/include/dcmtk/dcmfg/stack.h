@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2019, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -27,7 +27,8 @@
 #include "dcmtk/dcmfg/fgdefine.h"
 #include "dcmtk/ofstd/ofstring.h"
 #include "dcmtk/ofstd/ofvector.h"
-#include <dcmtk/ofstd/ofmap.h>
+#include "dcmtk/ofstd/oftypes.h"
+#include "dcmtk/ofstd/ofmap.h"
 
 /** Class representing a stack in the context of an Enhanced DICOM object.
  *  Therefore the class stores the ID of the stack (Stack ID) and all the frame

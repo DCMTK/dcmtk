@@ -27,6 +27,7 @@
 #include "dcmtk/ofstd/ofstring.h"
 #include "dcmtk/ofstd/ofstack.h"
 #include "dcmtk/ofstd/ofstream.h"
+#include "dcmtk/ofstd/oftypes.h"
 
 /*
  *  Short description of configuration file structure:

@@ -26,6 +26,7 @@
 
 #include "dcmtk/ofstd/ofstream.h"
 #include "dcmtk/ofstd/ofstring.h"
+#include "dcmtk/ofstd/oftypes.h"
 #include "dcmtk/ofstd/ofdiag.h"
 #include "dcmtk/dcmdata/dcdefine.h"
 

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2011, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -15,7 +15,7 @@
  *
  *  Author:  Marco Eichelberg
  *
- *  Purpose: 
+ *  Purpose:
  *    class DcmUIDHandler
  *
  */
@@ -25,18 +25,19 @@
 
 #include "dcmtk/config/osconfig.h"
 #include "dcmtk/ofstd/ofstring.h" /* for class OFString */
+#include "dcmtk/ofstd/oftypes.h"
 #include "dcmtk/dcmnet/dndefine.h"
 
 /** helper class that manages a single DICOM UID.
- *  Unlike class DcmUniqueIdentifier, this class does not manage an 
- *  attribute tag or means of encoding/decoding UIDs. Instead it allows 
- *  to convert between numeric and symbolic representation of a UID and 
+ *  Unlike class DcmUniqueIdentifier, this class does not manage an
+ *  attribute tag or means of encoding/decoding UIDs. Instead it allows
+ *  to convert between numeric and symbolic representation of a UID and
  *  implements a syntactical check.
  *
- *  This class supports two special Transfer Syntax names, 
- *  "LocalEndianExplicit" and "OppositeEndianExplicit". These are 
- *  resolved to the explicit VR transfer syntaxes of the local byte 
- *  order and the opposite byte order of the system the application is 
+ *  This class supports two special Transfer Syntax names,
+ *  "LocalEndianExplicit" and "OppositeEndianExplicit". These are
+ *  resolved to the explicit VR transfer syntaxes of the local byte
+ *  order and the opposite byte order of the system the application is
  *  running on.
  */
 class DCMTK_DCMNET_EXPORT DcmUIDHandler

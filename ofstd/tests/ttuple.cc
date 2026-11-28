@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2014-2022, OFFIS e.V.
+ *  Copyright (C) 2014-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -21,6 +21,7 @@
 
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 #include "dcmtk/ofstd/ofdiag.h"      /* for DCMTK_DIAGNOSTIC macros */
+#include "dcmtk/ofstd/oftypes.h"
 
 // Disable some warnings.
 // We're testing if a tuple containing floats can be initialized from a tuple of
@@ -33,6 +34,7 @@
 #include "dcmtk/ofstd/oftest.h"
 #include "dcmtk/ofstd/ofstring.h"
 #include "dcmtk/ofstd/oftuple.h"
+#include "dcmtk/ofstd/ofutil.h"
 
 OFTEST(ofstd_tuple)
 {

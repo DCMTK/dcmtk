@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2003-2015, OFFIS e.V.
+ *  Copyright (C) 2003-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -23,7 +23,8 @@
 
 #include "dcmtk/config/osconfig.h"
 #include "dcmtk/dcmnet/dccfprmp.h" /* for class DcmProfileMap */
-#include "dcmtk/dcmdata/dcerror.h"  /* for EC_IllegalCall */
+#include "dcmtk/dcmdata/dcerror.h" /* for EC_IllegalCall */
+#include "dcmtk/ofstd/ofutil.h"    /* for OFPair */
 
 
 DcmProfileEntry::DcmProfileEntry(

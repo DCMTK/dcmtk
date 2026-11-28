@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2003-2021, OFFIS e.V.
+ *  Copyright (C) 2003-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -26,6 +26,7 @@
 #include "dcmtk/dcmnet/dccfpcmp.h" /* for class DcmPresentationContextMap */
 #include "dcmtk/dcmdata/dcerror.h" /* for EC_IllegalCall */
 #include "dcmtk/ofstd/ofdefine.h"  /* for memcmp() */
+#include "dcmtk/ofstd/ofutil.h"    /* for OFPair */
 
 DcmExtendedNegotiationItem::DcmExtendedNegotiationItem(
   const DcmUIDHandler& abstractSyntax,
