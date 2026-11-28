@@ -223,7 +223,7 @@ OFBool             opt_forkMode = OFFalse;
 
 OFBool             opt_forkedChild = OFFalse;
 OFBool             opt_execSync = OFFalse;            // default: execute in background
-volatile size_t    numChildren = 0;
+volatile sig_atomic_t numChildren = 0;
 OFCmdUnsignedInt   opt_maxChildren = OFstatic_cast(OFCmdUnsignedInt, -1);
 
 #ifdef HAVE_WAITPID
@@ -1072,10 +1072,10 @@ int main(int argc, char *argv[])
      * wait until at least one child terminates before
      * continuing to accept incoming associations
      */
-    if (numChildren == opt_maxChildren)
+    if (OFstatic_cast(OFCmdUnsignedInt, numChildren) == opt_maxChildren)
     {
         OFLOG_INFO(storescpLogger, "Maximum number of associations reached, waiting for child process to terminate");
-        while (numChildren == opt_maxChildren)
+        while (OFstatic_cast(OFCmdUnsignedInt, numChildren) == opt_maxChildren)
         {
             cleanChildren(-1, OFTrue);
         }
@@ -2655,12 +2655,12 @@ static void executeCommand( const OFString &cmd )
     OFLOG_ERROR(storescpLogger, "cannot execute command '" << cmd << "' (fork failed)");
   else if (pid > 0)
   {
-    /* we are the parent process. If we are in fork mode or
-     * in synchronous exec mode, wait for the child process to terminate
+    /* we are the parent process. If we are in synchronous exec mode,
+     * wait for the child process to terminate
      * and then clean up the process to avoid interference with the
      * counter that counts the number of child process in the main process
      */
-    cleanChildren(pid, opt_execSync || opt_forkMode);
+    cleanChildren(pid, opt_execSync);
   }
   else // in case we are the child process, execute the command etc.
   {
