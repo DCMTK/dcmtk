@@ -1154,7 +1154,7 @@ static OFCondition acceptAssociation(T_ASC_Network *net, DcmAssociationConfigura
     // we are the parent process in fork mode and have successfully forked a child process
     // that will handle the association. Just clean up the association in this process.
     // Note: in C++20, operator++ on variables with volateile qualifier is deprecated.
-    size_t n = numChildren + 1;
+    sig_atomic_t n = numChildren + 1;
     numChildren = n;
     goto cleanup;
   }
@@ -2758,7 +2758,7 @@ static void cleanChildren(pid_t /* pid */, OFBool synch)
             first = ChildProcessList.erase(first);
             // decrease counter for child processes
             // Note: in C++20, operator-- on variables with volateile qualifier is deprecated.
-            size_t n = numChildren - 1;
+            sig_atomic_t n = numChildren - 1;
             numChildren = n;
         }
         else ++first;
