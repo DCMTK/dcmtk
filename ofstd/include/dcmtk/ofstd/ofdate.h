@@ -69,13 +69,13 @@ class DCMTK_OFSTD_EXPORT OFDate
 
     /** destructor
      */
-    virtual ~OFDate();
+    ~OFDate();
 
     /** assignment operator
      *  @param dateVal date value to be set
      *  @return reference to this object (with new value)
      */
-    virtual OFDate &operator=(const OFDate &dateVal);
+    OFDate &operator=(const OFDate &dateVal);
 
     /** comparison operator (equal).
      *  The date values are compared component by component (year, month and day), i.e. it is
@@ -83,7 +83,7 @@ class DCMTK_OFSTD_EXPORT OFDate
      *  @param dateVal date value compared with the currently stored value
      *  @return OFTrue if given date is equal, OFFalse otherwise
      */
-    virtual OFBool operator==(const OFDate &dateVal) const;
+    OFBool operator==(const OFDate &dateVal) const;
 
     /** comparison operator (unequal).
      *  The date values are compared component by component (year, month and day), i.e. it is
@@ -91,7 +91,7 @@ class DCMTK_OFSTD_EXPORT OFDate
      *  @param dateVal date value compared with the currently stored value
      *  @return OFTrue if given date is unequal, OFFalse otherwise
      */
-    virtual OFBool operator!=(const OFDate &dateVal) const;
+    OFBool operator!=(const OFDate &dateVal) const;
 
     /** comparison operator (less than).
      *  The date values are compared component by component (year, month and day), i.e. it is
@@ -99,7 +99,7 @@ class DCMTK_OFSTD_EXPORT OFDate
      *  @param dateVal date value compared with the currently stored value
      *  @return OFTrue if the stored date is earlier than the given value, OFFalse otherwise
      */
-    virtual OFBool operator<(const OFDate &dateVal) const;
+    OFBool operator<(const OFDate &dateVal) const;
 
     /** comparison operator (less than or equal).
      *  The date values are compared component by component (year, month and day), i.e. it is
@@ -108,7 +108,7 @@ class DCMTK_OFSTD_EXPORT OFDate
      *  @return OFTrue if the stored date is earlier than or identical to the given value,
      *    OFFalse otherwise
      */
-    virtual OFBool operator<=(const OFDate &dateVal) const;
+    OFBool operator<=(const OFDate &dateVal) const;
 
     /** comparison operator (greater than or equal).
      *  The date values are compared component by component (year, month and day), i.e. it is
@@ -117,7 +117,7 @@ class DCMTK_OFSTD_EXPORT OFDate
      *  @return OFTrue if the stored date is later than or identical to the given value,
      *    OFFalse otherwise
      */
-    virtual OFBool operator>=(const OFDate &dateVal) const;
+    OFBool operator>=(const OFDate &dateVal) const;
 
     /** comparison operator (greater than).
      *  The date values are compared component by component (year, month and day), i.e. it is
@@ -125,25 +125,25 @@ class DCMTK_OFSTD_EXPORT OFDate
      *  @param dateVal date value compared with the currently stored value
      *  @return OFTrue if the stored date is later than the given value, OFFalse otherwise
      */
-    virtual OFBool operator>(const OFDate &dateVal) const;
+    OFBool operator>(const OFDate &dateVal) const;
 
     /** reset the date value.
      *  Sets the year, month and day to "0". Please note that the date becomes invalid.
      */
-    virtual void clear();
+    void clear();
 
     /** check whether the currently stored date value is valid.
      *  See isDateValid() for details.
      *  @return OFTrue if the stored value is valid, OFFalse otherwise
      */
-    virtual OFBool isValid() const;
+    OFBool isValid() const;
 
     /** check whether the currently stored date value is in a leap year.
      *  See isLeapYear() for details.
      *  @return OFTrue if the stored date value is valid and its year is a leap year,
      *    OFFalse otherwise
      */
-    virtual OFBool hasLeapYear() const;
+    OFBool hasLeapYear() const;
 
     /** set the date value to the specified date.
      *  Before the new value is set, it is checked using the isValid() method.

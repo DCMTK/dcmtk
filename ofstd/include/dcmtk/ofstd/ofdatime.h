@@ -81,13 +81,13 @@ class DCMTK_OFSTD_EXPORT OFDateTime
 
     /** destructor
      */
-    virtual ~OFDateTime();
+    ~OFDateTime();
 
     /** assignment operator
      *  @param dateTime date/time value to be set
      *  @return reference to this object (with new value)
      */
-    virtual OFDateTime &operator=(const OFDateTime &dateTime);
+    OFDateTime &operator=(const OFDateTime &dateTime);
 
     /** comparison operator (equal).
      *  Please note that the date/time values are first transformed to the Coordinated Universal
@@ -98,7 +98,7 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  @param dateTime date and time value compared with the currently stored value
      *  @return OFTrue if given date and time is equal, OFFalse otherwise
      */
-    virtual OFBool operator==(const OFDateTime &dateTime) const;
+    OFBool operator==(const OFDateTime &dateTime) const;
 
     /** comparison operator (unequal).
      *  Please note that the date/time values are first transformed to the Coordinated Universal
@@ -109,7 +109,7 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  @param dateTime date and time value compared with the currently stored value
      *  @return OFTrue if given date or time is unequal, OFFalse otherwise
      */
-    virtual OFBool operator!=(const OFDateTime &dateTime) const;
+    OFBool operator!=(const OFDateTime &dateTime) const;
 
     /** comparison operator (less than).
      *  Please note that the date/time values are first transformed to the Coordinated Universal
@@ -121,7 +121,7 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  @return OFTrue if the stored date and time is earlier than the given value, OFFalse
      *    otherwise
      */
-    virtual OFBool operator<(const OFDateTime &dateTime) const;
+    OFBool operator<(const OFDateTime &dateTime) const;
 
     /** comparison operator (less than or equal).
      *  Please note that the date/time values are first transformed to the Coordinated Universal
@@ -133,7 +133,7 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  @return OFTrue if the stored date and time is earlier than or identical to the given value,
      *    OFFalse otherwise
      */
-    virtual OFBool operator<=(const OFDateTime &dateTime) const;
+    OFBool operator<=(const OFDateTime &dateTime) const;
 
     /** comparison operator (greater than or equal).
      *  Please note that the date/time values are first transformed to the Coordinated Universal
@@ -145,7 +145,7 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  @return OFTrue if the stored date and time is later than or identical to the given value,
      *    OFFalse otherwise
      */
-    virtual OFBool operator>=(const OFDateTime &dateTime) const;
+    OFBool operator>=(const OFDateTime &dateTime) const;
 
     /** comparison operator (greater than).
      *  Please note that the date/time values are first transformed to the Coordinated Universal
@@ -156,19 +156,19 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  @param dateTime date and time value compared with the currently stored value
      *  @return OFTrue if the stored date and time is later than the given value, OFFalse otherwise
      */
-    virtual OFBool operator>(const OFDateTime &dateTime) const;
+    OFBool operator>(const OFDateTime &dateTime) const;
 
     /** reset the date/time value.
      *  Sets all date and all time components to "0" (or "unspecified" in case of the time zone).
      *  Please note that the date becomes invalid.
      */
-    virtual void clear();
+    void clear();
 
     /** check whether the currently stored date and time value is valid.
      *  See classes OFDate and OFTime for details.
      *  @return OFTrue if the stored value is valid, OFFalse otherwise
      */
-    virtual OFBool isValid() const;
+    OFBool isValid() const;
 
     /** set the date/time value.
      *  Before the new value is set, it is checked using the isValid() method.

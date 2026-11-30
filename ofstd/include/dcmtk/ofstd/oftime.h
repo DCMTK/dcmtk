@@ -83,13 +83,13 @@ class DCMTK_OFSTD_EXPORT OFTime
 
     /** destructor
      */
-    virtual ~OFTime();
+    ~OFTime();
 
     /** assignment operator
      *  @param timeVal time value to be set
      *  @return reference to this object (with new value)
      */
-    virtual OFTime &operator=(const OFTime &timeVal);
+    OFTime &operator=(const OFTime &timeVal);
 
     /** comparison operator (equal).
      *  The time zone offset is taken into account if specified. Otherwise, UTC is assumed.
@@ -99,7 +99,7 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  @param timeVal time value to compare with
      *  @return OFTrue if given time is equal, OFFalse otherwise
      */
-    virtual OFBool operator==(const OFTime &timeVal) const;
+    OFBool operator==(const OFTime &timeVal) const;
 
     /** comparison operator (unequal).
      *  The time zone offset is taken into account if specified. Otherwise, UTC is assumed.
@@ -109,7 +109,7 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  @param timeVal time value to compare with
      *  @return OFTrue if given time is unequal, OFFalse otherwise
      */
-    virtual OFBool operator!=(const OFTime &timeVal) const;
+    OFBool operator!=(const OFTime &timeVal) const;
 
     /** comparison operator (less than).
      *  The time zone offset is taken into account if specified. Otherwise, UTC is assumed.
@@ -119,7 +119,7 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  @param timeVal time value to compare with
      *  @return OFTrue if the stored time is earlier than the given value, OFFalse otherwise
      */
-    virtual OFBool operator<(const OFTime &timeVal) const;
+    OFBool operator<(const OFTime &timeVal) const;
 
     /** comparison operator (less than or equal).
      *  The time zone offset is taken into account if specified. Otherwise, UTC is assumed.
@@ -130,7 +130,7 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  @return OFTrue if the stored time is earlier than or identical to the given value,
      *    OFFalse otherwise
      */
-    virtual OFBool operator<=(const OFTime &timeVal) const;
+    OFBool operator<=(const OFTime &timeVal) const;
 
     /** comparison operator (greater than or equal).
      *  The time zone offset is taken into account if specified. Otherwise, UTC is assumed.
@@ -141,7 +141,7 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  @return OFTrue if the stored time is later than or identical to the given value,
      *    OFFalse otherwise
      */
-    virtual OFBool operator>=(const OFTime &timeVal) const;
+    OFBool operator>=(const OFTime &timeVal) const;
 
     /** comparison operator (greater than).
      *  The time zone offset is taken into account if specified. Otherwise, UTC is assumed.
@@ -151,12 +151,12 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  @param timeVal time value to compare with
      *  @return OFTrue if the stored time is later than the given value, OFFalse otherwise
      */
-    virtual OFBool operator>(const OFTime &timeVal) const;
+    OFBool operator>(const OFTime &timeVal) const;
 
     /** reset the time value.
      *  Sets the hour and minute to 0, and second as well as time zone to "unspecified".
      */
-    virtual void clear();
+    void clear();
 
     /** clear the second value, i.e.\ set it to "unspecified"
      */
@@ -171,18 +171,18 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  (including leap second) and [-12.0,+14.0] for 'timeZone'
      *  @return OFTrue if the stored value is valid, OFFalse otherwise
      */
-    virtual OFBool isValid() const;
+    OFBool isValid() const;
 
     /** check whether a second value is specified
      *  @return OFTrue if a second value is specified, OFFalse otherwise
      */
-    virtual OFBool hasSecond() const;
+    OFBool hasSecond() const;
 
     /** check whether the second value has a fractional part, i.e.\ it is not
      *  an integer
      *  @return OFTrue if fraction of seconds is specified, OFFalse otherwise
      */
-    virtual OFBool hasFractionOfSecond() const;
+    OFBool hasFractionOfSecond() const;
 
     /** check whether the currently stored time value is a leap second.
      *  See isLeapSecond() for details. Please note that it is not checked whether the hour and
@@ -190,13 +190,13 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  @return OFTrue if the stored time value is valid and its second value is a leap second,
      *    OFFalse otherwise
      */
-    virtual OFBool hasLeapSecond() const;
+    OFBool hasLeapSecond() const;
 
     /** check whether a time zone value is specified, i.e.\ an offset to Coordinated Universal
      *  Time (UTC)
      *  @return OFTrue if a time zone value is specified, OFFalse otherwise
      */
-    virtual OFBool hasTimeZone() const;
+    OFBool hasTimeZone() const;
 
     /** set the time value to the specified time.
      *  Before the new value is set, it is checked using the isTimeValid() method.
