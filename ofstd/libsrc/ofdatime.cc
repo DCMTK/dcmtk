@@ -220,76 +220,56 @@ OFBool OFDateTime::setCurrentDateTime()
 }
 
 
-OFBool OFDateTime::setISOFormattedDateTime(const OFString &formattedDateTime)
+OFBool OFDateTime::setISOFormattedDateTime(const OFString &formattedDateTime,
+                                           const E_ISOFormatCheck formatCheck)
 {
-    /* try to split 'formattedDateTime' into a 'formattedDate' and a 'formattedTime' */
+    OFBool status = OFFalse;
     const size_t length = formattedDateTime.length();
-
-    /* a 'formattedDate' is at least eight characters long: YYYYMMDD */
-    if (length < 8)
+    const char *value = formattedDateTime.c_str();
+    /* the date is either given as YYYYMMDD (basic format) or as YYYY-MM-DD (extended format) */
+    const OFBool dateDelimiterUsed = (length > 4) && !isdigit(OFstatic_cast(unsigned char, value[4]));
+    size_t pos = (dateDelimiterUsed) ? 10 : 8;
+    /* the time is mandatory */
+    if (length > pos)
     {
-        return OFFalse;
-    }
-
-    /* (Weak) check if a delimiter is used. If so, we'll assert that it
-     * is always the same one, i.e. 'delim'.
-     */
-    const char delim = formattedDateTime.at(4);
-    const OFBool delimsUsed = !isdigit(OFstatic_cast(unsigned char, delim));
-
-    /* where will 'formattedTime' start within 'formattedDateTime'? */
-    size_t pos = 0;
-    if (delimsUsed && (length >= 10))
-    {
-        /* a 'formattedDate' with delimiters is at least ten characters long: YYYY-MM-DD */
-        pos = 10;
-    }
-    else if (!delimsUsed && (length >= 8))
-    {
-        /* a 'formattedDate' without delimiters is at least eight characters long: YYYYMMDD */
-        pos = 8;
-    }
-    else
-    {
-        return OFFalse;
-    }
-
-    /* remember the current date in case setting the formatted time will fail */
-    const OFDate preDate = getDate();
-
-    /* try to set the formatted date */
-    const OFString formattedDate = formattedDateTime.substr(0, pos);
-    const OFBool setDateStatus = Date.setISOFormattedDate(formattedDate);
-    /* setting the formatted date failed, time to return */
-    if (!setDateStatus)
-    {
-        return OFFalse;
-    }
-
-    /* skip non digits in case delimiter character has been used */
-    if (delimsUsed)
-    {
-        while ((pos < length) && !isdigit(OFstatic_cast(unsigned char, formattedDateTime.at(pos))))
+        /* remember the current date in case setting the formatted time will fail */
+        const OFDate preDate = getDate();
+        if (Date.setISOFormattedDate(formattedDateTime.substr(0, pos), formatCheck))
         {
-            ++pos;
+            OFBool separatorValid = OFTrue;
+            if (formatCheck != IFC_lenient)
+            {
+                /* in strict mode, date and time are separated by "T" or (in extended format) a
+                 * single space, or they are not separated at all (in basic format only)
+                 */
+                if ((value[pos] == 'T') || (dateDelimiterUsed && (value[pos] == ' ')))
+                    ++pos;
+                else if (dateDelimiterUsed)
+                    separatorValid = OFFalse;
+                /* in strict mode, delimiters are either used for all components or for none */
+                const OFBool timeDelimiterUsed = (length > pos + 2) && !isdigit(OFstatic_cast(unsigned char, value[pos + 2]));
+                if (timeDelimiterUsed != dateDelimiterUsed)
+                    separatorValid = OFFalse;
+            }
+            else
+            {
+                /* in lenient mode, skip any number of non-digit characters */
+                while ((pos < length) && !isdigit(OFstatic_cast(unsigned char, value[pos])))
+                    ++pos;
+            }
+            if (separatorValid)
+                status = Time.setISOFormattedTime(formattedDateTime.substr(pos), formatCheck);
+            if (!status)
+            {
+                /* setting the time failed, restore the former date */
+                if (preDate.isValid())
+                    setDate(preDate);
+                else
+                    Date.clear();
+            }
         }
     }
-    const OFString formattedTime = formattedDateTime.substr(pos);
-    const OFBool setTimeStatus = Time.setISOFormattedTime(formattedTime);
-    if (!setTimeStatus)
-    {
-        /* setting the time failed, restore the former date */
-        if (preDate.isValid())
-        {
-            setDate(preDate);
-        }
-        else
-        {
-            Date.clear();
-        }
-    }
-
-    return setTimeStatus;
+    return status;
 }
 
 

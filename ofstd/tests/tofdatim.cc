@@ -50,10 +50,42 @@ OFTEST(ofstd_OFDate)
     date2.clear();
     OFCHECK(!date2.isValid());
     OFCHECK(date1 < OFDate(2001, 1, 1));
-    OFCHECK(date1.setISOFormattedDate("20001231"));
+}
+
+
+OFTEST(ofstd_OFDate_setISOFormattedDate)
+{
+    const OFDate date1(2000, 12, 31);
+    OFDate date2;
+
+    /* check basic and extended format */
+    OFCHECK(date2.setISOFormattedDate("20001231"));
+    OFCHECK_EQUAL(date1, date2);
     OFCHECK(date2.setISOFormattedDate("2000-12-31"));
     OFCHECK_EQUAL(date1, date2);
     OFCHECK(date2.setISOFormattedDate("2000.12.31"));
+    /* check delimiters in ISO formatted date (lenient and strict mode) */
+    OFCHECK( date2.setISOFormattedDate("2000/12/31"));
+    OFCHECK_EQUAL(date1, date2);
+    OFCHECK(!date2.setISOFormattedDate("2000/12/31", IFC_strict));
+    OFCHECK( date2.setISOFormattedDate("2000-12-31", IFC_strict));
+    OFCHECK(!date2.setISOFormattedDate("2000.12.31", IFC_strict));
+    OFCHECK( date2.setISOFormattedDate("20001231", IFC_strict));
+    OFCHECK_EQUAL(date1, date2);
+    /* check basic and extended format only */
+    OFCHECK( date2.setISOFormattedDate("20001231", IFC_basicOnly));
+    OFCHECK(!date2.setISOFormattedDate("2000-12-31", IFC_basicOnly));
+    OFCHECK( date2.setISOFormattedDate("2000-12-31", IFC_extendedOnly));
+    OFCHECK(!date2.setISOFormattedDate("20001231", IFC_extendedOnly));
+    OFCHECK(!date2.setISOFormattedDate("2000.12.31", IFC_extendedOnly));
+    /* check malformed ISO formatted dates (never accepted) */
+    OFCHECK(!date2.setISOFormattedDate("2000-12.31"));
+    OFCHECK(!date2.setISOFormattedDate("2000112131"));
+    OFCHECK(!date2.setISOFormattedDate("2000-1-031"));
+    OFCHECK(!date2.setISOFormattedDate("2000- 1-31"));
+    OFCHECK(!date2.setISOFormattedDate("2000-+1-31"));
+    OFCHECK(!date2.setISOFormattedDate("2000+131"));
+    OFCHECK(!date2.setISOFormattedDate("2000 1 1"));
 }
 
 
@@ -96,79 +128,12 @@ OFTEST(ofstd_OFTime)
     OFCHECK(time2.setSecond(30.1234));
     OFCHECK_EQUAL(time2.getSecond(), 30.1234);
     OFCHECK_EQUAL(time2.getIntSecond(), 30);
-    /* check setting ISO formatted time */
-    OFCHECK( time1.setISOFormattedTime("1215"));
-    OFCHECK(!time1.setISOFormattedTime("1215."));
-    OFCHECK(!time1.setISOFormattedTime("1215.1"));
-    OFCHECK(!time1.setISOFormattedTime("1215.123456"));
-    OFCHECK(!time1.setISOFormattedTime("1215.1234567"));
-
-    OFCHECK( time1.setISOFormattedTime("12:15"));
-    OFCHECK(!time1.setISOFormattedTime("12:15."));
-    OFCHECK(!time1.setISOFormattedTime("12:15.1"));
-    OFCHECK(!time1.setISOFormattedTime("12:15.123456"));
-    OFCHECK(!time1.setISOFormattedTime("12:15.1234567"));
-
-    OFCHECK( time1.setISOFormattedTime("121530"));
-    OFCHECK(!time1.setISOFormattedTime("121530."));
-    OFCHECK( time1.setISOFormattedTime("121530.1"));
-    OFCHECK( time1.setISOFormattedTime("121530.123456"));
-    OFCHECK(!time1.setISOFormattedTime("121530.1234567"));
-
-    OFCHECK( time1.setISOFormattedTime("12:15:30"));
-    OFCHECK(!time1.setISOFormattedTime("12:15:30."));
-    OFCHECK( time1.setISOFormattedTime("12:15:30.1"));
-    OFCHECK( time1.setISOFormattedTime("12:15:30.123456"));
-    OFCHECK(!time1.setISOFormattedTime("12:15:30.1234567"));
-
-    OFCHECK( time1.setISOFormattedTime("121530+0100"));
-    OFCHECK(!time1.setISOFormattedTime("121530.+0100"));
-    OFCHECK( time1.setISOFormattedTime("121530.1+0100"));
-    OFCHECK( time1.setISOFormattedTime("121530.123456+0100"));
-    OFCHECK(!time1.setISOFormattedTime("121530.1234567+0100"));
-
-    OFCHECK(time1.setISOFormattedTime("121530+0100"));
-    OFCHECK_EQUAL(time1.getTimeZone(), 1.0);
-    OFCHECK(time1.setISOFormattedTime("12:15:30 -02:30"));
-    OFCHECK_EQUAL(time1.getTimeZone(), -2.5);
-    OFCHECK(time1.setISOFormattedTime("12:15:30 -09:45"));
-    OFCHECK_EQUAL(time1.getTimeZone(), -9.75);
-    OFCHECK(time1.setISOFormattedTime("12:15:30 +09:15"));
-    OFCHECK_EQUAL(time1.getTimeZone(), +9.25);
-    /* check setting ISO formatted time zone only */
-    OFCHECK(time1.setISOFormattedTimeZone("-0230"));
-    OFCHECK_EQUAL(time1.getTimeZone(), -2.5);
-    OFCHECK(time2.setISOFormattedTimeZone("+02:30"));
-    OFCHECK_EQUAL(time2.getTimeZone(), +2.5);
-    OFCHECK(!time2.setISOFormattedTimeZone("02:30"));
-    OFCHECK(!time2.setISOFormattedTimeZone("+000"));
-    OFCHECK(!time2.setISOFormattedTimeZone("+1:00"));
-    OFCHECK(time2.setISOFormattedTimeZone("+1234"));
-    OFCHECK(time2.setISOFormattedTimeZone(""));
-    OFCHECK(!time2.hasTimeZone());
-    /* check negative time zones with zero hours (the sign must not get lost) */
-    OFCHECK(time2.setISOFormattedTimeZone("-0030"));
-    OFCHECK_EQUAL(time2.getTimeZone(), -0.5);
-    OFCHECK(time2.setISOFormattedTimeZone("-00:45"));
-    OFCHECK_EQUAL(time2.getTimeZone(), -0.75);
-    OFCHECK(time2.setISOFormattedTimeZone("+0030"));
-    OFCHECK_EQUAL(time2.getTimeZone(), +0.5);
-    OFCHECK(time2.setISOFormattedTimeZone("-0000"));
-    OFCHECK_EQUAL(time2.getTimeZone(), 0.0);
-    OFCHECK(time2.setISOFormattedTime("121530-0030"));
-    OFCHECK_EQUAL(time2.getTimeZone(), -0.5);
-    OFCHECK(time2.setISOFormattedTime("12:15:30 -00:30"));
-    OFCHECK_EQUAL(time2.getTimeZone(), -0.5);
     /* check support for leap second */
     OFCHECK(time1.setTime(23, 59, 59));
     OFCHECK(time1.hasSecond());
     OFCHECK(time1.setTime(23, 59, 60));
     OFCHECK(time1.hasSecond());
     OFCHECK(!time1.setTime(23, 59, 61));
-    /* the "seconds" part is optional, also if time zone is present */
-    OFCHECK(time2.setISOFormattedTime("10:15 -02:30"));
-    OFCHECK(time2.setISOFormattedTime("1015+0100"));
-    OFCHECK(!time2.hasSecond());
     /* check setting normalized time values */
     OFCHECK(time1.setTimeInSeconds(99999, 0, OFTrue /*normalized*/));
     OFCHECK_EQUAL(time1.getTimeInSeconds(OFTrue /*useTimeZone*/, OFFalse /*normalize*/), 13599);
@@ -213,6 +178,147 @@ OFTEST(ofstd_OFTime)
 }
 
 
+OFTEST(ofstd_OFTime_setISOFormattedTime)
+{
+    OFTime time1, time2;
+
+    /* check basic and extended format with optional components */
+    OFCHECK( time1.setISOFormattedTime("1215"));
+    OFCHECK(!time1.setISOFormattedTime("1215."));
+    OFCHECK(!time1.setISOFormattedTime("1215.1"));
+    OFCHECK(!time1.setISOFormattedTime("1215.123456"));
+    OFCHECK(!time1.setISOFormattedTime("1215.1234567"));
+
+    OFCHECK( time1.setISOFormattedTime("12:15"));
+    OFCHECK(!time1.setISOFormattedTime("12:15."));
+    OFCHECK(!time1.setISOFormattedTime("12:15.1"));
+    OFCHECK(!time1.setISOFormattedTime("12:15.123456"));
+    OFCHECK(!time1.setISOFormattedTime("12:15.1234567"));
+
+    OFCHECK( time1.setISOFormattedTime("121530"));
+    OFCHECK(!time1.setISOFormattedTime("121530."));
+    OFCHECK( time1.setISOFormattedTime("121530.1"));
+    OFCHECK( time1.setISOFormattedTime("121530.123456"));
+    OFCHECK(!time1.setISOFormattedTime("121530.1234567"));
+
+    OFCHECK( time1.setISOFormattedTime("12:15:30"));
+    OFCHECK(!time1.setISOFormattedTime("12:15:30."));
+    OFCHECK( time1.setISOFormattedTime("12:15:30.1"));
+    OFCHECK( time1.setISOFormattedTime("12:15:30.123456"));
+    OFCHECK(!time1.setISOFormattedTime("12:15:30.1234567"));
+
+    OFCHECK( time1.setISOFormattedTime("121530+0100"));
+    OFCHECK(!time1.setISOFormattedTime("121530.+0100"));
+    OFCHECK( time1.setISOFormattedTime("121530.1+0100"));
+    OFCHECK( time1.setISOFormattedTime("121530.123456+0100"));
+    OFCHECK(!time1.setISOFormattedTime("121530.1234567+0100"));
+
+    OFCHECK(time1.setISOFormattedTime("121530+0100"));
+    OFCHECK_EQUAL(time1.getTimeZone(), 1.0);
+    OFCHECK(time1.setISOFormattedTime("12:15:30 -02:30"));
+    OFCHECK_EQUAL(time1.getTimeZone(), -2.5);
+    OFCHECK(time1.setISOFormattedTime("12:15:30 -09:45"));
+    OFCHECK_EQUAL(time1.getTimeZone(), -9.75);
+    OFCHECK(time1.setISOFormattedTime("12:15:30 +09:15"));
+    OFCHECK_EQUAL(time1.getTimeZone(), +9.25);
+    /* check negative time zones with zero hours (the sign must not get lost) */
+    OFCHECK(time2.setISOFormattedTime("121530-0030"));
+    OFCHECK_EQUAL(time2.getTimeZone(), -0.5);
+    OFCHECK(time2.setISOFormattedTime("12:15:30 -00:30"));
+    OFCHECK_EQUAL(time2.getTimeZone(), -0.5);
+    /* the "seconds" part is optional, also if time zone is present */
+    OFCHECK(time2.setISOFormattedTime("10:15 -02:30"));
+    OFCHECK(time2.setISOFormattedTime("1015+0100"));
+    OFCHECK(!time2.hasSecond());
+    /* check delimiters and separators in ISO formatted time (lenient and strict mode) */
+    OFCHECK( time1.setISOFormattedTime("12-15-30"));
+    OFCHECK(!time1.setISOFormattedTime("12-15-30", IFC_strict));
+    OFCHECK( time1.setISOFormattedTime("12:15:30  +01:00"));
+    OFCHECK(!time1.setISOFormattedTime("12:15:30  +01:00", IFC_strict));
+    OFCHECK( time1.setISOFormattedTime("12:15:30\t+01:00"));
+    OFCHECK(!time1.setISOFormattedTime("12:15:30\t+01:00", IFC_strict));
+    OFCHECK( time1.setISOFormattedTime("12-15-30 +01-00"));
+    OFCHECK( time1.setISOFormattedTime("12-15-30 +01:00"));
+    OFCHECK(!time1.setISOFormattedTime("12-15-30 +01:00", IFC_strict));
+    OFCHECK( time1.setISOFormattedTime("12:15:30 +01:00", IFC_strict));
+    OFCHECK( time1.setISOFormattedTime("12:15:30+01:00", IFC_strict));
+    OFCHECK( time1.setISOFormattedTime("121530+0100", IFC_strict));
+    /* time and time zone formats can only be combined freely in lenient mode */
+    OFCHECK( time1.setISOFormattedTime("121530 +0100"));
+    OFCHECK(!time1.setISOFormattedTime("121530 +0100", IFC_strict));
+    OFCHECK( time1.setISOFormattedTime("121530+01:00"));
+    OFCHECK(!time1.setISOFormattedTime("121530+01:00", IFC_strict));
+    OFCHECK( time1.setISOFormattedTime("12:15:30 -0230"));
+    OFCHECK_EQUAL(time1.getTimeZone(), -2.5);
+    OFCHECK(!time1.setISOFormattedTime("12:15:30 -0230", IFC_strict));
+    /* check basic and extended format only */
+    OFCHECK( time1.setISOFormattedTime("121530+0100", IFC_basicOnly));
+    OFCHECK( time1.setISOFormattedTime("1215", IFC_basicOnly));
+    OFCHECK(!time1.setISOFormattedTime("12:15:30+01:00", IFC_basicOnly));
+    OFCHECK( time1.setISOFormattedTime("12:15:30 +01:00", IFC_extendedOnly));
+    OFCHECK( time1.setISOFormattedTime("12:15", IFC_extendedOnly));
+    OFCHECK(!time1.setISOFormattedTime("1215", IFC_extendedOnly));
+    OFCHECK(!time1.setISOFormattedTime("12:15:30+0100", IFC_extendedOnly));
+    /* check malformed ISO formatted times (never accepted) */
+    OFCHECK(!time1.setISOFormattedTime(" 1:30"));
+    OFCHECK(!time1.setISOFormattedTime("12: 5"));
+    OFCHECK(!time1.setISOFormattedTime("12:+5"));
+    OFCHECK(!time1.setISOFormattedTime("12:15: 5"));
+    OFCHECK(!time1.setISOFormattedTime("12:15-30"));
+    OFCHECK(!time1.setISOFormattedTime("121530+130"));
+    OFCHECK(!time1.setISOFormattedTime("121530+1 00"));
+    OFCHECK(!time1.setISOFormattedTime("12:15:30 +01:+0"));
+    OFCHECK(!time1.setISOFormattedTime("12:15:30 +01-00"));
+    OFCHECK(!time1.setISOFormattedTime("2000-10-31"));
+}
+
+
+OFTEST(ofstd_OFTime_setISOFormattedTimeZone)
+{
+    OFTime time1, time2;
+
+    /* check basic and extended format */
+    OFCHECK(time1.setISOFormattedTimeZone("-0230"));
+    OFCHECK_EQUAL(time1.getTimeZone(), -2.5);
+    OFCHECK(time2.setISOFormattedTimeZone("+02:30"));
+    OFCHECK_EQUAL(time2.getTimeZone(), +2.5);
+    OFCHECK(!time2.setISOFormattedTimeZone("02:30"));
+    OFCHECK(!time2.setISOFormattedTimeZone("+000"));
+    OFCHECK(!time2.setISOFormattedTimeZone("+1:00"));
+    OFCHECK(time2.setISOFormattedTimeZone("+1234"));
+    OFCHECK(time2.setISOFormattedTimeZone(""));
+    OFCHECK(!time2.hasTimeZone());
+    /* check negative time zones with zero hours (the sign must not get lost) */
+    OFCHECK(time2.setISOFormattedTimeZone("-0030"));
+    OFCHECK_EQUAL(time2.getTimeZone(), -0.5);
+    OFCHECK(time2.setISOFormattedTimeZone("-00:45"));
+    OFCHECK_EQUAL(time2.getTimeZone(), -0.75);
+    OFCHECK(time2.setISOFormattedTimeZone("+0030"));
+    OFCHECK_EQUAL(time2.getTimeZone(), +0.5);
+    OFCHECK(time2.setISOFormattedTimeZone("-0000"));
+    OFCHECK_EQUAL(time2.getTimeZone(), 0.0);
+    /* check delimiters in ISO formatted time zone (lenient and strict mode) */
+    OFCHECK( time2.setISOFormattedTimeZone("+01-00"));
+    OFCHECK(!time2.setISOFormattedTimeZone("+01-00", IFC_strict));
+    OFCHECK( time2.setISOFormattedTimeZone("+01:00", IFC_strict));
+    OFCHECK( time2.setISOFormattedTimeZone("-0100", IFC_strict));
+    OFCHECK( time2.setISOFormattedTimeZone("", IFC_strict));
+    OFCHECK( time2.setISOFormattedTimeZone("-0100", IFC_basicOnly));
+    OFCHECK(!time2.setISOFormattedTimeZone("-01:00", IFC_basicOnly));
+    OFCHECK( time2.setISOFormattedTimeZone("", IFC_basicOnly));
+    OFCHECK( time2.setISOFormattedTimeZone("-01:00", IFC_extendedOnly));
+    OFCHECK(!time2.setISOFormattedTimeZone("-0100", IFC_extendedOnly));
+    OFCHECK( time2.setISOFormattedTimeZone("", IFC_extendedOnly));
+    /* check malformed ISO formatted time zones (never accepted) */
+    OFCHECK(!time2.setISOFormattedTimeZone("+0:100"));
+    OFCHECK(!time2.setISOFormattedTimeZone("+01:+0"));
+    OFCHECK(!time2.setISOFormattedTimeZone("+1 00"));
+    OFCHECK(!time2.setISOFormattedTimeZone("+0100:"));
+    OFCHECK(!time2.setISOFormattedTimeZone("+01000"));
+    OFCHECK(!time2.setISOFormattedTimeZone("+-0100"));
+}
+
+
 OFTEST(ofstd_OFDateTime)
 {
     const OFDate date1(2000, 12, 31);
@@ -245,6 +351,15 @@ OFTEST(ofstd_OFDateTime)
     OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/,
         OFFalse /*showDelimiter*/, OFFalse /*createMissingPart*/, "" /*dateTimeSeparator*/, "" /*timeZoneSeparator*/));
     OFCHECK_EQUAL(tmpString, "20001231121530+0200");
+}
+
+
+OFTEST(ofstd_OFDateTime_setISOFormattedDateTime)
+{
+    OFDateTime dateTime1(2000, 12, 31, 12, 15, 30, 2);
+    OFDateTime dateTime2;
+
+    /* check basic and extended format */
     OFCHECK(dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30" /*timeZone: 0*/));
     OFCHECK_EQUAL(dateTime1, dateTime2);
     OFCHECK(dateTime2.setISOFormattedDateTime("2000.12.31  10-15-30" /*timeZone: 0*/));
@@ -276,7 +391,7 @@ OFTEST(ofstd_OFDateTime)
     /* check if date is restored in case setting time failed */
     OFCHECK( dateTime2.setISOFormattedDateTime("2345-12-31 10:15:30 -02:30"));
     const OFDate preDate = dateTime2.getDate();
-    OFCHECK(!dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30 -0230"));
+    OFCHECK(!dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30 -02:3"));
     const OFDate postDate = dateTime2.getDate();
     OFCHECK_EQUAL(preDate, postDate);
 
@@ -294,6 +409,50 @@ OFTEST(ofstd_OFDateTime)
     OFCHECK(!dateTime2.setISOFormattedDateTime("  20001231101530-0230"));
     OFCHECK(!dateTime2.setISOFormattedDateTime("  20001231101530-0230  "));
     OFCHECK(!dateTime2.setISOFormattedDateTime("20001231101530-0230  "));
+
+    /* check separators in ISO formatted date/time (lenient and strict mode) */
+    OFCHECK( dateTime1.setISOFormattedDateTime("2000-12-31 10:15:30 +01:00", IFC_strict));
+    OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31T10:15:30+01:00", IFC_strict));
+    OFCHECK_EQUAL(dateTime1, dateTime2);
+    OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31T10:15:30 +01:00", IFC_strict));
+    OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30+01:00", IFC_strict));
+    OFCHECK( dateTime2.setISOFormattedDateTime("20001231101530+0100", IFC_strict));
+    OFCHECK_EQUAL(dateTime1, dateTime2);
+    OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31, 10:15:30 +01:00"));
+    OFCHECK_EQUAL(dateTime1, dateTime2);
+    OFCHECK(!dateTime2.setISOFormattedDateTime("2000-12-31, 10:15:30 +01:00", IFC_strict));
+    OFCHECK(!dateTime2.setISOFormattedDateTime("2000-12-31  10:15:30", IFC_strict));
+    OFCHECK(!dateTime2.setISOFormattedDateTime("2000.12.31 10:15:30", IFC_strict));
+    OFCHECK(!dateTime2.setISOFormattedDateTime("2000.12.31  10-15-30", IFC_strict));
+    OFCHECK(!dateTime2.setISOFormattedDateTime("2000-12-31t10:15:30", IFC_strict));
+    OFCHECK( dateTime2.setISOFormattedDateTime("20001231T101530+0100", IFC_strict));
+    OFCHECK_EQUAL(dateTime1, dateTime2);
+    /* check basic and extended format only */
+    OFCHECK( dateTime2.setISOFormattedDateTime("20001231T101530+0100", IFC_basicOnly));
+    OFCHECK( dateTime2.setISOFormattedDateTime("20001231101530+0100", IFC_basicOnly));
+    OFCHECK_EQUAL(dateTime1, dateTime2);
+    OFCHECK(!dateTime2.setISOFormattedDateTime("2000-12-31T10:15:30+01:00", IFC_basicOnly));
+    OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31T10:15:30+01:00", IFC_extendedOnly));
+    OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30 +01:00", IFC_extendedOnly));
+    OFCHECK_EQUAL(dateTime1, dateTime2);
+    OFCHECK(!dateTime2.setISOFormattedDateTime("20001231T101530+0100", IFC_extendedOnly));
+    /* date, time and time zone formats can only be combined freely in lenient mode */
+    OFCHECK( dateTime2.setISOFormattedDateTime("20001231 10:15:30 +0100"));
+    OFCHECK_EQUAL(dateTime1, dateTime2);
+    OFCHECK(!dateTime2.setISOFormattedDateTime("20001231 10:15:30 +0100", IFC_strict));
+    OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-3110:15:30+01:00"));
+    OFCHECK_EQUAL(dateTime1, dateTime2);
+    OFCHECK(!dateTime2.setISOFormattedDateTime("2000-12-3110:15:30+01:00", IFC_strict));
+    OFCHECK( dateTime2.setISOFormattedDateTime("20001231 101530+0100"));
+    OFCHECK_EQUAL(dateTime1, dateTime2);
+    OFCHECK(!dateTime2.setISOFormattedDateTime("20001231 101530+0100", IFC_strict));
+    OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30-0100"));
+    OFCHECK(!dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30-0100", IFC_strict));
+    /* check malformed ISO formatted date/time values (never accepted) */
+    OFCHECK(!dateTime2.setISOFormattedDateTime("2000- 1-31 10:15:30"));
+    OFCHECK(!dateTime2.setISOFormattedDateTime("2000-12.31 10:15:30"));
+    OFCHECK(!dateTime2.setISOFormattedDateTime("2000-12-31 10: 5:30"));
+    OFCHECK(!dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30 +0:100"));
 }
 
 

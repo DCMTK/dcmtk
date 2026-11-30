@@ -64,6 +64,63 @@ const double OFTime::unspecifiedTimeZone = OFnumeric_limits<double>::max();
 #endif
 
 
+/*--------------------*
+ *  helper functions  *
+ *--------------------*/
+
+/* check whether the given format (with or without delimiters, i.e. extended or basic format) is
+ * permitted by the given check mode
+ */
+static OFBool checkFormat(const E_ISOFormatCheck formatCheck,
+                          const OFBool delimiterUsed)
+{
+    return ((formatCheck != IFC_basicOnly) || !delimiterUsed) &&
+           ((formatCheck != IFC_extendedOnly) || delimiterUsed);
+}
+
+
+/* parse the given ISO formatted time zone, i.e. "&HHMM" (basic format) or "&HH:MM" (extended
+ * format, in lenient mode also with another delimiter instead of ":"). The sign is handled
+ * separately, since it would get lost when scanning "-00" as a signed number, e.g. "-0030".
+ */
+static OFBool parseISOFormattedTimeZone(const char *formattedTimeZone,
+                                        const size_t length,
+                                        const OFBool strictCheck,
+                                        OFBool &delimiterUsed,
+                                        double &timeZone)
+{
+    OFBool status = OFFalse;
+    const char *tz = formattedTimeZone;
+    if ((length >= 5) && ((tz[0] == '+') || (tz[0] == '-')) && OFStandard::checkDigits<2>(tz + 1))
+    {
+        unsigned int tzMinutes = 0;
+        /* format: &HHMM */
+        if ((length == 5) && OFStandard::checkDigits<2>(tz + 3))
+        {
+            tzMinutes = OFStandard::extractDigits<unsigned int, 2>(tz + 3);
+            delimiterUsed = OFFalse;
+            status = OFTrue;
+        }
+        /* format: &HH:MM */
+        else if ((length == 6) && OFStandard::checkDigits<2>(tz + 4) && ((tz[3] == ':') ||
+                 (!strictCheck && !isdigit(OFstatic_cast(unsigned char, tz[3])))))
+        {
+            tzMinutes = OFStandard::extractDigits<unsigned int, 2>(tz + 4);
+            delimiterUsed = OFTrue;
+            status = OFTrue;
+        }
+        if (status)
+        {
+            const unsigned int tzHours = OFStandard::extractDigits<unsigned int, 2>(tz + 1);
+            const double value = OFstatic_cast(double, tzHours) +
+                OFstatic_cast(double, tzMinutes) / 60;
+            timeZone = (tz[0] == '-') ? -value : value;
+        }
+    }
+    return status;
+}
+
+
 /*------------------*
  *  implementation  *
  *------------------*/
@@ -450,193 +507,123 @@ OFBool OFTime::setCurrentTime(const time_t &tt,
 }
 
 
-OFBool OFTime::setISOFormattedTime(const OFString &formattedTime)
+OFBool OFTime::setISOFormattedTime(const OFString &formattedTime,
+                                   const E_ISOFormatCheck formatCheck)
 {
+    OFBool status = OFFalse;
     const size_t length = formattedTime.length();
-    if (length < 3) {
-        /* not enough input to scan */
-        return OFFalse;
-    }
-
-    size_t pos = 0;
-    const char delim = formattedTime.at(pos + 2);
-    const OFBool delimsUsed = !isdigit(OFstatic_cast(unsigned char, delim));
-
+    const char *value = formattedTime.c_str();
+    const char delimiter = (length > 2) ? value[2] : '\0';
+    const OFBool delimiterUsed = (length > 2) && !isdigit(OFstatic_cast(unsigned char, delimiter));
+    const OFBool strictCheck = (formatCheck != IFC_lenient);
     unsigned int hours = 0;
     unsigned int minutes = 0;
     double seconds = OFTime::unspecifiedSecond;
     double timeZone = OFTime::unspecifiedTimeZone;
-
-    {
-        /* scan for HHMM or HH:MM - hours and minutes */
-        OFString hhmmFormat("%2u");
-        if (delimsUsed)
-        {
-            hhmmFormat += delim;
-        }
-        hhmmFormat += "%2u%n";
-
-        const int nCharactersExpected = (delimsUsed ? 5 : 4);
-        int nCharactersRead = 0;
-        const int nReceivedArgs = sscanf(formattedTime.c_str() + pos, hhmmFormat.c_str(), &hours, &minutes, &nCharactersRead);
-        if ((nReceivedArgs == 2) && (nCharactersRead == nCharactersExpected))
-        {
-            pos += nCharactersRead;
-        }
-        else
-        {
-            /* found no valid HH[:]MM 'pattern' */
-            return OFFalse;
-        }
-    }
-
-    /* is there still input available that starts with a digit or a delimiter (if used)? */
-    if ((pos < length) && (isdigit(OFstatic_cast(unsigned char, formattedTime.at(pos))) || (delimsUsed && (formattedTime.at(pos) == delim))))
-    {
-        /* scan for SS or :SS - seconds */
-        OFString ssFormat;
-        if (delimsUsed)
-        {
-            ssFormat += delim;
-        }
-        ssFormat += "%2u%n";
-
-        unsigned int secondsInt = 0;
-        const int nCharactersExpected = (delimsUsed ? 3 : 2);
-        int nCharactersRead = 0;
-        const int nReceivedArgs = sscanf(formattedTime.c_str() + pos, ssFormat.c_str(), &secondsInt, &nCharactersRead);
-        if ((nReceivedArgs == 1) && (nCharactersRead == nCharactersExpected))
-        {
-            pos += nCharactersRead;
-            seconds = secondsInt;
-        }
-        else
-        {
-            /* found no valid [:]SS 'pattern' */
-            return OFFalse;
-        }
-    }
-
-    /* if seconds are used, is there still input available that starts with a dot ('.') character? */
-    if (isSecondSpecified(seconds) && (pos < length) && (formattedTime.at(pos) == '.'))
-    {
-        /* scan for .FFFFFF - fractional seconds */
-        char buffer[8] = {'\0'};
-        buffer[0] = '.';
-        ++pos; /* overread the dot ('.') character at front */
-        int nCharactersRead = 0;
-        const int nReceivedArgs = sscanf(formattedTime.c_str() + pos, "%6[0123456789]%n", (buffer + 1), &nCharactersRead);
-        OFBool fsSuccess = OFFalse;
-        const double fractionalSeconds = OFStandard::atof(buffer, &fsSuccess);
-        if ((nReceivedArgs == 1) && fsSuccess)
-        {
-            pos += nCharactersRead;
-            seconds += fractionalSeconds;
-        }
-        else
-        {
-            /* found no valid .FFFFFF 'pattern' */
-            return OFFalse;
-        }
-    }
-
-    /* skip whitespaces in case delimiter character has been used */
-    if ((pos < length) && delimsUsed)
-    {
-        const OFBool hasSpaceBeenSkipped = isspace(formattedTime.at(pos));
-        while ((pos < length) && isspace(formattedTime.at(pos)))
-        {
-           ++pos;
-        }
-        if ((pos == length) && hasSpaceBeenSkipped)
-        {
-          /* we have skipped trailing spaces but reached end of input,
-           * this means that the input is/was malformed in the first place
-           */
-          return OFFalse;
-        }
-    }
-
-    /* is there still input available that also starts with a plus ('+') or minus ('-') character?
+    size_t pos = (delimiterUsed) ? 3 : 2;
+    /* scan for HHMM or HH:MM (hours and minutes), in lenient mode also with another delimiter
+     * (except for "."), which then has to be used for all time components
      */
-    if ((pos < length) && ((formattedTime.at(pos) == '+') || (formattedTime.at(pos) == '-')))
+    if ((length >= pos + 2) && checkFormat(formatCheck, delimiterUsed) &&
+        OFStandard::checkDigits<2>(value) && OFStandard::checkDigits<2>(value + pos) &&
+        (!delimiterUsed || (delimiter == ':') || (!strictCheck && (delimiter != '.'))))
     {
-        /* scan for &ZZZZ or &ZZ:ZZ - time zone. The sign is handled separately, since it would
-           get lost when scanning "-00" as a signed number, e.g. in case of "-0030" */
-        const OFBool negativeTimeZone = (formattedTime.at(pos) == '-');
-        ++pos; /* overread the sign character at front */
-        OFString tzFormat("%2u");
-        if (delimsUsed)
+        hours = OFStandard::extractDigits<unsigned int, 2>(value);
+        minutes = OFStandard::extractDigits<unsigned int, 2>(value + pos);
+        pos += 2;
+        status = OFTrue;
+    }
+    /* scan for SS or :SS (seconds), if present */
+    if (status && (pos < length) && ((delimiterUsed && (value[pos] == delimiter)) ||
+        (!delimiterUsed && isdigit(OFstatic_cast(unsigned char, value[pos])))))
+    {
+        if (delimiterUsed)
+            ++pos;
+        if ((length >= pos + 2) && OFStandard::checkDigits<2>(value + pos))
         {
-            tzFormat += delim;
+            seconds = OFStandard::extractDigits<unsigned int, 2>(value + pos);
+            pos += 2;
+            /* scan for .FFFFFF (fractional part of a second), if present */
+            if ((pos < length) && (value[pos] == '.'))
+            {
+                const size_t start = pos++;
+                while ((pos < length) && (pos - start <= 6) &&
+                       isdigit(OFstatic_cast(unsigned char, value[pos])))
+                {
+                    ++pos;
+                }
+                /* at least one digit is required */
+                if (pos - start > 1)
+                {
+                    const OFString fraction = formattedTime.substr(start, pos - start);
+                    seconds += OFStandard::atof(fraction.c_str(), &status);
+                }
+                else
+                    status = OFFalse;
+            }
         }
-        tzFormat += "%2u%n";
-
-        unsigned int tzHours;
-        unsigned int tzMinutes;
-        int nCharactersRead = 0;
-        const int nReceivedArgs = ((pos < length) && isdigit(OFstatic_cast(unsigned char, formattedTime.at(pos)))) ?
-            sscanf(formattedTime.c_str() + pos, tzFormat.c_str(), &tzHours, &tzMinutes, &nCharactersRead) : 0;
-        if (nReceivedArgs == 2)
+        else
+            status = OFFalse;
+    }
+    /* scan for &ZZZZ or &ZZ:ZZ (time zone), if present */
+    if (status && (pos < length))
+    {
+        if (strictCheck)
         {
-            timeZone = OFstatic_cast(double, tzHours) + OFstatic_cast(double, tzMinutes) / 60;
-            if (negativeTimeZone)
-                timeZone = -timeZone;
-            pos += nCharactersRead;
+            /* in strict mode, a single space is only allowed in extended format */
+            if (delimiterUsed && (value[pos] == ' '))
+                ++pos;
         }
         else
         {
-            /* found no valid &ZZ[:]ZZ 'pattern' */
-            return OFFalse;
+            /* in lenient mode, any number of whitespace characters is allowed */
+            while ((pos < length) && isspace(OFstatic_cast(unsigned char, value[pos])))
+                ++pos;
+        }
+        /* the remaining input has to be a valid time zone (i.e. no trailing spaces) */
+        OFBool tzDelimiterUsed = OFFalse;
+        status = parseISOFormattedTimeZone(value + pos, length - pos, strictCheck, tzDelimiterUsed,
+            timeZone);
+        if (strictCheck)
+        {
+            /* in strict mode, delimiters are either used for all components or for none */
+            if (tzDelimiterUsed != delimiterUsed)
+                status = OFFalse;
+        }
+        else if (tzDelimiterUsed)
+        {
+            /* in lenient mode, the delimiter is ":" or the same as for the time components */
+            const char tzDelimiter = value[pos + 3];
+            if ((tzDelimiter != ':') && (tzDelimiter != delimiter))
+                status = OFFalse;
         }
     }
-
-    /* is there still input available? */
-    if (pos < length)
-    {
-        /* too much input */
-        return OFFalse;
-    }
-
-    /* all 'eaten up' */
-    return setTime(hours, minutes, seconds, timeZone);
+    /* finally, set the time value (if valid) */
+    if (status)
+        status = setTime(hours, minutes, seconds, timeZone);
+    return status;
 }
 
 
-OFBool OFTime::setISOFormattedTimeZone(const OFString &formattedTimeZone)
+OFBool OFTime::setISOFormattedTimeZone(const OFString &formattedTimeZone,
+                                       const E_ISOFormatCheck formatCheck)
 {
     OFBool status = OFFalse;
     const size_t length = formattedTimeZone.length();
-    const OFBool hasDelimiter = (formattedTimeZone.find_first_not_of("0123456789", 1) != OFString_npos);
-    /* the sign is handled separately, since it would get lost when scanning "-00" as a signed
-       number, e.g. in case of "-0030" */
-    const OFBool hasSign = (length > 1) && ((formattedTimeZone[0] == '+') || (formattedTimeZone[0] == '-')) &&
-        isdigit(OFstatic_cast(unsigned char, formattedTimeZone[1]));
-    unsigned int tzHours;
-    unsigned int tzMinutes;
-    int nReceivedArgs = 0;
-    /* format: +HHMM or -HHMM */
-    if ((length == 5) && hasSign)
-    {
-        /* extract "HH", "MM" from time zone string */
-        nReceivedArgs = sscanf(formattedTimeZone.c_str() + 1, "%02u%02u", &tzHours, &tzMinutes);
-    }
-    /* format: +HH:MM or -HH:MM */
-    else if ((length == 6) && hasDelimiter && hasSign)
-    {
-        /* ignore the delimiter "%c" */
-        nReceivedArgs = sscanf(formattedTimeZone.c_str() + 1, "%02u%*c%02u", &tzHours, &tzMinutes);
-    }
-    if (nReceivedArgs == 2)
-    {
-        const double timeZone = OFstatic_cast(double, tzHours) + OFstatic_cast(double, tzMinutes) / 60;
-        status = setTimeZone((formattedTimeZone[0] == '-') ? -timeZone : timeZone);
-    }
+    OFBool delimiterUsed = OFFalse;
+    double timeZone = OFTime::unspecifiedTimeZone;
     /* empty value */
-    else if (length == 0)
+    if (length == 0)
     {
         TimeZone = unspecifiedTimeZone;
         status = OFTrue;
+    }
+    /* format: &HHMM or &HH:MM */
+    else if (parseISOFormattedTimeZone(formattedTimeZone.c_str(), length,
+             (formatCheck != IFC_lenient), delimiterUsed, timeZone) &&
+             checkFormat(formatCheck, delimiterUsed))
+    {
+        status = setTimeZone(timeZone);
     }
     return status;
 }

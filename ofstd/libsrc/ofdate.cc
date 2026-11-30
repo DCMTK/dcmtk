@@ -211,24 +211,32 @@ OFBool OFDate::setCurrentDate(const time_t &tt)
 }
 
 
-OFBool OFDate::setISOFormattedDate(const OFString &formattedDate)
+OFBool OFDate::setISOFormattedDate(const OFString &formattedDate,
+                                   const E_ISOFormatCheck formatCheck)
 {
     OFBool status = OFFalse;
     const size_t length = formattedDate.length();
-    unsigned int year, month, day;
-    /* we expect the following formats: YYYY-MM-DD with arbitrary delimiters ... */
-    if (length == 10)
+    const char *date = formattedDate.c_str();
+    /* we expect the following formats: YYYYMMDD (basic format) ... */
+    if ((length == 8) && (formatCheck != IFC_extendedOnly) && OFStandard::checkDigits<8>(date))
     {
-        /* extract components from date string (ignore delimiters "%c") */
-        if (sscanf(formattedDate.c_str(), "%04u%*c%02u%*c%02u", &year, &month, &day) == 3)
-            status = setDate(year, month, day);
+        status = setDate(OFStandard::extractDigits<unsigned int, 4>(date),
+                         OFStandard::extractDigits<unsigned int, 2>(date + 4),
+                         OFStandard::extractDigits<unsigned int, 2>(date + 6));
     }
-    /* ... or YYYYMMDD (without delimiters) */
-    else if (length == 8)
+    /* ... or YYYY-MM-DD (extended format), in lenient mode also with other delimiters */
+    else if ((length == 10) && (formatCheck != IFC_basicOnly) &&
+             OFStandard::checkDigits<4>(date) && OFStandard::checkDigits<2>(date + 5) &&
+             OFStandard::checkDigits<2>(date + 8) && (date[7] == date[4]))
     {
-        /* extract components from date string */
-        if (sscanf(formattedDate.c_str(), "%04u%02u%02u", &year, &month, &day) == 3)
-            status = setDate(year, month, day);
+        /* both delimiters are the same character, so it is sufficient to check the first one */
+        if ((date[4] == '-') ||
+            ((formatCheck == IFC_lenient) && !isdigit(OFstatic_cast(unsigned char, date[4]))))
+        {
+            status = setDate(OFStandard::extractDigits<unsigned int, 4>(date),
+                             OFStandard::extractDigits<unsigned int, 2>(date + 5),
+                             OFStandard::extractDigits<unsigned int, 2>(date + 8));
+        }
     }
     return status;
 }

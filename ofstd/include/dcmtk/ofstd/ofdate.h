@@ -31,6 +31,7 @@ END_EXTERN_C
 
 #include "dcmtk/ofstd/ofstring.h"      /* for class OFString */
 #include "dcmtk/ofstd/ofstream.h"      /* for ostream */
+#include "dcmtk/ofstd/ofdtfmt.h"       /* for E_ISOFormatCheck */
 
 
 /*---------------------*
@@ -169,13 +170,19 @@ class DCMTK_OFSTD_EXPORT OFDate
     OFBool setCurrentDate();
 
     /** set the date value to the given ISO formatted date string.
-     *  The two ISO date formats supported by this function are "YYYY-MM-DD" (with arbitrary
-     *  delimiters) and "YYYYMMDD" (without delimiters, useful for DICOM date type). Leading
-     *  or trailing spaces are not accepted.
+     *  The two ISO date formats supported by this function are "YYYY-MM-DD" (extended format)
+     *  and "YYYYMMDD" (basic format, useful for DICOM date type). Each component has to
+     *  consist of the given number of digits. Leading or trailing spaces are not accepted.
+     *  In lenient mode, an arbitrary delimiter (except for a digit) can be used instead of "-",
+     *  e.g.\ "YYYY.MM.DD", but both delimiters have to be the same character.
      *  @param formattedDate ISO formatted date value to be set
+     *  @param formatCheck mode for checking the format (see above). With IFC_strict, only the
+     *    two ISO date formats are accepted, with IFC_basicOnly or IFC_extendedOnly only one of
+     *    them. With IFC_lenient, other delimiters are also accepted.
      *  @return OFTrue if input is valid and result variable has been set, OFFalse otherwise
      */
-    OFBool setISOFormattedDate(const OFString &formattedDate);
+    OFBool setISOFormattedDate(const OFString &formattedDate,
+                               const E_ISOFormatCheck formatCheck = IFC_lenient);
 
     /** get the currently stored year value
      *  @return year value (might be invalid, i.e. out of range)

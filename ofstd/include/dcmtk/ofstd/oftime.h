@@ -30,6 +30,7 @@ BEGIN_EXTERN_C
 END_EXTERN_C
 
 #include "dcmtk/ofstd/ofstring.h"      /* for class OFString */
+#include "dcmtk/ofstd/ofdtfmt.h"       /* for E_ISOFormatCheck */
 
 
 /*---------------------*
@@ -272,33 +273,49 @@ class DCMTK_OFSTD_EXPORT OFTime
     OFBool setCurrentTime();
 
     /** set the time value to the given ISO formatted time string.
-     *  The most common ISO time formats supported by this function are
-     *  - "HH:MM[:SS[.FFFFFF]] [&ZZ:ZZ]" (with arbitrary delimiters),
-     *  - "HH:MM[:SS[.FFFFFF]][&ZZ:ZZ]" (according to ISO 8601) and
-     *  - "HHMM[SS[.FFFFFF]][&ZZZZ]" (without delimiters)
+     *  The ISO time formats supported by this function are
+     *  - "HH:MM[:SS[.FFFFFF]][ &ZZ:ZZ]" (extended format with space, see getISOFormattedTime()),
+     *  - "HH:MM[:SS[.FFFFFF]][&ZZ:ZZ]" (extended format, according to ISO 8601) and
+     *  - "HHMM[SS[.FFFFFF]][&ZZZZ]" (basic format, useful for DICOM time type)
      *
      *  where the brackets enclose optional parts and the "&" is a placeholder for the
      *  sign symbol ("+" or "-"). The pattern "FFFFFF" contains a fractional part of a second.
      *  If specified, it shall contain one to six digits representing a range from 0 to 999999.
-     *  In the first two formats listed, spaces between time and time zone components are
-     *  accepted. Leading or trailing spaces are never accepted.
+     *  All other components have to consist of the given number of digits. Leading or
+     *  trailing spaces are never accepted.
+     *  In lenient mode, an arbitrary delimiter (except for a digit or ".") can be used instead
+     *  of ":", but the same character has to be used for all delimiters of the time
+     *  components. Furthermore, the time zone component can use the delimiter ":", the same
+     *  delimiter as the time components or none, and it can be preceded by any number of
+     *  whitespace characters, e.g.\ "HHMMSS +HH:MM".
      *  @param formattedTime ISO formatted time value to be set
+     *  @param formatCheck mode for checking the format (see above). With IFC_strict, only the
+     *    three ISO time formats are accepted, i.e.\ either all components (including the time
+     *    zone) use delimiters or none, with IFC_basicOnly or IFC_extendedOnly only the basic or
+     *    extended format. With IFC_lenient, other delimiters and combinations are also accepted.
      *  @return OFTrue if input is valid and result variable has been set, OFFalse otherwise
      */
-    OFBool setISOFormattedTime(const OFString &formattedTime);
+    OFBool setISOFormattedTime(const OFString &formattedTime,
+                               const E_ISOFormatCheck formatCheck = IFC_lenient);
 
     /** set the time zone value to the given ISO formatted time zone string.
      *  The two ISO time zone formats supported by this function are
-     *  - "&HH:MM" (with arbitrary delimiter, e.g. for ISO 8601 format) and
-     *  - "&HHMM" (without delimiter, useful for DICOM attribute TimezoneOffsetFromUTC).
+     *  - "&HH:MM" (extended format, according to ISO 8601) and
+     *  - "&HHMM" (basic format, useful for DICOM attribute TimezoneOffsetFromUTC).
      *
-     *  where the "&" is a placeholder for the sign symbol ("+" or "-").
+     *  where the "&" is a placeholder for the sign symbol ("+" or "-"). The components "HH"
+     *  and "MM" have to consist of two digits each. In lenient mode, an arbitrary delimiter
+     *  (except for a digit) can be used instead of ":".
      *  @note If the parameter 'formattedTimeZone' is an empty string, the time zone value
      *    is set to "unspecified".
      *  @param formattedTimeZone ISO formatted time zone value to be set, or an empty string
+     *  @param formatCheck mode for checking the format (see above). With IFC_strict, only the
+     *    two ISO time zone formats are accepted, with IFC_basicOnly or IFC_extendedOnly only one
+     *    of them. With IFC_lenient, other delimiters are also accepted.
      *  @return OFTrue if input is valid and result variable has been set, OFFalse otherwise
      */
-    OFBool setISOFormattedTimeZone(const OFString &formattedTimeZone);
+    OFBool setISOFormattedTimeZone(const OFString &formattedTimeZone,
+                                   const E_ISOFormatCheck formatCheck = IFC_lenient);
 
     /** get the currently stored hour value
      *  @return hour value (might be invalid, i.e. out of range)

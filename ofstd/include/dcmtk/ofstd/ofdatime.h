@@ -210,21 +210,35 @@ class DCMTK_OFSTD_EXPORT OFDateTime
     OFBool setCurrentDateTime();
 
     /** set the date/time value to the given ISO formatted date/time string.
-     *  The most common ISO date/time formats supported by this function are
-     *  - "YYYY-MM-DD HH:MM[:SS[.FFFFFF]] [&ZZ:ZZ]" (with arbitrary delimiters),
-     *  - "YYYY-MM-DD'T'HH:MM[:SS[.FFFFFF]][&ZZ:ZZ]" (according to ISO 8601) and
-     *  - "YYYYMMDDHHMM[SS[.FFFFFF]][&ZZZZ]" (without delimiters, useful for DICOM datetime type)
+     *  The ISO date/time formats supported by this function are
+     *  - "YYYY-MM-DD HH:MM[:SS[.FFFFFF]][ &ZZ:ZZ]" (extended format with spaces, see
+     *    getISOFormattedDateTime()),
+     *  - "YYYY-MM-DD'T'HH:MM[:SS[.FFFFFF]][&ZZ:ZZ]" (extended format, according to ISO 8601),
+     *  - "YYYYMMDD'T'HHMM[SS[.FFFFFF]][&ZZZZ]" (basic format, according to ISO 8601) and
+     *  - "YYYYMMDDHHMM[SS[.FFFFFF]][&ZZZZ]" (basic format, useful for DICOM datetime type)
      *
      *  where the brackets enclose optional parts, the 'T' stands for the literal symbol "T", and
      *  the "&" is a placeholder for the sign symbol ("+" or "-"). The pattern "FFFFFF" contains a
      *  fractional part of a second. If specified, it shall contain one to six digits representing
-     *  a range from 0 to 999999.
-     *  In the first two formats listed, spaces between date, time and time zone components are
-     *  accepted. Leading or trailing spaces are never accepted.
+     *  a range from 0 to 999999. All other components have to consist of the given number of
+     *  digits. In the extended format, the separator between date and time (" " or "T") and the
+     *  optional space before the time zone can be chosen independently. Leading or trailing
+     *  spaces are never accepted.
+     *  In lenient mode, date, time and time zone can be separated by any number of non-digit
+     *  characters (between date and time) or whitespace characters (between time and time zone),
+     *  e.g.\ "YYYY-MM-DD, HH:MM", and each of these components can be given in any of the
+     *  formats accepted by OFDate::setISOFormattedDate(), OFTime::setISOFormattedTime() and
+     *  OFTime::setISOFormattedTimeZone() in lenient mode, e.g.\ "YYYYMMDD HH:MM:SS".
      *  @param formattedDateTime ISO formatted date/time value to be set
+     *  @param formatCheck mode for checking the format (see above). With IFC_strict, only the
+     *    ISO date/time formats are accepted, i.e.\ either all components (date, time and time
+     *    zone) use delimiters or none, with IFC_basicOnly or IFC_extendedOnly only the basic or
+     *    extended format. With IFC_lenient, other delimiters, separators and combinations are
+     *    also accepted.
      *  @return OFTrue if input is valid and result variable has been set, OFFalse otherwise
      */
-    OFBool setISOFormattedDateTime(const OFString &formattedDateTime);
+    OFBool setISOFormattedDateTime(const OFString &formattedDateTime,
+                                   const E_ISOFormatCheck formatCheck = IFC_lenient);
 
     /** get the current date component
      *  @return reference to date object
