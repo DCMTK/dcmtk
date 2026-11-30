@@ -122,6 +122,12 @@ OFTEST(dcmdata_checkStringValue)
   CHECK_GOOD( "DT-25", DcmDateTime::checkStringValue("202412311200+1330"));
   CHECK_GOOD( "DT-26", DcmDateTime::checkStringValue("202412311200+1400"));
   CHECK_BAD ( "DT-27", DcmDateTime::checkStringValue("202412311200+1430"));
+  /* negative offsets with zero hours are valid (only "-0000" is not allowed) */
+  CHECK_GOOD( "DT-28", DcmDateTime::checkStringValue("202412311200-0030"));
+  CHECK_GOOD( "DT-29", DcmDateTime::checkStringValue("202412311200-0001"));
+  CHECK_GOOD( "DT-30", DcmDateTime::checkStringValue("202412311200-0059"));
+  CHECK_BAD ( "DT-31", DcmDateTime::checkStringValue("202412311200-0060"));
+  CHECK_GOOD( "DT-32", DcmDateTime::checkStringValue("202412311200+0030"));
 
   /* test "Decimal String" */
   CHECK_GOOD( "DS-01", DcmDecimalString::checkStringValue(" 0", "1") )
