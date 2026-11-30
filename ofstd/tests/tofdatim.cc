@@ -141,7 +141,6 @@ OFTEST(ofstd_OFDate_setISOFormattedDate)
 OFTEST(ofstd_OFTime)
 {
     OFTime time1, time2;
-    OFString tmpString;
 
     /* test OFTime */
     OFCHECK(time1.isValid());
@@ -173,47 +172,19 @@ OFTEST(ofstd_OFTime)
     OFCHECK_EQUAL(time1.getTimeZone(), 2);
     OFCHECK(time2.setTime(12, 15, 00));
     OFCHECK_EQUAL(time2.getTimeInHours(), 12.25);
-    OFCHECK_EQUAL(time1.getCoordinatedUniversalTime(), OFTime(10, 15, 30));
     OFCHECK(time2.setSecond(30.1234));
     OFCHECK_EQUAL(time2.getSecond(), 30.1234);
     OFCHECK_EQUAL(time2.getIntSecond(), 30);
-    /* check support for leap second */
-    OFCHECK(time1.setTime(23, 59, 59));
-    OFCHECK(time1.hasSecond());
-    OFCHECK(time1.setTime(23, 59, 60));
-    OFCHECK(time1.hasSecond());
-    OFCHECK(!time1.setTime(23, 59, 61));
-    /* check setting normalized time values */
-    OFCHECK(time1.setTimeInSeconds(99999, 0, OFTrue /*normalized*/));
-    OFCHECK_EQUAL(time1.getTimeInSeconds(OFTrue /*useTimeZone*/, OFFalse /*normalize*/), 13599);
-    OFCHECK(time1.setTimeInHours(99, 0, OFTrue /*normalized*/));
-    OFCHECK_EQUAL(time1.getTimeInHours(OFTrue /*useTimeZone*/, OFFalse /*normalize*/), 3);
-    /* check getting ISO formatted time/time zone */
-    OFCHECK(time2.setISOFormattedTime("12:15:30"));
-    OFCHECK(time2.setTimeZone(+1.0));
-    OFCHECK(time2.getISOFormattedTime(tmpString, OFTrue /*showSeconds*/, OFFalse /*showFraction*/, OFTrue /*showTimeZone*/, OFTrue /*showDelimiter*/));
-    OFCHECK_EQUAL(tmpString, "12:15:30 +01:00");
-    OFCHECK(time2.getISOFormattedTimeZone(tmpString, OFFalse /*showDelimiter*/));
-    OFCHECK_EQUAL(tmpString, "+0100");
-    /* do the same tests, but without a time zone */
-    time2.clearTimeZone();
-    OFCHECK(time2.getISOFormattedTime(tmpString, OFTrue /*showSeconds*/, OFFalse /*showFraction*/, OFTrue /*showTimeZone*/, OFTrue /*showDelimiter*/));
-    OFCHECK_EQUAL(tmpString, "12:15:30");
-    OFCHECK(time2.getISOFormattedTimeZone(tmpString, OFFalse /*showDelimiter*/));
-    OFCHECK_EQUAL(tmpString, "");
-    /* do the same tests, but also without a second value */
-    time2.clearSecond();
-    OFCHECK(time2.getISOFormattedTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/, OFTrue /*showDelimiter*/));
-    OFCHECK_EQUAL(tmpString, "12:15");
+}
 
-    /* check setting normalized time values, UTC conversion across midnight and invalid values */
-    OFCHECK(time1.setTimeInSeconds(-3600, 0, OFTrue /*normalize*/));
-    OFCHECK_EQUAL(time1, OFTime(23, 0, 0, 0));
-    OFCHECK(!time1.setTimeInSeconds(-3600, 0, OFFalse /*normalize*/));
-    OFCHECK(time1.setTimeInHours(-1.5, 0, OFTrue /*normalize*/));
-    OFCHECK_EQUAL(time1, OFTime(22, 30, 0, 0));
-    OFCHECK(!time1.setTimeInHours(-1.5, 0, OFFalse /*normalize*/));
-    OFCHECK(!time1.setTimeInSeconds(OFTime::unspecifiedSecond, 0, OFTrue /*normalize*/));
+
+OFTEST(ofstd_OFTime_getCoordinatedUniversalTime)
+{
+    OFTime time1;
+
+    /* check UTC conversion (also across midnight) */
+    OFCHECK(time1.setTime(12, 15, 30, 2));
+    OFCHECK_EQUAL(time1.getCoordinatedUniversalTime(), OFTime(10, 15, 30));
     OFCHECK(time1.setTime(1, 0, 0, +2.0));
     OFCHECK_EQUAL(time1.getCoordinatedUniversalTime(), OFTime(23, 0, 0, 0));
 
@@ -227,8 +198,41 @@ OFTEST(ofstd_OFTime)
 }
 
 
+OFTEST(ofstd_OFTime_getISOFormattedTime)
+{
+    OFTime time1;
+    OFString tmpString;
+
+    /* check getting ISO formatted time/time zone */
+    OFCHECK(time1.setISOFormattedTime("12:15:30"));
+    OFCHECK(time1.setTimeZone(+1.0));
+    OFCHECK(time1.getISOFormattedTime(tmpString, OFTrue /*showSeconds*/, OFFalse /*showFraction*/, OFTrue /*showTimeZone*/, OFTrue /*showDelimiter*/));
+    OFCHECK_EQUAL(tmpString, "12:15:30 +01:00");
+    OFCHECK(time1.getISOFormattedTimeZone(tmpString, OFFalse /*showDelimiter*/));
+    OFCHECK_EQUAL(tmpString, "+0100");
+    /* do the same tests, but without a time zone */
+    time1.clearTimeZone();
+    OFCHECK(time1.getISOFormattedTime(tmpString, OFTrue /*showSeconds*/, OFFalse /*showFraction*/, OFTrue /*showTimeZone*/, OFTrue /*showDelimiter*/));
+    OFCHECK_EQUAL(tmpString, "12:15:30");
+    OFCHECK(time1.getISOFormattedTimeZone(tmpString, OFFalse /*showDelimiter*/));
+    OFCHECK_EQUAL(tmpString, "");
+    /* do the same tests, but also without a second value */
+    time1.clearSecond();
+    OFCHECK(time1.getISOFormattedTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/, OFTrue /*showDelimiter*/));
+    OFCHECK_EQUAL(tmpString, "12:15");
+}
+
+
 OFTEST(ofstd_OFTime_isLeapSecond)
 {
+    OFTime time1;
+
+    /* check support for leap second (valid time values) */
+    OFCHECK(time1.setTime(23, 59, 59));
+    OFCHECK(time1.hasSecond());
+    OFCHECK(time1.setTime(23, 59, 60));
+    OFCHECK(time1.hasSecond());
+    OFCHECK(!time1.setTime(23, 59, 61));
     /* check leap second values */
     OFCHECK( OFTime::isLeapSecond(60));
     OFCHECK( OFTime::isLeapSecond(60.5));
@@ -384,6 +388,26 @@ OFTEST(ofstd_OFTime_setISOFormattedTimeZone)
     OFCHECK(!time2.setISOFormattedTimeZone("+0100:"));
     OFCHECK(!time2.setISOFormattedTimeZone("+01000"));
     OFCHECK(!time2.setISOFormattedTimeZone("+-0100"));
+}
+
+
+OFTEST(ofstd_OFTime_setTimeInSeconds)
+{
+    OFTime time1;
+
+    /* check setting normalized time values */
+    OFCHECK(time1.setTimeInSeconds(99999, 0, OFTrue /*normalized*/));
+    OFCHECK_EQUAL(time1.getTimeInSeconds(OFTrue /*useTimeZone*/, OFFalse /*normalize*/), 13599);
+    OFCHECK(time1.setTimeInHours(99, 0, OFTrue /*normalized*/));
+    OFCHECK_EQUAL(time1.getTimeInHours(OFTrue /*useTimeZone*/, OFFalse /*normalize*/), 3);
+    /* check setting normalized time values across midnight and invalid values */
+    OFCHECK(time1.setTimeInSeconds(-3600, 0, OFTrue /*normalize*/));
+    OFCHECK_EQUAL(time1, OFTime(23, 0, 0, 0));
+    OFCHECK(!time1.setTimeInSeconds(-3600, 0, OFFalse /*normalize*/));
+    OFCHECK(time1.setTimeInHours(-1.5, 0, OFTrue /*normalize*/));
+    OFCHECK_EQUAL(time1, OFTime(22, 30, 0, 0));
+    OFCHECK(!time1.setTimeInHours(-1.5, 0, OFFalse /*normalize*/));
+    OFCHECK(!time1.setTimeInSeconds(OFTime::unspecifiedSecond, 0, OFTrue /*normalize*/));
 }
 
 
