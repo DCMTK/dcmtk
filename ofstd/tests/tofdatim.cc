@@ -233,6 +233,9 @@ OFTEST(ofstd_OFTime_isLeapSecond)
     OFCHECK(time1.setTime(23, 59, 60));
     OFCHECK(time1.hasSecond());
     OFCHECK(!time1.setTime(23, 59, 61));
+    /* a leap second is normalized to the first second of the next day when being compared */
+    OFCHECK(OFTime(23, 59, 60) == OFTime(0, 0, 0));
+    OFCHECK(OFTime(23, 59, 60) < OFTime(23, 59, 59));
     /* check leap second values */
     OFCHECK( OFTime::isLeapSecond(60));
     OFCHECK( OFTime::isLeapSecond(60.5));
