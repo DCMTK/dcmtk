@@ -77,39 +77,51 @@ class DCMTK_OFSTD_EXPORT OFDate
      */
     virtual OFDate &operator=(const OFDate &dateVal);
 
-    /** comparison operator (equal)
+    /** comparison operator (equal).
+     *  The date values are compared component by component (year, month and day), i.e. it is
+     *  not checked whether they are valid (see isValid()).
      *  @param dateVal date value compared with the currently stored value
      *  @return OFTrue if given date is equal, OFFalse otherwise
      */
     virtual OFBool operator==(const OFDate &dateVal) const;
 
-    /** comparison operator (unequal)
+    /** comparison operator (unequal).
+     *  The date values are compared component by component (year, month and day), i.e. it is
+     *  not checked whether they are valid (see isValid()).
      *  @param dateVal date value compared with the currently stored value
      *  @return OFTrue if given date is unequal, OFFalse otherwise
      */
     virtual OFBool operator!=(const OFDate &dateVal) const;
 
-    /** comparison operator (less than)
+    /** comparison operator (less than).
+     *  The date values are compared component by component (year, month and day), i.e. it is
+     *  not checked whether they are valid (see isValid()).
      *  @param dateVal date value compared with the currently stored value
      *  @return OFTrue if the stored date is earlier than the given value, OFFalse otherwise
      */
     virtual OFBool operator<(const OFDate &dateVal) const;
 
-    /** comparison operator (less than or equal)
+    /** comparison operator (less than or equal).
+     *  The date values are compared component by component (year, month and day), i.e. it is
+     *  not checked whether they are valid (see isValid()).
      *  @param dateVal date value compared with the currently stored value
      *  @return OFTrue if the stored date is earlier than or identical to the given value,
      *    OFFalse otherwise
      */
     virtual OFBool operator<=(const OFDate &dateVal) const;
 
-    /** comparison operator (greater than or equal)
+    /** comparison operator (greater than or equal).
+     *  The date values are compared component by component (year, month and day), i.e. it is
+     *  not checked whether they are valid (see isValid()).
      *  @param dateVal date value compared with the currently stored value
      *  @return OFTrue if the stored date is later than or identical to the given value,
      *    OFFalse otherwise
      */
     virtual OFBool operator>=(const OFDate &dateVal) const;
 
-    /** comparison operator (greater than)
+    /** comparison operator (greater than).
+     *  The date values are compared component by component (year, month and day), i.e. it is
+     *  not checked whether they are valid (see isValid()).
      *  @param dateVal date value compared with the currently stored value
      *  @return OFTrue if the stored date is later than the given value, OFFalse otherwise
      */

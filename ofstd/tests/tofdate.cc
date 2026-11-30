@@ -46,6 +46,11 @@ OFTEST(ofstd_OFDate)
     date2.clear();
     OFCHECK(!date2.isValid());
     OFCHECK(date1 < OFDate(2001, 1, 1));
+    /* invalid date values are compared component by component */
+    OFCHECK(OFDate(2000, 2, 30) == OFDate(2000, 2, 30));
+    OFCHECK(OFDate(2000, 2, 30) > OFDate(2000, 2, 29));
+    OFCHECK(OFDate(2000, 2, 30) < OFDate(2000, 3, 1));
+    OFCHECK(OFDate() < OFDate(0, 1, 1));
 }
 
 

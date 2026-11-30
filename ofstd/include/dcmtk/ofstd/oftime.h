@@ -94,7 +94,8 @@ class DCMTK_OFSTD_EXPORT OFTime
     /** comparison operator (equal).
      *  The time zone offset is taken into account if specified. Otherwise, UTC is assumed.
      *  Both values are normalized before being compared, i.e. a leap second (e.g. "23:59:60") is
-     *  regarded as the first second of the next day ("00:00:00").
+     *  regarded as the first second of the next day ("00:00:00"). Invalid values are also
+     *  normalized, e.g. "25:00" is regarded as "01:00".
      *  @param timeVal time value to compare with
      *  @return OFTrue if given time is equal, OFFalse otherwise
      */
@@ -103,7 +104,8 @@ class DCMTK_OFSTD_EXPORT OFTime
     /** comparison operator (unequal).
      *  The time zone offset is taken into account if specified. Otherwise, UTC is assumed.
      *  Both values are normalized before being compared, i.e. a leap second (e.g. "23:59:60") is
-     *  regarded as the first second of the next day ("00:00:00").
+     *  regarded as the first second of the next day ("00:00:00"). Invalid values are also
+     *  normalized, e.g. "25:00" is regarded as "01:00".
      *  @param timeVal time value to compare with
      *  @return OFTrue if given time is unequal, OFFalse otherwise
      */
@@ -112,7 +114,8 @@ class DCMTK_OFSTD_EXPORT OFTime
     /** comparison operator (less than).
      *  The time zone offset is taken into account if specified. Otherwise, UTC is assumed.
      *  Both values are normalized before being compared, i.e. a leap second (e.g. "23:59:60") is
-     *  regarded as the first second of the next day ("00:00:00").
+     *  regarded as the first second of the next day ("00:00:00"). Invalid values are also
+     *  normalized, e.g. "25:00" is regarded as "01:00".
      *  @param timeVal time value to compare with
      *  @return OFTrue if the stored time is earlier than the given value, OFFalse otherwise
      */
@@ -121,7 +124,8 @@ class DCMTK_OFSTD_EXPORT OFTime
     /** comparison operator (less than or equal).
      *  The time zone offset is taken into account if specified. Otherwise, UTC is assumed.
      *  Both values are normalized before being compared, i.e. a leap second (e.g. "23:59:60") is
-     *  regarded as the first second of the next day ("00:00:00").
+     *  regarded as the first second of the next day ("00:00:00"). Invalid values are also
+     *  normalized, e.g. "25:00" is regarded as "01:00".
      *  @param timeVal time value to compare with
      *  @return OFTrue if the stored time is earlier than or identical to the given value,
      *    OFFalse otherwise
@@ -131,7 +135,8 @@ class DCMTK_OFSTD_EXPORT OFTime
     /** comparison operator (greater than or equal).
      *  The time zone offset is taken into account if specified. Otherwise, UTC is assumed.
      *  Both values are normalized before being compared, i.e. a leap second (e.g. "23:59:60") is
-     *  regarded as the first second of the next day ("00:00:00").
+     *  regarded as the first second of the next day ("00:00:00"). Invalid values are also
+     *  normalized, e.g. "25:00" is regarded as "01:00".
      *  @param timeVal time value to compare with
      *  @return OFTrue if the stored time is later than or identical to the given value,
      *    OFFalse otherwise
@@ -141,7 +146,8 @@ class DCMTK_OFSTD_EXPORT OFTime
     /** comparison operator (greater than).
      *  The time zone offset is taken into account if specified. Otherwise, UTC is assumed.
      *  Both values are normalized before being compared, i.e. a leap second (e.g. "23:59:60") is
-     *  regarded as the first second of the next day ("00:00:00").
+     *  regarded as the first second of the next day ("00:00:00"). Invalid values are also
+     *  normalized, e.g. "25:00" is regarded as "01:00".
      *  @param timeVal time value to compare with
      *  @return OFTrue if the stored time is later than the given value, OFFalse otherwise
      */

@@ -71,6 +71,9 @@ OFTEST(ofstd_OFTime)
     OFCHECK_EQUAL(time2.getFractionOfSecond(), 0.0);
     time2.clearSecond();
     OFCHECK_EQUAL(time2.getFractionOfSecond(), 0.0);
+    /* invalid time values are also normalized when being compared */
+    OFCHECK(OFTime(25, 0) == OFTime(1, 0));
+    OFCHECK(OFTime(0, 75) == OFTime(1, 15));
 }
 
 
