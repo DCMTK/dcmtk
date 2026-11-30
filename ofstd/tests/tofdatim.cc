@@ -715,6 +715,60 @@ OFTEST(ofstd_OFDateTime_setSecondsSinceUnixEpoch)
 }
 
 
+OFTEST(ofstd_OFDateTime_getDateTimeInTimeZone)
+{
+    OFDateTime dateTime;
+    OFString tmpString;
+
+    /* check conversion to other time zones (also across day, month and year boundaries) */
+    dateTime = OFDateTime(2000, 12, 31, 12, 15, 30, 2).getDateTimeInTimeZone(1);
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK_EQUAL(tmpString, "2000-12-31 11:15:30 +01:00");
+    dateTime = OFDateTime(2001, 1, 1, 0, 15, 0, 0).getDateTimeInTimeZone(-2.5);
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK_EQUAL(tmpString, "2000-12-31 21:45:00 -02:30");
+    dateTime = OFDateTime(2025, 12, 31, 23, 30, 0, -1).getCoordinatedUniversalDateTime();
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK_EQUAL(tmpString, "2026-01-01 00:30:00 +00:00");
+    /* check the leap day */
+    dateTime = OFDateTime(2024, 2, 28, 23, 0, 0, 0).getDateTimeInTimeZone(1);
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK_EQUAL(tmpString, "2024-02-29 00:00:00 +01:00");
+    dateTime = OFDateTime(2024, 3, 1, 0, 30, 0, 1).getCoordinatedUniversalDateTime();
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK_EQUAL(tmpString, "2024-02-29 23:30:00 +00:00");
+    /* the date/time value is assumed to be UTC if no time zone is specified */
+    dateTime = OFDateTime(2000, 1, 1, 0, 0, 0).getDateTimeInTimeZone(-1);
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK_EQUAL(tmpString, "1999-12-31 23:00:00 -01:00");
+    /* the fractional part of a second is preserved */
+    dateTime = OFDateTime(2000, 12, 31, 23, 59, 59.25, 0).getDateTimeInTimeZone(14);
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK_EQUAL(tmpString, "2001-01-01 13:59:59.250000 +14:00");
+    /* the absence of seconds is preserved */
+    dateTime = OFDateTime(2000, 12, 31, 23, 30).getDateTimeInTimeZone(1);
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK_EQUAL(tmpString, "2001-01-01 00:30 +01:00");
+    OFCHECK(!dateTime.getTime().hasSecond());
+    /* a leap second is preserved (also when converting to UTC) */
+    dateTime = OFDateTime(2016, 12, 31, 23, 59, 60, 0).getDateTimeInTimeZone(1);
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK_EQUAL(tmpString, "2017-01-01 00:59:60 +01:00");
+    dateTime = dateTime.getCoordinatedUniversalDateTime();
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK_EQUAL(tmpString, "2016-12-31 23:59:60 +00:00");
+    /* check the supported range (years 0 to 9999) */
+    dateTime = OFDateTime(9999, 12, 31, 23, 0, 0, 0).getDateTimeInTimeZone(0.5);
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK_EQUAL(tmpString, "9999-12-31 23:30:00 +00:30");
+    OFCHECK(!OFDateTime(9999, 12, 31, 23, 0, 0, 0).getDateTimeInTimeZone(1).isValid());
+    OFCHECK(!OFDateTime(0, 1, 1, 0, 30, 0, 0).getDateTimeInTimeZone(-1).isValid());
+    /* an invalid date/time value or time zone results in a default date/time object */
+    OFCHECK(!OFDateTime(2000, 12, 31, 12, 15, 30, 2).getDateTimeInTimeZone(15).isValid());
+    OFCHECK(!OFDateTime().getCoordinatedUniversalDateTime().isValid());
+}
+
+
 // These tests check that getting the current date and time works.
 // The results for this cannot(?) be verified automatically.
 #if 0

@@ -367,6 +367,42 @@ OFBool OFDateTime::getSecondsSinceUnixEpoch(Sint64 &seconds) const
 }
 
 
+OFDateTime OFDateTime::getCoordinatedUniversalDateTime() const
+{
+    /* convert date and time to UTC */
+    return getDateTimeInTimeZone(0.0 /*timeZone*/);
+}
+
+
+OFDateTime OFDateTime::getDateTimeInTimeZone(const double timeZone) const
+{
+    /* create a new date/time object */
+    OFDateTime dateTime;
+    Sint64 seconds = 0;
+    if (OFTime::isTimeZoneValid(timeZone) && getSecondsSinceUnixEpoch(seconds))
+    {
+        /* a leap second is converted based on the preceding second (see below) */
+        const OFBool leapSecond = Time.hasLeapSecond();
+        const double fraction = (Time.hasSecond()) ? Time.getSecond() - floor(Time.getSecond()) : 0.0;
+        /* use integer arithmetic in order to avoid rounding errors (see getSecondsSinceUnixEpoch) */
+        const Sint64 offset = OFstatic_cast(Sint64, floor(timeZone * 3600.0 + 0.5));
+        /* the date/time value is set in UTC, so the time zone has to be changed afterwards */
+        if (dateTime.setSecondsSinceUnixEpoch(seconds - ((leapSecond) ? 1 : 0) + offset, fraction) &&
+            dateTime.Time.setTimeZone(timeZone))
+        {
+            /* restore the leap second, i.e. second 59 becomes 60 */
+            if (leapSecond)
+                dateTime.Time.Second += 1;
+            /* preserve the presence or absence of seconds */
+            if (!Time.hasSecond())
+                dateTime.Time.clearSecond();
+        }
+    }
+    /* return by-value */
+    return dateTime;
+}
+
+
 OFBool OFDateTime::getISOFormattedDateTime(OFString &formattedDateTime,
                                            const OFBool showSeconds,
                                            const OFBool showFraction,

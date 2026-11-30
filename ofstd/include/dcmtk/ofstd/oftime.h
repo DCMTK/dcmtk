@@ -412,6 +412,9 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  If the stored time is invalid, a default time object (00:00) is returned. If no time zone
      *  is specified for the stored time, it is assumed to be UTC. The state of whether seconds
      *  are specified (see hasSecond()) is preserved.
+     *  @note The local time zone is determined for the current system time (see
+     *    getLocalTimeZone()). Since a time value has no date, it cannot be taken into account
+     *    that the offset might be different for other dates, e.g. because of daylight saving time.
      *  @return time object with the corrected time set
      */
     OFTime getLocalTime() const;

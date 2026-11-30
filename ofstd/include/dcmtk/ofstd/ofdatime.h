@@ -289,6 +289,26 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      */
     OFBool getSecondsSinceUnixEpoch(Sint64 &seconds) const;
 
+    /** get the currently stored date and time in Coordinated Universal Time (UTC), i.e.\ with
+     *  time zone "+00:00". If no time zone is specified for the stored value, it is assumed to
+     *  be UTC. See getDateTimeInTimeZone() for details.
+     *  @return date/time object with the UTC corrected date and time set
+     */
+    OFDateTime getCoordinatedUniversalDateTime() const;
+
+    /** get the currently stored date and time in the given time zone.
+     *  The time zone is given as the offset (in hours) to the Coordinated Universal Time (UTC).
+     *  If the stored value or the given time zone is invalid, or if the resulting date is outside
+     *  the supported range (years 0 to 9999), a default date/time object is returned (see
+     *  OFDateTime()). If no time zone is specified for the stored value, it is assumed to be UTC.
+     *  The state of whether seconds are specified (see OFTime::hasSecond()) is preserved, and so
+     *  is a leap second, e.g. "2016-12-31 23:59:60" in UTC results in "2017-01-01 00:59:60" in
+     *  the time zone "+01:00".
+     *  @param timeZone offset to Coordinated Universal Time (UTC) in hours
+     *  @return date/time object with the date and time in the given time zone set
+     */
+    OFDateTime getDateTimeInTimeZone(const double timeZone) const;
+
     /** get the currently stored date/time value in ISO format.
      *  The ISO time formats supported by this function are
      *  - "YYYY-MM-DD HH:MM[:SS[.FFFFFF]] [&ZZ:ZZ]" (with delimiters),
