@@ -53,6 +53,51 @@ OFTEST(ofstd_OFDate)
 }
 
 
+OFTEST(ofstd_OFDate_isLeapYear)
+{
+    /* check leap years according to the Gregorian calendar */
+    OFCHECK( OFDate::isLeapYear(2000));
+    OFCHECK( OFDate::isLeapYear(2004));
+    OFCHECK( OFDate::isLeapYear(2400));
+    OFCHECK(!OFDate::isLeapYear(1900));
+    OFCHECK(!OFDate::isLeapYear(2001));
+    OFCHECK(!OFDate::isLeapYear(2100));
+    /* check the year of the currently stored date (if valid) */
+    OFCHECK( OFDate(2000, 12, 31).hasLeapYear());
+    OFCHECK(!OFDate(2001, 1, 1).hasLeapYear());
+    OFCHECK(!OFDate(2000, 2, 30).hasLeapYear());
+    OFCHECK(!OFDate().hasLeapYear());
+}
+
+
+OFTEST(ofstd_OFDate_isDateValid)
+{
+    OFDate date;
+
+    /* check the number of days per month (incl. leap years) */
+    OFCHECK( date.setDate(2000, 1, 31));
+    OFCHECK(!date.setDate(2000, 4, 31));
+    OFCHECK( date.setDate(2000, 4, 30));
+    OFCHECK(!date.setDate(2000, 2, 30));
+    OFCHECK( date.setDate(2000, 2, 29));
+    OFCHECK(!date.setDate(2001, 2, 29));
+    OFCHECK( date.setDate(2001, 2, 28));
+    OFCHECK( date.setDate(2004, 2, 29));
+    OFCHECK(!date.setDate(1900, 2, 29));
+    OFCHECK(!date.setDate(2100, 2, 29));
+    OFCHECK(!date.setDate(2000, 1, 0));
+    OFCHECK(!date.setDate(2000, 0, 1));
+    OFCHECK(!OFDate(2000, 6, 31).isValid());
+    OFCHECK( OFDate(2000, 12, 31).isValid());
+    /* the individual setters also check the resulting date */
+    OFCHECK( date.setDate(2000, 1, 31));
+    OFCHECK(!date.setMonth(2));
+    OFCHECK( date.setDate(2000, 2, 29));
+    OFCHECK(!date.setYear(2001));
+    OFCHECK_EQUAL(date, OFDate(2000, 2, 29));
+}
+
+
 OFTEST(ofstd_OFDate_setISOFormattedDate)
 {
     const OFDate date1(2000, 12, 31);
@@ -86,6 +131,10 @@ OFTEST(ofstd_OFDate_setISOFormattedDate)
     OFCHECK(!date2.setISOFormattedDate("2000-+1-31"));
     OFCHECK(!date2.setISOFormattedDate("2000+131"));
     OFCHECK(!date2.setISOFormattedDate("2000 1 1"));
+    /* check dates that do not exist (never accepted) */
+    OFCHECK(!date2.setISOFormattedDate("2001-02-29"));
+    OFCHECK(!date2.setISOFormattedDate("20000431"));
+    OFCHECK( date2.setISOFormattedDate("2000-02-29"));
 }
 
 

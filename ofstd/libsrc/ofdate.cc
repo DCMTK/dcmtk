@@ -123,6 +123,13 @@ OFBool OFDate::isValid() const
 }
 
 
+OFBool OFDate::hasLeapYear() const
+{
+    /* check current date settings and year */
+    return isValid() && isLeapYear(Year);
+}
+
+
 
 OFBool OFDate::setDate(const unsigned int year,
                        const unsigned int month,
@@ -294,12 +301,26 @@ OFDate OFDate::getCurrentDate()
 }
 
 
-OFBool OFDate::isDateValid(const unsigned int /*year*/,
+OFBool OFDate::isDateValid(const unsigned int year,
                            const unsigned int month,
                            const unsigned int day)
 {
-    /* this very simple validity check might be enhanced in the future */
-    return (month >= 1) && (month <= 12) && (day >= 1) && (day <= 31);
+    OFBool result = OFFalse;
+    if ((month >= 1) && (month <= 12) && (day >= 1))
+    {
+        /* number of days per month (February in a common year) */
+        static const unsigned int daysPerMonth[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+        const unsigned int lastDay = ((month == 2) && isLeapYear(year)) ? 29 : daysPerMonth[month - 1];
+        result = (day <= lastDay);
+    }
+    return result;
+}
+
+
+OFBool OFDate::isLeapYear(const unsigned int year)
+{
+    /* leap year according to the Gregorian calendar */
+    return ((year % 4) == 0) && (((year % 100) != 0) || ((year % 400) == 0));
 }
 
 

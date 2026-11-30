@@ -39,6 +39,8 @@ OFTEST_REGISTER(ofstd_OFCharacterEncoding_6);
 OFTEST_REGISTER(ofstd_OFCharacterEncoding_7);
 OFTEST_REGISTER(ofstd_OFCharacterEncoding_8);
 OFTEST_REGISTER(ofstd_OFDate);
+OFTEST_REGISTER(ofstd_OFDate_isDateValid);
+OFTEST_REGISTER(ofstd_OFDate_isLeapYear);
 OFTEST_REGISTER(ofstd_OFDate_setISOFormattedDate);
 OFTEST_REGISTER(ofstd_OFDateTime);
 OFTEST_REGISTER(ofstd_OFDateTime_getSecondsSinceUnixEpoch);

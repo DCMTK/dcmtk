@@ -91,8 +91,7 @@ class DCMTK_OFSTD_EXPORT OFDate
 
     /** comparison operator (less than)
      *  @param dateVal date value compared with the current value
-     *  @return OFTrue if current date is earlier than the given value,
-     *    OFFalse otherwise
+     *  @return OFTrue if current date is earlier than the given value, OFFalse otherwise
      */
     virtual OFBool operator<(const OFDate &dateVal) const;
 
@@ -112,8 +111,7 @@ class DCMTK_OFSTD_EXPORT OFDate
 
     /** comparison operator (greater than)
      *  @param dateVal date value compared with the current value
-     *  @return OFTrue if current date is later than the given value,
-     *    OFFalse otherwise
+     *  @return OFTrue if current date is later than the given value, OFFalse otherwise
      */
     virtual OFBool operator>(const OFDate &dateVal) const;
 
@@ -123,12 +121,17 @@ class DCMTK_OFSTD_EXPORT OFDate
     virtual void clear();
 
     /** check whether the currently stored date value is valid.
-     *  Currently, this method only checks whether the month is within the range of 1 to 12
-     *  and the day is within the range of 1 to 31. In the future this routine might be
-     *  enhanced.
+     *  See isDateValid() for details.
      *  @return OFTrue if the current value is valid, OFFalse otherwise
      */
     virtual OFBool isValid() const;
+
+    /** check whether the currently stored date value is in a leap year.
+     *  See isLeapYear() for details.
+     *  @return OFTrue if the current date value is valid and its year is a leap year,
+     *    OFFalse otherwise
+     */
+    virtual OFBool hasLeapYear() const;
 
     /** set the date value to the specified date.
      *  Before the new value is set, it is checked using the isValid() method.
@@ -164,8 +167,7 @@ class DCMTK_OFSTD_EXPORT OFDate
 
     /** set the date value to the current system date.
      *  This function uses the operating system's local time to determine the current date.
-     *  @return OFTrue if the current system date has been set (and is valid), OFFalse
-     *    otherwise
+     *  @return OFTrue if the current system date has been set (and is valid), OFFalse otherwise
      */
     OFBool setCurrentDate();
 
@@ -200,8 +202,8 @@ class DCMTK_OFSTD_EXPORT OFDate
     unsigned int getDay() const;
 
     /** get the current date value in ISO format.
-     *  The two ISO date formats supported by this function are "YYYY-MM-DD" (with
-     *  delimiters) and "YYYYMMDD" (without delimiters, useful for DICOM date type).
+     *  The two ISO date formats supported by this function are "YYYY-MM-DD" (with delimiters)
+     *  and "YYYYMMDD" (without delimiters, useful for DICOM date type).
      *  @param formattedDate reference to string variable where the result is stored
      *  @param showDelimiter flag, indicating whether to use delimiters ("-") or not
      *  @return OFTrue if result variable has been set, OFFalse otherwise
@@ -217,9 +219,10 @@ class DCMTK_OFSTD_EXPORT OFDate
     static OFDate getCurrentDate();
 
     /** check whether the given date is valid.
-     *  Currently, this method only checks whether the month is within the range of 1 to 12
-     *  and the day is within the range of 1 to 31. The year is never checked.
-     *  In the future, this method might be enhanced.
+     *  This method checks whether the month is within the range of 1 to 12 and whether the
+     *  day exists in this month of the Gregorian calendar, taking leap years into account,
+     *  e.g. 2000-02-29 is valid but 2001-02-29 and 2000-04-31 are not. The year itself is
+     *  not checked.
      *  @param year year value to be checked
      *  @param month month value to be checked
      *  @param day day value to be checked
@@ -228,6 +231,15 @@ class DCMTK_OFSTD_EXPORT OFDate
     static OFBool isDateValid(const unsigned int year,
                               const unsigned int month,
                               const unsigned int day);
+
+    /** check whether the given year is a leap year.
+     *  The rules of the Gregorian calendar are applied, i.e. a year is a leap year if it is
+     *  divisible by 4, except for years that are divisible by 100 but not by 400. These rules
+     *  are also applied to years before the introduction of the Gregorian calendar.
+     *  @param year year value to be checked
+     *  @return OFTrue if the given year is a leap year, OFFalse otherwise
+     */
+    static OFBool isLeapYear(const unsigned int year);
 
 
  protected:
