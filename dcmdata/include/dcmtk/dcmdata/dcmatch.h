@@ -197,6 +197,10 @@ public:
      *  time lies within the range given by the query or is equal to the queried date time as appropriate.
      *  If the conversion to OFDateTime is unsuccessful for any of the date times, the result will be
      *  OFFalse.
+     *  @note Date time values with a negative offset from UTC are not supported in the query,
+     *    since the "-" character indicates a range (see notes in DICOM PS3.4 Section C.2.2.2.1).
+     *    Such values should be converted to UTC (with an offset of "+0000") by the querying
+     *    application.
      */
     static OFBool rangeMatchingDateTime( const void* queryData, const size_t querySize,
                                          const void* candidateData, const size_t candidateSize );

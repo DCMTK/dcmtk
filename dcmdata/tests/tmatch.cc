@@ -144,6 +144,15 @@ OFTEST(dcmdata_attribute_matching)
     OFCHECK(!test_datetime( "1999-20000305173259.123456", "1998010712+0430"));
     OFCHECK(!test_datetime( "1999-20000305173259.123456", "20000306"));
     OFCHECK(!test_datetime( "1999-20000305173259.123456", "122713.114122"));
+    // the time zone can change the date (i.e. the "overflow" from one day to another)
+    OFCHECK(test_datetime( "20010101000000+0100", "20001231230000+0000" ));
+    OFCHECK(test_datetime( "20010101003000+0200-", "20001231230000+0000" ));
+    OFCHECK(test_datetime( "-20001231233000+0000", "20010101000000+0100" ));
+    OFCHECK(!test_datetime( "20001231233000+0000-", "20010101000000+0100" ));
+    OFCHECK(test_datetime( "20001231220000+0000-20001231233000+0000", "20010101000000+0100" ));
+    // a negative offset from UTC is only supported for the candidate (the "-" indicates a range)
+    OFCHECK(test_datetime( "20001231230000+0000", "20001231220000-0100" ));
+    OFCHECK(!test_datetime( "20001231220000-0100", "20001231230000+0000" ));
     // UIDs
     OFCHECK(test_uids("","123.456.789.10"));
     OFCHECK(test_uids("123.456.789.10","123.456.789.10"));
