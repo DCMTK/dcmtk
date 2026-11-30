@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2014-2024, OFFIS e.V.
+ *  Copyright (C) 2014-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -63,6 +63,13 @@ OFTEST(ofstd_optional)
     OFCHECK( o1 >= 1 );
     OFCHECK( 1 <= o1 );
 
+    // access the content, also with a default value if disengaged
+    OFCHECK( o2.value() == 3 );
+    OFCHECK( o2.value_or( 42 ) == 3 );
+    OFCHECK( o0.value_or( 42 ) == 42 );
+    const OFoptional<OFString> o5;
+    OFCHECK( o5.value_or( "default" ) == "default" );
+
 #if defined(HAVE_DEFAULT_CONSTRUCTOR_DETECTION_VIA_SFINAE) || defined(_MSC_VER)
     OFStringStream s( "42" );
     o1 = OFnullopt;
@@ -122,4 +129,6 @@ OFTEST(ofstd_optional)
     OFCHECK( o4 );
     *o4 = 19;
     OFCHECK( i == 19 );
+    o4.value() = 23;
+    OFCHECK( i == 23 );
 }

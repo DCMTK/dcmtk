@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2014-2022, OFFIS e.V.
+ *  Copyright (C) 2014-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -885,6 +885,24 @@ public:
         return OFstatic_cast( T*, OFoptional_traits<T>::content() );
     }
 
+    T& value() const
+    {
+        return **this;
+    }
+
+#ifdef HAVE_CXX11
+    template<typename U>
+    T value_or( U&& t ) const
+    {
+        return OFoptional_traits<T>::state() ? **this : OFstatic_cast( T, std::forward<U>( t ) );
+    }
+#else // C++11
+    T value_or( const T& t ) const
+    {
+        return OFoptional_traits<T>::state() ? **this : t;
+    }
+#endif // NOT C++11
+
     // Swap the contents with another OFoptional object.
     void swap( OFoptional& rhs )
     {
@@ -1025,6 +1043,11 @@ public:
     }
 
     T& operator*() const
+    {
+        return *m_pT;
+    }
+
+    T& value() const
     {
         return *m_pT;
     }
