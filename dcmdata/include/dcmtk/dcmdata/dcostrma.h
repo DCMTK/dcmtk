@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2011, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -28,7 +28,7 @@
 #include "dcmtk/dcmdata/dcxfer.h"   /* for E_StreamCompression */
 #include "dcmtk/ofstd/offile.h"   /* for offile_off_t */
 
-/** pure virtual abstract base class for consumers, i.e. the final node
+/** pure virtual abstract base class for consumers, i.e.\ the final node
  *  of a filter chain in an output stream.
  */
 class DCMTK_DCMDATA_EXPORT DcmConsumer
@@ -52,7 +52,7 @@ public:
    */
   virtual OFCondition status() const = 0;
 
-  /** returns true if the consumer is flushed, i.e. has no more data
+  /** returns true if the consumer is flushed, i.e.\ has no more data
    *  pending in it's internal state that needs to be flushed before
    *  the stream is closed.
    *  @return true if consumer is flushed, false otherwise
@@ -84,8 +84,8 @@ public:
 };
 
 
-/** pure virtual abstract base class for output filters, i.e.
- *  intermediate nodes of a filter chain in an output stream.
+/** pure virtual abstract base class for output filters,
+ *  i.e.\ intermediate nodes of a filter chain in an output stream.
  */
 class DCMTK_DCMDATA_EXPORT DcmOutputFilter: public DcmConsumer
 {
@@ -128,7 +128,7 @@ public:
    */
   virtual OFCondition status() const;
 
-  /** returns true if the stream is flushed, i.e. has no more data
+  /** returns true if the stream is flushed, i.e.\ has no more data
    *  pending in it's internal state that needs to be flushed before
    *  the stream is closed.
    *  @return true if stream is flushed, false otherwise

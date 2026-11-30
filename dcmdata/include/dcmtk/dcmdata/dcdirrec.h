@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2025, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -230,7 +230,7 @@ public:
     /** mode specifying whether the SpecificCharacterSet (0008,0005) element should be
      *  checked by convertCharacterSet() or not, i.e.\ whether this element might be
      *  present on this dataset-level.
-     *  @return always returns OFTrue, i.e.\ SpecificCharacterSet should be checked
+     *  @return always returns OFTrue, i.e. SpecificCharacterSet should be checked
      */
     virtual OFBool checkForSpecificCharacterSet() const { return OFTrue; }
 
@@ -248,7 +248,7 @@ public:
      *    Only a single value is permitted (i.e. no code extensions).
      *  @param flags optional flag used to customize the conversion (see DCMTypes::CF_xxx)
      *  @param updateCharset if OFTrue, the SpecificCharacterSet (0008,0005) element is
-     *    updated, i.e.\ the current value is either replaced or a new element is inserted
+     *    updated, i.e. the current value is either replaced or a new element is inserted
      *    or the existing element is deleted. If OFFalse the SpecificCharacterSet element
      *    remains unchanged.
      *  @return status, EC_Normal if successful, an error code otherwise

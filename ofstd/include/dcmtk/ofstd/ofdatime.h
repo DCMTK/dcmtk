@@ -226,12 +226,12 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  spaces are never accepted.
      *  In lenient mode, date, time and time zone can be separated by any number of non-digit
      *  characters (between date and time) or whitespace characters (between time and time zone),
-     *  e.g.\ "YYYY-MM-DD, HH:MM", and each of these components can be given in any of the
+     *  e.g. "YYYY-MM-DD, HH:MM", and each of these components can be given in any of the
      *  formats accepted by OFDate::setISOFormattedDate(), OFTime::setISOFormattedTime() and
-     *  OFTime::setISOFormattedTimeZone() in lenient mode, e.g.\ "YYYYMMDD HH:MM:SS".
+     *  OFTime::setISOFormattedTimeZone() in lenient mode, e.g. "YYYYMMDD HH:MM:SS".
      *  @param formattedDateTime ISO formatted date/time value to be set
      *  @param formatCheck mode for checking the format (see above). With IFC_strict, only the
-     *    ISO date/time formats are accepted, i.e.\ either all components (date, time and time
+     *    ISO date/time formats are accepted, i.e. either all components (date, time and time
      *    zone) use delimiters or none, with IFC_basicOnly or IFC_extendedOnly only the basic or
      *    extended format. With IFC_lenient, other delimiters, separators and combinations are
      *    also accepted.

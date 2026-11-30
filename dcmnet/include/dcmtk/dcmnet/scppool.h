@@ -160,7 +160,7 @@ public:
   /** Listen for incoming association requests. For each incoming request, a
    *  new worker thread is started if the number of maximum threads is not
    *  reached yet, otherwise the request is refused ("local limit exceeded").
-   *  Errors while handling a single connection request (e.g.\ temporary
+   *  Errors while handling a single connection request (e.g. temporary
    *  resource shortage when creating a worker thread) lead to a refusal of
    *  that request ("temporary congestion") but do not stop the server.
    *  The method only returns after stopAfterCurrentAssociations() has been
@@ -184,7 +184,7 @@ public:
 
   /** Request the pool to stop listening for incoming requests. The listen
    *  loop will exit when the current call waiting for a connection request
-   *  returns (see listen() about blocking vs.\ non-blocking mode). Workers
+   *  returns (see listen() about blocking vs. non-blocking mode). Workers
    *  that are still handling an association finish their work; the
    *  destructor waits for all of them to terminate.
    */
@@ -232,7 +232,7 @@ protected:
   void notifyWorkerDone(DcmBaseSCPWorker* thread,
                         OFCondition result);
 
-  /** Initialize network, i.e. create an instance of T_ASC_Network and set
+  /** Initialize network, i.e.\ create an instance of T_ASC_Network and set
    *  transport layer if it is enabled.
    *  @param network The T_ASC_Network pointer to create the instance
    *  @return EC_Normal if there were no errors during initialization.

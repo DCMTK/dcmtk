@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1997-2022, OFFIS e.V.
+ *  Copyright (C) 1997-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -306,7 +306,7 @@ public:
 private:
 
  /** helper method that is called by insert() in ordered mode
-  *  to insert a new node at a given tree level (i.e. within a list
+  *  to insert a new node at a given tree level (i.e.\ within a list
   *  of nodes that share the same parent node) in alphabetical order,
   *  replacing any older node with identical keyword.
   *  @param parent  parent node of new new to be inserted

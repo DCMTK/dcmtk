@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2025, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -293,7 +293,7 @@ public:
      */
     enum IOD_IE
     {
-        /// Undefined Information Entity (i.e.\ no value set)
+        /// Undefined Information Entity (i.e. no value set)
         IE_UNDEFINED,
         /// Patient Entity
         IE_PATIENT,
@@ -315,7 +315,7 @@ public:
      */
     enum IOD_LATERALITY
     {
-        /// Undefined (e.g.\ value not set)
+        /// Undefined (e.g. value not set)
         LATERALITY_UNDEFINED,
         /// Left body part
         LATERALITY_L,

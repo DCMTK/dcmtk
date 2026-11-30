@@ -287,10 +287,10 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  of ":", but the same character has to be used for all delimiters of the time
      *  components. Furthermore, the time zone component can use the delimiter ":", the same
      *  delimiter as the time components or none, and it can be preceded by any number of
-     *  whitespace characters, e.g.\ "HHMMSS +HH:MM".
+     *  whitespace characters, e.g. "HHMMSS +HH:MM".
      *  @param formattedTime ISO formatted time value to be set
      *  @param formatCheck mode for checking the format (see above). With IFC_strict, only the
-     *    three ISO time formats are accepted, i.e.\ either all components (including the time
+     *    three ISO time formats are accepted, i.e. either all components (including the time
      *    zone) use delimiters or none, with IFC_basicOnly or IFC_extendedOnly only the basic or
      *    extended format. With IFC_lenient, other delimiters and combinations are also accepted.
      *  @return OFTrue if input is valid and result variable has been set, OFFalse otherwise
@@ -378,7 +378,7 @@ class DCMTK_OFSTD_EXPORT OFTime
     double getTimeInHours(const OFBool useTimeZone = OFFalse,
                           const OFBool normalize = OFTrue) const;
 
-    /** get the current time in Coordinated Universal Time (UTC), i.e. with time zone
+    /** get the current time in Coordinated Universal Time (UTC), i.e.\ with time zone
      *  "+00:00".
      *  If the current time is invalid, a default time object (00:00) is returned. If
      *  no time zone is specified for the current time, it is assumed to be UTC. The

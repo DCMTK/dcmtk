@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2024, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -113,7 +113,7 @@ public:
 
     /** Create new study.
      *  After generating a new Study Instance UID the method createNewSeries() is
-     *  called, i.e.\ also a new Series Instance UID and SOP instance UID are
+     *  called, i.e. also a new Series Instance UID and SOP instance UID are
      *  generated.  This is a requirement of the DICOM standard. All other
      *  study-related attributes from the study-level modules managed by this class
      *  are cleared (as well as Series and Instance level attributes).
@@ -124,7 +124,7 @@ public:
 
     /** Create a new series.
      *  After generating a new Series Instance UID the method
-     *  createNewSOPInstance() is called, i.e.\ Series-related attributes managed
+     *  createNewSOPInstance() is called, i.e. Series-related attributes managed
      *  by the series-level modules of this class are cleared, as well as
      *  instance-level data.
      *  @param  clearFoR If OFTrue (default), also the frame of reference is
@@ -138,7 +138,7 @@ public:
      *  It could be used explicitly from the calling application if a new UID
      *  should be created (this is the case if the Study Instance UID or Series
      *  Instance UID has changed as well as any other attribute on the instance
-     *  level, e.g.\ image pixel data). Also clears other instance related data.
+     *  level, e.g. image pixel data). Also clears other instance related data.
      */
     virtual void createNewSOPInstance();
 
@@ -173,7 +173,7 @@ public:
      *  @param  readFoR     Read Frame of Reference information if OFTrue. See
      *          also readSeries parameter.
      *  @param  readSeries  Read Series-level information if OFTrue, always
-     *                      includes Frame of Reference, i.e.\ readFoR is
+     *                      includes Frame of Reference, i.e. readFoR is
      *                      considered to be OFTrue
      *  @param  takeOverCharset If OFTrue (default), Specific Character Set is
      *                          taken over from imported dataset. If it's not
@@ -201,13 +201,13 @@ public:
      *  @param  readFoR     Read Frame of Reference information if OFTrue. See
      *          also readSeries parameter.
      *  @param  readSeries  Read Series-level information if OFTrue, always
-     *                      includes Frame of Reference, i.e.\ readFoR is
+     *                      includes Frame of Reference, i.e. readFoR is
      *                      considered to be OFTrue
      *  @param  takeOverCharset If OFTrue (default), Specific Character Set is
      *                          taken over from imported dataset. If it's not
      *                          present or empty (invalid), the attribute will
      *                          not be present in this class either.
-     *  @return EC_Normal if reading was successful (i.e.\ if any information could
+     *  @return EC_Normal if reading was successful (i.e. if any information could
      *          be read), otherwise an error is returned
      */
     virtual OFCondition importHierarchy(const OFString& filename,
@@ -225,7 +225,7 @@ public:
      */
     virtual OFCondition write(DcmItem& dataset);
 
-    /** Set whether attribute values should be checked on writing, i.e. if writing
+    /** Set whether attribute values should be checked on writing, i.e.\ if writing
      *  should fail if attribute values violate their VR, VM, character set or value length.
      *  A missing but required value is always considered an error, independent of this setting.
      *  If set to OFFalse, writing will always succeed, even if attribute value constraints

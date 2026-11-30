@@ -196,7 +196,7 @@ public:
      */
     virtual OFBool getCheckFGOnWrite();
 
-    /** Set whether attribute values should be checked on writing, i.e. if writing
+    /** Set whether attribute values should be checked on writing, i.e.\ if writing
      *  should fail if attribute values violate their VR, VM, character set or value length.
      *  A missing but required value is always considered an error, independent of this setting.
      *  If set to OFFalse, writing will always succeed, even if attribute value constraints
@@ -250,8 +250,8 @@ public:
 
 protected:
 
-  /** Write current generic Parametric Map's attributes to DICOM dataset, i.e.
-   *  those that are not directly pixel-related
+  /** Write current generic Parametric Map's attributes to DICOM dataset,
+   *  i.e.\ those that are not directly pixel-related
    *  @param  dataset Reference to DICOM dataset to which the current document
    *          should be written. The dataset is not cleared before writing
    *          to it.

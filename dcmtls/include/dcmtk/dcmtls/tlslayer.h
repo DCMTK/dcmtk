@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2023, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -96,7 +96,7 @@ enum DcmKeyFileFormat
 
 /** factory class which creates secure TLS transport layer connections
  *  and maintains the parameters common to all TLS transport connections
- *  in one application (e.g. the pool of trusted certificates, the key
+ *  in one application (e.g.\ the pool of trusted certificates, the key
  *  and certificate to be used for authentication and the list of
  *  ciphersuite to be used for association negotiation.
  *  @remark this class is only available if DCMTK is compiled with
@@ -147,7 +147,7 @@ public:
   /// destructor
   virtual ~DcmTLSTransportLayer();
 
-  /** Free resources, e.g. the OpenSSL context used by this object and reset
+  /** Free resources, e.g.\ the OpenSSL context used by this object and reset
    *  all members to the default values. Will do nothing if this object has
    *  not been initialized, e.g. by using the default constructor.
    */
@@ -156,8 +156,8 @@ public:
 #ifdef HAVE_CXX11
   explicit
 #endif // HAVE_CXX11
-  /** Query whether this object has been initialized successfully, i.e.
-   *  whether it owns a successfully created OpenSSL context.
+  /** Query whether this object has been initialized successfully,
+   *  i.e.\ whether it owns a successfully created OpenSSL context.
    *  @return OFTrue if *this owns refers to a valid OpenSSL context,
    *    OFFalse otherwise.
    *  @note If C++11 support is available, the conversion operator is marked as
@@ -168,7 +168,7 @@ public:
    */
   operator OFBool() const;
 
-  /** Query whether this object has not been initialized, e.g. has been
+  /** Query whether this object has not been initialized, e.g.\ has been
    *  constructed using the default constructor or the initialization failed.
    *  @return OFTrue if *this is not initialized, OFFalse otherwise.
    */
@@ -206,7 +206,7 @@ public:
     DcmTLSSecurityProfile profile);
 
   /** checks if the private key and the certificate set using setPrivateKeyFile()
-   *  and setCertificateFile() match, i.e. if they establish a private/public key pair.
+   *  and setCertificateFile() match, i.e.\ if they establish a private/public key pair.
    *  @return OFTrue if private key and certificate match, OFFalse otherwise.
    */
   OFBool checkPrivateKeyMatchesCertificate();
@@ -268,7 +268,7 @@ public:
   OFCondition verifyClientCertificate(const char *fileName, DcmKeyFileFormat fileType);
 
   /** loads a certificate file and checks whether it is a
-   *  valid (e.g. non-expired), self-signed root certificate that
+   *  valid (e.g.\ non-expired), self-signed root certificate that
    *  can be verified against itself
    *  @param fileName path to the certificate file
    *  @param fileType, must be SSL_FILETYPE_PEM or SSL_FILETYPE_ASN1

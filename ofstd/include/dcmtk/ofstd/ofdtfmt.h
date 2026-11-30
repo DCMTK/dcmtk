@@ -37,8 +37,8 @@
  *---------------------*/
 
 /** check mode for parsing ISO formatted date and time values.
- *  ISO 8601 defines a "basic format" without delimiters (e.g.\ "YYYYMMDD", "HHMMSS" and
- *  "&HHMM") and an "extended format" with delimiters (e.g.\ "YYYY-MM-DD", "HH:MM:SS" and
+ *  ISO 8601 defines a "basic format" without delimiters (e.g. "YYYYMMDD", "HHMMSS" and
+ *  "&HHMM") and an "extended format" with delimiters (e.g. "YYYY-MM-DD", "HH:MM:SS" and
  *  "&HH:MM"). See the respective parsing methods of the classes OFDate, OFTime and OFDateTime
  *  for details.
  */
@@ -48,9 +48,9 @@ enum E_ISOFormatCheck
     IFC_lenient,
     /// accept ISO basic and extended format only, without mixing both formats within a value
     IFC_strict,
-    /// accept ISO basic format only (e.g.\ as used for DICOM)
+    /// accept ISO basic format only (e.g. as used for DICOM)
     IFC_basicOnly,
-    /// accept ISO extended format only (e.g.\ as used for XML)
+    /// accept ISO extended format only (e.g. as used for XML)
     IFC_extendedOnly
 };
 

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2017-2018, OFFIS e.V.
+ *  Copyright (C) 2017-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -74,7 +74,7 @@ public:
          */
         OFBool hasOpenEnd() const;
 
-        /** The first value in the range, i.e. the beginning of the range.
+        /** The first value in the range, i.e.\ the beginning of the range.
          *  @note this will contain the whole value if the argument is not a range of values,
          *    use isRange() to retrieve that information.
          */
@@ -85,7 +85,7 @@ public:
          */
         size_t firstSize;
 
-        /** The second value in the range, e.g. the end of the range.
+        /** The second value in the range, e.g.\ the end of the range.
          *  @note this will also contain the whole value if the argument is not a range of values,
          *    use isRange() to retrieve that information.
          */
@@ -276,7 +276,7 @@ public:
      *    if not or if an error occurred.
      *  @details
      *  @pre (*this) must have been constructed for a specific VR that matches the one
-     *    of the query and candidate data, i.e.\ !(*this) must evaluate to OFFalse.
+     *    of the query and candidate data, i.e. !(*this) must evaluate to OFFalse.
      *  @details
      *  <h3>Usage Example</h3>
      *  @code{.cpp}

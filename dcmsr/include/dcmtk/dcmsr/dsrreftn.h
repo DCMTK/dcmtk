@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2024, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -60,7 +60,7 @@ class DCMTK_DCMSR_EXPORT DSRByReferenceTreeNode
      ** @param  relationshipType  type of relationship to the parent/source tree node.
      *                            Should not be DSRTypes::RT_invalid or DSRTypes::RT_isRoot.
      *  @param  referencedNodeID  ID of the node to be referenced (target content item)
-     *  @param  targetValueType   value type of the node to be referenced, i.e.\ the target
+     *  @param  targetValueType   value type of the node to be referenced, i.e. the target
      */
     DSRByReferenceTreeNode(const E_RelationshipType relationshipType,
                            const size_t referencedNodeID,
@@ -179,7 +179,7 @@ class DCMTK_DCMSR_EXPORT DSRByReferenceTreeNode
      *  that it is not checked whether the referenced content item really exists.  This is
      *  done later on by DSRDocumentSubTree::checkByReferenceRelationships().
      ** @param  referencedNodeID  ID of the node to be referenced (target content item)
-     *  @param  targetValueType   value type of the node to be referenced, i.e.\ the target
+     *  @param  targetValueType   value type of the node to be referenced, i.e. the target
      ** @return OFTrue if the reference is valid, OFFalse otherwise
      */
     OFBool updateReference(const size_t referencedNodeID,

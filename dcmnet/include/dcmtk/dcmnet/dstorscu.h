@@ -175,13 +175,13 @@ class DCMTK_DCMNET_EXPORT DcmStorageSCU
     /** set mode that specifies whether to halt if an invalid file is encountered during batch
      *  processing (e.g.\ when adding SOP instances from a DICOMDIR) or whether to continue
      *  with the next SOP instance.
-     *  @param  haltMode  mode indicating whether to halt or not (default: OFTrue, i.e.\ halt)
+     *  @param  haltMode  mode indicating whether to halt or not (default: OFTrue, i.e. halt)
      */
     void setHaltOnInvalidFileMode(const OFBool haltMode);
 
     /** set mode that specifies whether to halt if unsuccessful store encountered or whether
      *  to continue with the next SOP instance.
-     *  @param  haltMode  mode indicating whether to halt or not (default: OFTrue, i.e.\ halt)
+     *  @param  haltMode  mode indicating whether to halt or not (default: OFTrue, i.e. halt)
      */
     void setHaltOnUnsuccessfulStoreMode(const OFBool haltMode);
 
@@ -194,7 +194,7 @@ class DCMTK_DCMNET_EXPORT DcmStorageSCU
      *    not checked whether the decompressed data cannot be encoded in the default transfer
      *    syntax because it would be too large, which would also waive this requirement.
      *  @param  allowMode  mode indicating whether illegal proposals are allowed or not
-     *                     (default: OFTrue, i.e.\ allowed)
+     *                     (default: OFTrue, i.e. allowed)
      */
     void setAllowIllegalProposalMode(const OFBool allowMode);
 
@@ -204,7 +204,7 @@ class DCMTK_DCMNET_EXPORT DcmStorageSCU
      *  DICOMDIR file is not added to the transfer list, but the DICOM files referenced from
      *  it are.
      *  @param  readMode  mode indicating whether to read from DICOMDIR files or not
-     *                    (default: OFFalse, i.e.\ do not read)
+     *                    (default: OFFalse, i.e. do not read)
      */
     void setReadFromDICOMDIRMode(const OFBool readMode);
 
@@ -418,7 +418,7 @@ class DCMTK_DCMNET_EXPORT DcmStorageSCU
         const OFString TransferSyntaxUID;
         /// transfer syntax that was used to send this SOP instance
         E_TransferSyntax NetworkTransferSyntax;
-        /// flag indicating whether the SOP instance is uncompressed, i.e.\ uses any of
+        /// flag indicating whether the SOP instance is uncompressed, i.e. uses any of
         /// the three uncompressed transfer syntaxes
         OFBool Uncompressed;
         /// size of the dataset of the SOP instance (in bytes, 0 = not yet determined).
@@ -516,7 +516,7 @@ class DCMTK_DCMNET_EXPORT DcmStorageSCU
     unsigned long AssociationCounter;
     /// presentation context counter
     unsigned long PresentationContextCounter;
-    /// decompression mode, i.e.\ whether a dataset is decompressed for transmission
+    /// decompression mode, i.e. whether a dataset is decompressed for transmission
     E_DecompressionMode DecompressionMode;
     /// flag indicating whether to halt on invalid file
     OFBool HaltOnInvalidFileMode;

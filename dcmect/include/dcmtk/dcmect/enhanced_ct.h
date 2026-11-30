@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2019-2025, Open Connections GmbH
+ *  Copyright (C) 2019-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -204,7 +204,7 @@ public:
      */
     virtual OFBool getCheckFGOnWrite();
 
-    /** Set whether attribute values should be checked on writing, i.e. if writing
+    /** Set whether attribute values should be checked on writing, i.e.\ if writing
      *  should fail if attribute values violate their VR, VM, character set or value length.
      *  A missing but required value is always considered an error, independent of this setting.
      *  If set to OFFalse, writing will always succeed, even if attribute value constraints
@@ -282,9 +282,9 @@ public:
     virtual OFBool check(const OFBool checkFGStructure = OFTrue);
 
     /** Get access to functional groups. This is meant for reading data from
-     *  functional groups that are not actively managed, i.e.\ made accessible by
+     *  functional groups that are not actively managed, i.e. made accessible by
      *  EctEnhancedCT. In rare cases, however, it makes sense to access it
-     *  for writing too, e.g.\ in order to add Stacks; use with care!
+     *  for writing too, e.g. in order to add Stacks; use with care!
      *  @return Reference to the functional groups
      */
     virtual FGInterface& getFunctionalGroups();

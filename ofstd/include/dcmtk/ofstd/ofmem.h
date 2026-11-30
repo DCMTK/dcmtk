@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2012-2025, OFFIS e.V.
+ *  Copyright (C) 2012-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -114,7 +114,7 @@ public:
         destroy();
     }
 
-    /** Checks if *this manages an object, i.e. whether get() != 0.
+    /** Checks if *this manages an object, i.e.\ whether get() != 0.
      *  @return OFTrue if *this manages an object, OFFalse otherwise.
      */
     operator OFBool() const
@@ -122,7 +122,7 @@ public:
         return m_pData->pointer() != OFnullptr;
     }
 
-    /** Checks if *this does not manage an object, i.e. whether get() == 0.
+    /** Checks if *this does not manage an object, i.e.\ whether get() == 0.
      *  @return OFFalse if *this manages an object, OFTrue otherwise.
      */
     OFBool operator!() const
@@ -384,12 +384,12 @@ public:
      */
     pointer get() const { return m_pData; }
 
-    /** Checks whether *this owns an object, i.e. whether get() != OFnullptr.
+    /** Checks whether *this owns an object, i.e.\ whether get() != OFnullptr.
      *  @return get() != OFnullptr.
      */
     operator bool() const { return m_pData != OFnullptr; }
 
-    /** Checks whether *this does NOT own an object, i.e. whether get() == OFnullptr.
+    /** Checks whether *this does NOT own an object, i.e.\ whether get() == OFnullptr.
      *  @return get() == OFnullptr.
      */
     bool operator!() const { return m_pData == OFnullptr; }

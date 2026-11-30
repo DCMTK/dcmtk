@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2017-2021, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2017-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Header file for class TID1419_ROIMeasurements_Measurement
@@ -65,7 +65,7 @@ class DCMTK_CMR_EXPORT TID1419_ROIMeasurements_Measurement
     /** constructor.
      *  Also creates an initial measurement by calling createMeasurement() internally.
      ** @param  conceptName   coded entry specifying the concept name of the measurement
-     *                        (e.g.\ from the given context group 'T_Measurement')
+     *                        (e.g. from the given context group 'T_Measurement')
      *  @param  numericValue  numeric measurement value to be set.  The measurement unit
      *                        could be taken from the baseline context group 'T_Units'.
      *  @param  check         if enabled, check value for validity before setting it
@@ -103,9 +103,9 @@ class DCMTK_CMR_EXPORT TID1419_ROIMeasurements_Measurement
 
     /** create a new measurement.
      *  Clear the entire measurement and create the mandatory and other supported content
-     *  items of this template, i.e.\ TID 1419 - Row 5 and 20.
+     *  items of this template, i.e. TID 1419 - Row 5 and 20.
      ** @param  conceptName   coded entry specifying the concept name of the measurement
-     *                        (e.g.\ from the given context group 'T_Measurement')
+     *                        (e.g. from the given context group 'T_Measurement')
      *  @param  numericValue  numeric measurement value to be set.  The measurement unit
      *                        could be taken from the baseline context group 'T_Units'.
      *  @param  check         if enabled, check value for validity before setting it
@@ -130,7 +130,7 @@ class DCMTK_CMR_EXPORT TID1419_ROIMeasurements_Measurement
     /** set the value of the 'Measurement Method' content item (TID 1419 - Row 7).
      *  If the content item already exists, its value is overwritten.
      ** @param  method  coded entry describing the method used for measuring the value
-     *                  (e.g.\ from the given context group 'T_Method')
+     *                  (e.g. from the given context group 'T_Method')
      *  @param  check   if enabled, check values for validity before setting them
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -140,7 +140,7 @@ class DCMTK_CMR_EXPORT TID1419_ROIMeasurements_Measurement
     /** set the value of the 'Derivation' content item (TID 1419 - Row 8).
      *  If the content item already exists, its value is overwritten.
      ** @param  derivation  coded entry describing the method of deriving or calculating
-     *                      the value (e.g.\ from the context group 'T_Derivation')
+     *                      the value (e.g. from the context group 'T_Derivation')
      *  @param  check       if enabled, check values for validity before setting them
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -228,7 +228,7 @@ class DCMTK_CMR_EXPORT TID1419_ROIMeasurements_Measurement
     /** create the mandatory root content item of this template, i.e.\ TID 1419 - Row 5.
      *  It is expected that the tree is currently empty.
      ** @param  conceptName   coded entry specifying the concept name of the measurement
-     *                        (e.g.\ from the given context group 'T_Measurement')
+     *                        (e.g. from the given context group 'T_Measurement')
      *  @param  numericValue  numeric measurement value to be set.  The measurement unit
      *                        could be taken from the baseline context group 'T_Units'.
      *  @param  check         if enabled, check value for validity before setting it

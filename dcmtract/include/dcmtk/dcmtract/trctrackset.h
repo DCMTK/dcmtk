@@ -280,7 +280,7 @@ public:
                                      const CodeSequenceMacro& measurementUnitCodes,
                                      TrcMeasurement*& measurement /* result */);
 
-  /** Add Track Statistic, i.e. statistic that is defined once and where a single
+  /** Add Track Statistic, i.e.\ statistic that is defined once and where a single
    *  value must be provided for all tracks.
    *  @param  typeCode The type of statistic, DICOM prescribes code from CID
    *          7263 "Diffusion Tractography Measurement Types".
@@ -303,7 +303,7 @@ public:
                                          const size_t numValues,
                                          TrcTracksStatistic*& statistic /* result */);
 
-  /** Add Track Set Statistic, i.e. a statistical value computed for the whole
+  /** Add Track Set Statistic, i.e.\ a statistical value computed for the whole
    *  Track Set.
    *  @param  typeCode The type of statistic, DICOM prescribes code from CID
    *          7263 "Diffusion Tractography Measurement Types".

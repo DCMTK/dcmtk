@@ -174,7 +174,7 @@ class DCMTK_OFSTD_EXPORT OFDate
      *  and "YYYYMMDD" (basic format, useful for DICOM date type). Each component has to
      *  consist of the given number of digits. Leading or trailing spaces are not accepted.
      *  In lenient mode, an arbitrary delimiter (except for a digit) can be used instead of "-",
-     *  e.g.\ "YYYY.MM.DD", but both delimiters have to be the same character.
+     *  e.g. "YYYY.MM.DD", but both delimiters have to be the same character.
      *  @param formattedDate ISO formatted date value to be set
      *  @param formatCheck mode for checking the format (see above). With IFC_strict, only the
      *    two ISO date formats are accepted, with IFC_basicOnly or IFC_extendedOnly only one of

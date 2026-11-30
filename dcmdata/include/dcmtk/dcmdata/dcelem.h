@@ -74,7 +74,7 @@ class DCMTK_DCMDATA_EXPORT DcmElement
     DcmElement &operator=(const DcmElement &obj);
 
     /** comparison operator that compares the normalized value of this element
-     *  with a given element of the same type (e.g. an DcmUnsignedShort with a
+     *  with a given element of the same type (e.g.\ an DcmUnsignedShort with a
      *  DcmUnsignedShort). The tag of the element is also considered as the first
      *  component that is compared, followed by the object types (VR, i.e. DCMTK'S EVR).
      *  DcmElement's default implementation does only compare the tag and EVR while
@@ -975,7 +975,7 @@ class DCMTK_DCMDATA_EXPORT DcmElement
      *  attribute is multi-valued, all other values remain untouched.
      *  Only works for fixed-size VRs, not for strings.
      *  @param value new value to be inserted
-     *  @param position position for insert operation. Value: pos <= getVM(), i.e.\ a value
+     *  @param position position for insert operation. Value: pos <= getVM(), i.e. a value
      *    can be appended to the end of the current element or inserted within the existing
      *    value field.
      *  @param num number of bytes for each value in the value field.
@@ -1072,7 +1072,7 @@ class DCMTK_DCMDATA_EXPORT DcmElement
   private:
 
     /** This function reads the data value of an attribute from a stream
-     *  that cannot (yet) deliver all value bytes, e.g. a buffered network
+     *  that cannot (yet) deliver all value bytes, e.g.\ a buffered network
      *  stream that is fed fragment by fragment, a stdin stream, a deflated
      *  stream or a truncated file. The value is staged in a buffer that
      *  grows with the data that actually arrives instead of allocating

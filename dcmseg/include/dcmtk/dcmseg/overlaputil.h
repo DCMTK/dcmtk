@@ -264,8 +264,8 @@ protected:
      */
     OFCondition buildOverlapMatrix();
 
-    /** Checks if frames are parallel, i.e. if DICOM Image Position Patient is present and
-     *  all frames are parallel to each other (i.e. found in the shared functional group)
+    /** Checks if frames are parallel, i.e.\ if DICOM Image Position Patient is present and
+     *  all frames are parallel to each other (i.e.\ found in the shared functional group)
      *  @return EC_Normal if parallel, SG_EC_FramesNotParallel if image orientation is not shared,
      *          error otherwise
      */
@@ -310,7 +310,7 @@ protected:
                                          OFBool& overlap);
 
     /** Checks whether the given two frames overlap by using comparing their pixel data
-     *  after unpacking, i.e. expanding every bit to a byte, and then comparing whether the two
+     *  after unpacking, i.e.\ expanding every bit to a byte, and then comparing whether the two
      *  related bytes of each frame are both non-zero. This is less efficient than checkFramesOverlapBinary(),
      *  @param  f1 Frame 1, provided by its physical frame number
      *  @param  f2 Frame 2, provided by its physical frame number

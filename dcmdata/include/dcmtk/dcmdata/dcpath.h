@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2008-2024, OFFIS e.V.
+ *  Copyright (C) 2008-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -177,7 +177,7 @@ public:
      *  starting with 0.
      *  The path must start like "[itemnumber]...".
      *  @param path [in/out] The path starting with the item number in square
-     *              brackets, e.g.\ "[3]". The parsed item number and a
+     *              brackets, e.g. "[3]". The parsed item number and a
      *              potentially following "." are removed from the path
      *  @param itemNo [out] The parsed item number. If a wildcard was parsed,
      *                this output parameter is not set at all.
@@ -364,7 +364,7 @@ public:
      *  to the given dataset. The name "override" indicates that these keys have
      *  higher precedence than identical keys in a request dataset that might
      *  possibly read from a DICOM query file.
-     *  @param dataset [in/out] the dataset (e.g.\ query keys) the override key is
+     *  @param dataset [in/out] the dataset (e.g. query keys) the override key is
      *                 applied to. Must be non-NULL.
      *  @param overrideKey [in] the override key in path syntax (see class DcmPath).
      *                     Also the path can end with a value assignment, e.g.

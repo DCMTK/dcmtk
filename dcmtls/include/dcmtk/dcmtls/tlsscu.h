@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2010-2025, OFFIS e.V.
+ *  Copyright (C) 2010-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -246,7 +246,7 @@ private:
   /// Generator back to a file
   OFString m_writeSeedFile;
 
-  /// Denotes how certificates are handled, i.e.\ whether they are required, validated or
+  /// Denotes how certificates are handled, i.e. whether they are required, validated or
   /// only validated if present
   DcmCertificateVerification m_certVerification;
 

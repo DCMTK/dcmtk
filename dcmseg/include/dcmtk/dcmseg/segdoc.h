@@ -124,7 +124,7 @@ public:
     /** Write current object to given item. The object's attributes are written
      *  into the item (merged); pre-existing, unrelated attributes already present
      *  in the item are not removed. In particular, attributes this object decides
-     *  not to write (e.g.\ Pixel Padding Value for a non-Labelmap object) are not
+     *  not to write (e.g. Pixel Padding Value for a non-Labelmap object) are not
      *  stripped from the item if a caller put them there beforehand. Pass a fresh
      *  item if exact contents are required.
      *  @param  dataset The item to write to
@@ -158,7 +158,7 @@ public:
      */
     virtual OFBool getCheckFGOnWrite();
 
-    /** Set whether attribute values should be checked on writing, i.e. if writing
+    /** Set whether attribute values should be checked on writing, i.e.\ if writing
      *  should fail if attribute values violate their VR, VM, character set or value length.
      *  A missing but required value is always considered an error, independent of this setting.
      *  If set to OFFalse, writing will always succeed, even if attribute value constraints
@@ -341,9 +341,9 @@ public:
     virtual OFBool check(const OFBool checkFGStructure = OFTrue);
 
     /** Get access to functional groups. This is meant for reading data from
-     *  functional groups that are not actively managed, i.e.\ made accessible by
+     *  functional groups that are not actively managed, i.e. made accessible by
      *  DcmSegmentation. In rare cases, however, it makes sense to access it
-     *  for writing too, e.g.\ in order to add Stacks; use with care!
+     *  for writing too, e.g. in order to add Stacks; use with care!
      *  @return Reference to the functional groups
      */
     virtual FGInterface& getFunctionalGroups();
@@ -461,7 +461,7 @@ public:
      *  already exists there, only its codes are refreshed (re-designating the same
      *  value preserves any other customizations). It is an error to designate a
      *  value already occupied by a non-Background segment. The created segment can
-     *  be further customized via getSegment(value) (e.g.\ label, Recommended
+     *  be further customized via getSegment(value) (e.g. label, Recommended
      *  Display CIELab Value, algorithm). Only a single Background segment is kept:
      *  changing the background value removes the previously created Background
      *  segment and inserts a new one at the new value. The Pixel Data is not
@@ -475,7 +475,7 @@ public:
      *  on writing if the (default) background value occurs in the Pixel Data
      *  without a segment (see setBackgroundHandlingMode(), DcmSegTypes::BGH_AddSegment).
      *  @param  value The background pixel value
-     *  @return EC_Normal if successful, an error code otherwise (e.g.\ if a
+     *  @return EC_Normal if successful, an error code otherwise (e.g. if a
      *          non-background segment already exists at that value)
      */
     virtual OFCondition setBackgroundPixelValue(const Uint16 value);
@@ -545,7 +545,7 @@ public:
 
     /** Add frame to segmentation object
      *  @param  pixData Pixel data to be added. Length must be rows*columns bytes.
-     *          - For binary segmentations (bit depth i.e.\ Bits
+     *          - For binary segmentations (bit depth i.e. Bits
      *            Allocated/Stored=1), each byte equal to 0 will be interpreted as
      *            "not set", while every other value is interpreted as "set".
      *          - For fractional segmentations the full byte is copied as is.
@@ -870,7 +870,7 @@ protected:
     OFString determineColorModel();
 
     /** Checks whether color model found in photometricInterpretation parameter is valid,
-     *  i.e. MONOCHROME2, or in case of labelmaps MONOCHROME2 or PALETTE.
+     *  i.e.\ MONOCHROME2, or in case of labelmaps MONOCHROME2 or PALETTE.
      *  Sets internal flag m_labelmapColorModel (for labelmaps) accordingly.
      *  @param  photometricInterpretation The color model to check
      *          (e.g. MONOCHROME2, PALETTE, etc.)
@@ -879,7 +879,7 @@ protected:
     OFBool checkColorModel(const OFString& photometricInterpretation);
 
     /** Sets the SOP Class UID based on the segmentation type,
-     *  i.e. whether it is a binary or fractional (Segmentation Storage SOP Class)
+     *  i.e.\ whether it is a binary or fractional (Segmentation Storage SOP Class)
      *  or a labelmap segmentation (Labelmap Segmentation Storage SOP Class).
      *  The SOP Class UID is set to the following values:
      *  If the segmentation type is unknown, the SOP Class UID is set to
@@ -944,7 +944,7 @@ private:
     /// objects created from scratch; the read path lowers it to BGH_Warn.
     DcmSegTypes::E_BackgroundHandling m_BackgroundMode;
 
-    /// Pixel value treated as background in Labelmap segmentations, i.e.\ the
+    /// Pixel value treated as background in Labelmap segmentations, i.e. the
     /// value reported in Pixel Padding Value (0028,0120) and (in a labelmap) the
     /// Segment Number of the background segment. Default 0. Only meaningful when
     /// m_BackgroundDesignated is OFTrue. Together with m_BackgroundDesignated this
@@ -1209,7 +1209,7 @@ OFCondition DcmSegmentation::addFrame(T* pixData)
 
 /** Add frame to segmentation object
  *  @param  pixData Pixel data to be added. Length must be rows*columns bytes.
- *          - For binary segmentations (bit depth i.e.\ Bits
+ *          - For binary segmentations (bit depth i.e. Bits
  *            Allocated/Stored=1), each byte equal to 0 will be interpreted as
  *            "not set", while every other value is interpreted as "set".
  *          - For fractional segmentations the full byte is copied as is.

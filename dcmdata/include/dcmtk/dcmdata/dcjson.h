@@ -33,7 +33,7 @@ class OFCondition;
  *  Base class to implement custom formatting.
  *  Purpose:
  *    - individual output formatting
- *    - normalization of DecimalString and IntegerString e.g.\ normalization of leading zeros
+ *    - normalization of DecimalString and IntegerString e.g. normalization of leading zeros
  *    - escaping of special JSON control characters
  *    - outputting the correct indention and symbols for "Value", "BulkDataURI", etc.
  *

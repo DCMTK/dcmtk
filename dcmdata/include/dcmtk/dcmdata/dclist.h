@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2025, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -133,14 +133,14 @@ public:
     DcmObject *get(const E_ListPos pos = ELP_atpos);
 
     /** seek within element in list to given position
-     *  (i.e. set current element to given position)
+     *  (i.e.\ set current element to given position)
      *  @param pos position indicator
      *  @return pointer to new current object
      */
     DcmObject *seek(const E_ListPos pos = ELP_next);
 
     /** seek within element in list to given element index
-     *  (i.e. set current element to given index)
+     *  (i.e.\ set current element to given index)
      *  @param absolute_position position index < card()
      *  @return pointer to new current object
      */

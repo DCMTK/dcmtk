@@ -200,7 +200,7 @@ protected:
    */
   OFCondition generateUIDs(DcmDataset *dset);
 
-  /** Reads pixel data and corresponding attributes like rows etc. from image
+  /** Reads pixel data and corresponding attributes like rows etc.\ from image
    *  file and inserts them into dataset.
    *  @param imageSource - [in] The input plugin that actually reads the pixel data
    *  @param outPlug - [in] The output plugin for specific SOP class output
@@ -218,7 +218,7 @@ protected:
     E_TransferSyntax& outputTS,
     double& compressionRatio);
 
-  /** Reads pixel data and corresponding attributes like rows etc. from image
+  /** Reads pixel data and corresponding attributes like rows etc.\ from image
    *  file and inserts them into dataset as an additional frame.
    *  @param imageSource - [in] The input plugin that actually reads the pixel data
    *  @param frameNumber - [in] The number of the current frame, must be larger than 1

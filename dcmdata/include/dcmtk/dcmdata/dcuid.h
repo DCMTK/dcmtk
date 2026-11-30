@@ -199,7 +199,7 @@ DCMTK_DCMDATA_EXPORT OFBool dcmGetPropertiesOfUID(const char* uid, DcmUIDPropert
 
 /** an array of const strings containing all known Storage SOP Classes
  *  that fit into the conventional PATIENT-STUDY-SERIES-INSTANCE information
- *  model, i.e. everything a Storage SCP might want to store in a PACS.
+ *  model, i.e.\ everything a Storage SCP might want to store in a PACS.
  *  Special cases such as Hanging Protocol or Color Palette Storage SOP Class
  *  are not included in this list.
  *  WARNING: This list contains more than 64 entries, i.e. it is not possible
@@ -215,7 +215,7 @@ extern DCMTK_DCMDATA_EXPORT const int numberOfDcmAllStorageSOPClassUIDs;
 /** an array of const strings containing all storage SOP classes that
  *  are proposed by default by those Storage SCU components in DCMTK
  *  that always propose one presentation context for each SOP class,
- *  e.g. movescu or dcmqrdb. This list is guaranteed to have at most
+ *  e.g.\ movescu or dcmqrdb. This list is guaranteed to have at most
  *  120 entries (to leave room for FIND/MOVE presentation contexts).
  */
 extern DCMTK_DCMDATA_EXPORT const char* dcmLongSCUStorageSOPClassUIDs[];
@@ -226,7 +226,7 @@ extern DCMTK_DCMDATA_EXPORT const int numberOfDcmLongSCUStorageSOPClassUIDs;
 /** an array of const strings containing all storage SOP classes that
  *  are proposed by default by those Storage SCU components in DCMTK
  *  that always propose TWO presentation context for each SOP class,
- *  e.g. storescu. This list is guaranteed to have at most
+ *  e.g.\ storescu. This list is guaranteed to have at most
  *  64 entries.
  */
 extern DCMTK_DCMDATA_EXPORT const char* dcmShortSCUStorageSOPClassUIDs[];

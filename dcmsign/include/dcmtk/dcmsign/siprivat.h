@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2019, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -83,7 +83,7 @@ public:
   SiAlgorithm *createAlgorithmForPrivateKey();
 
   /** checks if the private key and the certificate set using setPrivateKeyFile()
-   *  and setCertificateFile() match, i.e. if they establish a private/public key pair.
+   *  and setCertificateFile() match, i.e.\ if they establish a private/public key pair.
    *  @return OFTrue if private key and certificate match, OFFalse otherwise.
    */  
   OFBool matchesCertificate(SiCertificate& cert);

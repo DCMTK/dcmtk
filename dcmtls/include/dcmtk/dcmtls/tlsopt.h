@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2017-2024, OFFIS e.V.
+ *  Copyright (C) 2017-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -78,7 +78,7 @@ public:
     virtual OFCondition verifyClientCertificate(const char *fileName);
 
     /** loads a certificate file and checks whether it is a
-     *  valid (e.g. non-expired), self-signed root certificate that
+     *  valid (e.g.\ non-expired), self-signed root certificate that
      *  can be verified against itself
      *  @param fileName path to the certificate file
      *  @return EC_Normal if certificate is a root certificate, an error code otherwise

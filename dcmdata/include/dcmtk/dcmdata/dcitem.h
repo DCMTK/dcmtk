@@ -340,7 +340,7 @@ class DCMTK_DCMDATA_EXPORT DcmItem
     /** mode specifying whether the SpecificCharacterSet (0008,0005) element should be
      *  checked by convertCharacterSet() or not, i.e.\ whether this element might be
      *  present on this dataset-level. This method is reimplemented in derived classes.
-     *  @return always returns OFFalse, i.e.\ SpecificCharacterSet should not be checked
+     *  @return always returns OFFalse, i.e. SpecificCharacterSet should not be checked
      */
     virtual OFBool checkForSpecificCharacterSet() const { return OFFalse; }
 
@@ -362,7 +362,7 @@ class DCMTK_DCMDATA_EXPORT DcmItem
      *    Only a single value is permitted (i.e. no code extensions).
      *  @param flags optional flag used to customize the conversion (see DCMTypes::CF_xxx)
      *  @param updateCharset if OFTrue, the SpecificCharacterSet (0008,0005) element is
-     *    updated, i.e.\ the current value is either replaced or a new element is inserted
+     *    updated, i.e. the current value is either replaced or a new element is inserted
      *    or the existing element is deleted. If OFFalse the SpecificCharacterSet element
      *    remains unchanged.
      *  @return status, EC_Normal if successful, an error code otherwise
@@ -505,7 +505,7 @@ class DCMTK_DCMDATA_EXPORT DcmItem
 
     /** check if this item is empty
      *  @param normalize not used for this class
-     *  @return true if item is empty, i.e.\ has no elements, false otherwise
+     *  @return true if item is empty, i.e. has no elements, false otherwise
      */
     virtual OFBool isEmpty(const OFBool normalize = OFTrue);
 
@@ -1500,7 +1500,7 @@ class DCMTK_DCMDATA_EXPORT DcmItem
                                const Uint32 maxReadLength = DCM_MaxReadLength);
 
     /** This function checks whether the parser stopped in the middle of an
-     *  element's value, i.e. whether part of the value of the element that is
+     *  element's value, i.e.\ whether part of the value of the element that is
      *  currently being read has not been received. Note that lastElementComplete
      *  alone is not sufficient for this check: it is also OFFalse for an element
      *  with a value length of zero that was read at the very end of the stream,

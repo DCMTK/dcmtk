@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2018, OFFIS e.V.
+ *  Copyright (C) 2018-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -30,7 +30,7 @@
 
 /** @file offilsys.h
  *  Implementing the currently used subset of C++17' std::filesystem,
- *  i.e.\ various classes, free standing functions and global definitions as
+ *  i.e. various classes, free standing functions and global definitions as
  *  can be found in <filesystem>.
  */
 
@@ -393,7 +393,7 @@ public:
     const OFpath& path() const;
 
     /** Automatically convert a directory entry to an OFpath if the context of
-     *  the evaluation allows it, e.g. for printing an OFdirectory_entry on
+     *  the evaluation allows it, e.g.\ for printing an OFdirectory_entry on
      *  an output stream.
      *  @return effectively: this->path().
      */

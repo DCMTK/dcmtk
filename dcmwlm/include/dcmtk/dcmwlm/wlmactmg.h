@@ -274,7 +274,7 @@ class DCMTK_DCMWLM_EXPORT WlmActivityManager
      */
     virtual void SetConnectionTimeout(int seconds);
 
-    /** Request stopping the service, i.e. makes sure that StartProvidingService()
+    /** Request stopping the service, i.e.\ makes sure that StartProvidingService()
      *  returns after the current client connection has been handled (or the connection timeout
      *  has been reached, see SetConnectionTimeout()). This function is thread safe and can be
      *  called from a different thread than the one running StartProvidingService().

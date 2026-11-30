@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2013-2022, OFFIS e.V.
+ *  Copyright (C) 2013-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -300,10 +300,10 @@ private:
 
     /// name of the output directory that is used to store the received datasets
     OFString OutputDirectory;
-    /// name of the subdirectory that might be used for the "normal" case, i.e.\ if the
+    /// name of the subdirectory that might be used for the "normal" case, i.e. if the
     /// name of the subdirectory could be generated according to the current mode
     OFString StandardSubdirectory;
-    /// name of the subdirectory that might be used for the "exceptional" case, i.e.\ if
+    /// name of the subdirectory that might be used for the "exceptional" case, i.e. if
     /// the name of the subdirectory could not be generated according to the current mode
     OFString UndefinedSubdirectory;
     /// filename extension appended to the generated filenames

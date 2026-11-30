@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2018-2022, OFFIS e.V.
+ *  Copyright (C) 2018-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -37,7 +37,7 @@ class DcmFileFormat;
 class DcmItem;
 
 /** A helper class for comparing an original image with
- *  a processed version (e.g. after lossy compression).
+ *  a processed version (e.g.\ after lossy compression).
  */
 class DCMTK_DCMIMAGE_EXPORT DicomImageComparison
 {

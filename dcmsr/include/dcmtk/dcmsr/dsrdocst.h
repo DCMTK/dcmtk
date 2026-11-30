@@ -247,7 +247,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      *  By default, included sub-templates are counted as a single node (see options).
      ** @param  searchIntoSubTemplates      optional flag indicating whether to also
      *                                      count the content of included sub-templates
-     *                                      (i.e.\ the nodes of the managed subtrees)
+     *                                      (i.e. the nodes of the managed subtrees)
      *  @param  countIncludedTemplateNodes  optional flag indicating whether to count
      *                                      the DSRIncludedTemplateTreeNode instances
      *                                      as nodes.  See includeTemplate() for details.

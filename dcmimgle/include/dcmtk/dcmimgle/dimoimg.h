@@ -222,7 +222,7 @@ class DCMTK_DCMIMGLE_EXPORT DiMonoImage
      ** @param  thresh  threshold value specifying percentage of histogram border which shall
      *                  be ignored
      *
-     ** @return true if successful, false otherwise (e.g.\ if the value range of the pixel data
+     ** @return true if successful, false otherwise (e.g. if the value range of the pixel data
      *          is too large for computing a histogram)
      */
     int setHistogramWindow(const double thresh);
@@ -707,7 +707,7 @@ class DCMTK_DCMIMGLE_EXPORT DiMonoImage
                                   const unsigned long frame,
                                   const int bits);
 
-    /** create packed bitmap (e.g. 12/16 bit -> 12/12 bit for DICOM printers).
+    /** create packed bitmap (e.g.\ 12/16 bit -> 12/12 bit for DICOM printers).
      *  Memory is not handled internally - must be deleted from calling program.
      *
      ** @param  buffer  pointer to input memory buffer

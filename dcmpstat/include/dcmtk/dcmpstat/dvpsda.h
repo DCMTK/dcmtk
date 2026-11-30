@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2012, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -163,8 +163,8 @@ public:
    */
   OFBool imageReferencesEmpty() { if (referencedImageList.size()==0) return OFTrue; else return OFFalse; }
     
-  /** checks if the TRUE SIZE mode is possible, i.e.
-   *  if pixel spacing is known.
+  /** checks if the TRUE SIZE mode is possible,
+   *  i.e.\ if pixel spacing is known.
    *  @return OFTrue if TRUE SIZE mode is available, OFFalse otherwise.
    */
   OFBool canUseTrueSize();

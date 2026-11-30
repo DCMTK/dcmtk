@@ -135,7 +135,7 @@ public:
   static const Uint32 clientPrintSCU; // client is Print SCU
   static const Uint32 clientQRSCP;    // client is Query/Retrieve (Find/Move/Get) SCP
 
-  /** maximum size of the message payload in bytes, i.e. the maximum total size
+  /** maximum size of the message payload in bytes, i.e.\ the maximum total size
    *  of the values written with addIntToPayload() and addStringToPayload().
    *  A message whose payload exceeds this limit is rejected by receive() and
    *  should, therefore, not be created by the sender either. The current value

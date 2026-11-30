@@ -104,7 +104,7 @@ enum E_JPGMARKER
 };
 
 /**
- * Struct that represents a marker in a JPEG file, i.e. it consists
+ * Struct that represents a marker in a JPEG file, i.e.\ it consists
  * of the byte position of the marker and the marker code itself
  */
 struct DCMTK_I2D_EXPORT JPEGFileMapEntry
@@ -214,7 +214,7 @@ public:
     void setKeepAPPn(const OFBool enabled);
 
     /**  Keep (or remove) a single APPn marker in the output file even when the
-     *   other APPn markers are cut off (i.e. setKeepAPPn(OFFalse)). This can be
+     *   other APPn markers are cut off (i.e.\ setKeepAPPn(OFFalse)). This can be
      *   used, for example, to retain APP14 (number 14), which typically holds the
      *   Adobe color transform marker whose transform flag some JPEG decoders rely
      *   on to decide whether a YCbCr to RGB conversion has to be applied; removing
@@ -345,7 +345,7 @@ protected:
      */
     static OFBool isSOFMarker(const E_JPGMARKER& jpegEncoding, const OFBool isJPEGLS);
 
-    /** Extract raw JPEG stream (i.e. without APPn markers) from JPEG file.
+    /** Extract raw JPEG stream (i.e.\ without APPn markers) from JPEG file.
      *  @param pixelData - [out] The resulting JPEG stream
      *  @param pixLength - [out] The length of the resulting stream
      *  @return EC_Normal, if successful, error otherwise

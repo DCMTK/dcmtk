@@ -102,7 +102,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
 
     /** print current SR document to specified output stream.
      *  The output format is identical to that of the dsrdump command line tool.
-     ** @param  stream  output stream (e.g.\ COUT from "ofconsol.h")
+     ** @param  stream  output stream (e.g. COUT from "ofconsol.h")
      *  @param  flags   optional flag used to customize the output (see DSRTypes::PF_xxx)
      ** @return status, EC_Normal if successful, an error code otherwise
      */

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2002-2024, OFFIS e.V.
+ *  Copyright (C) 2002-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -178,7 +178,7 @@ public:
     }
   }
 
-  /** this method finalizes the compressed RLE stream, i.e. flushes all
+  /** this method finalizes the compressed RLE stream, i.e.\ flushes all
    *  pending literal or repeat runs. This method can be called at any
    *  time; however, it must be called before size() or write()
    *  can be used.  Intermediate calls should be avoided since they

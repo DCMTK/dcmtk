@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2025, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Header file for class TID1500_MeasurementReport
@@ -94,7 +94,7 @@ class DCMTK_CMR_EXPORT TID1500_MeasurementReport
      *  Also creates an initial, almost empty measurement report by calling
      *  createNewMeasurementReport(), but only if a non-empty 'title' is passed.
      ** @param  title  optional document title to be set (from CID 7021 - Measurement
-     *                 Report Document Title), i.e.\ the concept name of the root node
+     *                 Report Document Title), i.e. the concept name of the root node
      *  @param  check  if enabled, check value for validity before setting it
      */
     TID1500_MeasurementReport(const CID7021_MeasurementReportDocumentTitle &title = CID7021_MeasurementReportDocumentTitle(),
@@ -126,7 +126,7 @@ class DCMTK_CMR_EXPORT TID1500_MeasurementReport
      *  After clear() has been called or no document title is passed to the constructor,
      *  it can be created again by calling createNewMeasurementReport().
      ** @param  checkChildren  optional flag indicating whether to also check for any
-     *                         children, i.e.\ whether the respective sub-template has
+     *                         children, i.e. whether the respective sub-template has
      *                         any content (child nodes).  By default, the presence of
      *                         the "included template" content item is checked only.
      ** @return OFTrue if image library is present, OFFalse otherwise
@@ -139,7 +139,7 @@ class DCMTK_CMR_EXPORT TID1500_MeasurementReport
      *  title is passed to the constructor, it can be created again by calling
      *  createNewMeasurementReport().
      ** @param  checkChildren  optional flag indicating whether to also check for any
-     *                         children, i.e.\ whether the respective sub-template has
+     *                         children, i.e. whether the respective sub-template has
      *                         any content (child nodes).  By default, the presence of
      *                         the "included template" content item is checked only.
      ** @return OFTrue if imaging measurements are present, OFFalse otherwise
@@ -152,7 +152,7 @@ class DCMTK_CMR_EXPORT TID1500_MeasurementReport
      *  After clear() has been called or no document title is passed to the constructor,
      *  it can be created again by calling createNewMeasurementReport().
      ** @param  checkChildren  optional flag indicating whether to also check for any
-     *                         children, i.e.\ whether the respective sub-template has
+     *                         children, i.e. whether the respective sub-template has
      *                         any content (child nodes).  By default, the presence of
      *                         the "included template" content item is checked only.
      ** @return OFTrue if volumetric ROI measurements are present, OFFalse otherwise
@@ -165,7 +165,7 @@ class DCMTK_CMR_EXPORT TID1500_MeasurementReport
      *  been called or no document title is passed to the constructor, it can be created
      *  again by calling createNewMeasurementReport().
      ** @param  checkChildren  optional flag indicating whether to also check for any
-     *                         children, i.e.\ whether the respective sub-template has
+     *                         children, i.e. whether the respective sub-template has
      *                         any content (child nodes).  By default, the presence of
      *                         the "included template" content item is checked only.
      ** @return OFTrue if volumetric ROI measurements are present, OFFalse otherwise
@@ -175,7 +175,7 @@ class DCMTK_CMR_EXPORT TID1500_MeasurementReport
     /** check whether there is an 'Qualitative Evaluations' content item (TID 1500 -
      *  Row 12) in this measurement report
      ** @param  checkChildren  optional flag indicating whether to also check for any
-     *                         children, i.e.\ whether the respective content item has
+     *                         children, i.e. whether the respective content item has
      *                         child nodes.  By default, the presence of the higher-level
      *                         CONTAINER is checked only.
      ** @return OFTrue if qualitative evaluations are present, OFFalse otherwise
@@ -243,9 +243,9 @@ class DCMTK_CMR_EXPORT TID1500_MeasurementReport
 
     /** create a new measurement report.
      *  Clear the report and create the mandatory and other supported content items of
-     *  this template, i.e.\ TID 1500 - Row 1 to 6 and 8 to 9.
+     *  this template, i.e. TID 1500 - Row 1 to 6 and 8 to 9.
      ** @param  title  document title to be set (from CID 7021 - Measurement Report
-     *                 Document Title), i.e.\ the concept name of the root node
+     *                 Document Title), i.e. the concept name of the root node
      *  @param  check  if enabled, check value for validity before setting it
      ** @return status, EC_Normal if successful, an error code otherwise
      */

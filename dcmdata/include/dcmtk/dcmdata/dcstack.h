@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2011, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -137,7 +137,7 @@ public:
      */
     unsigned long card() const;
 
-    /** returns the stack to default-constructed state, i.e. empty state.
+    /** returns the stack to default-constructed state, i.e.\ empty state.
      */
     void clear();
 

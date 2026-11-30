@@ -422,7 +422,7 @@ public:
      *  for most people.
      *  @param presID                 [in]  The presentation context ID that should be used.
      *                                      Must be an odd number.
-     *  @param moveDestinationAETitle [in]  The move destination's AE title, i.e.\ the one that
+     *  @param moveDestinationAETitle [in]  The move destination's AE title, i.e. the one that
      *                                      is used for connection to the storage server.
      *  @param dataset                [in]  The dataset containing the information about the
      *                                      object(s) to be retrieved.
@@ -432,7 +432,7 @@ public:
      *                                      the caller is responsible for freeing the memory of
      *                                      this variable. If NULL is specified, the responses
      *                                      will not be returned to the caller.
-     *  @return EC_Normal if everything went fine, i.e.\ if request could be send and responses
+     *  @return EC_Normal if everything went fine, i.e. if request could be send and responses
      *          (with whatever status) could be received.
      */
     virtual OFCondition sendMOVERequest(const T_ASC_PresentationContextID presID,
@@ -479,7 +479,7 @@ public:
      *                         should be at least one final C-GET response (mandatory). C-GET
      *                         responses after each DICOM object received are optional and may
      *                         have been omitted by the server.
-     *  @return EC_Normal if everything went fine, i.e.\ if request could be sent and expected
+     *  @return EC_Normal if everything went fine, i.e. if request could be sent and expected
      *          responses (with whatever status) could be received.
      */
     virtual OFCondition sendCGETRequest(const T_ASC_PresentationContextID presID,
@@ -506,7 +506,7 @@ public:
      *                         should be at least one final C-GET response (mandatory). C-GET
      *                         responses after each DICOM object received are optional and may
      *                         have been omitted by the server.
-     *  @return EC_Normal if everything went fine, i.e.\ if request could be send
+     *  @return EC_Normal if everything went fine, i.e. if request could be send
      *          and expected responses (with whatever status) could be received.
      */
     virtual OFCondition handleCGETSession(const T_ASC_PresentationContextID presID,
@@ -577,7 +577,7 @@ public:
      *                         After receiving the results, the caller is responsible for
      *                         freeing the memory of this variable. If NULL is specified, the
      *                         responses will be not returned to the caller.
-     *  @return EC_Normal if everything went fine, i.e.\ if request could be send and responses
+     *  @return EC_Normal if everything went fine, i.e. if request could be send and responses
      *          (with whatever status) could be received.
      */
     virtual OFCondition
@@ -1337,9 +1337,9 @@ private:
     /// working directory.
     OFString m_storageDir;
 
-    /// Set whether bit preserving storage should be enabled, i.e.\ any objects
+    /// Set whether bit preserving storage should be enabled, i.e. any objects
     /// retrieved via C-STORE should be written directly to disk without any data
-    /// correction/re-computation (e.g.\ group length calculations, padding, etc.).
+    /// correction/re-computation (e.g. group length calculations, padding, etc.).
     /// This is especially interesting for retaining valid signatures, and also to
     /// receive huge files which cannot be fully received in memory.
     /// Default value: DCMSCU_STORAGE_DISK

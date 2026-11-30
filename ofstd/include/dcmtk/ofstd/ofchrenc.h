@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2011-2025, OFFIS e.V.
+ *  Copyright (C) 2011-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -336,7 +336,7 @@ public:
      *                      is exhausted.  Please note that the buffer is
      *                      created with new[] and has to be deleted by the
      *                      caller.
-     *  @param  toLength    number of converted characters, i.e.\ length of
+     *  @param  toLength    number of converted characters, i.e. length of
      *                      'toString'
      *  @param  codePage    identifier of the code page to be used for the
      *                      conversion (default: UTF-8)
@@ -368,7 +368,7 @@ public:
      *                      is exhausted.  Please note that the buffer is
      *                      created with new[] and has to be deleted by the
      *                      caller.
-     *  @param  toLength    number of converted characters, i.e.\ length of
+     *  @param  toLength    number of converted characters, i.e. length of
      *                      'toString'
      *  @param  codePage    identifier of the code page to be used for the
      *                      conversion (default: UTF-8)

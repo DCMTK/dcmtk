@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2025, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -294,7 +294,7 @@ class DCMTK_DCMDATA_EXPORT DcmByteString: public DcmElement
 
     /** check if this object is empty
      *  @param normalize normalize value before checking (ignore non-significant characters)
-     *  @return true if object is empty, i.e.\ has no value, false otherwise
+     *  @return true if object is empty, i.e. has no value, false otherwise
      */
     virtual OFBool isEmpty(const OFBool normalize = OFTrue);
 

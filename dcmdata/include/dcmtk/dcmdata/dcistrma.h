@@ -30,7 +30,7 @@
 
 class DcmInputStream;
 
-/** pure virtual abstract base class for producers, i.e. the initial node
+/** pure virtual abstract base class for producers, i.e.\ the initial node
  *  of a filter chain in an input stream.
  */
 class DCMTK_DCMDATA_EXPORT DcmProducer
@@ -90,8 +90,8 @@ public:
 };
 
 
-/** pure virtual abstract base class for input filters, i.e.
- *  intermediate nodes of a filter chain in an input stream.
+/** pure virtual abstract base class for input filters,
+ *  i.e.\ intermediate nodes of a filter chain in an input stream.
  */
 class DCMTK_DCMDATA_EXPORT DcmInputFilter: public DcmProducer
 {
@@ -126,7 +126,7 @@ enum DcmInputStreamFactoryType
 };
 
 /** pure virtual abstract base class for input stream factories,
- *  i.e. objects that can create a new input stream
+ *  i.e.\ objects that can create a new input stream
  */
 class DCMTK_DCMDATA_EXPORT DcmInputStreamFactory
 {

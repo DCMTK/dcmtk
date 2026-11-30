@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2024, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -84,7 +84,7 @@ public:
      *  FGDerivationImage) to be comparable. This function is used in order
      *  to decide whether a functional group already exists, or is new. This
      *  is used in particular to find out whether a given functional group
-     *  can be shared (i.e.\ the same information already exists as shared
+     *  can be shared (i.e. the same information already exists as shared
      *  functional group) or is different from the same shared group. In that
      *  case the shared functional group must be distributed into per-frame
      *  functional groups, instead. The exact implementation for implementing
@@ -111,11 +111,11 @@ protected:
     /** Get the item containing the payload of a functional group sequence,
      *  identified by the functional group's sequence key provided and the desired
      *  item number.
-     *  @param  source The item to read the sequence from, e.g.\ item of the
+     *  @param  source The item to read the sequence from, e.g. item of the
      *          Shared Functional Group Sequence
      *  @param  seqKey The identifying key of the functional group's sequence
      *  @param  itemNum The item number to get from that sequence (usually,
-     *          a functional group has exactly a single item, i.e.\ the parameter
+     *          a functional group has exactly a single item, i.e. the parameter
      *          would be set to 0
      *  @param  result The item if found, otherwise NULL
      *  @return EC_Normal, if specified item could be retrieved, error otherwise
@@ -125,7 +125,7 @@ protected:
 
     /** Get number of items in a functional group sequence, identified by the functional
      *  group's sequence key.
-     *  @param  source The item to read the sequence from, e.g.\ item of the
+     *  @param  source The item to read the sequence from, e.g. item of the
      *          Shared Functional Group Sequence
      *  @param  seqKey The identifying key of the functional group's sequence
      *  @param  result The number of items found
@@ -138,7 +138,7 @@ protected:
      *  @param  seqKey The functional group's tag key
      *  @param  numItems The number of items to create within sequence (minus 1).
      *          Usually, functional group only contain a single item,
-     *          i.e.\ numItems would be set to 0
+     *          i.e. numItems would be set to 0
      *  @param  firstItem Reference to the first item the method created
      *  @return EC_Normal if creation was successful, error otherwise
      */
@@ -234,7 +234,7 @@ public:
      *  FGUnknown) to be comparable. This function is used in order
      *  to decide whether a functional group already exists, or is new. This
      *  is used in particular to find out whether a given functional group
-     *  can be shared (i.e.\ the same information already exists as shared
+     *  can be shared (i.e. the same information already exists as shared
      *  functional group) or is different from the same shared group. In that
      *  case the shared functional group must be distributed into per-frame
      *  functional groups, instead. The exact implementation for implementing
@@ -264,7 +264,7 @@ private:
     /// The tag that uniquely identifies this functional group
     DcmTagKey m_seqStartTag;
 
-    /// The data hold by this item, i.e.\ the sequence making up the functional
+    /// The data hold by this item, i.e. the sequence making up the functional
     /// group
     DcmSequenceOfItems* m_fgSequence;
 

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2016-2019, Open Connections GmbH
+ *  Copyright (C) 2016-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -140,7 +140,7 @@ public:
     */
    size_t getRecommendedDisplayCIELabValueList(const Uint16*& colors);
 
-   /** Returns the coloring mode, i.e. whether color is defined for all points
+   /** Returns the coloring mode, i.e.\ whether color is defined for all points
     *  in the track separately, or defined by a single color for the track, or
     *  if the track does not provide color information in which case the Track
     *  Set must provide a color (note that this is not checked, though).
@@ -161,7 +161,7 @@ public:
   /** Set Recommended Display CIELab Value (List)
    *  Depending on how many colors are provided, different DICOM is produced
    *  when writing the Track later:
-   *  0: No color information for this Track is stored (i.e. neither "Recommended
+   *  0: No color information for this Track is stored (i.e.\ neither "Recommended
    *     Display CIELab Value" is set nor "Recommended Display CIELab Value List".
    *     Thus there must be a color definition on Track Set level instead.
    *  1: The given color (consisting of L,a,b component) is recommended to be

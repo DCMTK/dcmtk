@@ -30,14 +30,14 @@
 
 /** Class for managing sets of DICOM attributes (e.g.\ macros and modules).
  *  The data is hold in a container (DcmItem) that can be shared with other
- *  components, i.e.\ different modules that hold their data in a common
+ *  components, i.e. different modules that hold their data in a common
  *  container. In order to know which attributes in the container should be
  *  actually handled by a component, the component also has a set of rules, which
- *  can also be shared between different components (e.g.\ all modules of an IOD
+ *  can also be shared between different components (e.g. all modules of an IOD
  *  can share the same set of rules). For each attribute there is one rule in
  *  the rule set, denoting the requirement type (1,2,3,1C,2C), the VM, and
  *  besides others also the name of the component that the attribute belongs
- *  to (e.g.\ "PatientModule"). Since the component knows its own name, it can
+ *  to (e.g. "PatientModule"). Since the component knows its own name, it can
  *  decide which attributes in the data container it is responsible for.
  *  This class is meant to support nested substructures but so far only writes
  *  attributes on a single level (including sequences). Also, in this context
@@ -45,7 +45,7 @@
  *
  *  <b>Static per-class default rules (performance optimization)</b>
  *
- *  Creating many instances of an IODComponent subclass (e.g.\ CodeSequenceMacro
+ *  Creating many instances of an IODComponent subclass (e.g. CodeSequenceMacro
  *  inside per-frame functional groups of an Enhanced CT with 100,000 frames)
  *  used to allocate a fresh IODRules container and N individual IODRule objects
  *  per instance. Since the rules are usually identical for every instance of the
@@ -114,7 +114,7 @@ public:
     IODComponent(IODComponent* parent = NULL);
 
     /** Assignment operator, copies contained item and rule set from rhs to
-     *  "this" attribute set. Performs deep copy, i.e.\ the contained item
+     *  "this" attribute set. Performs deep copy, i.e. the contained item
      *  and the rule set are copied. The parent component is set to NULL.
      *  @param  rhs The IODComponent to be assigned
      *  @return Reference to this module
@@ -244,7 +244,7 @@ public:
      */
     virtual bool getValueCheckOnWrite() const;
 
-    /** Set whether attribute values should be checked on writing, i.e. if writing
+    /** Set whether attribute values should be checked on writing, i.e.\ if writing
      *  should fail if attribute values violate their VR, VM, character set or value length.
      *  A missing but required value is always considered an error, independent of this setting.
      *  If set to OFFalse, writing will always succeed, even if attribute value constraints

@@ -375,7 +375,7 @@ class DCMTK_OFSTD_EXPORT OFCommandLine
 
  // --- get information
 
-    /** get the name of the program (i.e. the value of argv[0])
+    /** get the name of the program (i.e.\ the value of argv[0])
      *
      ** @return name of the program
      */
@@ -996,7 +996,7 @@ class DCMTK_OFSTD_EXPORT OFCommandLine
 
  // --- flags (used for method addOption())
 
-    /// exclusive option that overrides any other option (e.g.\ "--help")
+    /// exclusive option that overrides any other option (e.g. "--help")
     static const int AF_Exclusive;
     /// internal option that is not shown in the syntax usage output
     static const int AF_Internal;

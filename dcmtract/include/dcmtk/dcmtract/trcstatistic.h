@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2016-202, Open Connections GmbH
+ *  Copyright (C) 2016-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -226,7 +226,7 @@ public:
   using TrcStatistic::get;
 };
 
-/** Class representing a Track Set statistic, i.e. a single statistic value that
+/** Class representing a Track Set statistic, i.e.\ a single statistic value that
  *  is amended by information about type of statistic, region of interest it as
  *  well as physical unit of the value. A Track Set can define 0 or more
  *  statistics.

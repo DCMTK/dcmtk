@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2019, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -99,7 +99,7 @@ public:
      *  FGUnknown) to be comparable. This function is used in order
      *  to decide whether a functional group already exists, or is new. This
      *  is used in particular to find out whether a given functional group
-     *  can be shared (i.e.\ the same information already exists as shared
+     *  can be shared (i.e. the same information already exists as shared
      *  functional group) or is different from the same shared group. In that
      *  case the shared functional group must be distributed into per-frame
      *  functional groups, instead. The exact implementation for implementing
@@ -159,7 +159,7 @@ public:
     RWVMItem(const RWVMItem& rhs);
 
     /** Clone this class (perform deep copy)
-     *  @return Clone of this class or NULL (e.g.\ if memory exhausted)
+     *  @return Clone of this class or NULL (e.g. if memory exhausted)
      */
     RWVMItem* clone();
 
@@ -183,7 +183,7 @@ public:
      *  FGUnknown) to be comparable. This function is used in order
      *  to decide whether a functional group already exists, or is new. This
      *  is used in particular to find out whether a given functional group
-     *  can be shared (i.e.\ the same information already exists as shared
+     *  can be shared (i.e. the same information already exists as shared
      *  functional group) or is different from the same shared group. In that
      *  case the shared functional group must be distributed into per-frame
      *  functional groups, instead. The exact implementation for implementing

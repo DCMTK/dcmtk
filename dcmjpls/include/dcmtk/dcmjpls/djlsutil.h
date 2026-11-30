@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1997-2018, OFFIS e.V.
+ *  Copyright (C) 1997-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -95,12 +95,12 @@ enum JLS_CompressionBitDepth
   /// keep original bit depth
   EJLSBD_original,
 
-  /** limit bit depth to a certain value, i.e. scale down
+  /** limit bit depth to a certain value, i.e.\ scale down
    *  if the original image bit depth is larger
    */
   EJLSBD_limit,
 
-  /** force bit depth to a certain value, i.e. scale up
+  /** force bit depth to a certain value, i.e.\ scale up
    *  or scale down the original image to match the given
    *  bit depth.
    */

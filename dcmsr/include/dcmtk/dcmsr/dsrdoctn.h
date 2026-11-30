@@ -675,7 +675,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
     /** read document relationship macro
      ** @param  dataset            DICOM dataset from which the data should be read
      *  @param  constraintChecker  checks relationship content constraints of the associated IOD
-     *  @param  posString          location of the current content item (e.g.\ "1.2.3")
+     *  @param  posString          location of the current content item (e.g. "1.2.3")
      *  @param  flags              flag used to customize the reading process (see DSRTypes::RF_xxx)
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -696,7 +696,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
     /** read document content macro
      ** @param  dataset            DICOM dataset from which the data should be read
      *  @param  constraintChecker  checks various constraints of the associated IOD
-     *  @param  posString          location of the current content item (e.g.\ "1.2.3")
+     *  @param  posString          location of the current content item (e.g. "1.2.3")
      *  @param  flags              flag used to customize the reading process (see DSRTypes::RF_xxx)
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -714,7 +714,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
     /** read content sequence
      ** @param  dataset            DICOM dataset from which the data should be read
      *  @param  constraintChecker  checks relationship content constraints of the associated IOD
-     *  @param  posString          location of the current content item (e.g.\ "1.2.3")
+     *  @param  posString          location of the current content item (e.g. "1.2.3")
      *  @param  flags              flag used to customize the reading process (see DSRTypes::RF_xxx)
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -787,7 +787,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
 
   private:
 
-    /// flag indicating whether the content item is marked (e.g.\ used for digital signatures).
+    /// flag indicating whether the content item is marked (e.g. used for digital signatures).
     /// The default value is OFFalse.
     OFBool             MarkFlag;
     /// flag indicating whether the content item is referenced (by-reference relationship).

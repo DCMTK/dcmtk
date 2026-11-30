@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2019-2025, Open Connections GmbH
+ *  Copyright (C) 2019-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -188,7 +188,7 @@ protected:
      */
     virtual Uint32 numFramesCurrentDstInstance();
 
-    /** Configure class based on input/configuration settings, i.e. prepare for
+    /** Configure class based on input/configuration settings, i.e.\ prepare for
      *  concatenation writing.
      *  @return EC_Normal if successful, error otherwise
      */

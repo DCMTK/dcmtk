@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1997-2018, OFFIS e.V.
+ *  Copyright (C) 1997-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -272,8 +272,8 @@ template <class T> class OFUnorderedSet : public OFSet<T>
       }
 
 
-      /** Determines if this is an actual superset of other, i.e.
-       *  if this completely contains other and furthermore has
+      /** Determines if this is an actual superset of other,
+       *  i.e.\ if this completely contains other and furthermore has
        *  additional elements.
        *  @param other - Set which shall be compared with this.
        *  @return OFTrue if this is a superset of other, OFFalse otherwise.
@@ -310,8 +310,8 @@ template <class T> class OFUnorderedSet : public OFSet<T>
       }
 
 
-      /** Determines if this is an actual subset of other, i.e.
-       *  if this is completely contained in other and other
+      /** Determines if this is an actual subset of other,
+       *  i.e.\ if this is completely contained in other and other
        *  furthermore has additional elements.
        *  @param other - Set which shall be compared with this.
        *  @return OFTrue if this is a subset of other, OFFalse otherwise.
@@ -322,7 +322,7 @@ template <class T> class OFUnorderedSet : public OFSet<T>
       }
 
 
-      /** Determines the union of the two sets this and other, i.e. the set
+      /** Determines the union of the two sets this and other, i.e.\ the set
        *  containing all items which can be found either in this or in other,
        *  and returns the resulting new set.
        *  @param other Second parameter for union.
@@ -341,7 +341,7 @@ template <class T> class OFUnorderedSet : public OFSet<T>
       }
 
 
-      /** Determines the intersection of the two sets this and other, i.e. the set
+      /** Determines the intersection of the two sets this and other, i.e.\ the set
        *  containing all items which can be found in both this and other, and
        *  returns the resulting new set.
        *  @param other Second parameter for intersection.
@@ -375,7 +375,7 @@ template <class T> class OFUnorderedSet : public OFSet<T>
       }
 
 
-      /** Determines the difference this - other, i.e. the set containing all
+      /** Determines the difference this - other, i.e.\ the set containing all
        *  the items found in this but not in other, and returns the resulting
        *  new set.
        *  @param other Second parameter for difference.
@@ -411,7 +411,7 @@ template <class T> class OFUnorderedSet : public OFSet<T>
       }
 
 
-      /** Determines the symmetric difference of this and other, i.e. the set
+      /** Determines the symmetric difference of this and other, i.e.\ the set
        *  containing all the items which can be found either in this or in other
        *  but not in the intersection of this and other, and returns the resulting
        *  new set.

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2025, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -91,7 +91,7 @@ public:
     }
 
     /** Constructor, constructs new DcmIODImage instance with integer, float or
-     *  double based Image Pixel Module (i. e. Image Pixel Module, Floating Point
+     *  double based Image Pixel Module (i.e.\ Image Pixel Module, Floating Point
      *  Image Pixel Module or the Double Floating Point Image Pixel Module), based
      *  on the provided Image Pixel module type.
      */
@@ -110,7 +110,7 @@ public:
     {
     }
 
-    /** Set whether attribute values should be checked on writing, i.e. if writing
+    /** Set whether attribute values should be checked on writing, i.e.\ if writing
      *  should fail if attribute values violate their VR, VM, character set or value length.
      *  A missing but required value is always considered an error, independent of this setting.
      *  If set to OFFalse, writing will always succeed, even if attribute value constraints

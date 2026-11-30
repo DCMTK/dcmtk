@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2022, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -205,22 +205,22 @@ enum DVPScharacterSet
   /** ISO 646 (ISO-IR 6): ASCII
    */
   DVPSC_ascii,
-  /** ISO-IR 100: Latin alphabet No. 1
+  /** ISO-IR 100: Latin alphabet No.\ 1
    */
   DVPSC_latin1,
-  /** ISO-IR 101: Latin alphabet No. 2
+  /** ISO-IR 101: Latin alphabet No.\ 2
    */
   DVPSC_latin2,
-  /** ISO-IR 109: Latin alphabet No. 3
+  /** ISO-IR 109: Latin alphabet No.\ 3
    */
   DVPSC_latin3,
-  /** ISO-IR 110: Latin alphabet No. 4
+  /** ISO-IR 110: Latin alphabet No.\ 4
    */
   DVPSC_latin4,
-  /** ISO-IR 148: Latin alphabet No. 5
+  /** ISO-IR 148: Latin alphabet No.\ 5
    */
   DVPSC_latin5,
-  /** ISO-IR 203: Latin alphabet No. 9
+  /** ISO-IR 203: Latin alphabet No.\ 9
    */
   DVPSC_latin9,
   /** ISO-IR 144: Cyrillic

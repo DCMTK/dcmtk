@@ -166,7 +166,7 @@ public:
      ** @param  thresh  threshold value specifying percentage of histogram border which
      *                  shall be ignored (default: 5%).
      *
-     *  @return EC_Normal if successful, else an error code (e.g.\ if the value range of the
+     *  @return EC_Normal if successful, else an error code (e.g. if the value range of the
      *          pixel data is too large for computing a histogram)
      */
     OFCondition setHistogramWindow(const double thresh = 0.05)

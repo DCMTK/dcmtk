@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1999-2018, OFFIS e.V.
+ *  Copyright (C) 1999-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -136,7 +136,7 @@ class DCMTK_OFSTD_EXPORT OFConsoleApplication
      */
     void printIdentifier();
 
-    /** print error message (incl. header) to standard error stream and exit with error code
+    /** print error message (incl.\ header) to standard error stream and exit with error code
      *
      ** @param  str   error message to be printed
      *  @param  code  error code to be returned (exit)

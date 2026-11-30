@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2012, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -84,8 +84,8 @@ public:
    */
   OFCondition write(DcmItem &dset, OFBool withSOPInstance);
 
-  /** checks whether current presentation LUT is inverse, i.e.
-   *  shape is INVERSE or first LUT entry larger than last LUT entry.
+  /** checks whether current presentation LUT is inverse,
+   *  i.e.\ shape is INVERSE or first LUT entry larger than last LUT entry.
    */
   OFBool isInverse();
 

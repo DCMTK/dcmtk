@@ -83,7 +83,7 @@ public:
     virtual OFBool deleteRule(const DcmTagKey key);
 
     /** Get all rules that are marked belonging to a specific module
-     *  @param  moduleName The module name (e.g.\ "PatientModule")
+     *  @param  moduleName The module name (e.g. "PatientModule")
      *  @return Vector with pointers to all the rules belonging to given module
      */
     const OFVector<IODRule*> getByModule(const OFString& moduleName);
@@ -126,7 +126,7 @@ private:
 /** Class representing a single rule, that refers to a single attribute.
  *  Each rule is uniquely identified by the attribute's tag key and includes
  *  information on the Value Multiplicity (VM) of the attribute, its type
- *  (1, 1C, 2,...), the module (e.g.\ "PatientModule") or structure (e.g.
+ *  (1, 1C, 2,...), the module (e.g. "PatientModule") or structure (e.g.
  *  "CodeSequenceMacro") it belongs to, a default value and its private
  *  creator if it is a private attribute. On top, the Information Entity
  *  according to the DICOM Model of the Real World can be stored, e.g.
@@ -138,7 +138,7 @@ public:
     /** Constructor to create a new attribute rule
      *  @param  key The tag key of the attribute
      *  @param  VM  The VM of the attribute (notation like in DICOM part 6,
-     *          e.g.\ "1-n"), for sequences the number of items allowed.
+     *          e.g. "1-n"), for sequences the number of items allowed.
      *  @param  type The "IOD type" of the attribute.
      *          Allowed values "1", "1C", "2", "2C" and "3"
      *  @param  module The module or "component" this attribute belongs to
@@ -183,7 +183,7 @@ public:
     virtual OFString getVM() const;
 
     /** Get module (or component name) the related attribute belongs to
-     *  @return The module or component name (e.g.\ "PatientModule" or
+     *  @return The module or component name (e.g. "PatientModule" or
      *          "CodeSequenceMacro")
      */
     virtual OFString getModule() const;
@@ -255,17 +255,17 @@ private:
     /// Tag key
     DcmTagKey m_Key;
 
-    /// VM, see DcmElement::checkVM() for permitted values (e.g.\ "1-n")
+    /// VM, see DcmElement::checkVM() for permitted values (e.g. "1-n")
     OFString m_VM;
 
     /// Requirement type: 1, 1C, 2, 2C or 3
     OFString m_Type;
 
-    /// Module (e.g.\ "PatientModule" or "component name", e.g.\ "CodeSequenceMacro"
+    /// Module (e.g. "PatientModule" or "component name", e.g. "CodeSequenceMacro"
     OFString m_Module;
 
     /// The Information Entity the related attribute belongs to according to the
-    /// DICOM Model of the Real World, e.g.\ "Patient" for the attribute
+    /// DICOM Model of the Real World, e.g. "Patient" for the attribute
     /// "Patient Name"
     DcmIODTypes::IOD_IE m_IE;
 

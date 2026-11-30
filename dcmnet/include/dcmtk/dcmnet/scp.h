@@ -213,7 +213,7 @@ public:
     OFCondition setEnableVerification(const OFString& profile = "DEFAULT");
 
     /** Add abstract syntax to presentation contexts the SCP is able to negotiate with SCUs.
-     *  @param abstractSyntax [in] The UID of the abstract syntax (e.g.\ SOP class) to add
+     *  @param abstractSyntax [in] The UID of the abstract syntax (e.g. SOP class) to add
      *  @param xferSyntaxes   [in] List of transfer syntaxes (UIDs) that should be supported
      *                             for the given abstract syntax name
      *  @param requestorRole  [in] The role to be negotiated. This denotes the role of the

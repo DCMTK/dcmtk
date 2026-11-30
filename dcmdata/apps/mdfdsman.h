@@ -146,7 +146,7 @@ public:
                           const OFBool all_tags,
                           const OFBool ignore_missing_tags);
 
-    /** Deletes all private data from file,\ i.e. all tags having
+    /** Deletes all private data from file, i.e.\ all tags having
      *  odd group numbers.
      *  @return EC_Normal, if deletion was successful; error code otherwise
      */

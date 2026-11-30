@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2016-2019, Open Connections GmbH
+ *  Copyright (C) 2016-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -150,7 +150,7 @@ public:
 
 protected:
 
-  /** Check whether color information is valid, i.e. coloring is either
+  /** Check whether color information is valid, i.e.\ coloring is either
    *  (for each Track Set): Per Track Set, per Track or Data Point-specific.
    *  @result EC_Normal if rules are satisfied, error otherwise
    */

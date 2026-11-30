@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2016-2024, Open Connections GmbH
+ *  Copyright (C) 2016-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -89,9 +89,9 @@ public:
   virtual OFBool check();
 
   /** Get access to functional groups. This is meant for reading data from
-   *  functional groups that are not actively managed, i.e.\ made accessible by
+   *  functional groups that are not actively managed, i.e. made accessible by
    *  DcmSegmentation. In rare cases, however, it makes sense to access it
-   *  for writing too, e.g.\ in order to add Stacks; use with care!
+   *  for writing too, e.g. in order to add Stacks; use with care!
    *  @return Reference to the functional groups
    */
   virtual FGInterface& getFunctionalGroups();

@@ -132,7 +132,7 @@ public:
    */
   virtual OFBool isHttpURI(const OFString& uri) const;
 
-  /** URL decode the given URI, i.e. replace all instances of '%xx' with the hex number xx
+  /** URL decode the given URI, i.e.\ replace all instances of '%xx' with the hex number xx
    *  by the corresponding byte.
    *  @param uri URI string, will be modified by this method.
    *  @return EC_Normal upon success, an error code otherwise

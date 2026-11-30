@@ -95,7 +95,7 @@ class DCMTK_DCMDATA_EXPORT DcmDataset
      */
     virtual OFCondition clear();
 
-    /** remove all elements with an invalid group number, i.e. 0x0000 to 0x0003,
+    /** remove all elements with an invalid group number, i.e.\ 0x0000 to 0x0003,
      *  0x0005, 0x0007 and 0xFFFF in case of a data set.  For sequence items, also
      *  group 0x0006 is disallowed.  For command sets, only group 0x0000 is allowed,
      *  i.e. the elements from all other groups are removed.
@@ -432,7 +432,7 @@ class DCMTK_DCMDATA_EXPORT DcmDataset
     /** mode specifying whether the SpecificCharacterSet (0008,0005) element should be
      *  checked by convertCharacterSet() or not, i.e.\ whether this element might be
      *  present on this dataset-level.
-     *  @return always returns OFTrue, i.e.\ SpecificCharacterSet should be checked
+     *  @return always returns OFTrue, i.e. SpecificCharacterSet should be checked
      */
     virtual OFBool checkForSpecificCharacterSet() const { return OFTrue; }
 

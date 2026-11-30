@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2024, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -101,13 +101,13 @@ extern DCMTK_DCMDATA_EXPORT OFGlobal<OFBool> dcmEnableUnknownVRConversion; /* de
 
 
 /** Global function that enables the generation of "new" value representations,
- *  i.e. the ones that have been introduced after the first edition of the DICOM
+ *  i.e.\ the ones that have been introduced after the first edition of the DICOM
  *  standard (1993). See above dcmEnableXXXVRGeneration() flags for details.
  */
 DCMTK_DCMDATA_EXPORT void dcmEnableGenerationOfNewVRs();
 
 /** Global function that disables the generation of "new" value representations,
- *  i.e. the ones that have been introduced after the first edition of the DICOM
+ *  i.e.\ the ones that have been introduced after the first edition of the DICOM
  *  standard (1993). See above dcmEnableXXXVRGeneration() flags for details.
  */
 DCMTK_DCMDATA_EXPORT void dcmDisableGenerationOfNewVRs();

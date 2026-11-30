@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2018-2024, OFFIS e.V.
+ *  Copyright (C) 2018-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -541,14 +541,14 @@ public:
    */
   static size_t getTLS13CipherSuiteKeySize(size_t idx);
 
-  /** returns the effective symmetric key size (i.e. security level) of the TLS 1.0-1.2 ciphersuite with the given index.
+  /** returns the effective symmetric key size (i.e.\ security level) of the TLS 1.0-1.2 ciphersuite with the given index.
    *  BCP 195 (2015) recommends that no ciphersuites with an effective key size of less than 112 bits should be used anymore with TLS.
    *  @param idx index, must be < getNumberOfCipherSuites()
    *  @return effective symmetric key size, in bits
    */
   static size_t getCipherSuiteEffectiveKeySize(size_t idx);
 
-  /** returns the effective symmetric key size (i.e. security level) of the TLS 1.3 ciphersuite with the given index.
+  /** returns the effective symmetric key size (i.e.\ security level) of the TLS 1.3 ciphersuite with the given index.
    *  BCP 195 (2015) recommends that no ciphersuites with an effective key size of less than 112 bits should be used anymore with TLS.
    *  @param idx index, must be < getNumberOfCipherSuites()
    *  @return effective symmetric key size, in bits

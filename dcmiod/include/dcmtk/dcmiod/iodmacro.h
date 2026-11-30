@@ -167,7 +167,7 @@ public:
      */
     virtual OFCondition getCodeMeaning(OFString& value, const signed long pos = 0);
 
-    /** Returns whether code is empty, i.e. no component of the Code Sequence Macro
+    /** Returns whether code is empty, i.e.\ no component of the Code Sequence Macro
      *  is set. This can be used in order to find out whether someone actually
      *  wanted to fill in a valid code as opposed of leaving it unset.
      *  @return OFTrue if no component of this class is set, OFFalse otherwise.

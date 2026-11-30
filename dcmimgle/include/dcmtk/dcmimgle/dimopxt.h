@@ -250,8 +250,8 @@ class DiMonoPixelTemplate
      *  @param  center  reference to storage area for window center value
      *  @param  width   reference to storage area for window width value
      *
-     ** @return status, true if successful, false otherwise (e.g.\ if the value range
-     *          of the pixel data exceeds 24 bits, i.e.\ more than 2^24 histogram entries)
+     ** @return status, true if successful, false otherwise (e.g. if the value range
+     *          of the pixel data exceeds 24 bits, i.e. more than 2^24 histogram entries)
      */
     int getHistogramWindow(const double thresh,                 // could be optimized if necessary (see diinpxt.h)!
                            double &center,

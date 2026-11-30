@@ -477,7 +477,7 @@ class DCMTK_OFSTD_EXPORT OFStandard
      *    may contain wide characters if support is enabled. Since there are various
      *    constructors for the OFFilename class, a "char *", "OFString" or "wchar_t *"
      *    can also be passed directly to this parameter.
-     *  @param fileExtension filename extension to be appended (e.g.\ ".bak"). It is
+     *  @param fileExtension filename extension to be appended (e.g. ".bak"). It is
      *    converted to wide characters if 'fileName' contains wide characters.
      *  @return reference to the resulting path name (same as 'result')
      */
@@ -576,7 +576,7 @@ class DCMTK_OFSTD_EXPORT OFStandard
      *    This filename may contain wide characters if support enabled. Since there are various
      *    constructors for the OFFilename class, a "char *", "OFString" or "wchar_t *" can also
      *    be passed directly to this parameter.
-     *  @param newFilename new name of the file (including directory), i.e.\ after renaming.
+     *  @param newFilename new name of the file (including directory), i.e. after renaming.
      *    Should contain wide characters if and only if 'oldFilename' contains wide characters.
      *  @return OFTrue if changing the name was successful, OFFalse otherwise. On most systems,
      *    the 'errno' variable is also set to a system-specific error code in case of failure.
@@ -986,8 +986,8 @@ class DCMTK_OFSTD_EXPORT OFStandard
      *  strings. It is meant to be used in conjunction with
      *  OFStandard::checkDigits(). extractDigits does not handle sign
      *  characters ('+' and '-').
-     *  @tparam T the type of the resulting value, e.g.\ unsigned int. Must
-     *    be a valid integer type, i.e.\ OFnumeric_limits<T>::is_integer must
+     *  @tparam T the type of the resulting value, e.g. unsigned int. Must
+     *    be a valid integer type, i.e. OFnumeric_limits<T>::is_integer must
      *    be OFTrue.
      *  @tparam Count the number of digits to extract. Must be greater zero
      *    and less or equal to OFnumeric_limits<T>::digits10
@@ -1122,14 +1122,14 @@ class DCMTK_OFSTD_EXPORT OFStandard
      */
     static OFString getUserName();
 
-    /** Retrieve the local domain name, e. g. 'localhost'.
+    /** Retrieve the local domain name, e.g.\ 'localhost'.
      *  @return the host name as an OFString value.
      */
     static OFString getHostName();
 
     /** Initialize the network API (if necessary), e.g.\ Winsock.
      *  Calls the appropriate network initialization routines for the current
-     *  platform, e.g.\ WSAStartup().
+     *  platform, e.g. WSAStartup().
      *  @note This function must be called by an application before any
      *    network related functions are used, be it listening on a socket or
      *    just retrieving the current host name. Not all platforms require
@@ -1142,7 +1142,7 @@ class DCMTK_OFSTD_EXPORT OFStandard
 
     /** Shutdown the network API (if necessary), e.g.\ Winsock.
      *  Calls the appropriate network shutdown routines to free used resources
-     *  (e.g.\ WSACleanup()).
+     *  (e.g. WSACleanup()).
      */
     static void shutdownNetwork();
 

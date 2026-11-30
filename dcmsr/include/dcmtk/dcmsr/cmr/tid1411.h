@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2016-2022, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2016-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Header file for class TID1411_VolumetricROIMeasurements
@@ -93,7 +93,7 @@ class DCMTK_CMR_EXPORT TID1411_VolumetricROIMeasurements
      *  After clear() has been called, the content item has to be recreated, which is
      *  done automatically when needed.
      ** @param  checkChildren  optional flag indicating whether to also check for any
-     *                         children, i.e.\ whether the respective content item has
+     *                         children, i.e. whether the respective content item has
      *                         child nodes.  By default, the presence of the higher-level
      *                         CONTAINER is checked only.
      ** @return OFTrue if the measurement group is present, OFFalse otherwise
@@ -131,7 +131,7 @@ class DCMTK_CMR_EXPORT TID1411_VolumetricROIMeasurements
      *  has been called, the content item has to be recreated, which is done
      *  automatically when needed.
      ** @param  checkChildren  flag, which is enabled by default, indicating whether to
-     *                         check for any children, i.e.\ whether the respective
+     *                         check for any children, i.e. whether the respective
      *                         sub-template has any content (child nodes).  If OFFalse,
      *                         the "included template" content item is checked only.
      ** @return OFTrue if measurements are present, OFFalse otherwise
@@ -272,7 +272,7 @@ class DCMTK_CMR_EXPORT TID1411_VolumetricROIMeasurements
      *  A measurement group is created automatically (if none is present).  If the
      *  content item already exists, its value is overwritten.
      ** @param  method  coded entry describing the method used for measuring the values
-     *                  in the group (e.g.\ from the given context group 'T_Method')
+     *                  in the group (e.g. from the given context group 'T_Method')
      *  @param  check   if enabled, check values for validity before setting them
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -302,7 +302,7 @@ class DCMTK_CMR_EXPORT TID1411_VolumetricROIMeasurements
      *  be at least a single instance of the associated template.  Access to the current
      *  instance is available through getMeasurement().
      ** @param  conceptName   coded entry specifying the concept name of the measurement
-     *                        (e.g.\ from the given context group 'T_Measurement')
+     *                        (e.g. from the given context group 'T_Measurement')
      *  @param  numericValue  numeric measurement value to be set.  The measurement unit
      *                        could be taken from the baseline context group 'T_Units'.
      ** @param  checkEmpty    by default, it is checked whether the current instance of

@@ -300,7 +300,7 @@ public:
     }
 
     /** comparison operator that compares the value of this element
-     *  with a given element of the same type (e.g. an DcmPixelData with a
+     *  with a given element of the same type (e.g.\ an DcmPixelData with a
      *  DcmPixelData). The tag of the element is also considered as the first
      *  component that is compared, followed by the object types (VR, i.e. DCMTK'S EVR).
      *  The DcmPixelData implementation checks whether the uncompressed data of

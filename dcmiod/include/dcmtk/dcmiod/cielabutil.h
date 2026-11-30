@@ -162,7 +162,7 @@ public:
     static void lab2DicomLab(double& LDicom, double& aDicom, double& bDicom, double L, double a, double b);
 
     /** Convert sRGB color representation to CIELab representation (relative
-     *  to the D50 white point, i.e. ICC PCS CIELab)
+     *  to the D50 white point, i.e.\ ICC PCS CIELab)
      *  @param  L Output CIELab luminance component with 0 <= L <= 100
      *  @param  a Output CIELab "a" component (red<->green) with -128 <= a <= 127
      *  @param  b Output CIELab "b" component (blue<->yellow) with -128 <= b <= 127
@@ -173,7 +173,7 @@ public:
     static void rgb2Lab(double& L, double& a, double& b, double R, double G, double B);
 
     /** Convert sRGB color representation to CIE XYZ representation relative
-     *  to the D50 white point (ICC PCS XYZ), i.e. the sRGB values are
+     *  to the D50 white point (ICC PCS XYZ), i.e.\ the sRGB values are
      *  linearized, converted to CIE XYZ (D65) and then chromatically adapted
      *  to D50 using the linear Bradford transform.
      *  @param  X Output CIE XYZ "X" component with 0 <= X <= D50_WHITEPOINT_X
@@ -221,7 +221,7 @@ public:
     static void lab2Xyz(double& X, double& Y, double& Z, double L, double a, double b);
 
     /** Convert CIE XYZ color representation (relative to D50, ICC PCS XYZ)
-     *  to sRGB representation, i.e. the XYZ values are chromatically adapted
+     *  to sRGB representation, i.e.\ the XYZ values are chromatically adapted
      *  from D50 to D65 using the linear Bradford transform, converted to
      *  linear RGB and finally gamma-encoded. Colors outside the sRGB gamut
      *  are clipped, i.e. the resulting R, G and B values are always within

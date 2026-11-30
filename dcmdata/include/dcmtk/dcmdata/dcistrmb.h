@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2011, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -100,7 +100,7 @@ public:
    */
   virtual void releaseBuffer();
 
-  /** marks the end of stream, i.e. the data provided with the last call
+  /** marks the end of stream, i.e.\ the data provided with the last call
    *  to setBuffer is the last data available in the stream.
    */
   virtual void setEos();
@@ -179,7 +179,7 @@ public:
    */
   virtual void releaseBuffer();
 
-  /** marks the end of stream, i.e. the data provided with the last call
+  /** marks the end of stream, i.e.\ the data provided with the last call
    *  to setBuffer is the last data available in the stream.
    */
   virtual void setEos();

@@ -178,7 +178,7 @@ class DCMTK_DCMDATA_EXPORT DcmSpecificCharacterSet
      *                      set) is stored.  If an error occurs, the portion of
      *                      the string that has already been converted is stored.
      *  @param  delimiters  optional string of characters that are regarded as
-     *                      delimiters, i.e.\ when found the character set is
+     *                      delimiters, i.e. when found the character set is
      *                      switched back to the default.  CR, LF, FF and HT are
      *                      always regarded as delimiters (see DICOM PS 3.5).
      *  @return status, EC_Normal if successful, an error code otherwise
@@ -205,7 +205,7 @@ class DCMTK_DCMDATA_EXPORT DcmSpecificCharacterSet
      *                      set) is stored.  If an error occurs, the portion of
      *                      the string that has already been converted is stored.
      *  @param  delimiters  optional string of characters that are regarded as
-     *                      delimiters, i.e.\ when found the character set is
+     *                      delimiters, i.e. when found the character set is
      *                      switched back to the default.  CR, LF, FF and HT are
      *                      always regarded as delimiters (see DICOM PS 3.5).
      *  @return status, EC_Normal if successful, an error code otherwise
@@ -237,7 +237,7 @@ class DCMTK_DCMDATA_EXPORT DcmSpecificCharacterSet
     /** check whether the given specific character set value belongs to a
      *  multi-byte character set that is only allowed as a single value in
      *  the DICOM attribute Specific Character Set (0008,0005) and that may
-     *  contain bytes that look like ASCII (e.g. with the highest bit cleared),
+     *  contain bytes that look like ASCII (e.g.\ with the highest bit cleared),
      *  but are part of a multi-byte non-ASCII character.
      *  This currently includes only Chinese character sets, as in UTF-8 any
      *  byte belonging to a non-ASCII character has the highest bit set.

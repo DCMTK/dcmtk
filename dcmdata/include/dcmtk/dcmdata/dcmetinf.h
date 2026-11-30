@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2025, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -98,7 +98,7 @@ class DCMTK_DCMDATA_EXPORT DcmMetaInfo
      */
     virtual DcmEVR ident() const;
 
-    /** remove all elements with an invalid group number, i.e. everything but 0x0002
+    /** remove all elements with an invalid group number, i.e.\ everything but 0x0002
      */
     virtual void removeInvalidGroups();
 
@@ -223,7 +223,7 @@ class DCMTK_DCMDATA_EXPORT DcmMetaInfo
                                 E_TransferSyntax &newxfer);  // out
 
     /** peeks into the input stream and checks whether the next element
-     *  is group 0002, i.e. belongs to the meta-header
+     *  is group 0002, i.e.\ belongs to the meta-header
      *  @param inStream input stream
      *  @return true if next element is part of meta-header, false otherwise
      */

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2024, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -75,7 +75,7 @@ protected:
     static const DcmTagKey frameOfReferenceModuleTags[];
 
     /// List of tags within the SOP Common Module, excluding Digital Signatures
-    /// Macro, i.e.\ MAC Parameters Sequence and Digital Signatures Sequence
+    /// Macro, i.e. MAC Parameters Sequence and Digital Signatures Sequence
     static const DcmTagKey sopCommonModuleTags[];
 
     /// List of tags within the General Image Module
@@ -96,7 +96,7 @@ public:
 
     /** Copy Patient Module attributes.
      *  @param src   Item to copy module from. Only the main level is searched,
-     *               i.e.\ no in-depth search is performed on the various tags.
+     *               i.e. no in-depth search is performed on the various tags.
      *  @param dest  Item to copy module to. An element not found within
      *               the source item will neither be created in the destination
      *               item, nor will any existing value be touched in the
@@ -106,7 +106,7 @@ public:
 
     /** Copy Clinical Trial Subject Module attributes.
      *  @param src   Item to copy module from. Only the main level is searched,
-     *               i.e.\ no in-depth search is performed on the various tags.
+     *               i.e. no in-depth search is performed on the various tags.
      *  @param dest  Item to copy module to. An element not found within
      *               the source item will neither be created in the destination
      *               item, nor will any existing value be touched in the
@@ -116,7 +116,7 @@ public:
 
     /** Copy General Study Module attributes.
      *  @param src   Item to copy module from. Only the main level is searched,
-     *               i.e.\ no in-depth search is performed on the various tags.
+     *               i.e. no in-depth search is performed on the various tags.
      *  @param dest  Item to copy module to. An element not found within
      *               the source item will neither be created in the destination
      *               item, nor will any existing value be touched in the
@@ -126,7 +126,7 @@ public:
 
     /** Copy Patient Study Module attributes.
      *  @param src   Item to copy module from. Only the main level is searched,
-     *               i.e.\ no in-depth search is performed on the various tags.
+     *               i.e. no in-depth search is performed on the various tags.
      *  @param dest  Item to copy module to. An element not found within
      *               the source item will neither be created in the destination
      *               item, nor will any existing value be touched in the
@@ -136,7 +136,7 @@ public:
 
     /** Copy Clinical Trial Study Module attributes.
      *  @param src   Item to copy module from. Only the main level is searched,
-     *               i.e.\ no in-depth search is performed on the various tags.
+     *               i.e. no in-depth search is performed on the various tags.
      *  @param dest  Item to copy module to. An element not found within
      *               the source item will neither be created in the destination
      *               item, nor will any existing value be touched in the
@@ -146,7 +146,7 @@ public:
 
     /** Copy General Series Module attributes.
      *  @param src   Item to copy module from. Only the main level is searched,
-     *               i.e.\ no in-depth search is performed on the various tags.
+     *               i.e. no in-depth search is performed on the various tags.
      *  @param dest  Item to copy module to. An element not found within
      *               the source item will neither be created in the destination
      *               item, nor will any existing value be touched in the
@@ -156,7 +156,7 @@ public:
 
     /** Copy Clinical Trial Series Module attributes.
      *  @param src   Item to copy module from. Only the main level is searched,
-     *               i.e.\ no in-depth search is performed on the various tags.
+     *               i.e. no in-depth search is performed on the various tags.
      *  @param dest  Item to copy module to. An element not found within
      *               the source item will neither be created in the destination
      *               item, nor will any existing value be touched in the
@@ -166,7 +166,7 @@ public:
 
     /** Copy General Equipment Module attributes.
      *  @param src   Item to copy module from. Only the main level is searched,
-     *               i.e.\ no in-depth search is performed on the various tags.
+     *               i.e. no in-depth search is performed on the various tags.
      *  @param dest  Item to copy module to. An element not found within
      *               the source item will neither be created in the destination
      *               item, nor will any existing value be touched in the
@@ -176,7 +176,7 @@ public:
 
     /** Copy Frame of Reference Module attributes.
      *  @param src   Item to copy module from. Only the main level is searched,
-     *               i.e.\ no in-depth search is performed on the various tags.
+     *               i.e. no in-depth search is performed on the various tags.
      *  @param dest  Item to copy module to. An element not found within
      *               the source item will neither be created in the destination
      *               item, nor will any existing value be touched in the
@@ -185,10 +185,10 @@ public:
     static void copyFrameOfReferenceModule(DcmItem& src, DcmItem& dest);
 
     /** Copy SOP Common Module attributes.
-     *  Excludes: Digital Signatures Macro, i.e.\ MAC Parameters Sequence and
+     *  Excludes: Digital Signatures Macro, i.e. MAC Parameters Sequence and
      *  Digital Signatures Sequence.
      *  @param src   Item to copy module from. Only the main level is searched,
-     *               i.e.\ no in-depth search is performed on the various tags.
+     *               i.e. no in-depth search is performed on the various tags.
      *  @param dest  Item to copy module to. An element not found within
      *               the source item will neither be created in the destination
      *               item, nor will any existing value be touched in the
@@ -198,7 +198,7 @@ public:
 
     /** Copy General Image Module attributes.
      *  @param src   Item to copy module from. Only the main level is searched,
-     *               i.e.\ no in-depth search is performed on the various tags.
+     *               i.e. no in-depth search is performed on the various tags.
      *  @param dest  Item to copy module to. An element not found within
      *               the source item will neither be created in the destination
      *               item, nor will any existing value be touched in the

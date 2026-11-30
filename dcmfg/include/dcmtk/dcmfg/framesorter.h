@@ -1,5 +1,5 @@
 /*
- *  Copyright (C) 2015-2025, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *
  *  All rights reserved.  See COPYRIGHT file for details.
  *
@@ -59,7 +59,7 @@ public:
       fgSequenceKey(DCM_UndefinedTagKey),
       fgPrivateCreator() { }
 
-    /** Clear all results, i.e. reset to default state
+    /** Clear all results, i.e.\ reset to default state
      */
     void clear()
     {

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2022, OFFIS e.V.
+ *  Copyright (C) 2022-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -124,7 +124,7 @@ void convert_euc_to_utf8(const char *charset, unsigned char prefix, unsigned cha
 
 /** convert a UTF-8 string into a two-byte EUC sequence and compare against a reference
  *  This function first prepares the reference by placing the prefix byte before
- *  every byte from the reference string (i.e. all bytes in the reference string must
+ *  every byte from the reference string (i.e.\ all bytes in the reference string must
  *  belong to the same EUC row), and then compares against the conversion from UTF-8.
  *  @param charset name of the character set for the source string
  *  @param prefix prefix byte (first byte of each EUC character)

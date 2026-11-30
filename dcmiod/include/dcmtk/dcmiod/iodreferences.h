@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2016-2022, Open Connections GmbH
+ *  Copyright (C) 2016-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -95,7 +95,7 @@ public:
         return GENERIC;
     }
 
-    /** Check whether this reference is valid, i.e. complete related to its
+    /** Check whether this reference is valid, i.e.\ complete related to its
      *  level. Also in case of UIDs it is checked whether they conform to the
      *  UI Value Representation definition.
      *  @return EC_Normal if reference is valid, error otherwise
@@ -107,14 +107,14 @@ public:
      */
     virtual OFString toString() const;
 
-    /** Initializes this reference from given file, i.e. extracts all identifiers
+    /** Initializes this reference from given file, i.e.\ extracts all identifiers
      *  up to the level defined for this reference.
      *  @param  filename The file to read from
      *  @return Returns OFTrue if reference could be read, otherwise OFFalse
      */
     virtual OFBool readFromFile(const OFString& filename);
 
-    /** Initializes this reference from given item, i.e. extracts all identifiers
+    /** Initializes this reference from given item, i.e.\ extracts all identifiers
      *  up to the level defined for this reference.
      *  @param  item The item to read from
      *  @return Returns OFTrue if reference could be read, otherwise OFFalse

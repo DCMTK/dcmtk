@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2012-2025, OFFIS e.V.
+ *  Copyright (C) 2012-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -73,7 +73,7 @@ public:
   /* ************************************************************* */
 
   /** Add abstract syntax to presentation contexts the SCP is able to negotiate with SCUs.
-   *  @param abstractSyntax [in] The UID of the abstract syntax (e.g.\ SOP class) to add
+   *  @param abstractSyntax [in] The UID of the abstract syntax (e.g. SOP class) to add
    *  @param xferSyntaxes   [in] List of transfer syntaxes (UIDs) that should be supported
    *                             for the given abstract syntax name
    *  @param role           [in] The role to be negotiated
@@ -311,7 +311,7 @@ public:
    */
   OFBool getProgressNotificationMode() const;
 
-  /** Returns true if an external transport layer (e.g. TLS) is enabled,
+  /** Returns true if an external transport layer (e.g.\ TLS) is enabled,
    *  false if the default, transparent layer is used.
    *  @return true if an external transport layer is enabled
    */
@@ -322,7 +322,7 @@ public:
    */
   DcmTransportLayer * getTransportLayer() const;
 
-  /** set an explicit transport layer (e.g. for TLS communication) to use
+  /** set an explicit transport layer (e.g.\ for TLS communication) to use
    *  @param tlayer [in] The transport layer object.
    *                     This function does not take ownership of tlayer.
    */

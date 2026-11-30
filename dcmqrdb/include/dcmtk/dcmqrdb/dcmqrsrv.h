@@ -171,7 +171,7 @@ private:
     OFBool correctUIDPadding);
 
   /** check whether the DIMSE command received on the given presentation
-   *  context may be processed, i.e. whether it matches the abstract syntax
+   *  context may be processed, i.e.\ whether it matches the abstract syntax
    *  that was negotiated for that presentation context.
    *  @param assoc association on which the message was received
    *  @param command DIMSE command field of the received message

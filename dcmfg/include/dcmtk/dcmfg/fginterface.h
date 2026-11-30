@@ -41,7 +41,7 @@ class DCMTK_DCMFG_EXPORT FGInterface
 
 public:
 
-    /// Type representing per-frame functional groups, i.e.\ a number of
+    /// Type representing per-frame functional groups, i.e. a number of
     /// functional groups assigned to each frame.  Indexed by frame number
     /// (0-based); a NULL entry means no per-frame groups for that frame.
     typedef OFVector<FunctionalGroups*> PerFrameGroups;
@@ -76,7 +76,7 @@ public:
     virtual OFBool check();
 
     /** Returns number of frames. Computed by number of per-frame
-     *  functional group items (i.e.\ the Number of Frames attribute
+     *  functional group items (i.e. the Number of Frames attribute
      *  is not taken into account).
      *  @return Number of frames
      */
@@ -205,7 +205,7 @@ public:
 
     /** Sets the maximum number of threads to be used for reading and writing per-frame functional groups.
      *  @param  numThreads The maximum number of threads to use
-     *    The number of threads will be adjusted to the number of frames, i.e.\ there will
+     *    The number of threads will be adjusted to the number of frames, i.e. there will
      *    be no more threads used than one fifth the number of frames (so that each thread must at least handle
      *    10 frames, since otherwise the overhead of starting threads would be too high). The
      *    number is adjusted on the fly.
@@ -251,7 +251,7 @@ protected:
     virtual OFCondition insertPerFrame(const Uint32 frameNo, FGBase* group, const OFBool replaceExisting = OFTrue);
 
     /** Get existing per-frame group or create it for the given frame. Note that
-     *  the per-frame groups do not have to be created "in order", i.e.\ one could
+     *  the per-frame groups do not have to be created "in order", i.e. one could
      *  add groups in order 3,5,1 ,... .
      *  @param  frameNo The frame number to get/create per-frame groups for
      *  @return The functional groups if found/created, NULL in case of error
@@ -319,7 +319,7 @@ protected:
     virtual OFCondition convertSharedToPerFrame(const DcmFGTypes::E_FGType fgType);
 
     /** Find an adequate number of threads to use for reading and writing per-frame functional groups.
-     *  The number is adjusted to the number of frames, i.e.\ there will be no more threads used
+     *  The number is adjusted to the number of frames, i.e. there will be no more threads used
      *  than one fifth the number of frames (so that each thread must at least handle
      *  5 frames, since otherwise the overhead of starting threads would be too high).
      *  @param numFrames The number of frames to read/write
@@ -344,7 +344,7 @@ protected:
         OFMutex* m_perFrameResultItemsMutex;
         /// Start frame this thread should handle (inclusive, starts with 0)
         Uint32 m_startFrame;
-        /// End frame this thread should handle (exclusive, i.e.\ the last frame
+        /// End frame this thread should handle (exclusive, i.e. the last frame
         /// this thread handles is m_endFrame - 1)
         Uint32 m_endFrame;
         /// Mutex to protect error output
@@ -361,7 +361,7 @@ protected:
          *   (frame number as index, one item per frame containing all functional groups for that frame).
          * @param perFrameResultItemsMutex Mutex to protect the output vector
          * @param startFrame Start frame this thread should handle (inclusive, starts with 0)
-         * @param endFrame End frame this thread should handle (exclusive, i.e.\ the last frame this thread handles is m_endFrame - 1)
+         * @param endFrame End frame this thread should handle (exclusive, i.e. the last frame this thread handles is m_endFrame - 1)
          * @param errorOccurred Pointer to a condition variable that is set if an error occurs
          * @param errorMutex Mutex to protect error output
          */
@@ -404,9 +404,9 @@ protected:
         /// Mutex to protect the output vector
         OFMutex* m_frameResultGroupsMutex;
         /// Start frame this thread should handle (inclusive, starts with 0)
-        /// (i.e.\ the first frame this thread handles is m_startFrame)
+        /// (i.e. the first frame this thread handles is m_startFrame)
         Uint32 m_startFrame;
-        /// End frame this thread should handle (exclusive, i.e.\ the last frame
+        /// End frame this thread should handle (exclusive, i.e. the last frame
         /// this thread handles is m_endFrame - 1)
         Uint32 m_endFrame;
         /// Mutex to protect error output
@@ -430,7 +430,7 @@ protected:
          *        one item per frame (index = frame number) containing all functional groups for that frame.
          * @param frameResultGroupsMutex Mutex to protect the output vector
          * @param startFrame Start frame this thread should handle (inclusive, starts with 0)
-         * @param endFrame End frame this thread should handle (exclusive, i.e.\ the last frame this thread handles is m_endFrame - 1)
+         * @param endFrame End frame this thread should handle (exclusive, i.e. the last frame this thread handles is m_endFrame - 1)
          * @param errorMutex Mutex to protect error output
          * @param errorOccurred Pointer to a condition variable that is set if an error occurs
          *        during reading. The main thread can check this variable to see if an error occurred.

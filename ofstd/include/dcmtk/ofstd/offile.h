@@ -288,7 +288,7 @@ public:
 #endif
 
 private:
-  /// filename consisting of conventional characters (8-bit, e.g.\ UTF-8)
+  /// filename consisting of conventional characters (8-bit, e.g. UTF-8)
   char *filename_;
 #if (defined(WIDE_CHAR_FILE_IO_FUNCTIONS) || defined(WIDE_CHAR_MAIN_FUNCTION)) && defined(_WIN32)
   /// filename consisting of wide characters (e.g. 16-bit on Windows)

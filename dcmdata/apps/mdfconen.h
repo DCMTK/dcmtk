@@ -160,7 +160,7 @@ public:
     int startProvidingService();
 
 protected:
-    /** Checks for non-job commandline options like --debug etc. and
+    /** Checks for non-job commandline options like --debug etc.\ and
      *  sets corresponding internal flags
      */
     void parseNonJobOptions();
@@ -171,8 +171,8 @@ protected:
      */
     void parseCommandLine();
 
-    /** Checks whether given job expects more values on commandline, e. g. a
-     *  a tag path or any kind of value.
+    /** Checks whether given job expects more values on commandline, e.g.\ a
+     *  tag path or any kind of value.
      *  @param job [in] The job option to check (e. g. "i", "m", "ma"...)
      *  @return OFTrue, if a value is expected.
      */
@@ -180,7 +180,7 @@ protected:
 
     /** This function splits a modify option (inclusive value) as
      *  found on commandline into to parts (path and value)
-     *  e.g. "(0010,0010)=value" into path "(0010,0010)" and "value"
+     *  e.g.\ "(0010,0010)=value" into path "(0010,0010)" and "value"
      *  @param whole string to be split
      *  @param path returns part containing the path
      *  @param value returns part containing the value (if there is one)
@@ -189,7 +189,7 @@ protected:
 
     /** This function splits a condition option as found on the commandline into parts
      *  (path, operation and value),
-     *   e.g. splits "(0010,0010)=value" into path "(0010,0010)", "=" and "value".
+     *   e.g.\ splits "(0010,0010)=value" into path "(0010,0010)", "=" and "value".
      *  Possible operations are:
      *  -iff path=value  (equality operation, coded as '=')
      *  -iff path!=value (inequality operation, coded as '!=')

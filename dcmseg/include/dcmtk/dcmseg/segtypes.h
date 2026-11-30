@@ -117,7 +117,7 @@ public:
      */
     enum E_SegmentationType
     {
-        /// Unknown (e.g.\ not initialized)
+        /// Unknown (e.g. not initialized)
         ST_UNKNOWN,
         /// Binary segmentation with 1 bit depth denoting whether a pixel
         /// belongs to a segmentation or not.
@@ -134,7 +134,7 @@ public:
      */
     enum E_SegmentAlgoType
     {
-        /// Unknown (e.g.\ not initialized)
+        /// Unknown (e.g. not initialized)
         SAT_UNKNOWN,
         /// Calculated segment
         SAT_AUTOMATIC,
@@ -148,7 +148,7 @@ public:
      */
     enum E_SegmentationFractionalType
     {
-        /// Unknown (e.g.\ not initialized)
+        /// Unknown (e.g. not initialized)
         SFT_UNKNOWN,
         /// For fractional segmentations, a value defines probability that pixel belongs to segment
         SFT_PROBABILITY,
@@ -160,7 +160,7 @@ public:
      */
     enum E_SegmentationLabelmapColorModel
     {
-        /// Unknown (e.g.\ not initialized)
+        /// Unknown (e.g. not initialized)
         SLCM_UNKNOWN,
         /// Monochrome 1 Bit
         SLCM_MONOCHROME2,
