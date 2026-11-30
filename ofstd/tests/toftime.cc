@@ -122,6 +122,36 @@ OFTEST(ofstd_OFTime_getISOFormattedTime)
 }
 
 
+OFTEST(ofstd_OFTime_getISOFormattedTimeZone)
+{
+    OFTime time1;
+    OFString tmpString;
+
+    /* check basic and extended format */
+    OFCHECK(time1.setTimeZone(-2.5));
+    OFCHECK(time1.getISOFormattedTimeZone(tmpString));
+    OFCHECK_EQUAL(tmpString, "-02:30");
+    OFCHECK(time1.getISOFormattedTimeZone(tmpString, OFFalse /*showDelimiter*/));
+    OFCHECK_EQUAL(tmpString, "-0230");
+    /* an unspecified time zone results in an empty string, an invalid one in an error */
+    time1.clearTimeZone();
+    OFCHECK(time1.getISOFormattedTimeZone(tmpString));
+    OFCHECK_EQUAL(tmpString, "");
+    OFCHECK(!OFTime(12, 0, 0, 15).getISOFormattedTimeZone(tmpString));
+    /* check time zones with hours and minutes (the minutes must not be truncated) */
+    OFCHECK(time1.setTimeZone(-11, 59));
+    OFCHECK(time1.getISOFormattedTimeZone(tmpString, OFFalse /*showDelimiter*/));
+    OFCHECK_EQUAL(tmpString, "-1159");
+    const char *timeZones[] = {"-12:00", "-11:59", "-09:02", "-00:30", "+01:01", "+01:20", "+05:45", "+14:00"};
+    for (size_t i = 0; i < sizeof(timeZones) / sizeof(timeZones[0]); ++i)
+    {
+        OFCHECK(time1.setISOFormattedTimeZone(timeZones[i]));
+        OFCHECK(time1.getISOFormattedTimeZone(tmpString));
+        OFCHECK_EQUAL(tmpString, timeZones[i]);
+    }
+}
+
+
 OFTEST(ofstd_OFTime_getTimeInTimeZone)
 {
     OFTime time1;

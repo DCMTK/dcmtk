@@ -875,11 +875,14 @@ OFBool OFTime::getISOFormattedTimeZone(OFString &formattedTimeZone,
         if (isTimeZoneSpecified(TimeZone))
         {
             char buf[32];
-            /* convert time zone from hours and fraction of hours to hours and minutes */
+            /* convert time zone from hours and fraction of hours to hours and minutes, round to
+             * full minutes first since the fraction of hours is usually not exactly representable
+             */
             const char tzSign = (TimeZone < 0) ? '-' : '+';
             const double tzAbs = (TimeZone < 0) ? -TimeZone : TimeZone;
-            const unsigned int tzHours = OFstatic_cast(unsigned int, tzAbs);
-            const unsigned int tzMinutes = OFstatic_cast(unsigned int, (tzAbs - tzHours) * 60);
+            const unsigned int tzTotal = OFstatic_cast(unsigned int, floor(tzAbs * 60.0 + 0.5));
+            const unsigned int tzHours = tzTotal / 60;
+            const unsigned int tzMinutes = tzTotal % 60;
             /* format: +HH:MM or -HH:MM */
             if (showDelimiter)
                 OFStandard::snprintf(buf, sizeof(buf), "%c%02u:%02u", tzSign, tzHours, tzMinutes);
