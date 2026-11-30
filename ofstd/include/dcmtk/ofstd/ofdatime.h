@@ -28,6 +28,7 @@
 #include "dcmtk/ofstd/ofstring.h"   /* for class OFString */
 #include "dcmtk/ofstd/ofdate.h"     /* for class OFDate */
 #include "dcmtk/ofstd/oftime.h"     /* for class OFTime */
+#include "dcmtk/ofstd/oftypes.h"    /* for Sint64 */
 
 
 /*---------------------*
@@ -234,6 +235,31 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  @return reference to time object
      */
     const OFTime &getTime() const;
+
+    /** get the current date/time value as the number of seconds since the "Unix Epoch",
+     *  i.e.\ since 1970-01-01 00:00:00 Coordinated Universal Time (UTC).
+     *  The time zone of the current value is taken into account. If no time zone is specified,
+     *  the time is assumed to be UTC. Date/time values before the epoch result in negative values.
+     *  @param seconds reference to variable where the result is stored (including the fractional
+     *    part of a second)
+     *  @return OFTrue if the current date/time value is valid and the result variable has been
+     *    set, OFFalse otherwise
+     */
+    OFBool getSecondsSinceUnixEpoch(double &seconds) const;
+
+    /** get the current date/time value as the number of seconds since the "Unix Epoch",
+     *  i.e.\ since 1970-01-01 00:00:00 Coordinated Universal Time (UTC).
+     *  The time zone of the current value is taken into account. If no time zone is specified,
+     *  the time is assumed to be UTC. Date/time values before the epoch result in negative values.
+     *  The fractional part of a second is discarded by rounding down (towards negative infinity),
+     *  i.e. the result is the largest integer not greater than the exact value, e.g. -1 (and not
+     *  0) for 1969-12-31 23:59:59.5 UTC.
+     *  @param seconds reference to variable where the result is stored (integral number of
+     *    seconds)
+     *  @return OFTrue if the current date/time value is valid and the result variable has been
+     *    set, OFFalse otherwise
+     */
+    OFBool getSecondsSinceUnixEpoch(Sint64 &seconds) const;
 
     /** get the current date/time value in ISO format.
      *  The ISO time formats supported by this function are

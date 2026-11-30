@@ -29,6 +29,30 @@ END_EXTERN_C
 #include "dcmtk/ofstd/ofdatime.h"
 #include "dcmtk/ofstd/ofstdinc.h"
 #include <ctime>
+#include <cmath>
+
+
+/*--------------------*
+ *  helper functions  *
+ *--------------------*/
+
+/* get the number of days since 1970-01-01 for the given date of the Gregorian calendar.
+ * The algorithm is based on "days_from_civil()" by Howard Hinnant, see
+ * https://howardhinnant.github.io/date_algorithms.html
+ */
+static Sint64 getDaysSinceUnixEpoch(const unsigned int year,
+                                    const unsigned int month,
+                                    const unsigned int day)
+{
+    /* treat January and February as the last months of the previous year */
+    const Sint64 yearValue = OFstatic_cast(Sint64, year) - ((month <= 2) ? 1 : 0);
+    const Sint64 monthValue = OFstatic_cast(Sint64, month) + ((month <= 2) ? 9 : -3);      // [0, 11]
+    const Sint64 era = ((yearValue >= 0) ? yearValue : yearValue - 399) / 400;
+    const Sint64 yearOfEra = yearValue - era * 400;                                        // [0, 399]
+    const Sint64 dayOfYear = (153 * monthValue + 2) / 5 + OFstatic_cast(Sint64, day) - 1;  // [0, 365]
+    const Sint64 dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear; // [0, 146096]
+    return era * 146097 + dayOfEra - 719468;
+}
 
 
 /*------------------*
@@ -278,6 +302,38 @@ const OFDate &OFDateTime::getDate() const
 const OFTime &OFDateTime::getTime() const
 {
     return Time;
+}
+
+
+OFBool OFDateTime::getSecondsSinceUnixEpoch(double &seconds) const
+{
+    if (isValid())
+    {
+        const Sint64 days = getDaysSinceUnixEpoch(Date.getYear(), Date.getMonth(), Date.getDay());
+        /* the time corrected by the time zone might be negative or exceed one day, which
+         * handles the "overflow" from one day to another
+         */
+        seconds = OFstatic_cast(double, days) * 86400.0 + Time.getTimeInSeconds(OFTrue /*useTimeZone*/, OFFalse /*normalize*/);
+        return OFTrue;
+    }
+    return OFFalse;
+}
+
+
+OFBool OFDateTime::getSecondsSinceUnixEpoch(Sint64 &seconds) const
+{
+    if (isValid())
+    {
+        const Sint64 days = getDaysSinceUnixEpoch(Date.getYear(), Date.getMonth(), Date.getDay());
+        /* use integer arithmetic in order to avoid rounding errors, e.g. for time zones that are
+         * not a multiple of 15 minutes (the time zone is given in hours, the result is rounded)
+         */
+        const Sint64 second = (Time.hasSecond()) ? OFstatic_cast(Sint64, floor(Time.getSecond())) : 0;
+        const Sint64 timeZone = (Time.hasTimeZone()) ? OFstatic_cast(Sint64, floor(Time.getTimeZone() * 3600.0 + 0.5)) : 0;
+        seconds = days * 86400 + OFstatic_cast(Sint64, Time.getHour()) * 3600 + OFstatic_cast(Sint64, Time.getMinute()) * 60 + second - timeZone;
+        return OFTrue;
+    }
+    return OFFalse;
 }
 
 

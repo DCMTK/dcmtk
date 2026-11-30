@@ -26,6 +26,8 @@
 #include "dcmtk/ofstd/oftime.h"
 #include "dcmtk/ofstd/ofdatime.h"
 
+#include <cmath>                      /* for fabs() */
+
 #define OFTEST_OFSTD_ONLY
 #include "dcmtk/ofstd/oftest.h"
 
@@ -292,6 +294,72 @@ OFTEST(ofstd_OFDateTime)
     OFCHECK(!dateTime2.setISOFormattedDateTime("  20001231101530-0230"));
     OFCHECK(!dateTime2.setISOFormattedDateTime("  20001231101530-0230  "));
     OFCHECK(!dateTime2.setISOFormattedDateTime("20001231101530-0230  "));
+}
+
+
+OFTEST(ofstd_OFDateTime_getSecondsSinceUnixEpoch)
+{
+    OFDateTime dateTime;
+    double seconds = 0;
+    Sint64 intSeconds = 0;
+
+    /* invalid date/time value */
+    OFCHECK(!dateTime.getSecondsSinceUnixEpoch(seconds));
+    OFCHECK(!dateTime.getSecondsSinceUnixEpoch(intSeconds));
+    /* the epoch itself, no time zone (i.e. UTC) */
+    OFCHECK(dateTime.setDateTime(1970, 1, 1, 0, 0, 0));
+    OFCHECK(dateTime.getSecondsSinceUnixEpoch(seconds));
+    OFCHECK_EQUAL(seconds, 0.0);
+    OFCHECK(dateTime.getSecondsSinceUnixEpoch(intSeconds));
+    OFCHECK_EQUAL(intSeconds, 0);
+    /* explicit time zone (UTC) */
+    OFCHECK(dateTime.setDateTime(2000, 1, 1, 0, 0, 0, 0.0));
+    OFCHECK(dateTime.getSecondsSinceUnixEpoch(intSeconds));
+    OFCHECK_EQUAL(intSeconds, 946684800);
+    /* "overflow" from one day to another, caused by the time zone */
+    OFCHECK(dateTime.setDateTime(2000, 1, 1, 0, 30, 0, 1.0));
+    OFCHECK(dateTime.getSecondsSinceUnixEpoch(seconds));
+    OFCHECK_EQUAL(seconds, 946683000.0);
+    OFCHECK(dateTime.getSecondsSinceUnixEpoch(intSeconds));
+    OFCHECK_EQUAL(intSeconds, 946683000);
+    OFCHECK(dateTime.setDateTime(1999, 12, 31, 23, 30, 0));
+    OFCHECK(dateTime.getSecondsSinceUnixEpoch(intSeconds));
+    OFCHECK_EQUAL(intSeconds, 946683000);
+    /* fraction of a second before the epoch: rounded down (and not towards zero) */
+    OFCHECK(dateTime.setDateTime(1969, 12, 31, 23, 59, 59.5));
+    OFCHECK(dateTime.getSecondsSinceUnixEpoch(seconds));
+    OFCHECK_EQUAL(seconds, -0.5);
+    OFCHECK(dateTime.getSecondsSinceUnixEpoch(intSeconds));
+    OFCHECK_EQUAL(intSeconds, -1);
+    /* beyond the range of a signed 32-bit "time_t" value */
+    OFCHECK(dateTime.setDateTime(2038, 1, 19, 3, 14, 8));
+    OFCHECK(dateTime.getSecondsSinceUnixEpoch(intSeconds));
+    OFCHECK_EQUAL(intSeconds, OFstatic_cast(Sint64, 2147483648.0));
+    /* leap years and dates long before or after the epoch */
+    OFCHECK(dateTime.setDateTime(2024, 2, 29, 12, 0, 0));
+    OFCHECK(dateTime.getSecondsSinceUnixEpoch(intSeconds));
+    OFCHECK_EQUAL(intSeconds, 1709208000);
+    OFCHECK(dateTime.setDateTime(1900, 1, 1, 0, 0, 0));
+    OFCHECK(dateTime.getSecondsSinceUnixEpoch(intSeconds));
+    OFCHECK_EQUAL(intSeconds, OFstatic_cast(Sint64, -2208988800.0));
+    OFCHECK(dateTime.setDateTime(2100, 3, 1, 0, 0, 0));
+    OFCHECK(dateTime.getSecondsSinceUnixEpoch(intSeconds));
+    OFCHECK_EQUAL(intSeconds, OFstatic_cast(Sint64, 4107542400.0));
+    OFCHECK(dateTime.setDateTime(1, 1, 1, 0, 0, 0));
+    OFCHECK(dateTime.getSecondsSinceUnixEpoch(intSeconds));
+    OFCHECK_EQUAL(intSeconds, OFstatic_cast(Sint64, -62135596800.0));
+    /* fraction of a second and negative time zone */
+    OFCHECK(dateTime.setISOFormattedDateTime("2000-12-31 12:15:30.1234 -02:30"));
+    OFCHECK(dateTime.getSecondsSinceUnixEpoch(seconds));
+    OFCHECK(fabs(seconds - 978273930.1234) < 0.000001);
+    OFCHECK(dateTime.getSecondsSinceUnixEpoch(intSeconds));
+    OFCHECK_EQUAL(intSeconds, 978273930);
+    /* time zone that is not exactly representable in hours (+01:10) */
+    OFCHECK(dateTime.setISOFormattedDateTime("2000-01-01 01:10:00 +01:10"));
+    OFCHECK(dateTime.getSecondsSinceUnixEpoch(seconds));
+    OFCHECK(fabs(seconds - 946684800.0) < 0.000001);
+    OFCHECK(dateTime.getSecondsSinceUnixEpoch(intSeconds));
+    OFCHECK_EQUAL(intSeconds, 946684800);
 }
 
 

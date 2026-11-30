@@ -40,6 +40,7 @@ OFTEST_REGISTER(ofstd_OFCharacterEncoding_7);
 OFTEST_REGISTER(ofstd_OFCharacterEncoding_8);
 OFTEST_REGISTER(ofstd_OFDate);
 OFTEST_REGISTER(ofstd_OFDateTime);
+OFTEST_REGISTER(ofstd_OFDateTime_getSecondsSinceUnixEpoch);
 OFTEST_REGISTER(ofstd_OFList_1);
 OFTEST_REGISTER(ofstd_OFList_2);
 OFTEST_REGISTER(ofstd_OFList_splice);
