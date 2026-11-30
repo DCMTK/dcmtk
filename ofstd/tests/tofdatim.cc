@@ -617,6 +617,58 @@ OFTEST(ofstd_OFDateTime_getSecondsSinceUnixEpoch)
 }
 
 
+OFTEST(ofstd_OFDateTime_setSecondsSinceUnixEpoch)
+{
+    OFDateTime dateTime;
+    Sint64 seconds = 0;
+    double secondsWithFraction = 0;
+
+    /* check the "Unix Epoch" itself (the result is always in UTC) */
+    OFCHECK(dateTime.setSecondsSinceUnixEpoch(0));
+    OFCHECK_EQUAL(dateTime.getDate(), OFDate(1970, 1, 1));
+    OFCHECK_EQUAL(dateTime.getTime().getHour(), 0);
+    OFCHECK_EQUAL(dateTime.getTime().getMinute(), 0);
+    OFCHECK_EQUAL(dateTime.getTime().getSecond(), 0);
+    OFCHECK_EQUAL(dateTime.getTime().getTimeZone(), 0);
+    /* check some well-known points in time */
+    OFCHECK(dateTime.setSecondsSinceUnixEpoch(946684800));
+    OFCHECK_EQUAL(dateTime, OFDateTime(2000, 1, 1, 0, 0, 0, 0));
+    OFCHECK(dateTime.setSecondsSinceUnixEpoch(951782400));
+    OFCHECK_EQUAL(dateTime, OFDateTime(2000, 2, 29, 0, 0, 0, 0));
+    OFCHECK(dateTime.setSecondsSinceUnixEpoch(978264930));
+    OFCHECK_EQUAL(dateTime, OFDateTime(2000, 12, 31, 12, 15, 30, 0));
+    OFCHECK(dateTime.setSecondsSinceUnixEpoch(OFstatic_cast(Sint64, 2147483648.0)));
+    OFCHECK_EQUAL(dateTime, OFDateTime(2038, 1, 19, 3, 14, 8, 0));
+    OFCHECK(dateTime.setSecondsSinceUnixEpoch(OFstatic_cast(Sint64, 4107542400.0)));
+    OFCHECK_EQUAL(dateTime, OFDateTime(2100, 3, 1, 0, 0, 0, 0));
+    /* check values before the epoch (incl. the fractional part of a second) */
+    OFCHECK(dateTime.setSecondsSinceUnixEpoch(-1));
+    OFCHECK_EQUAL(dateTime, OFDateTime(1969, 12, 31, 23, 59, 59, 0));
+    OFCHECK(dateTime.setSecondsSinceUnixEpoch(-1, 0.5));
+    OFCHECK_EQUAL(dateTime, OFDateTime(1969, 12, 31, 23, 59, 59.5, 0));
+    OFCHECK(dateTime.getSecondsSinceUnixEpoch(secondsWithFraction));
+    OFCHECK_EQUAL(secondsWithFraction, -0.5);
+    OFCHECK(dateTime.setSecondsSinceUnixEpoch(OFstatic_cast(Sint64, -2208988800.0)));
+    OFCHECK_EQUAL(dateTime, OFDateTime(1900, 1, 1, 0, 0, 0, 0));
+    /* check the supported range (years 0 to 9999) */
+    OFCHECK(dateTime.setSecondsSinceUnixEpoch(OFstatic_cast(Sint64, -62167219200.0)));
+    OFCHECK_EQUAL(dateTime, OFDateTime(0, 1, 1, 0, 0, 0, 0));
+    OFCHECK(dateTime.setSecondsSinceUnixEpoch(OFstatic_cast(Sint64, 253402300799.0), 0.999999));
+    OFCHECK_EQUAL(dateTime, OFDateTime(9999, 12, 31, 23, 59, 59.999999, 0));
+    OFCHECK(!dateTime.setSecondsSinceUnixEpoch(OFstatic_cast(Sint64, -62167219201.0)));
+    OFCHECK(!dateTime.setSecondsSinceUnixEpoch(OFstatic_cast(Sint64, 253402300800.0)));
+    /* check invalid fractional parts (the current value is not changed) */
+    OFCHECK(!dateTime.setSecondsSinceUnixEpoch(0, 1.0));
+    OFCHECK(!dateTime.setSecondsSinceUnixEpoch(0, -0.1));
+    OFCHECK_EQUAL(dateTime, OFDateTime(9999, 12, 31, 23, 59, 59.999999, 0));
+    /* check the roundtrip with getSecondsSinceUnixEpoch() */
+    OFCHECK(dateTime.setSecondsSinceUnixEpoch(OFstatic_cast(Sint64, -12345678901.0), 0.25));
+    OFCHECK(dateTime.getSecondsSinceUnixEpoch(seconds));
+    OFCHECK_EQUAL(seconds, OFstatic_cast(Sint64, -12345678901.0));
+    OFCHECK_EQUAL(dateTime.getTime().getSecond() - dateTime.getTime().getIntSecond(), 0.25);
+}
+
+
 // These tests check that getting the current date and time works.
 // The results for this cannot(?) be verified automatically.
 #if 0

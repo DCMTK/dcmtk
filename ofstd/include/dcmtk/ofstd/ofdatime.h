@@ -36,9 +36,9 @@
  *---------------------*/
 
 /** This class is a combination of OFDate and OFTime.
- *  @note Please note that support for the leap second is limited: a value of
- *    60 seconds is accepted (i.e. regarded as valid) but calculations based on
- *    such a time value might be incorrect.
+ *  @note Please note that support for the leap second is limited: a value of 60 seconds is
+ *    accepted (i.e. regarded as valid) but calculations based on such a time value might be
+ *    incorrect.
  */
 class DCMTK_OFSTD_EXPORT OFDateTime
 {
@@ -90,27 +90,27 @@ class DCMTK_OFSTD_EXPORT OFDateTime
     virtual OFDateTime &operator=(const OFDateTime &dateTime);
 
     /** comparison operator (equal).
-     *  Please note that the time values are first transformed to the Coordinated Universal
-     *  Time (UTC) before they are compared. However, the special case that there is an
-     *  "overflow" from one day to another is currently not handled.
+     *  Please note that the time values are first transformed to the Coordinated Universal Time
+     *  (UTC) before they are compared. However, the special case that there is an "overflow" from
+     *  one day to another is currently not handled.
      *  @param dateTime date and time value compared with the current value
      *  @return OFTrue if given date and time is equal, OFFalse otherwise
      */
     virtual OFBool operator==(const OFDateTime &dateTime) const;
 
     /** comparison operator (unequal).
-     *  Please note that the time values are first transformed to the Coordinated Universal
-     *  Time (UTC) before they are compared. However, the special case that there is an
-     *  "overflow" from one day to another is currently not handled.
+     *  Please note that the time values are first transformed to the Coordinated Universal Time
+     *  (UTC) before they are compared. However, the special case that there is an "overflow"
+     *  from one day to another is currently not handled.
      *  @param dateTime date and time value compared with the current value
      *  @return OFTrue if given date or time is unequal, OFFalse otherwise
      */
     virtual OFBool operator!=(const OFDateTime &dateTime) const;
 
     /** comparison operator (less than).
-     *  Please note that the time values are first transformed to the Coordinated Universal
-     *  Time (UTC) before they are compared. However, the special case that there is an
-     *  "overflow" from one day to another is currently not handled.
+     *  Please note that the time values are first transformed to the Coordinated Universal Time
+     *  (UTC) before they are compared. However, the special case that there is an "overflow" from
+     *  one day to another is currently not handled.
      *  @param dateTime date and time value compared with the current value
      *  @return OFTrue if current date and time is earlier than the given value, OFFalse
      *    otherwise
@@ -118,9 +118,9 @@ class DCMTK_OFSTD_EXPORT OFDateTime
     virtual OFBool operator<(const OFDateTime &dateTime) const;
 
     /** comparison operator (less than or equal).
-     *  Please note that the time values are first transformed to the Coordinated Universal
-     *  Time (UTC) before they are compared. However, the special case that there is an
-     *  "overflow" from one day to another is currently not handled.
+     *  Please note that the time values are first transformed to the Coordinated Universal Time
+     *  (UTC) before they are compared. However, the special case that there is an "overflow" from
+     *  one day to another is currently not handled.
      *  @param dateTime date and time value compared with the current value
      *  @return OFTrue if current date and time is earlier than or identical to the given value,
      *    OFFalse otherwise
@@ -128,9 +128,9 @@ class DCMTK_OFSTD_EXPORT OFDateTime
     virtual OFBool operator<=(const OFDateTime &dateTime) const;
 
     /** comparison operator (greater than or equal).
-     *  Please note that the time values are first transformed to the Coordinated Universal
-     *  Time (UTC) before they are compared. However, the special case that there is an
-     *  "overflow" from one day to another is currently not handled.
+     *  Please note that the time values are first transformed to the Coordinated Universal Time
+     *  (UTC) before they are compared. However, the special case that there is an "overflow" from
+     *  one day to another is currently not handled.
      *  @param dateTime date and time value compared with the current value
      *  @return OFTrue if current date and time is later than or identical to the given value,
      *    OFFalse otherwise
@@ -138,18 +138,17 @@ class DCMTK_OFSTD_EXPORT OFDateTime
     virtual OFBool operator>=(const OFDateTime &dateTime) const;
 
     /** comparison operator (greater than).
-     *  Please note that the time values are first transformed to the Coordinated Universal
-     *  Time (UTC) before they are compared. However, the special case that there is an
-     *  "overflow" from one day to another is currently not handled.
+     *  Please note that the time values are first transformed to the Coordinated Universal Time
+     *  (UTC) before they are compared. However, the special case that there is an "overflow" from
+     *  one day to another is currently not handled.
      *  @param dateTime date and time value compared with the current value
-     *  @return OFTrue if current date and time is later than the given value, OFFalse
-     *    otherwise
+     *  @return OFTrue if current date and time is later than the given value, OFFalse otherwise
      */
     virtual OFBool operator>(const OFDateTime &dateTime) const;
 
     /** reset the date/time value.
-     *  Sets all date and all time components to "0" (or "unspecified" in case of the time
-     *  zone). Please note that the date becomes invalid.
+     *  Sets all date and all time components to "0" (or "unspecified" in case of the time zone).
+     *  Please note that the date becomes invalid.
      */
     virtual void clear();
 
@@ -202,8 +201,8 @@ class DCMTK_OFSTD_EXPORT OFDateTime
                        const OFTime &timeVal);
 
     /** set the date and time value to the current system date and time.
-     *  This function uses the operating system's local time to determine the current date
-     *  and time.
+     *  This function uses the operating system's local time to determine the current date and
+     *  time.
      *  @return OFTrue if the current system date and time have been set (and are valid),
      *    OFFalse otherwise
      */
@@ -239,6 +238,21 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      */
     OFBool setISOFormattedDateTime(const OFString &formattedDateTime,
                                    const E_ISOFormatCheck formatCheck = IFC_lenient);
+
+    /** set the date/time value to the given number of seconds since the "Unix Epoch",
+     *  i.e.\ since 1970-01-01 00:00:00 Coordinated Universal Time (UTC).
+     *  The resulting date/time value is given in UTC, i.e. with the time zone "+00:00". Leap
+     *  seconds are not taken into account, i.e. the second value is never 60. Only values within
+     *  the years 0 to 9999 are supported. Date/time values before the epoch are given as negative
+     *  values, and the optional fractional part of a second is always added, e.g. -0.5 seconds
+     *  (1969-12-31 23:59:59.5 UTC) are given as -1 seconds plus a fraction of 0.5.
+     *  @param seconds number of seconds since the "Unix Epoch" (integral number of seconds)
+     *  @param fraction optional fractional part of a second, in the range [0.0,1.0[
+     *  @return OFTrue if the given values are valid and the date/time value has been set, OFFalse
+     *    otherwise
+     */
+    OFBool setSecondsSinceUnixEpoch(const Sint64 seconds,
+                                    const double fraction = 0.0);
 
     /** get the current date component
      *  @return reference to date object
@@ -334,8 +348,8 @@ class DCMTK_OFSTD_EXPORT OFDateTime
 
 
 /** put the given date/time in ISO format on the output stream.
- *  The output format is "YYYY-MM-DD HH:MM[:SS[.FFFFFF]] [&ZZ:ZZ]". Optional parts are not
- *  created if missing. If an error occurs, nothing is printed.
+ *  The output format is "YYYY-MM-DD HH:MM[:SS[.FFFFFF]] [&ZZ:ZZ]". Optional parts are not created
+ *  if missing. If an error occurs, nothing is printed.
  *  @param stream output stream
  *  @param time OFDateTime object to print
  *  @return reference to the output stream

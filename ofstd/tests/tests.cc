@@ -44,6 +44,7 @@ OFTEST_REGISTER(ofstd_OFDate_isLeapYear);
 OFTEST_REGISTER(ofstd_OFDate_setISOFormattedDate);
 OFTEST_REGISTER(ofstd_OFDateTime);
 OFTEST_REGISTER(ofstd_OFDateTime_getSecondsSinceUnixEpoch);
+OFTEST_REGISTER(ofstd_OFDateTime_setSecondsSinceUnixEpoch);
 OFTEST_REGISTER(ofstd_OFDateTime_setISOFormattedDateTime);
 OFTEST_REGISTER(ofstd_OFList_1);
 OFTEST_REGISTER(ofstd_OFList_2);

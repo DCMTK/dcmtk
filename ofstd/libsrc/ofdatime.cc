@@ -46,12 +46,34 @@ static Sint64 getDaysSinceUnixEpoch(const unsigned int year,
 {
     /* treat January and February as the last months of the previous year */
     const Sint64 yearValue = OFstatic_cast(Sint64, year) - ((month <= 2) ? 1 : 0);
-    const Sint64 monthValue = OFstatic_cast(Sint64, month) + ((month <= 2) ? 9 : -3);      // [0, 11]
+    const Sint64 monthValue = OFstatic_cast(Sint64, month) + ((month <= 2) ? 9 : -3);      // [0,11]
     const Sint64 era = ((yearValue >= 0) ? yearValue : yearValue - 399) / 400;
-    const Sint64 yearOfEra = yearValue - era * 400;                                        // [0, 399]
-    const Sint64 dayOfYear = (153 * monthValue + 2) / 5 + OFstatic_cast(Sint64, day) - 1;  // [0, 365]
-    const Sint64 dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear; // [0, 146096]
+    const Sint64 yearOfEra = yearValue - era * 400;                                        // [0,399]
+    const Sint64 dayOfYear = (153 * monthValue + 2) / 5 + OFstatic_cast(Sint64, day) - 1;  // [0,365]
+    const Sint64 dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear; // [0,146096]
     return era * 146097 + dayOfEra - 719468;
+}
+
+
+/* get the date of the Gregorian calendar for the given number of days since 1970-01-01.
+ * The algorithm is based on "civil_from_days()" by Howard Hinnant, see
+ * https://howardhinnant.github.io/date_algorithms.html
+ */
+static void getDateFromDaysSinceUnixEpoch(const Sint64 days,
+                                          unsigned int &year,
+                                          unsigned int &month,
+                                          unsigned int &day)
+{
+    const Sint64 dayValue = days + 719468;
+    const Sint64 era = ((dayValue >= 0) ? dayValue : dayValue - 146096) / 146097;
+    const Sint64 dayOfEra = dayValue - era * 146097;                                          // [0,146096]
+    const Sint64 yearOfEra = (dayOfEra - dayOfEra / 1460 + dayOfEra / 36524 - dayOfEra / 146096) / 365;
+    const Sint64 dayOfYear = dayOfEra - (365 * yearOfEra + yearOfEra / 4 - yearOfEra / 100);  // [0,365]
+    const Sint64 monthValue = (5 * dayOfYear + 2) / 153;                                      // [0,11]
+    /* January and February are treated as the last months of the previous year */
+    month = OFstatic_cast(unsigned int, (monthValue < 10) ? monthValue + 3 : monthValue - 9); // [1,12]
+    day = OFstatic_cast(unsigned int, dayOfYear - (153 * monthValue + 2) / 5 + 1);            // [1,31]
+    year = OFstatic_cast(unsigned int, yearOfEra + era * 400 + ((month <= 2) ? 1 : 0));
 }
 
 
@@ -282,6 +304,34 @@ const OFDate &OFDateTime::getDate() const
 const OFTime &OFDateTime::getTime() const
 {
     return Time;
+}
+
+
+OFBool OFDateTime::setSecondsSinceUnixEpoch(const Sint64 seconds,
+                                            const double fraction)
+{
+    OFBool result = OFFalse;
+    /* only the years 0 to 9999 are supported */
+    const Sint64 minSeconds = getDaysSinceUnixEpoch(0, 1, 1) * 86400;
+    const Sint64 maxSeconds = getDaysSinceUnixEpoch(10000, 1, 1) * 86400 - 1;
+    if ((seconds >= minSeconds) && (seconds <= maxSeconds) && (fraction >= 0.0) && (fraction < 1.0))
+    {
+        /* split into days and seconds of the day (rounded down for negative values) */
+        Sint64 days = seconds / 86400;
+        Sint64 secondOfDay = seconds % 86400;
+        if (secondOfDay < 0)
+        {
+            secondOfDay += 86400;
+            --days;
+        }
+        unsigned int year, month, day;
+        getDateFromDaysSinceUnixEpoch(days, year, month, day);
+        const unsigned int hour = OFstatic_cast(unsigned int, secondOfDay / 3600);
+        const unsigned int minute = OFstatic_cast(unsigned int, (secondOfDay % 3600) / 60);
+        const double second = OFstatic_cast(double, secondOfDay % 60) + fraction;
+        result = setDateTime(year, month, day, hour, minute, second, 0.0 /*timeZone*/);
+    }
+    return result;
 }
 
 
