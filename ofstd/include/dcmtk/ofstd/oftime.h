@@ -38,9 +38,9 @@ END_EXTERN_C
  *---------------------*/
 
 /** This class provides a collection of time functions.
- *  @note Please note that support for the leap second is limited: a value of
- *    60 seconds is accepted (i.e. considered valid), but calculations based on
- *    such a time value might be incorrect.
+ *  @note Please note that support for the leap second is limited: a value of 60 seconds is
+ *    accepted (i.e. considered valid), but calculations based on such a time value might be
+ *    incorrect.
  */
 class DCMTK_OFSTD_EXPORT OFTime
 {
@@ -61,8 +61,7 @@ class DCMTK_OFSTD_EXPORT OFTime
     static const double unspecifiedTimeZone;
 
     /** default constructor.
-     *  Initializes 'Hour' and 'Minute' to 0, and 'Second' as well as 'TimeZone' to
-     *  "unspecified".
+     *  Initializes 'Hour' and 'Minute' to 0, and 'Second' as well as 'TimeZone' to "unspecified".
      */
     OFTime();
 
@@ -93,50 +92,50 @@ class DCMTK_OFSTD_EXPORT OFTime
     virtual OFTime &operator=(const OFTime &timeVal);
 
     /** comparison operator (equal).
-     *  The time zone offset is taken into account if specified. Otherwise, UTC is
-     *  assumed. Both values are normalized before being compared.
+     *  The time zone offset is taken into account if specified. Otherwise, UTC is assumed.
+     *  Both values are normalized before being compared.
      *  @param timeVal time value to compare with
      *  @return OFTrue if given time is equal, OFFalse otherwise
      */
     virtual OFBool operator==(const OFTime &timeVal) const;
 
-    /** comparison operator (unequal)
-     *  The time zone offset is taken into account if specified. Otherwise, UTC is
-     *  assumed. Both values are normalized before being compared.
+    /** comparison operator (unequal).
+     *  The time zone offset is taken into account if specified. Otherwise, UTC is assumed.
+     *  Both values are normalized before being compared.
      *  @param timeVal time value to compare with
      *  @return OFTrue if given time is unequal, OFFalse otherwise
      */
     virtual OFBool operator!=(const OFTime &timeVal) const;
 
-    /** comparison operator (less than)
-     *  The time zone offset is taken into account if specified. Otherwise, UTC is
-     *  assumed. Both values are normalized before being compared.
+    /** comparison operator (less than).
+     *  The time zone offset is taken into account if specified. Otherwise, UTC is assumed.
+     *  Both values are normalized before being compared.
      *  @param timeVal time value to compare with
      *  @return OFTrue if current time is earlier than the given value, OFFalse otherwise
      */
     virtual OFBool operator<(const OFTime &timeVal) const;
 
-    /** comparison operator (less than or equal)
-     *  The time zone offset is taken into account if specified. Otherwise, UTC is
-     *  assumed. Both values are normalized before being compared.
+    /** comparison operator (less than or equal).
+     *  The time zone offset is taken into account if specified. Otherwise, UTC is assumed.
+     *  Both values are normalized before being compared.
      *  @param timeVal time value to compare with
      *  @return OFTrue if current time is earlier than or identical to the given value,
      *    OFFalse otherwise
      */
     virtual OFBool operator<=(const OFTime &timeVal) const;
 
-    /** comparison operator (greater than or equal)
-     *  The time zone offset is taken into account if specified. Otherwise, UTC is
-     *  assumed. Both values are normalized before being compared.
+    /** comparison operator (greater than or equal).
+     *  The time zone offset is taken into account if specified. Otherwise, UTC is assumed.
+     *  Both values are normalized before being compared.
      *  @param timeVal time value to compare with
      *  @return OFTrue if current time is later than or identical to the given value,
      *    OFFalse otherwise
      */
     virtual OFBool operator>=(const OFTime &timeVal) const;
 
-    /** comparison operator (greater than)
-     *  The time zone offset is taken into account if specified. Otherwise, UTC is
-     *  assumed. Both values are normalized before being compared.
+    /** comparison operator (greater than).
+     *  The time zone offset is taken into account if specified. Otherwise, UTC is assumed.
+     *  Both values are normalized before being compared.
      *  @param timeVal time value to compare with
      *  @return OFTrue if current time is later than the given value, OFFalse otherwise
      */
@@ -173,8 +172,16 @@ class DCMTK_OFSTD_EXPORT OFTime
      */
     virtual OFBool hasFractionOfSecond() const;
 
-    /** check whether a time zone value is specified, i.e.\ an offset to
-     *  Coordinated Universal Time (UTC)
+    /** check whether the currently stored time value is a leap second.
+     *  See isLeapSecond() for details. Please note that it is not checked whether the hour and
+     *  minute values are appropriate for a leap second (e.g. "23:59" in UTC).
+     *  @return OFTrue if the current time value is valid and its second value is a leap second,
+     *    OFFalse otherwise
+     */
+    virtual OFBool hasLeapSecond() const;
+
+    /** check whether a time zone value is specified, i.e.\ an offset to Coordinated Universal
+     *  Time (UTC)
      *  @return OFTrue if a time zone value is specified, OFFalse otherwise
      */
     virtual OFBool hasTimeZone() const;
@@ -214,19 +221,18 @@ class DCMTK_OFSTD_EXPORT OFTime
     OFBool setSecond(const double second);
 
     /** set the time zone to the specified value.
-     *  The time zone is given as the offset (in hours) to the Coordinated Universal
-     *  Time (UTC). Valid values are for instance "+1.0" (plus one hour) and "-2.5"
-     *  (minus two and a half hour, i.e. 2 hours and 30 minutes). Before the new value
-     *  is set, it is checked using isTimeZoneSpecified() and isTimeZoneValid().
+     *  The time zone is given as the offset (in hours) to the Coordinated Universal Time (UTC).
+     *  Valid values are for instance "+1.0" (plus one hour) and "-2.5" (minus two and a half
+     *  hour, i.e. 2 hours and 30 minutes). Before the new value is set, it is checked using
+     *  isTimeZoneSpecified() and isTimeZoneValid().
      *  @param timeZone new timeZone value to be set
      *  @return OFTrue if the new value is valid and has been set, OFFalse otherwise
      */
     OFBool setTimeZone(const double timeZone);
 
     /** set the time zone to the specified value.
-     *  The time zone is given as the offset (in hours and minutes) to the Coordinated
-     *  Universal Time (UTC). Before the new value is set, it is checked using the
-     *  isTimeZoneValid() method.
+     *  The time zone is given as the offset (in hours and minutes) to the Coordinated Universal
+     *  Time (UTC). Before the new value is set, it is checked using the isTimeZoneValid() method.
      *  @param hour new hour value to be set for the time zone
      *  @param minute new minute value to be set for the time zone
      *  @return OFTrue if the new value is valid and has been set, OFFalse otherwise
@@ -255,9 +261,8 @@ class DCMTK_OFSTD_EXPORT OFTime
     /** set the time to the specified number of hours
      *  @param hours number of hours since "00:00:00" to be set
      *  @param timeZone optional offset to Coordinated Universal Time (UTC) in hours
-     *  @param normalize if OFTrue, the 'hours' value is normalized to the valid range
-     *    [0.0,24.0[ before setting the time. Otherwise, values outside this range are
-     *    rejected.
+     *  @param normalize if OFTrue, the 'hours' value is normalized to the valid range [0.0,24.0[
+     *    before setting the time. Otherwise, values outside this range are rejected.
      *  @return OFTrue if the new value is valid and has been set, OFFalse otherwise
      */
     OFBool setTimeInHours(const double hours,
@@ -265,10 +270,9 @@ class DCMTK_OFSTD_EXPORT OFTime
                           const OFBool normalize = OFTrue);
 
     /** set the time value to the current system time, including the local time zone.
-     *  This function uses the operating system's local time and also tries to determine
-     *  the local time zone offset (in the range [-12.0,+14.0]).
-     *  @return OFTrue if the current system time has been set (and is valid), OFFalse
-     *    otherwise
+     *  This function uses the operating system's local time and also tries to determine the local
+     *  time zone offset (in the range [-12.0,+14.0]).
+     *  @return OFTrue if the current system time has been set (and is valid), OFFalse otherwise
      */
     OFBool setCurrentTime();
 
@@ -303,9 +307,9 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  - "&HH:MM" (extended format, according to ISO 8601) and
      *  - "&HHMM" (basic format, useful for DICOM attribute TimezoneOffsetFromUTC).
      *
-     *  where the "&" is a placeholder for the sign symbol ("+" or "-"). The components "HH"
-     *  and "MM" have to consist of two digits each. In lenient mode, an arbitrary delimiter
-     *  (except for a digit) can be used instead of ":".
+     *  where the "&" is a placeholder for the sign symbol ("+" or "-"). The components "HH" and
+     *  "MM" have to consist of two digits each. In lenient mode, an arbitrary delimiter (except
+     *  for a digit) can be used instead of ":".
      *  @note If the parameter 'formattedTimeZone' is an empty string, the time zone value
      *    is set to "unspecified".
      *  @param formattedTimeZone ISO formatted time zone value to be set, or an empty string
@@ -348,21 +352,21 @@ class DCMTK_OFSTD_EXPORT OFTime
     unsigned int getMicroSecond() const;
 
     /** get the currently stored time zone value.
-     *  The time zone is given as the offset (in hours) to the Coordinated Universal
-     *  Time (UTC). Valid values are for instance "+1.0" (plus one hour) and "-2.5"
-     *  (minus two and a half hours, i.e. 2 hours and 30 minutes).
+     *  The time zone is given as the offset (in hours) to the Coordinated Universal Time (UTC).
+     *  Valid values are for instance "+1.0" (plus one hour) and "-2.5" (minus two and a half
+     *  hours, i.e. 2 hours and 30 minutes).
      *  Use hasTimeZone() to make sure that a time zone value is actually specified.
-     *  Alternatively, the static functions isTimeZoneValid() and isTimeZoneSpecified()
-     *    can be used to check whether the returned value is valid and/or specified.
+     *  Alternatively, the static functions isTimeZoneValid() and isTimeZoneSpecified() can be
+     *  used to check whether the returned value is valid and/or specified.
      *  @return time zone value (might be unspecified or invalid, i.e. out of range)
      */
     double getTimeZone() const;
 
     /** get the currently stored time in seconds
      *  @param useTimeZone use the currently set time zone to correct the result
-     *  @param normalize if OFTrue, the resulting value is normalized to the valid
-     *    range [0.0,86400.0[. Otherwise, values outside this range might be returned
-     *    (e.g. when applying the time zone offset).
+     *  @param normalize if OFTrue, the resulting value is normalized to the valid range
+     *    [0.0,86400.0[. Otherwise, values outside this range might be returned (e.g. when
+     *    applying the time zone offset).
      *  @return number of seconds since "00:00:00"
      */
     double getTimeInSeconds(const OFBool useTimeZone = OFFalse,
@@ -370,28 +374,26 @@ class DCMTK_OFSTD_EXPORT OFTime
 
     /** get the currently stored time in hours
      *  @param useTimeZone use the currently set time zone to correct the result
-     *  @param normalize if OFTrue, the resulting value is normalized to the valid
-     *    range [0.0,24.0[. Otherwise, values outside this range might be returned
-     *    (e.g. when applying the time zone offset).
+     *  @param normalize if OFTrue, the resulting value is normalized to the valid range
+     *    [0.0,24.0[. Otherwise, values outside this range might be returned (e.g. when
+     *    applying the time zone offset).
      *  @return number of hours since "00:00:00" (including fraction of hours)
      */
     double getTimeInHours(const OFBool useTimeZone = OFFalse,
                           const OFBool normalize = OFTrue) const;
 
-    /** get the current time in Coordinated Universal Time (UTC), i.e.\ with time zone
-     *  "+00:00".
-     *  If the current time is invalid, a default time object (00:00) is returned. If
-     *  no time zone is specified for the current time, it is assumed to be UTC. The
-     *  state of whether seconds are specified (see hasSecond()) is preserved.
+    /** get the current time in Coordinated Universal Time (UTC), i.e.\ with time zone "+00:00".
+     *  If the current time is invalid, a default time object (00:00) is returned. If no time
+     *  zone is specified for the current time, it is assumed to be UTC. The state of whether
+     *  seconds are specified (see hasSecond()) is preserved.
      *  @return time object with the UTC corrected time set
      */
     OFTime getCoordinatedUniversalTime() const;
 
-    /** get the currently stored time in local time, i.e.\ using the local time zone
-     *  of the system.
-     *  If the current time is invalid, a default time object (00:00) is returned.
-     *  If no time zone is specified for the current time, it is assumed to be UTC.
-     *  The state of whether seconds are specified (see hasSecond()) is preserved.
+    /** get the currently stored time in local time, i.e.\ using the local time zone of the system.
+     *  If the current time is invalid, a default time object (00:00) is returned. If no time zone
+     *  is specified for the current time, it is assumed to be UTC. The state of whether seconds
+     *  are specified (see hasSecond()) is preserved.
      *  @return time object with the corrected time set
      */
     OFTime getLocalTime() const;
@@ -402,8 +404,8 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  - "HH:MM[:SS[.FFFFFF]][&ZZ:ZZ]" (according to ISO 8601) and
      *  - "HHMM[SS[.FFFFFF]][&ZZZZ]" (without delimiters, useful for DICOM time type)
      *
-     *  where the brackets enclose optional parts and the "&" is a placeholder for the sign
-     *  symbol ("+" or "-").
+     *  where the brackets enclose optional parts and the "&" is a placeholder for the sign symbol
+     *  ("+" or "-").
      *  @note If no time zone is specified, but the output of the time zone is requested,
      *    it is not added to the output parameter 'formattedTime'.
      *  @param formattedTime reference to string variable where the result is stored
@@ -453,16 +455,16 @@ class DCMTK_OFSTD_EXPORT OFTime
     static OFTime getCurrentTime();
 
     /** get the local time zone.
-     *  This function uses operating system dependent routines to determine the local
-     *  time zone. The returned value is the offset (in hours) to the Coordinated
-     *  Universal Time (UTC) in the range [-12.0,+14.0].
+     *  This function uses operating system dependent routines to determine the local time zone.
+     *  The returned value is the offset (in hours) to the Coordinated Universal Time (UTC) in
+     *  the range [-12.0,+14.0].
      *  @return local time zone if available, "unspecified" otherwise
      */
     static double getLocalTimeZone();
 
     /** check whether the given time is valid.
-     *  Valid ranges: [0,24[ for 'hour', [0,60[ for 'minute', [0.0,60.0[ for 'second'
-     *  and [-12.0,+14.0] for 'timeZone' (if specified)
+     *  Valid ranges: [0,24[ for 'hour', [0,60[ for 'minute', [0.0,60.0] for 'second' (including
+     *  leap second) and [-12.0,+14.0] for 'timeZone' (if specified)
      *  @param hour hour value to be checked
      *  @param minute minute value to be checked
      *  @param second optional second value to be checked
@@ -480,8 +482,17 @@ class DCMTK_OFSTD_EXPORT OFTime
      */
     static OFBool isSecondSpecified(const double second);
 
-    /** check whether the given time zone is valid, i.e.\ within the valid range,
-     *  or unspecified if explicitly accepted.
+    /** check whether the given second value is a leap second.
+     *  A leap second is the 61st second of a minute, i.e. its value is at least 60 but less than
+     *  61 (including the fractional part of a second, if any).
+     *  @param second second value to be checked
+     *  @return OFTrue if the given second value is specified and is a leap second, OFFalse
+     *    otherwise
+     */
+    static OFBool isLeapSecond(const double second);
+
+    /** check whether the given time zone is valid, i.e.\ within the valid range, or unspecified
+     *  if explicitly accepted.
      *  Valid range: [-12.0,+14.0]
      *  @param timeZone offset to Coordinated Universal Time (UTC) in hours
      *  @param acceptUnspecified also accept unspecified time zone if OFTrue
@@ -500,10 +511,10 @@ class DCMTK_OFSTD_EXPORT OFTime
  protected:
 
     /** set the time to the specified system time.
-     *  This function uses the operating system's local time for the given 'tt' value and
-     *  also tries to determine the local time zone offset (in the range [-12.0, +14.0]).
-     *  Please note that the fractional part of a second (milli-/microseconds), if
-     *  requested, is retrieved from the current system time, not from 'tt'.
+     *  This function uses the operating system's local time for the given 'tt' value and also
+     *  tries to determine the local time zone offset (in the range [-12.0, +14.0]). Please
+     *  note that the fractional part of a second (milli-/microseconds), if requested, is
+     *  retrieved from the current system time, not from 'tt'.
      *  @param tt system time (in seconds since 1970-01-01 00:00:00 UTC) to be set
      *  @param includeFraction if OFTrue, the fractional part of a second is also
      *    retrieved. Otherwise, only integral seconds are set.
@@ -517,10 +528,10 @@ class DCMTK_OFSTD_EXPORT OFTime
     /** get the given time in seconds
      *  @param hour hour value of the given time [0,23]
      *  @param minute minute value of the given time [0,59]
-     *  @param second second value of the given time [0.0,60.0[ or "unspecified"
+     *  @param second second value of the given time [0.0,60.0] or "unspecified"
      *  @param timeZone optional offset to Coordinated Universal Time (UTC) in hours
-     *  @param normalize if OFTrue, the resulting value is normalized to the valid
-     *    range [0.0,86400.0[. Otherwise, values outside this range might be returned.
+     *  @param normalize if OFTrue, the resulting value is normalized to the valid range
+     *    [0.0,86400.0[. Otherwise, values outside this range might be returned.
      *  @return number of seconds since "00:00:00"
      */
     static double getTimeInSeconds(const unsigned int hour,
@@ -532,10 +543,10 @@ class DCMTK_OFSTD_EXPORT OFTime
     /** get the given time in hours
      *  @param hour hour value of the given time [0,23]
      *  @param minute minute value of the given time [0,59]
-     *  @param second second value of the given time [0.0,60.0[ or "unspecified"
+     *  @param second second value of the given time [0.0,60.0] or "unspecified"
      *  @param timeZone optional offset to Coordinated Universal Time (UTC) in hours
-     *  @param normalize if OFTrue, the resulting value is normalized to the valid
-     *    range [0.0,24.0[. Otherwise, values outside this range might be returned.
+     *  @param normalize if OFTrue, the resulting value is normalized to the valid range
+     *    [0.0,24.0[. Otherwise, values outside this range might be returned.
      *  @return number of hours since "00:00:00" (including fraction of hours)
      */
     static double getTimeInHours(const unsigned int hour,
@@ -562,8 +573,8 @@ class DCMTK_OFSTD_EXPORT OFTime
 
 
 /** put the given time in ISO format on the output stream.
- *  The output format is "HH:MM[:SS[.FFFFFF]] [&ZZ:ZZ]". Optional parts are not created
- *  if missing. If an error occurs, nothing is printed.
+ *  The output format is "HH:MM[:SS[.FFFFFF]] [&ZZ:ZZ]". Optional parts are not created if
+ *  missing. If an error occurs, nothing is printed.
  *  @param stream output stream
  *  @param timeVal OFTime object to print
  *  @return reference to the output stream

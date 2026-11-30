@@ -68,6 +68,7 @@ OFTEST_REGISTER(ofstd_OFString_identity_3);
 OFTEST_REGISTER(ofstd_OFString_reserve);
 OFTEST_REGISTER(ofstd_OFString_substr);
 OFTEST_REGISTER(ofstd_OFTime);
+OFTEST_REGISTER(ofstd_OFTime_isLeapSecond);
 OFTEST_REGISTER(ofstd_OFTime_setISOFormattedTime);
 OFTEST_REGISTER(ofstd_OFTime_setISOFormattedTimeZone);
 OFTEST_REGISTER(ofstd_OFUUID_equalities);

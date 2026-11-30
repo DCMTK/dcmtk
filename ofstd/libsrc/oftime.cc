@@ -282,6 +282,12 @@ OFBool OFTime::hasFractionOfSecond() const
 }
 
 
+OFBool OFTime::hasLeapSecond() const
+{
+    return isValid() && isLeapSecond(Second);
+}
+
+
 OFBool OFTime::hasTimeZone() const
 {
     return isTimeZoneSpecified(TimeZone);
@@ -914,6 +920,12 @@ OFBool OFTime::isSecondSpecified(const double second)
 #else
     return (second != unspecifiedSecond);
 #endif
+}
+
+
+OFBool OFTime::isLeapSecond(const double second)
+{
+    return isSecondSpecified(second) && (second >= 60) && (second < 61);
 }
 
 

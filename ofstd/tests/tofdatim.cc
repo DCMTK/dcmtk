@@ -227,6 +227,25 @@ OFTEST(ofstd_OFTime)
 }
 
 
+OFTEST(ofstd_OFTime_isLeapSecond)
+{
+    /* check leap second values */
+    OFCHECK( OFTime::isLeapSecond(60));
+    OFCHECK( OFTime::isLeapSecond(60.5));
+    OFCHECK(!OFTime::isLeapSecond(59.999999));
+    OFCHECK(!OFTime::isLeapSecond(61));
+    OFCHECK(!OFTime::isLeapSecond(0));
+    OFCHECK(!OFTime::isLeapSecond(OFTime::unspecifiedSecond));
+    /* check the second of the currently stored time (if valid) */
+    OFCHECK( OFTime(23, 59, 60).hasLeapSecond());
+    OFCHECK( OFTime(0, 59, 60, +1).hasLeapSecond());
+    OFCHECK(!OFTime(23, 59, 59).hasLeapSecond());
+    OFCHECK(!OFTime(23, 59).hasLeapSecond());
+    OFCHECK(!OFTime(23, 59, 60.5).hasLeapSecond());
+    OFCHECK(!OFTime(24, 59, 60).hasLeapSecond());
+}
+
+
 OFTEST(ofstd_OFTime_setISOFormattedTime)
 {
     OFTime time1, time2;
