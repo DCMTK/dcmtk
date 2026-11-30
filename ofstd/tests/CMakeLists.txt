@@ -13,9 +13,11 @@ DCMTK_ADD_TEST_EXECUTABLE(ofstd_tests
   tmap.cc
   tmarkup.cc
   tmem.cc
+  tofdate.cc
   tofdatim.cc
   toffile.cc
   tofstd.cc
+  toftime.cc
   toption.cc
   tstack.cc
   tstl.cc
