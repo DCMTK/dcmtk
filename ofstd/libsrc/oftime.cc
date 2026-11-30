@@ -733,13 +733,26 @@ double OFTime::getTimeInHours(const unsigned int hour,
 
 OFTime OFTime::getCoordinatedUniversalTime() const
 {
+    /* convert time to UTC */
+    return getTimeInTimeZone(0.0 /*timeZone*/);
+}
+
+
+OFTime OFTime::getTimeInTimeZone(const double timeZone) const
+{
     /* create a new time object */
     OFTime timeVal;
-    if (isValid())
+    if (isValid() && isTimeZoneValid(timeZone))
     {
-        /* convert time to UTC (use seconds to avoid double-conversion) */
-        if (timeVal.setTimeInSeconds(getTimeInSeconds(OFTrue /*useTimeZone*/), 0 /*timeZone*/))
+        /* a leap second is converted based on the preceding second (see below) */
+        const OFBool leapSecond = hasLeapSecond();
+        const double seconds = getTimeInSeconds(OFTrue /*useTimeZone*/) - ((leapSecond) ? 1.0 : 0.0);
+        /* convert time to the given time zone (use seconds to avoid double-conversion) */
+        if (timeVal.setTimeInSeconds(seconds + timeZone * 3600.0, timeZone))
         {
+            /* restore the leap second, i.e. second 59 becomes 60 */
+            if (leapSecond)
+                timeVal.Second += 1;
             /* preserve the presence or absence of seconds */
             if (!hasSecond())
                 timeVal.clearSecond();

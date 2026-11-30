@@ -388,17 +388,29 @@ class DCMTK_OFSTD_EXPORT OFTime
     double getTimeInHours(const OFBool useTimeZone = OFFalse,
                           const OFBool normalize = OFTrue) const;
 
-    /** get the current time in Coordinated Universal Time (UTC), i.e.\ with time zone "+00:00".
-     *  If the current time is invalid, a default time object (00:00) is returned. If no time
-     *  zone is specified for the current time, it is assumed to be UTC. The state of whether
-     *  seconds are specified (see hasSecond()) is preserved.
+    /** get the currently stored time in Coordinated Universal Time (UTC), i.e.\ with time zone
+     *  "+00:00". If the stored time is invalid, a default time object (00:00) is returned. If no
+     *  time zone is specified for the stored time, it is assumed to be UTC. The state of whether
+     *  seconds are specified (see hasSecond()) is preserved, and so is a leap second.
+     *  See getTimeInTimeZone() for details.
      *  @return time object with the UTC corrected time set
      */
     OFTime getCoordinatedUniversalTime() const;
 
+    /** get the currently stored time in the given time zone.
+     *  The time zone is given as the offset (in hours) to the Coordinated Universal Time (UTC).
+     *  If the stored time or the given time zone is invalid, a default time object (00:00) is
+     *  returned. If no time zone is specified for the stored time, it is assumed to be UTC.
+     *  The state of whether seconds are specified (see hasSecond()) is preserved, and so is a
+     *  leap second, e.g. "23:59:60" in UTC results in "00:59:60" in the time zone "+01:00".
+     *  @param timeZone offset to Coordinated Universal Time (UTC) in hours
+     *  @return time object with the time in the given time zone set
+     */
+    OFTime getTimeInTimeZone(const double timeZone) const;
+
     /** get the currently stored time in local time, i.e.\ using the local time zone of the system.
-     *  If the current time is invalid, a default time object (00:00) is returned. If no time zone
-     *  is specified for the current time, it is assumed to be UTC. The state of whether seconds
+     *  If the stored time is invalid, a default time object (00:00) is returned. If no time zone
+     *  is specified for the stored time, it is assumed to be UTC. The state of whether seconds
      *  are specified (see hasSecond()) is preserved.
      *  @return time object with the corrected time set
      */

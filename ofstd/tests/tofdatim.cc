@@ -223,6 +223,52 @@ OFTEST(ofstd_OFTime_getISOFormattedTime)
 }
 
 
+OFTEST(ofstd_OFTime_getTimeInTimeZone)
+{
+    OFTime time1;
+
+    /* check conversion to other time zones (also across midnight) */
+    time1 = OFTime(12, 15, 30, 2).getTimeInTimeZone(1);
+    OFCHECK_EQUAL(time1.getHour(), 11);
+    OFCHECK_EQUAL(time1.getMinute(), 15);
+    OFCHECK_EQUAL(time1.getSecond(), 30);
+    OFCHECK_EQUAL(time1.getTimeZone(), 1);
+    time1 = OFTime(1, 0, 0, 2).getTimeInTimeZone(-5);
+    OFCHECK_EQUAL(time1.getHour(), 18);
+    OFCHECK_EQUAL(time1.getTimeZone(), -5);
+    time1 = OFTime(12, 15, 30.25, 0).getTimeInTimeZone(-2.5);
+    OFCHECK_EQUAL(time1.getHour(), 9);
+    OFCHECK_EQUAL(time1.getMinute(), 45);
+    OFCHECK_EQUAL(time1.getSecond(), 30.25);
+    OFCHECK_EQUAL(time1.getTimeZone(), -2.5);
+    /* the time is assumed to be UTC if no time zone is specified */
+    time1 = OFTime(12, 0, 0).getTimeInTimeZone(14);
+    OFCHECK_EQUAL(time1.getHour(), 2);
+    OFCHECK_EQUAL(time1.getTimeZone(), 14);
+    /* the absence of seconds is preserved */
+    time1 = OFTime(12, 15).getTimeInTimeZone(1);
+    OFCHECK_EQUAL(time1.getHour(), 13);
+    OFCHECK(!time1.hasSecond());
+    /* a leap second is preserved (also when converting to UTC) */
+    time1 = OFTime(23, 59, 60, 0).getTimeInTimeZone(1);
+    OFCHECK_EQUAL(time1.getHour(), 0);
+    OFCHECK_EQUAL(time1.getMinute(), 59);
+    OFCHECK(time1.hasLeapSecond());
+    time1 = time1.getCoordinatedUniversalTime();
+    OFCHECK_EQUAL(time1.getHour(), 23);
+    OFCHECK_EQUAL(time1.getMinute(), 59);
+    OFCHECK(time1.hasLeapSecond());
+    OFCHECK_EQUAL(time1.getTimeZone(), 0);
+    /* an invalid time or time zone results in a default time object */
+    time1 = OFTime(12, 15, 30, 2).getTimeInTimeZone(15);
+    OFCHECK_EQUAL(time1.getHour(), 0);
+    OFCHECK(!time1.hasTimeZone());
+    time1 = OFTime(25, 0, 0, 0).getTimeInTimeZone(1);
+    OFCHECK_EQUAL(time1.getHour(), 0);
+    OFCHECK(!time1.hasTimeZone());
+}
+
+
 OFTEST(ofstd_OFTime_isLeapSecond)
 {
     OFTime time1;
