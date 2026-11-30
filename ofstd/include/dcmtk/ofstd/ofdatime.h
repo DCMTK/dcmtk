@@ -90,27 +90,33 @@ class DCMTK_OFSTD_EXPORT OFDateTime
     virtual OFDateTime &operator=(const OFDateTime &dateTime);
 
     /** comparison operator (equal).
-     *  Please note that the time values are first transformed to the Coordinated Universal Time
-     *  (UTC) before they are compared. However, the special case that there is an "overflow" from
-     *  one day to another is currently not handled.
+     *  Please note that the date/time values are first transformed to the Coordinated Universal
+     *  Time (UTC) before they are compared, i.e. the "overflow" from one day to another is also
+     *  handled. If no time zone is specified, the time is assumed to be UTC. A leap second (e.g.
+     *  "23:59:60") is regarded as earlier than the first second of the next day ("00:00:00").
+     *  Invalid date/time values are regarded as earlier than valid ones.
      *  @param dateTime date and time value compared with the currently stored value
      *  @return OFTrue if given date and time is equal, OFFalse otherwise
      */
     virtual OFBool operator==(const OFDateTime &dateTime) const;
 
     /** comparison operator (unequal).
-     *  Please note that the time values are first transformed to the Coordinated Universal Time
-     *  (UTC) before they are compared. However, the special case that there is an "overflow"
-     *  from one day to another is currently not handled.
+     *  Please note that the date/time values are first transformed to the Coordinated Universal
+     *  Time (UTC) before they are compared, i.e. the "overflow" from one day to another is also
+     *  handled. If no time zone is specified, the time is assumed to be UTC. A leap second (e.g.
+     *  "23:59:60") is regarded as earlier than the first second of the next day ("00:00:00").
+     *  Invalid date/time values are regarded as earlier than valid ones.
      *  @param dateTime date and time value compared with the currently stored value
      *  @return OFTrue if given date or time is unequal, OFFalse otherwise
      */
     virtual OFBool operator!=(const OFDateTime &dateTime) const;
 
     /** comparison operator (less than).
-     *  Please note that the time values are first transformed to the Coordinated Universal Time
-     *  (UTC) before they are compared. However, the special case that there is an "overflow" from
-     *  one day to another is currently not handled.
+     *  Please note that the date/time values are first transformed to the Coordinated Universal
+     *  Time (UTC) before they are compared, i.e. the "overflow" from one day to another is also
+     *  handled. If no time zone is specified, the time is assumed to be UTC. A leap second (e.g.
+     *  "23:59:60") is regarded as earlier than the first second of the next day ("00:00:00").
+     *  Invalid date/time values are regarded as earlier than valid ones.
      *  @param dateTime date and time value compared with the currently stored value
      *  @return OFTrue if the stored date and time is earlier than the given value, OFFalse
      *    otherwise
@@ -118,9 +124,11 @@ class DCMTK_OFSTD_EXPORT OFDateTime
     virtual OFBool operator<(const OFDateTime &dateTime) const;
 
     /** comparison operator (less than or equal).
-     *  Please note that the time values are first transformed to the Coordinated Universal Time
-     *  (UTC) before they are compared. However, the special case that there is an "overflow" from
-     *  one day to another is currently not handled.
+     *  Please note that the date/time values are first transformed to the Coordinated Universal
+     *  Time (UTC) before they are compared, i.e. the "overflow" from one day to another is also
+     *  handled. If no time zone is specified, the time is assumed to be UTC. A leap second (e.g.
+     *  "23:59:60") is regarded as earlier than the first second of the next day ("00:00:00").
+     *  Invalid date/time values are regarded as earlier than valid ones.
      *  @param dateTime date and time value compared with the currently stored value
      *  @return OFTrue if the stored date and time is earlier than or identical to the given value,
      *    OFFalse otherwise
@@ -128,9 +136,11 @@ class DCMTK_OFSTD_EXPORT OFDateTime
     virtual OFBool operator<=(const OFDateTime &dateTime) const;
 
     /** comparison operator (greater than or equal).
-     *  Please note that the time values are first transformed to the Coordinated Universal Time
-     *  (UTC) before they are compared. However, the special case that there is an "overflow" from
-     *  one day to another is currently not handled.
+     *  Please note that the date/time values are first transformed to the Coordinated Universal
+     *  Time (UTC) before they are compared, i.e. the "overflow" from one day to another is also
+     *  handled. If no time zone is specified, the time is assumed to be UTC. A leap second (e.g.
+     *  "23:59:60") is regarded as earlier than the first second of the next day ("00:00:00").
+     *  Invalid date/time values are regarded as earlier than valid ones.
      *  @param dateTime date and time value compared with the currently stored value
      *  @return OFTrue if the stored date and time is later than or identical to the given value,
      *    OFFalse otherwise
@@ -138,9 +148,11 @@ class DCMTK_OFSTD_EXPORT OFDateTime
     virtual OFBool operator>=(const OFDateTime &dateTime) const;
 
     /** comparison operator (greater than).
-     *  Please note that the time values are first transformed to the Coordinated Universal Time
-     *  (UTC) before they are compared. However, the special case that there is an "overflow" from
-     *  one day to another is currently not handled.
+     *  Please note that the date/time values are first transformed to the Coordinated Universal
+     *  Time (UTC) before they are compared, i.e. the "overflow" from one day to another is also
+     *  handled. If no time zone is specified, the time is assumed to be UTC. A leap second (e.g.
+     *  "23:59:60") is regarded as earlier than the first second of the next day ("00:00:00").
+     *  Invalid date/time values are regarded as earlier than valid ones.
      *  @param dateTime date and time value compared with the currently stored value
      *  @return OFTrue if the stored date and time is later than the given value, OFFalse otherwise
      */

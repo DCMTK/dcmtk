@@ -357,6 +357,11 @@ class DCMTK_OFSTD_EXPORT OFTime
      */
     unsigned int getMicroSecond() const;
 
+    /** get the fractional part of the currently stored second value
+     *  @return fractional part of a second in the range [0.0,1.0[, 0.0 if unspecified
+     */
+    double getFractionOfSecond() const;
+
     /** get the currently stored time zone value.
      *  The time zone is given as the offset (in hours) to the Coordinated Universal Time (UTC).
      *  Valid values are for instance "+1.0" (plus one hour) and "-2.5" (minus two and a half

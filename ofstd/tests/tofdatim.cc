@@ -175,6 +175,12 @@ OFTEST(ofstd_OFTime)
     OFCHECK(time2.setSecond(30.1234));
     OFCHECK_EQUAL(time2.getSecond(), 30.1234);
     OFCHECK_EQUAL(time2.getIntSecond(), 30);
+    OFCHECK(time2.setSecond(30.25));
+    OFCHECK_EQUAL(time2.getFractionOfSecond(), 0.25);
+    OFCHECK(time2.setSecond(60));
+    OFCHECK_EQUAL(time2.getFractionOfSecond(), 0.0);
+    time2.clearSecond();
+    OFCHECK_EQUAL(time2.getFractionOfSecond(), 0.0);
 }
 
 
@@ -467,7 +473,6 @@ OFTEST(ofstd_OFDateTime)
     const OFTime time1(12, 15, 30, 2);
     const OFTime time2(12, 15, 30.1234);
     OFDateTime dateTime1, dateTime2;
-    OFString tmpString;
 
     /* test OFDateTime */
     OFCHECK(!dateTime1.isValid());
@@ -480,13 +485,79 @@ OFTEST(ofstd_OFDateTime)
     OFCHECK(!(dateTime1.getTime() != time1));
     dateTime2 = dateTime1;
     OFCHECK_EQUAL(dateTime1, dateTime2);
-    /* "overflow" from one day to another is currently not handled by OFDateTime */
-    OFCHECK(dateTime1 != OFDateTime(2001, 1, 1, 0, 15, 30, 12) /* should be equal */);
-    OFCHECK(dateTime1 < OFDateTime(2001, 1, 1, 0, 15, 30, 2) /* should be less */);
-    OFCHECK(dateTime1 <= OFDateTime(2001, 1, 1, 0, 15, 30, 12) /* should be less or equal */);
-    OFCHECK(OFDateTime(2000, 12, 31, 12, 15, 30, -.5) > dateTime1 /* should be greater */);
-    OFCHECK(OFDateTime(2000, 12, 31, 12, 15, 30, -.5) >= dateTime1 /* should be greater or equal */);
-    OFCHECK(dateTime1 >= dateTime1 /* should be greater or equal */);
+}
+
+
+OFTEST(ofstd_OFDateTime_comparisonOperators)
+{
+    /* 2000-12-31 12:15:30 +02:00 is 2000-12-31 10:15:30 in UTC */
+    const OFDateTime dateTime1(2000, 12, 31, 12, 15, 30, 2);
+
+    /* compare with itself */
+    OFCHECK(dateTime1 == dateTime1);
+    OFCHECK(!(dateTime1 != dateTime1));
+    OFCHECK(!(dateTime1 < dateTime1));
+    OFCHECK(dateTime1 <= dateTime1);
+    OFCHECK(dateTime1 >= dateTime1);
+    OFCHECK(!(dateTime1 > dateTime1));
+    /* compare with the same point in time in other time zones (also on another day) */
+    OFCHECK(dateTime1 == OFDateTime(2000, 12, 31, 10, 15, 30, 0));
+    OFCHECK(dateTime1 == OFDateTime(2001, 1, 1, 0, 15, 30, 14));
+    OFCHECK(dateTime1 == OFDateTime(2000, 12, 30, 22, 15, 30, -12));
+    OFCHECK(!(dateTime1 != OFDateTime(2001, 1, 1, 0, 15, 30, 14)));
+    OFCHECK(dateTime1 <= OFDateTime(2001, 1, 1, 0, 15, 30, 14));
+    OFCHECK(dateTime1 >= OFDateTime(2000, 12, 30, 22, 15, 30, -12));
+    OFCHECK(dateTime1 == dateTime1.getCoordinatedUniversalDateTime());
+    OFCHECK(dateTime1 == dateTime1.getDateTimeInTimeZone(-12));
+    /* compare with earlier and later points in time (also on another day) */
+    OFCHECK(dateTime1 != OFDateTime(2001, 1, 1, 0, 15, 30, 12));
+    OFCHECK(dateTime1 < OFDateTime(2001, 1, 1, 0, 15, 30, 2));
+    OFCHECK(dateTime1 <= OFDateTime(2001, 1, 1, 0, 15, 30, 12));
+    OFCHECK(dateTime1 > OFDateTime(2001, 1, 1, 0, 15, 0, 14));
+    OFCHECK(dateTime1 >= OFDateTime(2001, 1, 1, 0, 15, 0, 14));
+    OFCHECK(dateTime1 < OFDateTime(2000, 12, 30, 22, 16, 0, -12));
+    OFCHECK(OFDateTime(2000, 12, 31, 12, 15, 30, -.5) > dateTime1);
+    OFCHECK(OFDateTime(2000, 12, 31, 12, 15, 30, -.5) >= dateTime1);
+    /* the time zone can also change the month and year (incl. leap day) */
+    OFCHECK(OFDateTime(2000, 3, 1, 0, 30, 0, 1) == OFDateTime(2000, 2, 29, 23, 30, 0, 0));
+    OFCHECK(OFDateTime(2001, 3, 1, 0, 30, 0, 1) == OFDateTime(2001, 2, 28, 23, 30, 0, 0));
+    OFCHECK(OFDateTime(2001, 1, 1, 0, 30, 0, 1) < OFDateTime(2000, 12, 31, 23, 45, 0, 0));
+    /* compare the fractional part of a second (also for a large number of seconds) */
+    OFCHECK(OFDateTime(2000, 12, 31, 12, 15, 30.5, 2) == OFDateTime(2001, 1, 1, 0, 15, 30.5, 14));
+    OFCHECK(OFDateTime(2000, 12, 31, 12, 15, 30.5, 2) < OFDateTime(2001, 1, 1, 0, 15, 30.500001, 14));
+    OFCHECK(OFDateTime(9999, 12, 31, 23, 59, 59.999998, 0) < OFDateTime(9999, 12, 31, 23, 59, 59.999999, 0));
+    /* values without time zone are assumed to be UTC, without seconds to have 0 seconds */
+    OFCHECK(OFDateTime(2000, 12, 31, 10, 15, 30) == dateTime1);
+    OFCHECK(OFDateTime(2000, 12, 31, 10, 15) == OFDateTime(2000, 12, 31, 10, 15, 0, 0));
+    /* the leap second is between the last second of a day and the first second of the next day */
+    OFCHECK(OFDateTime(2016, 12, 31, 23, 59, 60, 0) > OFDateTime(2016, 12, 31, 23, 59, 59, 0));
+    OFCHECK(OFDateTime(2016, 12, 31, 23, 59, 60, 0) < OFDateTime(2017, 1, 1, 0, 0, 0, 0));
+    OFCHECK(OFDateTime(2016, 12, 31, 23, 59, 60, 0) != OFDateTime(2017, 1, 1, 0, 0, 0, 0));
+    OFCHECK(OFDateTime(2016, 12, 31, 23, 59, 60, 0) == OFDateTime(2017, 1, 1, 0, 59, 60, 1));
+    /* invalid values are less than valid ones, and identical invalid values are equal */
+    OFCHECK(OFDateTime() == OFDateTime());
+    OFCHECK(OFDateTime() < dateTime1);
+    OFCHECK(OFDateTime(2000, 13, 1, 0, 0, 0, 0) < dateTime1);
+    OFCHECK(dateTime1 > OFDateTime(2000, 13, 1, 0, 0, 0, 0));
+    OFCHECK(OFDateTime(2000, 12, 31, 25, 0, 0, 0) < OFDateTime(2000, 12, 31, 1, 0, 0, 0));
+    OFCHECK(OFDateTime(2000, 2, 30, 10, 0, 0, 0) < OFDateTime(2000, 3, 1, 10, 0, 0, 0));
+    OFCHECK(OFDateTime(2000, 2, 30, 10, 0, 0, 0) != OFDateTime(2000, 3, 1, 10, 0, 0, 0));
+    /* the order is consistent, also in case of invalid values (here: 60.5 seconds) */
+    const OFDateTime dateTimeA(2001, 1, 1, 0, 15, 0, 12);
+    const OFDateTime dateTimeB(2000, 12, 31, 13, 0, 0, 0);
+    const OFDateTime dateTimeC(2000, 12, 31, 14, 0, 60.5, 0);
+    OFCHECK(dateTimeA < dateTimeB);
+    OFCHECK(dateTimeC < dateTimeA);
+    OFCHECK(dateTimeC < dateTimeB);
+}
+
+
+OFTEST(ofstd_OFDateTime_getISOFormattedDateTime)
+{
+    const OFDateTime dateTime1(2000, 12, 31, 12, 15, 30, 2);
+    OFString tmpString;
+
+    /* check getting ISO formatted date/time */
     OFCHECK(dateTime1.getISOFormattedDateTime(tmpString));
     OFCHECK_EQUAL(tmpString, "2000-12-31 12:15:30");
     OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/,
@@ -711,7 +782,7 @@ OFTEST(ofstd_OFDateTime_setSecondsSinceUnixEpoch)
     OFCHECK(dateTime.setSecondsSinceUnixEpoch(OFstatic_cast(Sint64, -12345678901.0), 0.25));
     OFCHECK(dateTime.getSecondsSinceUnixEpoch(seconds));
     OFCHECK_EQUAL(seconds, OFstatic_cast(Sint64, -12345678901.0));
-    OFCHECK_EQUAL(dateTime.getTime().getSecond() - dateTime.getTime().getIntSecond(), 0.25);
+    OFCHECK_EQUAL(dateTime.getTime().getFractionOfSecond(), 0.25);
 }
 
 

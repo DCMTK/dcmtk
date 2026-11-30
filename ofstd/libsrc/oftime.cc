@@ -672,6 +672,13 @@ unsigned int OFTime::getMicroSecond() const
 }
 
 
+double OFTime::getFractionOfSecond() const
+{
+    /* return fractional part of seconds */
+    return (hasSecond() ? Second - floor(Second) : 0.0);
+}
+
+
 double OFTime::getTimeZone() const
 {
     /* tbc: check for valid value? */

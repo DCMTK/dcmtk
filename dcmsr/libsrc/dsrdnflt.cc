@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2017-2018, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2017-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -299,7 +299,6 @@ OFBool DSRDocumentTreeNodeObservationDateTimeFilter::matches(const DSRDocumentTr
                 OFDateTime dateTimeValue;
                 if (DcmDateTime::getOFDateTimeFromString(node->getObservationDateTime(), dateTimeValue).good())
                 {
-                    /* NB: see limitations of OFDateTime class regarding "<=" comparison */
                     if (fromDateTimeValid && toDateTimeValid)
                         result = (FromDateTimeValue <= dateTimeValue) && (dateTimeValue <= ToDateTimeValue);
                     else if (fromDateTimeValid)

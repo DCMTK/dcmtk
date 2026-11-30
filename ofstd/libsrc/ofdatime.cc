@@ -77,6 +77,58 @@ static void getDateFromDaysSinceUnixEpoch(const Sint64 days,
 }
 
 
+/* compare the given date/time values with regard to their position on the time axis, i.e.
+ * after both values have been transformed to Coordinated Universal Time (UTC). Returns a
+ * negative value if the first value is earlier than the second one, 0 if both values are
+ * equal and a positive value if the first value is later than the second one. Invalid
+ * values are regarded as earlier than valid ones, and they are compared with each other
+ * by their date and time component (as it was done before for all values).
+ */
+static int compareDateTime(const OFDateTime &dateTime1,
+                           const OFDateTime &dateTime2)
+{
+    int result = 0;
+    Sint64 seconds1 = 0;
+    Sint64 seconds2 = 0;
+    const OFBool valid1 = dateTime1.getSecondsSinceUnixEpoch(seconds1);
+    const OFBool valid2 = dateTime2.getSecondsSinceUnixEpoch(seconds2);
+    if (valid1 && valid2)
+    {
+        if (seconds1 != seconds2)
+            result = (seconds1 < seconds2) ? -1 : 1;
+        else
+        {
+            /* a leap second (e.g. 23:59:60) results in the same number of seconds as the first
+             * second of the next day (00:00:00), but it is actually earlier
+             */
+            const OFBool leapSecond1 = dateTime1.getTime().hasLeapSecond();
+            const OFBool leapSecond2 = dateTime2.getTime().hasLeapSecond();
+            if (leapSecond1 != leapSecond2)
+                result = (leapSecond1) ? -1 : 1;
+            else
+            {
+                /* the integral number of seconds is identical, so compare the fractional part,
+                 * which does not depend on the time zone (the offset is rounded to full seconds)
+                 */
+                const double fraction1 = dateTime1.getTime().getFractionOfSecond();
+                const double fraction2 = dateTime2.getTime().getFractionOfSecond();
+                if (fraction1 != fraction2)
+                    result = (fraction1 < fraction2) ? -1 : 1;
+            }
+        }
+    }
+    /* invalid values are earlier than valid ones */
+    else if (valid1 != valid2)
+        result = (valid1) ? 1 : -1;
+    /* compare two invalid values by their date and time component */
+    else if (dateTime1.getDate() != dateTime2.getDate())
+        result = (dateTime1.getDate() < dateTime2.getDate()) ? -1 : 1;
+    else if (dateTime1.getTime() != dateTime2.getTime())
+        result = (dateTime1.getTime() < dateTime2.getTime()) ? -1 : 1;
+    return result;
+}
+
+
 /*------------------*
  *  implementation  *
  *------------------*/
@@ -131,41 +183,37 @@ OFDateTime &OFDateTime::operator=(const OFDateTime &dateTime)
 
 OFBool OFDateTime::operator==(const OFDateTime &dateTime) const
 {
-    /* note that the "overflow" from one day to another is currently not handled */
-    return (Date == dateTime.Date) && (Time == dateTime.Time);
+    return (compareDateTime(*this, dateTime) == 0);
 }
 
 
 OFBool OFDateTime::operator!=(const OFDateTime &dateTime) const
 {
-    /* note that the "overflow" from one day to another is currently not handled */
-    return (Date != dateTime.Date) || (Time != dateTime.Time);
+    return (compareDateTime(*this, dateTime) != 0);
 }
 
 
 OFBool OFDateTime::operator<(const OFDateTime &dateTime) const
 {
-    /* note that the "overflow" from one day to another is currently not handled */
-    return (Date < dateTime.Date) || ((Date == dateTime.Date) && (Time < dateTime.Time));
+    return (compareDateTime(*this, dateTime) < 0);
 }
 
 
 OFBool OFDateTime::operator<=(const OFDateTime &dateTime) const
 {
-    /* note that the "overflow" from one day to another is currently not handled */
-    return (Date < dateTime.Date) || ((Date == dateTime.Date) && (Time <= dateTime.Time));
+    return (compareDateTime(*this, dateTime) <= 0);
 }
 
 
 OFBool OFDateTime::operator>(const OFDateTime &dateTime) const
 {
-    return (dateTime < *this);
+    return (compareDateTime(*this, dateTime) > 0);
 }
 
 
 OFBool OFDateTime::operator>=(const OFDateTime &dateTime) const
 {
-    return (dateTime <= *this);
+    return (compareDateTime(*this, dateTime) >= 0);
 }
 
 
@@ -383,7 +431,7 @@ OFDateTime OFDateTime::getDateTimeInTimeZone(const double timeZone) const
     {
         /* a leap second is converted based on the preceding second (see below) */
         const OFBool leapSecond = Time.hasLeapSecond();
-        const double fraction = (Time.hasSecond()) ? Time.getSecond() - floor(Time.getSecond()) : 0.0;
+        const double fraction = Time.getFractionOfSecond();
         /* use integer arithmetic in order to avoid rounding errors (see getSecondsSinceUnixEpoch) */
         const Sint64 offset = OFstatic_cast(Sint64, floor(timeZone * 3600.0 + 0.5));
         /* the date/time value is set in UTC, so the time zone has to be changed afterwards */
