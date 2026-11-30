@@ -78,40 +78,40 @@ class DCMTK_OFSTD_EXPORT OFDate
     virtual OFDate &operator=(const OFDate &dateVal);
 
     /** comparison operator (equal)
-     *  @param dateVal date value compared with the current value
+     *  @param dateVal date value compared with the currently stored value
      *  @return OFTrue if given date is equal, OFFalse otherwise
      */
     virtual OFBool operator==(const OFDate &dateVal) const;
 
     /** comparison operator (unequal)
-     *  @param dateVal date value compared with the current value
+     *  @param dateVal date value compared with the currently stored value
      *  @return OFTrue if given date is unequal, OFFalse otherwise
      */
     virtual OFBool operator!=(const OFDate &dateVal) const;
 
     /** comparison operator (less than)
-     *  @param dateVal date value compared with the current value
-     *  @return OFTrue if current date is earlier than the given value, OFFalse otherwise
+     *  @param dateVal date value compared with the currently stored value
+     *  @return OFTrue if the stored date is earlier than the given value, OFFalse otherwise
      */
     virtual OFBool operator<(const OFDate &dateVal) const;
 
     /** comparison operator (less than or equal)
-     *  @param dateVal date value compared with the current value
-     *  @return OFTrue if current date is earlier than or identical to the given value,
+     *  @param dateVal date value compared with the currently stored value
+     *  @return OFTrue if the stored date is earlier than or identical to the given value,
      *    OFFalse otherwise
      */
     virtual OFBool operator<=(const OFDate &dateVal) const;
 
     /** comparison operator (greater than or equal)
-     *  @param dateVal date value compared with the current value
-     *  @return OFTrue if current date is later than or identical to the given value,
+     *  @param dateVal date value compared with the currently stored value
+     *  @return OFTrue if the stored date is later than or identical to the given value,
      *    OFFalse otherwise
      */
     virtual OFBool operator>=(const OFDate &dateVal) const;
 
     /** comparison operator (greater than)
-     *  @param dateVal date value compared with the current value
-     *  @return OFTrue if current date is later than the given value, OFFalse otherwise
+     *  @param dateVal date value compared with the currently stored value
+     *  @return OFTrue if the stored date is later than the given value, OFFalse otherwise
      */
     virtual OFBool operator>(const OFDate &dateVal) const;
 
@@ -122,13 +122,13 @@ class DCMTK_OFSTD_EXPORT OFDate
 
     /** check whether the currently stored date value is valid.
      *  See isDateValid() for details.
-     *  @return OFTrue if the current value is valid, OFFalse otherwise
+     *  @return OFTrue if the stored value is valid, OFFalse otherwise
      */
     virtual OFBool isValid() const;
 
     /** check whether the currently stored date value is in a leap year.
      *  See isLeapYear() for details.
-     *  @return OFTrue if the current date value is valid and its year is a leap year,
+     *  @return OFTrue if the stored date value is valid and its year is a leap year,
      *    OFFalse otherwise
      */
     virtual OFBool hasLeapYear() const;
@@ -201,7 +201,7 @@ class DCMTK_OFSTD_EXPORT OFDate
      */
     unsigned int getDay() const;
 
-    /** get the current date value in ISO format.
+    /** get the currently stored date value in ISO format.
      *  The two ISO date formats supported by this function are "YYYY-MM-DD" (with delimiters)
      *  and "YYYYMMDD" (without delimiters, useful for DICOM date type).
      *  @param formattedDate reference to string variable where the result is stored
@@ -226,7 +226,7 @@ class DCMTK_OFSTD_EXPORT OFDate
      *  @param year year value to be checked
      *  @param month month value to be checked
      *  @param day day value to be checked
-     *  @return OFTrue if the current value is valid, OFFalse otherwise
+     *  @return OFTrue if the given date is valid, OFFalse otherwise
      */
     static OFBool isDateValid(const unsigned int year,
                               const unsigned int month,

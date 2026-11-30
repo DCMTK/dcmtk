@@ -114,7 +114,7 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  Both values are normalized before being compared, i.e. a leap second (e.g. "23:59:60") is
      *  regarded as the first second of the next day ("00:00:00").
      *  @param timeVal time value to compare with
-     *  @return OFTrue if current time is earlier than the given value, OFFalse otherwise
+     *  @return OFTrue if the stored time is earlier than the given value, OFFalse otherwise
      */
     virtual OFBool operator<(const OFTime &timeVal) const;
 
@@ -123,7 +123,7 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  Both values are normalized before being compared, i.e. a leap second (e.g. "23:59:60") is
      *  regarded as the first second of the next day ("00:00:00").
      *  @param timeVal time value to compare with
-     *  @return OFTrue if current time is earlier than or identical to the given value,
+     *  @return OFTrue if the stored time is earlier than or identical to the given value,
      *    OFFalse otherwise
      */
     virtual OFBool operator<=(const OFTime &timeVal) const;
@@ -133,7 +133,7 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  Both values are normalized before being compared, i.e. a leap second (e.g. "23:59:60") is
      *  regarded as the first second of the next day ("00:00:00").
      *  @param timeVal time value to compare with
-     *  @return OFTrue if current time is later than or identical to the given value,
+     *  @return OFTrue if the stored time is later than or identical to the given value,
      *    OFFalse otherwise
      */
     virtual OFBool operator>=(const OFTime &timeVal) const;
@@ -143,7 +143,7 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  Both values are normalized before being compared, i.e. a leap second (e.g. "23:59:60") is
      *  regarded as the first second of the next day ("00:00:00").
      *  @param timeVal time value to compare with
-     *  @return OFTrue if current time is later than the given value, OFFalse otherwise
+     *  @return OFTrue if the stored time is later than the given value, OFFalse otherwise
      */
     virtual OFBool operator>(const OFTime &timeVal) const;
 
@@ -163,7 +163,7 @@ class DCMTK_OFSTD_EXPORT OFTime
     /** check whether the currently stored time value is valid.
      *  Valid ranges: [0,24[ for 'hour', [0,60[ for 'minute', [0.0,60.0] for 'second'
      *  (including leap second) and [-12.0,+14.0] for 'timeZone'
-     *  @return OFTrue if the current value is valid, OFFalse otherwise
+     *  @return OFTrue if the stored value is valid, OFFalse otherwise
      */
     virtual OFBool isValid() const;
 
@@ -181,7 +181,7 @@ class DCMTK_OFSTD_EXPORT OFTime
     /** check whether the currently stored time value is a leap second.
      *  See isLeapSecond() for details. Please note that it is not checked whether the hour and
      *  minute values are appropriate for a leap second (e.g. "23:59" in UTC).
-     *  @return OFTrue if the current time value is valid and its second value is a leap second,
+     *  @return OFTrue if the stored time value is valid and its second value is a leap second,
      *    OFFalse otherwise
      */
     virtual OFBool hasLeapSecond() const;
@@ -416,7 +416,7 @@ class DCMTK_OFSTD_EXPORT OFTime
      */
     OFTime getLocalTime() const;
 
-    /** get the current time value in ISO format.
+    /** get the currently stored time value in ISO format.
      *  The ISO time formats supported by this function are
      *  - "HH:MM[:SS[.FFFFFF]] [&ZZ:ZZ]" (with delimiters),
      *  - "HH:MM[:SS[.FFFFFF]][&ZZ:ZZ]" (according to ISO 8601) and
@@ -450,7 +450,7 @@ class DCMTK_OFSTD_EXPORT OFTime
                                const OFBool createMissingPart = OFFalse,
                                const OFString &timeZoneSeparator = " ") const;
 
-    /** get the current time zone value in ISO format.
+    /** get the currently stored time zone value in ISO format.
      *  The two ISO time zone formats supported by this function are
      *  - "&HH:MM" (with delimiter, e.g. for ISO 8601 format) and
      *  - "&HHMM" (without delimiter, useful for DICOM attribute TimezoneOffsetFromUTC)

@@ -93,7 +93,7 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  Please note that the time values are first transformed to the Coordinated Universal Time
      *  (UTC) before they are compared. However, the special case that there is an "overflow" from
      *  one day to another is currently not handled.
-     *  @param dateTime date and time value compared with the current value
+     *  @param dateTime date and time value compared with the currently stored value
      *  @return OFTrue if given date and time is equal, OFFalse otherwise
      */
     virtual OFBool operator==(const OFDateTime &dateTime) const;
@@ -102,7 +102,7 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  Please note that the time values are first transformed to the Coordinated Universal Time
      *  (UTC) before they are compared. However, the special case that there is an "overflow"
      *  from one day to another is currently not handled.
-     *  @param dateTime date and time value compared with the current value
+     *  @param dateTime date and time value compared with the currently stored value
      *  @return OFTrue if given date or time is unequal, OFFalse otherwise
      */
     virtual OFBool operator!=(const OFDateTime &dateTime) const;
@@ -111,8 +111,8 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  Please note that the time values are first transformed to the Coordinated Universal Time
      *  (UTC) before they are compared. However, the special case that there is an "overflow" from
      *  one day to another is currently not handled.
-     *  @param dateTime date and time value compared with the current value
-     *  @return OFTrue if current date and time is earlier than the given value, OFFalse
+     *  @param dateTime date and time value compared with the currently stored value
+     *  @return OFTrue if the stored date and time is earlier than the given value, OFFalse
      *    otherwise
      */
     virtual OFBool operator<(const OFDateTime &dateTime) const;
@@ -121,8 +121,8 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  Please note that the time values are first transformed to the Coordinated Universal Time
      *  (UTC) before they are compared. However, the special case that there is an "overflow" from
      *  one day to another is currently not handled.
-     *  @param dateTime date and time value compared with the current value
-     *  @return OFTrue if current date and time is earlier than or identical to the given value,
+     *  @param dateTime date and time value compared with the currently stored value
+     *  @return OFTrue if the stored date and time is earlier than or identical to the given value,
      *    OFFalse otherwise
      */
     virtual OFBool operator<=(const OFDateTime &dateTime) const;
@@ -131,8 +131,8 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  Please note that the time values are first transformed to the Coordinated Universal Time
      *  (UTC) before they are compared. However, the special case that there is an "overflow" from
      *  one day to another is currently not handled.
-     *  @param dateTime date and time value compared with the current value
-     *  @return OFTrue if current date and time is later than or identical to the given value,
+     *  @param dateTime date and time value compared with the currently stored value
+     *  @return OFTrue if the stored date and time is later than or identical to the given value,
      *    OFFalse otherwise
      */
     virtual OFBool operator>=(const OFDateTime &dateTime) const;
@@ -141,8 +141,8 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  Please note that the time values are first transformed to the Coordinated Universal Time
      *  (UTC) before they are compared. However, the special case that there is an "overflow" from
      *  one day to another is currently not handled.
-     *  @param dateTime date and time value compared with the current value
-     *  @return OFTrue if current date and time is later than the given value, OFFalse otherwise
+     *  @param dateTime date and time value compared with the currently stored value
+     *  @return OFTrue if the stored date and time is later than the given value, OFFalse otherwise
      */
     virtual OFBool operator>(const OFDateTime &dateTime) const;
 
@@ -154,7 +154,7 @@ class DCMTK_OFSTD_EXPORT OFDateTime
 
     /** check whether the currently stored date and time value is valid.
      *  See classes OFDate and OFTime for details.
-     *  @return OFTrue if the current value is valid, OFFalse otherwise
+     *  @return OFTrue if the stored value is valid, OFFalse otherwise
      */
     virtual OFBool isValid() const;
 
@@ -254,42 +254,42 @@ class DCMTK_OFSTD_EXPORT OFDateTime
     OFBool setSecondsSinceUnixEpoch(const Sint64 seconds,
                                     const double fraction = 0.0);
 
-    /** get the current date component
+    /** get the currently stored date component
      *  @return reference to date object
      */
     const OFDate &getDate() const;
 
-    /** get the current time component
+    /** get the currently stored time component
      *  @return reference to time object
      */
     const OFTime &getTime() const;
 
-    /** get the current date/time value as the number of seconds since the "Unix Epoch",
+    /** get the currently stored date/time value as the number of seconds since the "Unix Epoch",
      *  i.e.\ since 1970-01-01 00:00:00 Coordinated Universal Time (UTC).
-     *  The time zone of the current value is taken into account. If no time zone is specified,
+     *  The time zone of the stored value is taken into account. If no time zone is specified,
      *  the time is assumed to be UTC. Date/time values before the epoch result in negative values.
      *  @param seconds reference to variable where the result is stored (including the fractional
      *    part of a second)
-     *  @return OFTrue if the current date/time value is valid and the result variable has been
+     *  @return OFTrue if the stored date/time value is valid and the result variable has been
      *    set, OFFalse otherwise
      */
     OFBool getSecondsSinceUnixEpoch(double &seconds) const;
 
-    /** get the current date/time value as the number of seconds since the "Unix Epoch",
+    /** get the currently stored date/time value as the number of seconds since the "Unix Epoch",
      *  i.e.\ since 1970-01-01 00:00:00 Coordinated Universal Time (UTC).
-     *  The time zone of the current value is taken into account. If no time zone is specified,
+     *  The time zone of the stored value is taken into account. If no time zone is specified,
      *  the time is assumed to be UTC. Date/time values before the epoch result in negative values.
      *  The fractional part of a second is discarded by rounding down (towards negative infinity),
      *  i.e. the result is the largest integer not greater than the exact value, e.g. -1 (and not
      *  0) for 1969-12-31 23:59:59.5 UTC.
      *  @param seconds reference to variable where the result is stored (integral number of
      *    seconds)
-     *  @return OFTrue if the current date/time value is valid and the result variable has been
+     *  @return OFTrue if the stored date/time value is valid and the result variable has been
      *    set, OFFalse otherwise
      */
     OFBool getSecondsSinceUnixEpoch(Sint64 &seconds) const;
 
-    /** get the current date/time value in ISO format.
+    /** get the currently stored date/time value in ISO format.
      *  The ISO time formats supported by this function are
      *  - "YYYY-MM-DD HH:MM[:SS[.FFFFFF]] [&ZZ:ZZ]" (with delimiters),
      *  - "YYYY-MM-DD'T'HH:MM[:SS[.FFFFFF]][&ZZ:ZZ]" (according to ISO 8601) and
