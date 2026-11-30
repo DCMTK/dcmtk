@@ -561,22 +561,27 @@ OFBool OFTime::setISOFormattedTime(const OFString &formattedTime)
      */
     if ((pos < length) && ((formattedTime.at(pos) == '+') || (formattedTime.at(pos) == '-')))
     {
-        /* scan for &ZZZZ or &ZZ:ZZ - time zone */
-        OFString tzFormat("%3d");
+        /* scan for &ZZZZ or &ZZ:ZZ - time zone. The sign is handled separately, since it would
+           get lost when scanning "-00" as a signed number, e.g. in case of "-0030" */
+        const OFBool negativeTimeZone = (formattedTime.at(pos) == '-');
+        ++pos; /* overread the sign character at front */
+        OFString tzFormat("%2u");
         if (delimsUsed)
         {
             tzFormat += delim;
         }
         tzFormat += "%2u%n";
 
-        int tzHours;
+        unsigned int tzHours;
         unsigned int tzMinutes;
         int nCharactersRead = 0;
-        const int nReceivedArgs = sscanf(formattedTime.c_str() + pos, tzFormat.c_str(), &tzHours, &tzMinutes, &nCharactersRead);
+        const int nReceivedArgs = ((pos < length) && isdigit(OFstatic_cast(unsigned char, formattedTime.at(pos)))) ?
+            sscanf(formattedTime.c_str() + pos, tzFormat.c_str(), &tzHours, &tzMinutes, &nCharactersRead) : 0;
         if (nReceivedArgs == 2)
         {
-            timeZone = (tzHours < 0) ? tzHours - OFstatic_cast(double, tzMinutes) / 60
-                                     : tzHours + OFstatic_cast(double, tzMinutes) / 60;
+            timeZone = OFstatic_cast(double, tzHours) + OFstatic_cast(double, tzMinutes) / 60;
+            if (negativeTimeZone)
+                timeZone = -timeZone;
             pos += nCharactersRead;
         }
         else
@@ -603,23 +608,29 @@ OFBool OFTime::setISOFormattedTimeZone(const OFString &formattedTimeZone)
     OFBool status = OFFalse;
     const size_t length = formattedTimeZone.length();
     const OFBool hasDelimiter = (formattedTimeZone.find_first_not_of("0123456789", 1) != OFString_npos);
+    /* the sign is handled separately, since it would get lost when scanning "-00" as a signed
+       number, e.g. in case of "-0030" */
+    const OFBool hasSign = (length > 1) && ((formattedTimeZone[0] == '+') || (formattedTimeZone[0] == '-')) &&
+        isdigit(OFstatic_cast(unsigned char, formattedTimeZone[1]));
+    unsigned int tzHours;
+    unsigned int tzMinutes;
+    int nReceivedArgs = 0;
     /* format: +HHMM or -HHMM */
-    if ((length == 5) && ((formattedTimeZone[0] == '+') || (formattedTimeZone[0] == '-')))
+    if ((length == 5) && hasSign)
     {
-        int tzHours;
-        unsigned int tzMinutes;
         /* extract "HH", "MM" from time zone string */
-        if (sscanf(formattedTimeZone.c_str(), "%03d%02u", &tzHours, &tzMinutes) == 2)
-            status = setTimeZone(tzHours, tzMinutes);
+        nReceivedArgs = sscanf(formattedTimeZone.c_str() + 1, "%02u%02u", &tzHours, &tzMinutes);
     }
     /* format: +HH:MM or -HH:MM */
-    else if ((length == 6) && hasDelimiter && ((formattedTimeZone[0] == '+') || (formattedTimeZone[0] == '-')))
+    else if ((length == 6) && hasDelimiter && hasSign)
     {
-       int tzHours;
-       unsigned int tzMinutes;
-       /* ignore the delimiter "%c" */
-       if (sscanf(formattedTimeZone.c_str(), "%03d%*c%02u", &tzHours, &tzMinutes) == 2)
-          status = setTimeZone(tzHours, tzMinutes);
+        /* ignore the delimiter "%c" */
+        nReceivedArgs = sscanf(formattedTimeZone.c_str() + 1, "%02u%*c%02u", &tzHours, &tzMinutes);
+    }
+    if (nReceivedArgs == 2)
+    {
+        const double timeZone = OFstatic_cast(double, tzHours) + OFstatic_cast(double, tzMinutes) / 60;
+        status = setTimeZone((formattedTimeZone[0] == '-') ? -timeZone : timeZone);
     }
     /* empty value */
     else if (length == 0)

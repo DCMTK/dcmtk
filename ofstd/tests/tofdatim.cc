@@ -144,6 +144,19 @@ OFTEST(ofstd_OFTime)
     OFCHECK(time2.setISOFormattedTimeZone("+1234"));
     OFCHECK(time2.setISOFormattedTimeZone(""));
     OFCHECK(!time2.hasTimeZone());
+    /* check negative time zones with zero hours (the sign must not get lost) */
+    OFCHECK(time2.setISOFormattedTimeZone("-0030"));
+    OFCHECK_EQUAL(time2.getTimeZone(), -0.5);
+    OFCHECK(time2.setISOFormattedTimeZone("-00:45"));
+    OFCHECK_EQUAL(time2.getTimeZone(), -0.75);
+    OFCHECK(time2.setISOFormattedTimeZone("+0030"));
+    OFCHECK_EQUAL(time2.getTimeZone(), +0.5);
+    OFCHECK(time2.setISOFormattedTimeZone("-0000"));
+    OFCHECK_EQUAL(time2.getTimeZone(), 0.0);
+    OFCHECK(time2.setISOFormattedTime("121530-0030"));
+    OFCHECK_EQUAL(time2.getTimeZone(), -0.5);
+    OFCHECK(time2.setISOFormattedTime("12:15:30 -00:30"));
+    OFCHECK_EQUAL(time2.getTimeZone(), -0.5);
     /* check support for leap second */
     OFCHECK(time1.setTime(23, 59, 59));
     OFCHECK(time1.hasSecond());
@@ -239,6 +252,9 @@ OFTEST(ofstd_OFDateTime)
     OFCHECK(dateTime1.setISOFormattedDateTime("2000-12-31T10:15:30+01:00"));
     OFCHECK(dateTime2.setISOFormattedDateTime("20001231101530+0100"));
     OFCHECK_EQUAL(dateTime1, dateTime2);
+    /* negative time zone with zero hours */
+    OFCHECK(dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30 -00:30"));
+    OFCHECK_EQUAL(dateTime2.getTime().getTimeZone(), -0.5);
     /* the "seconds" part is optional, also if time zone is present */
     OFCHECK(dateTime2.setISOFormattedDateTime("2000-12-31 10:15 -02:30"));
     OFCHECK(dateTime2.setISOFormattedDateTime("200012311015+0100"));
