@@ -185,8 +185,8 @@ OFString &DSRTimeTreeNode::getValueFromXMLNodeContent(const DSRXMLDocument &doc,
         if (!doc.getStringFromNodeContent(cursor, tmpString).empty())
         {
             OFTime tmpTime;
-            /* convert ISO to DICOM format */
-            if (!tmpTime.setISOFormattedTime(tmpString) ||
+            /* convert ISO to DICOM format (only the extended format is allowed in XML) */
+            if (!tmpTime.setISOFormattedTime(tmpString, IFC_extendedOnly) ||
                 DcmTime::getDicomTimeFromOFTime(tmpTime, timeValue, OFTrue /*seconds*/, OFTrue /*fraction*/).bad())
             {
                 /* just report a warning, as we cannot return an error status */

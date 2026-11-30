@@ -185,8 +185,9 @@ OFString &DSRDateTreeNode::getValueFromXMLNodeContent(const DSRXMLDocument &doc,
         if (!doc.getStringFromNodeContent(cursor, tmpString).empty())
         {
             OFDate tmpDate;
-            /* convert ISO to DICOM format */
-            if (!tmpDate.setISOFormattedDate(tmpString) || DcmDate::getDicomDateFromOFDate(tmpDate, dateValue).bad())
+            /* convert ISO to DICOM format (only the extended format is allowed in XML) */
+            if (!tmpDate.setISOFormattedDate(tmpString, IFC_extendedOnly) ||
+                DcmDate::getDicomDateFromOFDate(tmpDate, dateValue).bad())
             {
                 /* just report a warning, as we cannot return an error status */
                 DCMSR_WARN("Cannot convert ISO formatted date value \"" << tmpString << "\" to DICOM format");
