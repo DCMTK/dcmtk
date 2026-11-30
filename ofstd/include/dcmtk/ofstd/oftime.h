@@ -422,7 +422,9 @@ class DCMTK_OFSTD_EXPORT OFTime
     /** get the currently stored time in local time, i.e.\ using the local time zone of the system.
      *  If the stored time is invalid, a default time object (00:00) is returned. If no time zone
      *  is specified for the stored time, it is assumed to be UTC. The state of whether seconds
-     *  are specified (see hasSecond()) is preserved.
+     *  are specified (see hasSecond()) is preserved, and so is a leap second. If the local time
+     *  zone cannot be determined, the time is converted to UTC, but the time zone of the
+     *  resulting time object remains unspecified.
      *  @note The local time zone is determined for the current system time (see
      *    getLocalTimeZone()). Since a time value has no date, it cannot be taken into account
      *    that the offset might be different for other dates, e.g. because of daylight saving time.

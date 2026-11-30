@@ -777,17 +777,16 @@ OFTime OFTime::getLocalTime() const
     if (isValid())
     {
         const double localTimeZone = getLocalTimeZone();
-        /* convert time to local time (if time zone differs or is unspecified) */
-        if (!hasTimeZone() || !isTimeZoneSpecified(localTimeZone) || (TimeZone != localTimeZone))
+        if (!isTimeZoneSpecified(localTimeZone))
         {
-            /* use seconds to avoid double-conversion */
-            const double timeZoneOffset = isTimeZoneSpecified(localTimeZone) ? localTimeZone * 3600.0 : 0.0;
-            if (timeVal.setTimeInSeconds(getTimeInSeconds(OFTrue /*useTimeZone*/) + timeZoneOffset, localTimeZone))
-            {
-                /* preserve the presence or absence of seconds */
-                if (!hasSecond())
-                    timeVal.clearSecond();
-            }
+            /* the local time zone is unknown, so convert to UTC but leave the time zone unspecified */
+            timeVal = getCoordinatedUniversalTime();
+            timeVal.clearTimeZone();
+        }
+        else if (!hasTimeZone() || (TimeZone != localTimeZone))
+        {
+            /* convert time to local time (also preserves a leap second) */
+            timeVal = getTimeInTimeZone(localTimeZone);
         } else {
             /* same time zone, return currently stored time */
             timeVal = *this;

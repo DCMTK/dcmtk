@@ -79,7 +79,7 @@ OFTEST(ofstd_OFTime)
 
 OFTEST(ofstd_OFTime_getCoordinatedUniversalTime)
 {
-    OFTime time1;
+    OFTime time1, time2;
 
     /* check UTC conversion (also across midnight) */
     OFCHECK(time1.setTime(12, 15, 30, 2));
@@ -94,6 +94,13 @@ OFTEST(ofstd_OFTime_getCoordinatedUniversalTime)
         OFCHECK_EQUAL(time1.getCoordinatedUniversalTime().getLocalTime(), time1);
         OFCHECK_EQUAL(time1.getLocalTime(), time1);
     }
+    /* a leap second is also preserved when converting to local time and back to UTC */
+    time1 = OFTime(23, 59, 60, 0).getLocalTime();
+    OFCHECK(time1.hasLeapSecond());
+    time2 = time1.getCoordinatedUniversalTime();
+    OFCHECK_EQUAL(time2.getHour(), 23);
+    OFCHECK_EQUAL(time2.getMinute(), 59);
+    OFCHECK(time2.hasLeapSecond());
 }
 
 
@@ -154,7 +161,7 @@ OFTEST(ofstd_OFTime_getISOFormattedTimeZone)
 
 OFTEST(ofstd_OFTime_getTimeInTimeZone)
 {
-    OFTime time1;
+    OFTime time1, time2;
 
     /* check conversion to other time zones (also across midnight) */
     time1 = OFTime(12, 15, 30, 2).getTimeInTimeZone(1);
@@ -183,11 +190,11 @@ OFTEST(ofstd_OFTime_getTimeInTimeZone)
     OFCHECK_EQUAL(time1.getHour(), 0);
     OFCHECK_EQUAL(time1.getMinute(), 59);
     OFCHECK(time1.hasLeapSecond());
-    time1 = time1.getCoordinatedUniversalTime();
-    OFCHECK_EQUAL(time1.getHour(), 23);
-    OFCHECK_EQUAL(time1.getMinute(), 59);
-    OFCHECK(time1.hasLeapSecond());
-    OFCHECK_EQUAL(time1.getTimeZone(), 0);
+    time2 = time1.getCoordinatedUniversalTime();
+    OFCHECK_EQUAL(time2.getHour(), 23);
+    OFCHECK_EQUAL(time2.getMinute(), 59);
+    OFCHECK(time2.hasLeapSecond());
+    OFCHECK_EQUAL(time2.getTimeZone(), 0);
     /* an invalid time or time zone results in a default time object */
     time1 = OFTime(12, 15, 30, 2).getTimeInTimeZone(15);
     OFCHECK_EQUAL(time1.getHour(), 0);
