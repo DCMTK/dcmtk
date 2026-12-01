@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2018, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -45,6 +45,13 @@ class DSRTreeNode;
  *---------------------*/
 
 /** Class implementing a tree node cursor.
+ *  Most of the methods that change the position of the cursor return the ID of the new
+ *  current node if successful, and 0 otherwise.  If a navigation method like gotoNext()
+ *  or goUp() fails, the cursor remains unchanged.  If a search method like gotoNode() or
+ *  iterate() fails, e.g. because the end of the tree is reached without finding the
+ *  node, the cursor might have been moved and might even be invalid (see isValid()).  In
+ *  this case, the cursor should be set to a well-defined position (e.g. the root node of
+ *  the tree) before it is used again.
  ** @tparam  T  template type used for the tree node pointers
  */
 template<typename T = DSRTreeNode>
@@ -201,7 +208,9 @@ class DSRTreeNodeCursor
      */
     virtual size_t gotoChild();
 
-    /** iterate over all nodes (starting from current position!)
+    /** iterate over all nodes (starting from current position!).
+     *  If there is no next node, 0 is returned and the cursor might be invalid (see
+     *  class description).
      ** @param  searchIntoSub  flag indicating whether to search into sub-trees
      *                         ("deep search") or on the current level only
      ** @return ID of the next node if successful, 0 otherwise
@@ -209,12 +218,16 @@ class DSRTreeNodeCursor
     virtual size_t iterate(const OFBool searchIntoSub = OFTrue);
 
     /** set cursor to specified node.  Starts search from current position.
+     *  If the node cannot be found, the cursor might have been moved and might even be
+     *  invalid (see class description).
      ** @param  searchID  ID of the node to set the cursor to
      ** @return ID of the new current node if successful, 0 otherwise
      */
     size_t gotoNode(const size_t searchID);
 
     /** set cursor to specified node.  Starts search from current position.
+     *  If the node cannot be found, the cursor might have been moved (see class
+     *  description).
      ** @param  position   position string of the node to set the cursor to.
      *                     (the format is e.g. "1.2.3" for the third child of the
      *                     second child of the first node - see getPosition()).
@@ -225,6 +238,8 @@ class DSRTreeNodeCursor
                     const char separator = '.');
 
     /** set cursor to specified node.  Starts search from current position.
+     *  If the node cannot be found, the cursor might have been moved and might even be
+     *  invalid (see class description).
      ** @param  annotation  annotation of the node to set the cursor to
      ** @return ID of the new current node if successful, 0 otherwise
      */
@@ -232,6 +247,8 @@ class DSRTreeNodeCursor
 
     /** set cursor to specified node.  Starts search from current position.
      *  This method requires that T implements the comparison operator "not equal".
+     *  If the node cannot be found, the cursor might have been moved and might even
+     *  be invalid (see class description).
      ** @param  nodeValue  value of the node to set the cursor to
      ** @return ID of the new current node if successful, 0 otherwise
      */

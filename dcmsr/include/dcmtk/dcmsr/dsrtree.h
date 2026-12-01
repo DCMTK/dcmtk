@@ -199,7 +199,10 @@ class DCMTK_DCMSR_EXPORT DSRTreeNode
 };
 
 
-/** Class managing a tree of nodes
+/** Class managing a tree of nodes.
+ *  The tree has an internal cursor that points to the current node.  See class
+ *  DSRTreeNodeCursor for details on the behavior of this cursor, e.g. in case of an
+ *  error.
  */
 template<typename T = DSRTreeNode> class DSRTree
   : public DSRTreeNodeCursor<T>,
@@ -252,9 +255,9 @@ template<typename T = DSRTreeNode> class DSRTree
 
     /** get ID of the next node to be created.
      *  The node ID uniquely identifies a content item in the document tree. Please note
-     *  that in multi-thread applications, the returned value is not necessarily the ID of
-     *  the next node created by the calling thread, since other threads might create new
-     *  nodes in the meantime.
+     *  that in multi-thread applications, the returned value is not necessarily the ID
+     *  of the next node created by the calling thread, since other threads might create
+     *  new nodes in the meantime.
      ** @return ID of the next node to be created, 0 if no more IDs can be created
      */
     inline size_t getNextNodeID() const;
@@ -264,7 +267,9 @@ template<typename T = DSRTreeNode> class DSRTree
      */
     inline size_t gotoRoot();
 
-    /** set internal cursor to specified node
+    /** set internal cursor to specified node.
+     *  If the node cannot be found, the cursor might have been moved and might even be
+     *  invalid (see DSRTreeNodeCursor).
      ** @param  searchID       ID of the node to set the cursor to
      *  @param  startFromRoot  flag indicating whether to start from the root node
      *                         or the current one
@@ -273,7 +278,9 @@ template<typename T = DSRTreeNode> class DSRTree
     size_t gotoNode(const size_t searchID,
                     const OFBool startFromRoot = OFTrue);
 
-    /** set internal cursor to specified node
+    /** set internal cursor to specified node.
+     *  If the node cannot be found, the cursor might have been moved (see
+     *  DSRTreeNodeCursor).
      ** @param  reference      position string of the node to set the cursor to.
      *                         (the format is e.g. "1.2.3" for the third child of the
      *                         second child of the first node - see DSRTreeNodeCursor).
@@ -284,7 +291,9 @@ template<typename T = DSRTreeNode> class DSRTree
     size_t gotoNode(const OFString &reference,
                     const OFBool startFromRoot = OFTrue);
 
-    /** set internal cursor to specified node
+    /** set internal cursor to specified node.
+     *  If the node cannot be found, the cursor might have been moved and might even be
+     *  invalid (see DSRTreeNodeCursor).
      ** @param  annotation     annotation of the node to set the cursor to
      *  @param  startFromRoot  flag indicating whether to start from the root node
      *                         or the current one
@@ -295,6 +304,8 @@ template<typename T = DSRTreeNode> class DSRTree
 
     /** set internal cursor to specified node (given by its value).
      *  This method requires that T implements the comparison operator "not equal".
+     *  If the node cannot be found, the cursor might have been moved and might even be
+     *  invalid (see DSRTreeNodeCursor).
      ** @param  nodeValue      value of the node to set the cursor to
      *  @param  startFromRoot  flag indicating whether to start from the root node
      *                         or the current one
@@ -307,7 +318,8 @@ template<typename T = DSRTreeNode> class DSRTree
      *  Please note that no copy of the given node is created.  Therefore, the node
      *  should be created with new() - do not use a reference to a local variable.
      *  If the node could be added successfully, the cursor is set to it automatically.
-     *  A node with an invalid ID (i.e. 0) is never added.
+     *  Otherwise, the cursor remains unchanged.  A node with an invalid ID (i.e. 0) is
+     *  never added.
      ** @param  node     pointer to the new node to be added
      *  @param  addMode  flag specifying at which position to add the new node
      ** @return ID of the new node if successful, 0 otherwise
@@ -319,8 +331,9 @@ template<typename T = DSRTreeNode> class DSRTree
      *  Please note that no copy of the given node is created.  Therefore, the node
      *  should be created with new() - do not use a reference to a local variable.  If
      *  the node could be replaced successfully, the "old" node (and all of its child
-     *  nodes) are deleted, and the cursor is set to the new one. A node with an invalid
-     *  ID (i.e. 0) is never used as a replacement.
+     *  nodes) are deleted, and the cursor is set to the new one.  Otherwise, the cursor
+     *  remains unchanged.  A node with an invalid ID (i.e. 0) is never used as a
+     *  replacement.
      ** @param  node  pointer to the new node to replace the current one
      ** @return ID of the new node if successful, 0 otherwise
      */
@@ -328,7 +341,9 @@ template<typename T = DSRTreeNode> class DSRTree
 
     /** extract current node from tree.
      *  Please note that not only the specified node but also all of its child nodes are
-     *  extracted from the tree.  The cursor is set automatically to a new valid position.
+     *  extracted from the tree.  Afterwards, the cursor is set to the next sibling (if
+     *  any), otherwise to the previous sibling (if any), otherwise to the parent node
+     *  (if any).  If the tree is empty, the cursor is invalid.
      ** @return pointer to extracted node, NULL in case of error (or the tree was empty)
      */
     virtual T *extractNode();
@@ -342,8 +357,9 @@ template<typename T = DSRTreeNode> class DSRTree
 
     /** remove current node from tree.
      *  Please note that not only the specified node but also all of its child nodes are
-     *  removed from the tree and then deleted.  The cursor is set automatically to a new
-     *  valid position.
+     *  removed from the tree and then deleted.  Afterwards, the cursor is set to the next
+     *  sibling (if any), otherwise to the previous sibling (if any), otherwise to the
+     *  parent node (if any).  If the tree is empty, the cursor is invalid.
      ** @return ID of the node which became the current one after deletion, 0 if an error
      *          occurred or the tree is now empty.
      */

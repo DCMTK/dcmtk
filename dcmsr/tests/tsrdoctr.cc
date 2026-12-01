@@ -393,12 +393,18 @@ OFTEST(dcmsr_gotoNamedNodeInSubTree)
     /* and check the "search by name" function */
     OFCHECK(tree.gotoNamedNode(DSRCodedEntryValue("N-1", "99_PRV", "NUM #1")) > 0);
     OFCHECK_EQUAL(tree.gotoNamedNodeInSubTree(DSRCodedEntryValue("121206", "DCM", "Distance")), nodeID1);
-    OFCHECK(tree.gotoNamedNode(DSRCodedEntryValue("N-1", "99_PRV", "NUM #1")) > 0);
+    const size_t numID1 = tree.gotoNamedNode(DSRCodedEntryValue("N-1", "99_PRV", "NUM #1"));
+    OFCHECK(numID1 > 0);
     OFCHECK(tree.gotoNamedNodeInSubTree(DSRCodedEntryValue("121207", "DCM", "Height")) == 0);
+    /* the cursor should not have been moved */
+    OFCHECK_EQUAL(tree.getNodeID(), numID1);
     OFCHECK(tree.gotoNamedNode(DSRCodedEntryValue("N-1", "99_PRV", "NUM #1")) > 0);
     OFCHECK(tree.gotoNamedChildNode(DSRCodedEntryValue("111221", "DCM", "Unknown failure")) == 0);
-    OFCHECK(tree.gotoNamedNode(DSRCodedEntryValue("N-2", "99_PRV", "NUM #2")) > 0);
+    const size_t numID2 = tree.gotoNamedNode(DSRCodedEntryValue("N-2", "99_PRV", "NUM #2"));
+    OFCHECK(numID2 > 0);
     OFCHECK(tree.gotoNamedNodeInSubTree(DSRCodedEntryValue("121206", "DCM", "Distance")) == 0);
+    /* the cursor should not have been moved */
+    OFCHECK_EQUAL(tree.getNodeID(), numID2);
     OFCHECK(tree.gotoNamedNode(DSRCodedEntryValue("N-2", "99_PRV", "NUM #2")) > 0);
     OFCHECK_EQUAL(tree.gotoNamedNodeInSubTree(DSRCodedEntryValue("121207", "DCM", "Height")), nodeID2);
     OFCHECK(tree.gotoNamedNode(DSRCodedEntryValue("N-2", "99_PRV", "NUM #2")) > 0);

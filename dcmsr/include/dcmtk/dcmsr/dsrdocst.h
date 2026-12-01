@@ -259,6 +259,8 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
     /** set internal cursor to a matching node.
      *  If more than one node exists matching the given filter, the first one will be
      *  selected.  Use gotoNextMatchingNode() in order to go to the next matching node.
+     *  If no matching node is found, the cursor might have been moved and might even be
+     *  invalid (see DSRTreeNodeCursor).
      ** @param  filter         matching criterion based on a single or multiple filters
      *  @param  startFromRoot  flag indicating whether to start from the root node or
      *                         the current one
@@ -273,6 +275,8 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
     /** set internal cursor to the next matching node.
      *  Starts from "next" node, i.e. either the first child of the current node or the
      *  first sibling following the current node.
+     *  If no matching node is found, the cursor might have been moved and might even be
+     *  invalid (see DSRTreeNodeCursor).
      ** @param  filter         matching criterion based on a single or multiple filters
      *  @param  searchIntoSub  flag indicating whether to search into sub-trees
      *                         ("deep search") or on the current level only
@@ -284,6 +288,8 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
     /** set internal cursor to a named node.
      *  If more than one node exists with the given concept name, the first one will
      *  be selected.  Use gotoNextNamedNode() in order to go to the next matching node.
+     *  If no matching node is found, the cursor might have been moved and might even be
+     *  invalid (see DSRTreeNodeCursor).
      ** @param  conceptName    concept name of the node to be searched for
      *  @param  startFromRoot  flag indicating whether to start from the root node or
      *                         the current one
@@ -301,6 +307,8 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      *  with 'searchIntoSub' being OFFalse, i.e. only the first sub-level is checked.
      *  If more than one node exists with the given concept name, the first one will
      *  be selected.
+     *  If no matching node is found, the cursor might have been moved (see
+     *  DSRTreeNodeCursor).
      ** @param  conceptName  concept name of the node to be searched for
      ** @return ID of the new current node if successful, 0 otherwise
      */
@@ -308,7 +316,8 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
 
     /** set internal cursor to a named node in the subtree below the current node.
      *  If more than one node exists with the given concept name, the first one will
-     *  be selected.  If the current node has no children, the cursor is not moved.
+     *  be selected.  If the current node has no children or no matching node is found,
+     *  the cursor is not moved.
      ** @param  conceptName    concept name of the node to be searched for
      *  @param  searchIntoSub  flag indicating whether to search into sub-trees
      *                         ("deep search") or on the first sub-level only
@@ -320,6 +329,8 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
     /** set internal cursor to the next named node.
      *  Starts from "next" node, i.e. either the first child of the current node
      *  or the first sibling following the current node.
+     *  If no matching node is found, the cursor might have been moved and might even be
+     *  invalid (see DSRTreeNodeCursor).
      ** @param  conceptName    concept name of the node to be searched for
      *  @param  searchIntoSub  flag indicating whether to search into sub-trees
      *                         ("deep search") or on the current level only
@@ -332,6 +343,8 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      *  If more than one node exists with the given annotation text, the first one will
      *  be selected.  Use gotoNextAnnotatedNode() in order to go to the next matching
      *  node.  In contrast to gotoNamedNode(), a "deep search" is always performed.
+     *  If no matching node is found, the cursor might have been moved and might even be
+     *  invalid (see DSRTreeNodeCursor).
      ** @param  annotationText  annotation text of the node to be searched for
      *  @param  startFromRoot   flag indicating whether to start from the root node or
      *                          the current one
@@ -343,6 +356,8 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
     /** set internal cursor to the next annotated node.
      *  Starts from "next" node, i.e. either the first child of the current node
      *  or the first sibling following the current node.
+     *  If no matching node is found, the cursor might have been moved and might even be
+     *  invalid (see DSRTreeNodeCursor).
      ** @param  annotationText  annotation text of the node to be searched for
      ** @return ID of the new current node if successful, 0 otherwise
      */
@@ -525,17 +540,20 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
 
     /** remove current content item from tree.
      *  Please note that not only the specified node but also all of its child nodes are
-     *  removed from the tree and then deleted.  The internal cursor is set automatically
-     *  to a new valid position.
+     *  removed from the tree and then deleted.  Afterwards, the internal cursor is set to
+     *  the next sibling (if any), otherwise to the previous sibling (if any), otherwise
+     *  to the parent node (if any).  If the tree is empty, the cursor is invalid.
      ** @return ID of the node which became the current one after deletion, 0 if an error
      *    occurred or the tree is now empty.
      */
     virtual size_t removeCurrentContentItem();
 
     /** remove a subtree from this tree.
-     *  The subtree to be removed (and deleted) is either specified by the current node or by
-     *  the node with the given ID.  Afterwards, the internal cursor is set automatically to
-     *  a new valid position.  It would be an error to remove a subtree from an empty tree.
+     *  The subtree to be removed (and deleted) is either specified by the current node or
+     *  by the node with the given ID.  Afterwards, the internal cursor is set as
+     *  described for removeCurrentContentItem().  If the node with the given ID cannot be
+     *  found, the cursor might have been moved and might even be invalid (see
+     *  DSRTreeNodeCursor).  It would be an error to remove a subtree from an empty tree.
      ** @param  searchID  ID of the root node specifying the subtree to be removed.
      *                    By default (0), the current node is used.
      ** @return status, EC_Normal if successful, an error code otherwise
@@ -674,6 +692,8 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      *  Please note that no copy of the given node is created.  Therefore, the node
      *  has to be created with new() - do not use a reference to a local variable.
      *  If the node could be added successfully, the cursor is set to it automatically.
+     *  Otherwise, the cursor remains unchanged.  A node with an invalid ID (i.e. 0) is
+     *  never added.
      ** @param  node     pointer to the new node to be added
      *  @param  addMode  flag specifying at which position to add the new node
      *                   (e.g. after or below the current node)
@@ -686,7 +706,9 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      *  Please note that no copy of the given node is created.  Therefore, the node
      *  should be created with new() - do not use a reference to a local variable.  If
      *  the node could be replaced successfully, the "old" node (and all of its child
-     *  nodes) are deleted, and the cursor is set to the new one.
+     *  nodes) are deleted, and the cursor is set to the new one.  Otherwise, the cursor
+     *  remains unchanged.  A node with an invalid ID (i.e. 0) is never used as a
+     *  replacement.
      ** @param  node  pointer to the new node to replace the current one
      ** @return ID of the new node if successful, 0 otherwise
      */
@@ -694,7 +716,9 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
 
     /** extract current node from tree.
      *  Please note that not only the specified node but also all of its child nodes are
-     *  extracted from the tree.  The cursor is set automatically to a new valid position.
+     *  extracted from the tree.  Afterwards, the cursor is set to the next sibling (if
+     *  any), otherwise to the previous sibling (if any), otherwise to the parent node (if
+     *  any).  If the tree is empty, the cursor is invalid.
      ** @return pointer to extracted node, NULL in case of error (or the tree was empty)
      */
     virtual DSRDocumentTreeNode *extractNode();
@@ -707,9 +731,10 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
     virtual DSRDocumentTreeNode *getAndRemoveRootNode();
 
     /** remove current node from tree.
-     *  Please note that not only the specified node but also all of his child nodes are
-     *  removed from the tree and deleted afterwards.  The cursor is set automatically to
-     *  a new valid position.
+     *  Please note that not only the specified node but also all of its child nodes are
+     *  removed from the tree and deleted afterwards.  Then, the cursor is set to the next
+     *  sibling (if any), otherwise to the previous sibling (if any), otherwise to the
+     *  parent node (if any).  If the tree is empty, the cursor is invalid.
      ** @return ID of the node which became the current one after deletion, 0 if an error
      *          occurred or the tree is now empty.
      */
