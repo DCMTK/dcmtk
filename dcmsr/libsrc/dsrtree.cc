@@ -25,6 +25,8 @@
 
 #include "dcmtk/dcmsr/dsrtree.h"
 
+#include "dcmtk/ofstd/oflimits.h"
+
 #ifdef WITH_THREADS
 #ifdef HAVE_STL_ATOMIC
 #include <atomic>
@@ -53,12 +55,15 @@ static OFMutex IdentCounterMutex;
 static size_t IdentCounter = 1;
 #endif /* WITH_THREADS */
 
+// maximum value of the tree node counter, i.e. no more identifiers can be created
+static const size_t MaxIdentCounter = OFnumeric_limits<size_t>::max();
+
 
 /*------------------*
  *  implementation  *
  *------------------*/
 
-size_t DSRTreeNode::getIdentCounter()
+size_t DSRTreeNode::getNextNodeID()
 {
 #if defined(WITH_THREADS) && !defined(HAVE_STL_ATOMIC)
     IdentCounterMutex.lock();
@@ -68,20 +73,41 @@ size_t DSRTreeNode::getIdentCounter()
 #if defined(WITH_THREADS) && !defined(HAVE_STL_ATOMIC)
     IdentCounterMutex.unlock();
 #endif
-    return counter;
+    /* return 0 if no more IDs can be created */
+    return (counter < MaxIdentCounter) ? counter : 0;
 }
 
 
 size_t DSRTreeNode::createIdent()
 {
-#if defined(WITH_THREADS) && !defined(HAVE_STL_ATOMIC)
+    /* the value 0 denotes an invalid identifier */
+    size_t ident = 0;
+#ifdef WITH_THREADS
+#ifdef HAVE_STL_ATOMIC
+    size_t counter = IdentCounter.load();
+    /* try to increase the counter until it succeeds or the maximum has been reached */
+    while ((ident == 0) && (counter < MaxIdentCounter))
+    {
+        /* atomic operation: only succeeds if the counter has not been changed in the
+           meantime by another thread, otherwise 'counter' is set to its current value */
+        if (IdentCounter.compare_exchange_weak(counter, counter + 1))
+            ident = counter;
+    }
+#else
     IdentCounterMutex.lock();
-#endif
-    /* get current value and increase the counter (atomic operation if available) */
-    const size_t ident = IdentCounter++;
-#if defined(WITH_THREADS) && !defined(HAVE_STL_ATOMIC)
+    /* increase the counter unless the maximum value has been reached */
+    if (IdentCounter < MaxIdentCounter)
+        ident = IdentCounter++;
     IdentCounterMutex.unlock();
-#endif
+#endif /* HAVE_STL_ATOMIC */
+#else
+    /* increase the counter unless the maximum value has been reached */
+    if (IdentCounter < MaxIdentCounter)
+        ident = IdentCounter++;
+#endif /* WITH_THREADS */
+    /* a node with an invalid identifier cannot be added to a tree, so report it */
+    if (ident == 0)
+        DCMSR_ERROR("Cannot create unique node identifier, maximum number reached");
     return ident;
 }
 

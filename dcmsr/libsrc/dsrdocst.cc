@@ -571,8 +571,11 @@ OFCondition DSRDocumentSubTree::addContentItem(DSRDocumentTreeNode *node,
     OFCondition result = EC_Normal;
     if (node != NULL)
     {
+        /* check whether the given node has a valid identifier */
+        if (!node->hasValidNodeID())
+            result = SR_EC_CannotCreateUniqueNodeID;
         /* check whether new node can be added */
-        if (canAddContentItem(node->getRelationshipType(), node->getValueType(), addMode))
+        else if (canAddContentItem(node->getRelationshipType(), node->getValueType(), addMode))
         {
             /* check whether adding the node actually works */
             if (addNode(node, addMode) == 0)
@@ -1035,7 +1038,11 @@ OFCondition DSRDocumentSubTree::includeTemplate(const DSRSharedSubTemplate &subT
             /* check whether adding the node actually works */
             if (addNode(node, addMode) == 0)
             {
-                result = SR_EC_CannotAddContentItem;
+                /* check whether the node has a valid identifier */
+                if (node->hasValidNodeID())
+                    result = SR_EC_CannotAddContentItem;
+                else
+                    result = SR_EC_CannotCreateUniqueNodeID;
                 /* if not, delete node */
                 delete node;
             }

@@ -107,11 +107,21 @@ class DCMTK_DCMSR_EXPORT DSRTreeNode
     }
 
     /** get unique identifier of this node
-     ** @return unique identifier of this node
+     ** @return unique identifier of this node, 0 if no unique identifier could be created
      */
     inline size_t getIdent() const
     {
         return Ident;
+    }
+
+    /** check whether this node has a valid identifier.
+     *  The identifier is invalid (i.e. 0) if no more unique identifiers could be
+     *  created when this node was created. Such a node is never added to a tree.
+     ** @return OFTrue if the identifier of this node is valid, OFFalse otherwise
+     */
+    inline OFBool hasValidNodeID() const
+    {
+        return (Ident > 0);
     }
 
     /** check whether this node has a (non-empty) annotation
@@ -148,13 +158,14 @@ class DCMTK_DCMSR_EXPORT DSRTreeNode
 
   protected:
 
-    /** get current value of global node counter.
+    /** get ID of the next node to be created.
      *  Please note that in multi-thread applications, the returned value is not
-     *  necessarily the identifier of the next node created by the calling thread, since
-     *  other threads might create new nodes in the meantime.
-     ** @return current value of global node counter
+     *  necessarily the ID of the next node created by the calling thread, since other
+     *  threads might create new nodes in the meantime.
+     ** @return ID of the next node to be created, 0 if no more IDs can be created (i.e.
+     *          the maximum number of nodes has been reached)
      */
-    static size_t getIdentCounter();
+    static size_t getNextNodeID();
 
     /// pointer to previous tree node (if any)
     DSRTreeNode *Prev;
@@ -170,8 +181,10 @@ class DCMTK_DCMSR_EXPORT DSRTreeNode
   private:
 
     /** create a new unique identifier from the global node counter.
-     *  This function is thread-safe if DCMTK is compiled with thread support.
-     ** @return new unique identifier
+     *  This function is thread-safe if DCMTK is compiled with thread support. If the
+     *  maximum value of the counter has been reached, an error is reported and the
+     *  invalid identifier 0 is returned, i.e. the node cannot be added to a tree.
+     ** @return new unique identifier, 0 if no more identifiers can be created
      */
     static size_t createIdent();
 
@@ -242,7 +255,7 @@ template<typename T = DSRTreeNode> class DSRTree
      *  that in multi-thread applications, the returned value is not necessarily the ID of
      *  the next node created by the calling thread, since other threads might create new
      *  nodes in the meantime.
-     ** @return ID of the next node to be created (should never be 0)
+     ** @return ID of the next node to be created, 0 if no more IDs can be created
      */
     inline size_t getNextNodeID() const;
 
@@ -294,6 +307,7 @@ template<typename T = DSRTreeNode> class DSRTree
      *  Please note that no copy of the given node is created.  Therefore, the node
      *  should be created with new() - do not use a reference to a local variable.
      *  If the node could be added successfully, the cursor is set to it automatically.
+     *  A node with an invalid ID (i.e. 0) is never added.
      ** @param  node     pointer to the new node to be added
      *  @param  addMode  flag specifying at which position to add the new node
      ** @return ID of the new node if successful, 0 otherwise
@@ -305,7 +319,8 @@ template<typename T = DSRTreeNode> class DSRTree
      *  Please note that no copy of the given node is created.  Therefore, the node
      *  should be created with new() - do not use a reference to a local variable.  If
      *  the node could be replaced successfully, the "old" node (and all of its child
-     *  nodes) are deleted, and the cursor is set to the new one.
+     *  nodes) are deleted, and the cursor is set to the new one. A node with an invalid
+     *  ID (i.e. 0) is never used as a replacement.
      ** @param  node  pointer to the new node to replace the current one
      ** @return ID of the new node if successful, 0 otherwise
      */
@@ -618,8 +633,8 @@ size_t DSRTree<T>::countNodes() const
 template<typename T>
 size_t DSRTree<T>::getNextNodeID() const
 {
-    /* current value of the counter used to create unique identifiers */
-    return DSRTreeNode::getIdentCounter();
+    /* the ID of the next node depends on the global node counter (shared by all trees) */
+    return DSRTreeNode::getNextNodeID();
 }
 
 
@@ -694,8 +709,9 @@ size_t DSRTree<T>::addNode(T *node,
                            const E_AddMode addMode)
 {
     size_t nodeID = 0;
-    /* make sure that 'node' points to a single node or to the "root" of a subtree */
-    if ((node != NULL) && (node->Prev == NULL))
+    /* make sure that 'node' points to a single node or to the "root" of a subtree,
+       and that the node has a valid identifier */
+    if ((node != NULL) && (node->Prev == NULL) && node->hasValidNodeID())
     {
         if (this->NodeCursor != NULL)
         {
@@ -785,8 +801,9 @@ template<typename T>
 size_t DSRTree<T>::replaceNode(T *node)
 {
     size_t nodeID = 0;
-    /* make sure that 'node' points to a single node or to the "root" of a subtree */
-    if ((node != NULL) && (node->Prev == NULL))
+    /* make sure that 'node' points to a single node or to the "root" of a subtree,
+       and that the node has a valid identifier */
+    if ((node != NULL) && (node->Prev == NULL) && node->hasValidNodeID())
     {
         if (this->NodeCursor != NULL)
         {

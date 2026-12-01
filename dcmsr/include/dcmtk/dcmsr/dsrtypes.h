@@ -234,6 +234,9 @@ extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_CannotProcessIncludedTemp
 /// error: maximum nesting level exceeded, e.g. for content items
 extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_MaximumNestingLevelExceeded;
 
+/// error: cannot create unique node ID, i.e. the maximum number of nodes has been reached
+extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_CannotCreateUniqueNodeID;
+
 ///@}
 
 

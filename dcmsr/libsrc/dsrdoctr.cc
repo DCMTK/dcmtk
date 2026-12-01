@@ -133,8 +133,15 @@ OFCondition DSRDocumentTree::read(DcmItem &dataset,
                         result = node->read(dataset, ConstraintChecker, flags);
                         /* check and update by-reference relationships (if applicable) */
                         checkByReferenceRelationships<DSRDocumentTreeNodeCursor>(CM_updateNodeID, flags & CB_maskReadFlags);
-                    } else
-                        result = SR_EC_InvalidDocumentTree;
+                    } else {
+                        /* check whether the node has a valid identifier */
+                        if (node->hasValidNodeID())
+                            result = SR_EC_InvalidDocumentTree;
+                        else
+                            result = SR_EC_CannotCreateUniqueNodeID;
+                        /* free allocated memory */
+                        delete node;
+                    }
                 } else
                     result = EC_MemoryExhausted;
             }
@@ -229,8 +236,15 @@ OFCondition DSRDocumentTree::readXML(const DSRXMLDocument &doc,
                     result = node->readXML(doc, cursor, DocumentType, flags);
                     /* check and update by-reference relationships (if applicable) */
                     checkByReferenceRelationships<DSRDocumentTreeNodeCursor>(CM_updatePositionString);
-                } else
-                    result = SR_EC_InvalidDocumentTree;
+                } else {
+                    /* check whether the node has a valid identifier */
+                    if (node->hasValidNodeID())
+                        result = SR_EC_InvalidDocumentTree;
+                    else
+                        result = SR_EC_CannotCreateUniqueNodeID;
+                    /* free allocated memory */
+                    delete node;
+                }
             } else
                 result = EC_MemoryExhausted;
         } else {

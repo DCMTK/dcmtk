@@ -972,17 +972,25 @@ OFCondition DSRDocumentTreeNode::createAndAppendNewNode(DSRDocumentTreeNode *&pr
         DSRDocumentTreeNode *node = createDocumentTreeNode(relationshipType, valueType);
         if (node != NULL)
         {
-            /* first child node */
-            if (previousNode == NULL)
-                Down = node;
-            else
+            /* make sure that the new node has a valid identifier */
+            if (node->hasValidNodeID())
             {
-                /* new sibling */
-                previousNode->Next = node;
-                node->Prev = previousNode;
+                /* first child node */
+                if (previousNode == NULL)
+                    Down = node;
+                else
+                {
+                    /* new sibling */
+                    previousNode->Next = node;
+                    node->Prev = previousNode;
+                }
+                /* store new node for the next time */
+                previousNode = node;
+            } else {
+                /* free allocated memory */
+                delete node;
+                result = SR_EC_CannotCreateUniqueNodeID;
             }
-            /* store new node for the next time */
-            previousNode = node;
         } else {
             if (valueType == VT_invalid)
                 result = SR_EC_UnknownValueType;
