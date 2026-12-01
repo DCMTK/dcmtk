@@ -410,6 +410,36 @@ OFTEST(ofstd_OFTime_setSecond)
 }
 
 
+OFTEST(ofstd_OFTime_setTimeZone)
+{
+    OFTime time1, time2;
+    OFString tmpString;
+
+    /* the time zone is stored with a precision of one minute */
+    OFCHECK(time1.setTimeZone(1.0125));
+    OFCHECK_EQUAL(time1.getTimeZone(), 1.0 + 1.0 / 60);
+    OFCHECK(time1.getISOFormattedTimeZone(tmpString));
+    OFCHECK_EQUAL(tmpString, "+01:01");
+    /* the same value is returned as for a parsed time zone */
+    OFCHECK(time2.setISOFormattedTimeZone("+01:01"));
+    OFCHECK_EQUAL(time1.getTimeZone(), time2.getTimeZone());
+    OFCHECK(time2.setTimeZone(-11, 59));
+    OFCHECK_EQUAL(time2.getTimeZone(), -(11.0 + 59.0 / 60));
+    /* the time zone is checked after it has been rounded */
+    OFCHECK(time1.setTimeZone(14.004));
+    OFCHECK_EQUAL(time1.getTimeZone(), 14);
+    OFCHECK(!time1.setTimeZone(14.01));
+    OFCHECK(OFTime::isTimeZoneValid(-12.004));
+    OFCHECK(!OFTime::isTimeZoneValid(-12.01));
+    /* time values with different time zones are compared exactly */
+    OFCHECK_EQUAL(OFTime(0, 0, 59.999999, -(11.0 + 59.0 / 60)), OFTime(23, 59, 59.999999, -12));
+    /* the conversion to another time zone is exact */
+    OFCHECK(time1.setTime(12, 0, 0, 1.0001));
+    OFCHECK(time1.getCoordinatedUniversalTime().getISOFormattedTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK_EQUAL(tmpString, "11:00:00 +00:00");
+}
+
+
 OFTEST(ofstd_OFTime_setTimeInSeconds)
 {
     OFTime time1;

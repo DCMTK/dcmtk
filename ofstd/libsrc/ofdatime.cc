@@ -432,8 +432,11 @@ OFDateTime OFDateTime::getDateTimeInTimeZone(const double timeZone) const
         /* a leap second is converted based on the preceding second (see below) */
         const OFBool leapSecond = Time.hasLeapSecond();
         const double fraction = Time.getFractionOfSecond();
+        /* the time zone is rounded to full minutes in the same way as by class OFTime */
+        OFTime timeZoneValue;
+        timeZoneValue.setTimeZone(timeZone);
         /* use integer arithmetic in order to avoid rounding errors (see getSecondsSinceUnixEpoch) */
-        const Sint64 offset = OFstatic_cast(Sint64, floor(timeZone * 3600.0 + 0.5));
+        const Sint64 offset = OFstatic_cast(Sint64, floor(timeZoneValue.getTimeZone() * 3600.0 + 0.5));
         /* the date/time value is set in UTC, so the time zone has to be changed afterwards */
         if (dateTime.setSecondsSinceUnixEpoch(seconds - ((leapSecond) ? 1 : 0) + offset, fraction) &&
             dateTime.Time.setTimeZone(timeZone))

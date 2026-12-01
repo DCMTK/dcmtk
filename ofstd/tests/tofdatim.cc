@@ -380,6 +380,10 @@ OFTEST(ofstd_OFDateTime_getDateTimeInTimeZone)
     dateTime = OFDateTime(2000, 12, 31, 23, 59, 59.25, 0).getDateTimeInTimeZone(14);
     OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
     OFCHECK_EQUAL(tmpString, "2001-01-01 13:59:59.250000 +14:00");
+    /* the time zone is rounded to full minutes (see class OFTime) */
+    dateTime = OFDateTime(2000, 12, 31, 12, 0, 0, 0).getDateTimeInTimeZone(1.0125);
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK_EQUAL(tmpString, "2000-12-31 13:01:00 +01:01");
     /* the absence of seconds is preserved */
     dateTime = OFDateTime(2000, 12, 31, 23, 30).getDateTimeInTimeZone(1);
     OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));

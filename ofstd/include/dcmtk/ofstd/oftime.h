@@ -45,6 +45,8 @@ END_EXTERN_C
  *  @note The second value is stored with a precision of one microsecond, i.e. the fractional
  *    part of a second is rounded to full microseconds. The integral part of the second value
  *    is never changed by this rounding, e.g. 59.9999996 seconds are stored as 59.999999.
+ *  @note The time zone value is stored with a precision of one minute, i.e. it is rounded to
+ *    full minutes, e.g. +1.0125 hours (1 hour, 0.75 minutes) are stored as +1 hour and 1 minute.
  */
 class DCMTK_OFSTD_EXPORT OFTime
 {
@@ -532,7 +534,8 @@ class DCMTK_OFSTD_EXPORT OFTime
 
     /** check whether the given time zone is valid, i.e.\ within the valid range, or unspecified
      *  if explicitly accepted.
-     *  Valid range: [-12.0,+14.0]
+     *  Valid range: [-12.0,+14.0]. The time zone is checked after it has been rounded to full
+     *  minutes (see class description).
      *  @param timeZone offset to Coordinated Universal Time (UTC) in hours
      *  @param acceptUnspecified also accept unspecified time zone if OFTrue
      *  @return OFTrue if the given time zone is valid, OFFalse otherwise
@@ -597,6 +600,9 @@ class DCMTK_OFSTD_EXPORT OFTime
 
  private:
 
+    /// type of the internal representation of the time zone, i.e.\ offset to UTC in minutes
+    typedef signed int TimeZoneType;
+
     /** Internal structure defining the second value, i.e.\ the integral part and the
      *  fractional part of a second
      */
@@ -642,13 +648,45 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  @param hour hour value to be checked
      *  @param minute minute value to be checked
      *  @param second second value to be checked (not set if unspecified)
-     *  @param timeZone optional offset to Coordinated Universal Time (UTC) in hours
+     *  @param timeZone time zone value to be checked (not set if unspecified)
      *  @return OFTrue if the given time is valid, OFFalse otherwise
      */
     static OFBool checkTime(const unsigned int hour,
                             const unsigned int minute,
                             const OFoptional<SecondStruct> &second,
-                            const double timeZone);
+                            const OFoptional<TimeZoneType> &timeZone);
+
+    /** convert the given time zone value to the internal representation (without checking it).
+     *  The time zone is rounded to full minutes, and values that are outside the range of the
+     *  internal representation (including infinite values) are limited to this range.
+     *  @param timeZone offset to Coordinated Universal Time (UTC) in hours, or "unspecified"
+     *  @return internal representation of the time zone, i.e.\ offset to Coordinated Universal
+     *    Time (UTC) in minutes (not set if unspecified)
+     */
+    static OFoptional<TimeZoneType> convertTimeZone(const double timeZone);
+
+    /** check whether the given time zone is valid.
+     *  This function uses the internal representation of the time zone value (see
+     *  isTimeZoneValid() for details).
+     *  @param timeZone time zone value to be checked (not set if unspecified)
+     *  @param acceptUnspecified also accept unspecified time zone if OFTrue
+     *  @return OFTrue if the given time zone is valid, OFFalse otherwise
+     */
+    static OFBool checkTimeZone(const OFoptional<TimeZoneType> &timeZone,
+                                const OFBool acceptUnspecified);
+
+    /** get the currently stored time in microseconds since "00:00:00" UTC (if a time zone is
+     *  specified). The resulting value is normalized to the range of one day, i.e. a leap second
+     *  is regarded as the first second of the next day. An unspecified second is regarded as 0.
+     *  @return normalized time in microseconds since "00:00:00" (in the range [0,86400000000[)
+     */
+    Sint64 getNormalizedTimeInMicroSeconds() const;
+
+    /** set the time to the given number of microseconds since "00:00:00" (without changing the
+     *  time zone). The value is normalized to the range of one day before it is set.
+     *  @param microSeconds number of microseconds since "00:00:00" (might be out of range)
+     */
+    void setTimeInMicroSeconds(const Sint64 microSeconds);
 
     /// currently stored hour value
     unsigned int Hour;
@@ -659,8 +697,8 @@ class DCMTK_OFSTD_EXPORT OFTime
     /// currently stored second value (not set if unspecified)
     OFoptional<SecondStruct> Second;
 
-    /// currently stored time zone value, i.e. time difference to UTC in hours
-    double TimeZone;
+    /// currently stored time zone value (not set if unspecified)
+    OFoptional<TimeZoneType> TimeZone;
 };
 
 

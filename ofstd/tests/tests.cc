@@ -80,6 +80,7 @@ OFTEST_REGISTER(ofstd_OFTime_isLeapSecond);
 OFTEST_REGISTER(ofstd_OFTime_setISOFormattedTime);
 OFTEST_REGISTER(ofstd_OFTime_setISOFormattedTimeZone);
 OFTEST_REGISTER(ofstd_OFTime_setSecond);
+OFTEST_REGISTER(ofstd_OFTime_setTimeZone);
 OFTEST_REGISTER(ofstd_OFTime_setTimeInSeconds);
 OFTEST_REGISTER(ofstd_OFUUID_equalities);
 OFTEST_REGISTER(ofstd_OFUUID_inequalities);

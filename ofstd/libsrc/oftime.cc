@@ -170,7 +170,7 @@ OFTime::OFTime()
   : Hour(0),
     Minute(0),
     Second(),
-    TimeZone(unspecifiedTimeZone)
+    TimeZone()
 {
 }
 
@@ -191,7 +191,7 @@ OFTime::OFTime(const unsigned int hour,
   : Hour(hour),
     Minute(minute),
     Second(convertSecond(second)),
-    TimeZone(timeZone)
+    TimeZone(convertTimeZone(timeZone))
 {
 }
 
@@ -213,73 +213,37 @@ OFTime &OFTime::operator=(const OFTime &timeVal)
 
 OFBool OFTime::operator==(const OFTime &timeVal) const
 {
-#ifndef __i386__
-    return (getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/) == timeVal.getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/));
-#else
-    volatile double lhs = getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/);
-    volatile double rhs = timeVal.getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/);
-    return lhs == rhs;
-#endif
+    return (getNormalizedTimeInMicroSeconds() == timeVal.getNormalizedTimeInMicroSeconds());
 }
 
 
 OFBool OFTime::operator!=(const OFTime &timeVal) const
 {
-#ifndef __i386__
-    return (getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/) != timeVal.getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/));
-#else
-    volatile double lhs = getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/);
-    volatile double rhs = timeVal.getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/);
-    return lhs != rhs;
-#endif
+    return (getNormalizedTimeInMicroSeconds() != timeVal.getNormalizedTimeInMicroSeconds());
 }
 
 
 OFBool OFTime::operator<(const OFTime &timeVal) const
 {
-#ifndef __i386__
-    return (getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/) < timeVal.getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/));
-#else
-    volatile double lhs = getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/);
-    volatile double rhs = timeVal.getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/);
-    return lhs < rhs;
-#endif
+    return (getNormalizedTimeInMicroSeconds() < timeVal.getNormalizedTimeInMicroSeconds());
 }
 
 
 OFBool OFTime::operator<=(const OFTime &timeVal) const
 {
-#ifndef __i386__
-    return (getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/) <= timeVal.getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/));
-#else
-    volatile double lhs = getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/);
-    volatile double rhs = timeVal.getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/);
-    return lhs <= rhs;
-#endif
+    return (getNormalizedTimeInMicroSeconds() <= timeVal.getNormalizedTimeInMicroSeconds());
 }
 
 
 OFBool OFTime::operator>=(const OFTime &timeVal) const
 {
-#ifndef __i386__
-    return (getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/) >= timeVal.getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/));
-#else
-    volatile double lhs = getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/);
-    volatile double rhs = timeVal.getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/);
-    return lhs >= rhs;
-#endif
+    return (getNormalizedTimeInMicroSeconds() >= timeVal.getNormalizedTimeInMicroSeconds());
 }
 
 
 OFBool OFTime::operator>(const OFTime &timeVal) const
 {
-#ifndef __i386__
-    return (getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/) > timeVal.getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/));
-#else
-    volatile double lhs = getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/);
-    volatile double rhs = timeVal.getTimeInSeconds(OFTrue /*useTimeZone*/, OFTrue /*normalize*/);
-    return lhs > rhs;
-#endif
+    return (getNormalizedTimeInMicroSeconds() > timeVal.getNormalizedTimeInMicroSeconds());
 }
 
 
@@ -300,7 +264,7 @@ void OFTime::clearSecond()
 
 void OFTime::clearTimeZone()
 {
-    TimeZone = unspecifiedTimeZone;
+    TimeZone = OFnullopt;
 }
 
 
@@ -331,7 +295,7 @@ OFBool OFTime::hasLeapSecond() const
 
 OFBool OFTime::hasTimeZone() const
 {
-    return isTimeZoneSpecified(TimeZone);
+    return (TimeZone) ? OFTrue : OFFalse;
 }
 
 
@@ -341,13 +305,16 @@ OFBool OFTime::setTime(const unsigned int hour,
                        const double timeZone)
 {
     OFBool status = OFFalse;
+    /* convert to internal representation */
+    const OFoptional<SecondStruct> secondValue = convertSecond(second);
+    const OFoptional<TimeZoneType> timeZoneValue = convertTimeZone(timeZone);
     /* only change if the new time is valid */
-    if (isTimeValid(hour, minute, second, timeZone))
+    if (checkTime(hour, minute, secondValue, timeZoneValue))
     {
         Hour = hour;
         Minute = minute;
-        Second = convertSecond(second);
-        TimeZone = timeZone;
+        Second = secondValue;
+        TimeZone = timeZoneValue;
         /* report that a new time has been set */
         status = OFTrue;
     }
@@ -386,10 +353,12 @@ OFBool OFTime::setMinute(const unsigned int minute)
 OFBool OFTime::setSecond(const double second)
 {
     OFBool status = OFFalse;
+    /* convert to internal representation */
+    const OFoptional<SecondStruct> secondValue = convertSecond(second);
     /* only change the currently stored value if the new second is valid */
-    if (isTimeValid(Hour, Minute, second, TimeZone))
+    if (checkTime(Hour, Minute, secondValue, TimeZone))
     {
-        Second = convertSecond(second);
+        Second = secondValue;
         /* report that a new second has been set */
         status = OFTrue;
     }
@@ -400,10 +369,12 @@ OFBool OFTime::setSecond(const double second)
 OFBool OFTime::setTimeZone(const double timeZone)
 {
     OFBool status = OFFalse;
+    /* convert to internal representation */
+    const OFoptional<TimeZoneType> timeZoneValue = convertTimeZone(timeZone);
     /* only change the currently stored value if the new time zone is valid */
-    if (isTimeZoneValid(timeZone, OFFalse /*acceptUnspecified*/))
+    if (checkTimeZone(timeZoneValue, OFFalse /*acceptUnspecified*/))
     {
-        TimeZone = timeZone;
+        TimeZone = timeZoneValue;
         /* report that a new time zone has been set */
         status = OFTrue;
     }
@@ -444,8 +415,10 @@ OFBool OFTime::setTimeInSeconds(const double seconds,
         if (normalizedSeconds >= 86400.0)
             normalizedSeconds = 0.0;
     }
+    /* convert time zone to internal representation */
+    const OFoptional<TimeZoneType> timeZoneValue = convertTimeZone(timeZone);
     /* only change if the new time and time zone are valid (leap second is not supported!) */
-    if ((normalizedSeconds >= 0) && (normalizedSeconds < 86400.0) && isTimeZoneValid(timeZone, OFTrue /*acceptUnspecified*/))
+    if ((normalizedSeconds >= 0) && (normalizedSeconds < 86400.0) && checkTimeZone(timeZoneValue, OFTrue /*acceptUnspecified*/))
     {
         /* split into the number of seconds since "00:00:00" and the fractional part (rounded
          * to full microseconds without changing the integral part, i.e. it is less than 86400)
@@ -456,7 +429,7 @@ OFBool OFTime::setTimeInSeconds(const double seconds,
         Minute = (secondOfDay % 3600) / 60;
         secondValue.Integral = OFstatic_cast(signed int, secondOfDay % 60);
         Second = secondValue;
-        TimeZone = timeZone;
+        TimeZone = timeZoneValue;
         status = OFTrue;
     }
     return status;
@@ -658,7 +631,7 @@ OFBool OFTime::setISOFormattedTimeZone(const OFString &formattedTimeZone,
     /* empty value */
     if (length == 0)
     {
-        TimeZone = unspecifiedTimeZone;
+        TimeZone = OFnullopt;
         status = OFTrue;
     }
     /* format: &HHMM or &HH:MM */
@@ -718,8 +691,19 @@ double OFTime::getFractionOfSecond() const
 
 double OFTime::getTimeZone() const
 {
-    /* tbc: check for valid value? */
-    return TimeZone;
+    double result = unspecifiedTimeZone;
+    if (TimeZone)
+    {
+        /* convert minutes to hours in the same way as the parser does, i.e. the sign is handled
+         * separately, in order to get the same floating-point number for the same time zone
+         */
+        const unsigned int tzTotal = OFstatic_cast(unsigned int, (*TimeZone < 0) ? -*TimeZone : *TimeZone);
+        const unsigned int tzHours = tzTotal / 60;
+        const unsigned int tzMinutes = tzTotal % 60;
+        const double value = OFstatic_cast(double, tzHours) + OFstatic_cast(double, tzMinutes) / 60;
+        result = (*TimeZone < 0) ? -value : value;
+    }
+    return result;
 }
 
 
@@ -727,7 +711,7 @@ double OFTime::getTimeInSeconds(const OFBool useTimeZone,
                                 const OFBool normalize) const
 {
     /* delegate to static helper function */
-    return getTimeInSeconds(Hour, Minute, getSecond(), (useTimeZone) ? TimeZone : unspecifiedTimeZone, normalize);
+    return getTimeInSeconds(Hour, Minute, getSecond(), (useTimeZone) ? getTimeZone() : unspecifiedTimeZone, normalize);
 }
 
 
@@ -735,7 +719,7 @@ double OFTime::getTimeInHours(const OFBool useTimeZone,
                               const OFBool normalize) const
 {
     /* delegate to static helper function */
-    return getTimeInHours(Hour, Minute, getSecond(), (useTimeZone) ? TimeZone : unspecifiedTimeZone, normalize);
+    return getTimeInHours(Hour, Minute, getSecond(), (useTimeZone) ? getTimeZone() : unspecifiedTimeZone, normalize);
 }
 
 
@@ -786,21 +770,21 @@ OFTime OFTime::getTimeInTimeZone(const double timeZone) const
 {
     /* create a new time object */
     OFTime timeVal;
-    if (isValid() && isTimeZoneValid(timeZone))
+    const OFoptional<TimeZoneType> timeZoneValue = convertTimeZone(timeZone);
+    if (isValid() && checkTimeZone(timeZoneValue, OFFalse /*acceptUnspecified*/))
     {
         /* a leap second is converted based on the preceding second (see below) */
         const OFBool leapSecond = hasLeapSecond();
-        const double seconds = getTimeInSeconds(OFTrue /*useTimeZone*/) - ((leapSecond) ? 1.0 : 0.0);
-        /* convert time to the given time zone (use seconds to avoid double-conversion) */
-        if (timeVal.setTimeInSeconds(seconds + timeZone * 3600.0, timeZone))
-        {
-            /* restore the leap second, i.e. second 59 becomes 60 */
-            if (leapSecond)
-                timeVal.Second->Integral += 1;
-            /* preserve the presence or absence of seconds */
-            if (!hasSecond())
-                timeVal.clearSecond();
-        }
+        const Sint64 microSeconds = getNormalizedTimeInMicroSeconds() - ((leapSecond) ? 1000000 : 0);
+        /* convert time to the given time zone (use integer arithmetic to avoid rounding errors) */
+        timeVal.setTimeInMicroSeconds(microSeconds + OFstatic_cast(Sint64, *timeZoneValue) * 60000000);
+        timeVal.TimeZone = timeZoneValue;
+        /* restore the leap second, i.e. second 59 becomes 60 */
+        if (leapSecond)
+            timeVal.Second->Integral += 1;
+        /* preserve the presence or absence of seconds */
+        if (!hasSecond())
+            timeVal.clearSecond();
     }
     /* return by-value */
     return timeVal;
@@ -820,7 +804,7 @@ OFTime OFTime::getLocalTime() const
             timeVal = getCoordinatedUniversalTime();
             timeVal.clearTimeZone();
         }
-        else if (!hasTimeZone() || (TimeZone != localTimeZone))
+        else if (!hasTimeZone() || (getTimeZone() != localTimeZone))
         {
             /* convert time to local time (also preserves a leap second) */
             timeVal = getTimeInTimeZone(localTimeZone);
@@ -909,18 +893,15 @@ OFBool OFTime::getISOFormattedTimeZone(OFString &formattedTimeZone,
 {
     OFBool status = OFFalse;
     /* first, check for valid time zone (either specified or unspecified) */
-    if (isTimeZoneValid(TimeZone, OFTrue /*acceptUnspecified*/))
+    if (checkTimeZone(TimeZone, OFTrue /*acceptUnspecified*/))
     {
         /* check whether time zone is specified */
-        if (isTimeZoneSpecified(TimeZone))
+        if (TimeZone)
         {
             char buf[32];
-            /* convert time zone from hours and fraction of hours to hours and minutes, round to
-             * full minutes first since the fraction of hours is usually not exactly representable
-             */
-            const char tzSign = (TimeZone < 0) ? '-' : '+';
-            const double tzAbs = (TimeZone < 0) ? -TimeZone : TimeZone;
-            const unsigned int tzTotal = OFstatic_cast(unsigned int, floor(tzAbs * 60.0 + 0.5));
+            /* convert time zone from minutes to hours and minutes (valid range, see above) */
+            const char tzSign = (*TimeZone < 0) ? '-' : '+';
+            const unsigned int tzTotal = OFstatic_cast(unsigned int, (*TimeZone < 0) ? -*TimeZone : *TimeZone);
             const unsigned int tzHours = tzTotal / 60;
             const unsigned int tzMinutes = tzTotal % 60;
             /* format: +HH:MM or -HH:MM */
@@ -938,6 +919,37 @@ OFBool OFTime::getISOFormattedTimeZone(OFString &formattedTimeZone,
         status = OFTrue;
     }
     return status;
+}
+
+
+Sint64 OFTime::getNormalizedTimeInMicroSeconds() const
+{
+    const Sint64 microSecondsPerDay = OFstatic_cast(Sint64, 86400) * 1000000;
+    /* the hour is reduced first in order to avoid an overflow for invalid values */
+    const Sint64 minutes = OFstatic_cast(Sint64, Hour % 24) * 60 + Minute - TimeZone.value_or(0);
+    const Sint64 seconds = minutes * 60 + ((Second) ? Second->Integral : 0);
+    /* compute number of microseconds and normalize it to the range of one day */
+    Sint64 result = (seconds * 1000000 + ((Second) ? Second->MicroSecond : 0)) % microSecondsPerDay;
+    if (result < 0)
+        result += microSecondsPerDay;
+    return result;
+}
+
+
+void OFTime::setTimeInMicroSeconds(const Sint64 microSeconds)
+{
+    const Sint64 microSecondsPerDay = OFstatic_cast(Sint64, 86400) * 1000000;
+    /* normalize the value to the range of one day */
+    Sint64 value = microSeconds % microSecondsPerDay;
+    if (value < 0)
+        value += microSecondsPerDay;
+    /* split into the components of the time value */
+    const unsigned int secondOfDay = OFstatic_cast(unsigned int, value / 1000000);
+    SecondStruct secondValue(OFstatic_cast(double, secondOfDay % 60));
+    secondValue.MicroSecond = OFstatic_cast(unsigned int, value % 1000000);
+    Hour = secondOfDay / 3600;
+    Minute = (secondOfDay % 3600) / 60;
+    Second = secondValue;
 }
 
 
@@ -970,18 +982,18 @@ OFBool OFTime::isTimeValid(const unsigned int hour,
                            const double second,
                            const double timeZone)
 {
-    /* check the second value that would be stored, i.e. after rounding the fractional part */
-    return checkTime(hour, minute, convertSecond(second), timeZone);
+    /* check the values that would be stored, i.e. after rounding them */
+    return checkTime(hour, minute, convertSecond(second), convertTimeZone(timeZone));
 }
 
 
 OFBool OFTime::checkTime(const unsigned int hour,
                          const unsigned int minute,
                          const OFoptional<SecondStruct> &second,
-                         const double timeZone)
+                         const OFoptional<TimeZoneType> &timeZone)
 {
     /* check whether given time is valid (also support leap second) */
-    return (hour < 24) && (minute < 60) && (!second || second->isValid()) && isTimeZoneValid(timeZone, OFTrue /*acceptUnspecified*/);
+    return (hour < 24) && (minute < 60) && (!second || second->isValid()) && checkTimeZone(timeZone, OFTrue /*acceptUnspecified*/);
 }
 
 
@@ -1014,9 +1026,33 @@ OFBool OFTime::isLeapSecond(const double second)
 OFBool OFTime::isTimeZoneValid(const double timeZone,
                                const OFBool acceptUnspecified)
 {
-    const OFBool timeZoneSpecified = isTimeZoneSpecified(timeZone);
+    /* check the time zone that would be stored, i.e. after rounding it to full minutes */
+    return checkTimeZone(convertTimeZone(timeZone), acceptUnspecified);
+}
+
+
+OFoptional<OFTime::TimeZoneType> OFTime::convertTimeZone(const double timeZone)
+{
+    OFoptional<TimeZoneType> result;
+    /* convert to internal representation (if specified) */
+    if (isTimeZoneSpecified(timeZone))
+    {
+        /* round to full minutes, the sign is handled separately (i.e. round half away from zero) */
+        const double minutes = floor(fabs(timeZone) * 60.0 + 0.5);
+        /* the negated comparison also catches "Not a Number" (if not used as "unspecified") */
+        const TimeZoneType value = (!(minutes <= OFstatic_cast(double, OFnumeric_limits<TimeZoneType>::max()))) ?
+            OFnumeric_limits<TimeZoneType>::max() : OFstatic_cast(TimeZoneType, minutes);
+        result = (timeZone < 0) ? -value : value;
+    }
+    return result;
+}
+
+
+OFBool OFTime::checkTimeZone(const OFoptional<TimeZoneType> &timeZone,
+                             const OFBool acceptUnspecified)
+{
     /* check whether given time zone is unspecified and/or within the valid range */
-    return (acceptUnspecified && !timeZoneSpecified) || (timeZoneSpecified && (timeZone >= -12) && (timeZone <= 14));
+    return (timeZone) ? ((*timeZone >= -12 * 60) && (*timeZone <= 14 * 60)) : acceptUnspecified;
 }
 
 
