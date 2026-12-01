@@ -38,7 +38,7 @@ OFTEST(ofstd_OFDateTime)
     const OFTime time2(12, 15, 30.1234);
     OFDateTime dateTime1, dateTime2;
 
-    /* test OFDateTime */
+    /* general tests of class OFDateTime (specific methods are tested separately below) */
     OFCHECK(!dateTime1.isValid());
     OFCHECK(dateTime1.setDateTime(date1, time1));
     OFCHECK(dateTime1.isValid());

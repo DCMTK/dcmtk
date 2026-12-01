@@ -32,7 +32,7 @@ OFTEST(ofstd_OFDate)
 {
     OFDate date1, date2;
 
-    /* test OFDate */
+    /* general tests of class OFDate (specific methods are tested separately below) */
     OFCHECK(!date1.isValid());
     OFCHECK(!date1.setDate(2000, 13, 1));
     OFCHECK(date1.setDate(2000, 12, 31));

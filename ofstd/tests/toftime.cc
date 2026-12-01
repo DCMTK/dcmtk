@@ -32,7 +32,7 @@ OFTEST(ofstd_OFTime)
 {
     OFTime time1, time2;
 
-    /* test OFTime */
+    /* general tests of class OFTime (specific methods are tested separately below) */
     OFCHECK(time1.isValid());
     OFCHECK(!time1.setTime(24, 0, 0));
     OFCHECK(time1.setTime(12, 15, 30));
