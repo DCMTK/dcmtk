@@ -427,6 +427,17 @@ OFTEST(dcmsr_copyTree)
     OFCHECK(newTree.hasPreviousNode());
     OFCHECK(!newTree.hasNextNode());
     OFCHECK(!newTree.hasChildNodes());
+    /* the copied nodes should have new (unique) IDs */
+    size_t count = 0;
+    OFCHECK(newTree.gotoRoot() > 0);
+    do {
+        OFCHECK(newTree.getNodeID() >= nodeID + 6);
+        ++count;
+    } while (newTree.iterate());
+    OFCHECK_EQUAL(count, 6);
+    /* and the original tree should be unchanged */
+    OFCHECK_EQUAL(tree.gotoRoot(), nodeID + 0);
+    OFCHECK_EQUAL(tree.countNodes(), 6);
 }
 
 
@@ -447,6 +458,15 @@ OFTEST(dcmsr_assignTree)
     DSRTree<> newTree = tree;
     OFCHECK_EQUAL(tree.countNodes(), 6);
     OFCHECK_EQUAL(newTree.countNodes(), 6);
+    /* the assigned nodes should have new (unique) IDs */
+    OFCHECK(newTree.gotoRoot() >= nodeID + 6);
+    OFCHECK_EQUAL(newTree.gotoNode(nodeID + 2), 0 /* not found */);
+    /* also assign the tree to an existing (non-empty) tree */
+    DSRTree<> otherTree;
+    OFCHECK(otherTree.addNode(new DSRTreeNode()) > 0);
+    otherTree = tree;
+    OFCHECK_EQUAL(otherTree.countNodes(), 6);
+    OFCHECK(otherTree.gotoRoot() >= nodeID + 12);
 }
 
 
@@ -640,6 +660,7 @@ OFTEST(dcmsr_gotoAnnotatedTreeNode)
 }
 
 
+
 /* create a simple tree of 6 nodes (with a single root node):
  *   1      (nodeID + 0)
  *   1.1    (nodeID + 1)
@@ -660,6 +681,77 @@ static size_t createSimpleTree(DSRTree<> &tree)
     OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 5);
     OFCHECK_EQUAL(tree.countNodes(), 6);
     return nodeID;
+}
+
+
+OFTEST(dcmsr_removeTreeNode)
+{
+    DSRTree<> tree;
+    OFString posString;
+    const size_t nodeID = createSimpleTree(tree);
+    /* remove first child node, cursor is set to the next sibling */
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 4), nodeID + 4);
+    OFCHECK_EQUAL(tree.removeNode(), nodeID + 5);
+    OFCHECK_EQUAL(tree.getPosition(posString), "1.2.1");
+    OFCHECK_EQUAL(tree.countNodes(), 5);
+    /* remove only child node, cursor is set to the parent */
+    OFCHECK_EQUAL(tree.removeNode(), nodeID + 2);
+    OFCHECK_EQUAL(tree.getPosition(posString), "1.2");
+    OFCHECK(!tree.hasChildNodes());
+    OFCHECK_EQUAL(tree.countNodes(), 4);
+    /* remove last sibling, cursor is set to the previous sibling */
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 3), nodeID + 3);
+    OFCHECK_EQUAL(tree.removeNode(), nodeID + 2);
+    OFCHECK_EQUAL(tree.getPosition(posString), "1.2");
+    OFCHECK_EQUAL(tree.countNodes(), 3);
+    /* remove first sibling, the position of the next sibling changes */
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 1), nodeID + 1);
+    OFCHECK_EQUAL(tree.removeNode(), nodeID + 2);
+    OFCHECK_EQUAL(tree.getPosition(posString), "1.1");
+    OFCHECK_EQUAL(tree.countNodes(), 2);
+    /* remove the root node (with its remaining child node) */
+    OFCHECK_EQUAL(tree.gotoRoot(), nodeID + 0);
+    OFCHECK_EQUAL(tree.removeNode(), 0 /* tree is now empty */);
+    OFCHECK(tree.isEmpty());
+    OFCHECK(!tree.isValid());
+    /* removing a node from an empty tree fails */
+    OFCHECK_EQUAL(tree.removeNode(), 0);
+}
+
+
+OFTEST(dcmsr_extractTreeNode)
+{
+    DSRTree<> tree;
+    OFString posString;
+    const size_t nodeID = createSimpleTree(tree);
+    /* extract a node with two child nodes from the tree */
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 2), nodeID + 2);
+    DSRTreeNode *node = tree.extractNode();
+    if (node != NULL)
+    {
+        OFCHECK_EQUAL(node->getIdent(), nodeID + 2);
+        OFCHECK(node->getPrev() == NULL);
+        OFCHECK(node->getNext() == NULL);
+        /* cursor is set to the next sibling (with a new position) */
+        OFCHECK_EQUAL(tree.getNodeID(), nodeID + 3);
+        OFCHECK_EQUAL(tree.getPosition(posString), "1.2");
+        OFCHECK_EQUAL(tree.countNodes(), 3);
+        /* then, add the extracted node (incl. child nodes) to another tree */
+        DSRTree<> newTree;
+        const size_t rootID = newTree.addNode(new DSRTreeNode());
+        OFCHECK(rootID > 0);
+        OFCHECK_EQUAL(newTree.addNode(node, DSRTypes::AM_belowCurrent), nodeID + 2);
+        OFCHECK_EQUAL(newTree.countNodes(), 4);
+        /* the moved nodes keep their IDs, which are still unique */
+        OFCHECK_EQUAL(newTree.gotoNode(nodeID + 5), nodeID + 5);
+        OFCHECK_EQUAL(newTree.getPosition(posString), "1.1.2");
+        OFCHECK_EQUAL(newTree.gotoRoot(), rootID);
+        OFCHECK_EQUAL(tree.gotoNode(nodeID + 5), 0 /* not found */);
+    } else
+        OFCHECK_FAIL("could not extract node");
+    /* extracting a node from an empty tree fails */
+    DSRTree<> emptyTree;
+    OFCHECK(emptyTree.extractNode() == NULL);
 }
 
 
@@ -692,6 +784,113 @@ OFTEST(dcmsr_replaceTreeNodeWithSubTree)
     OFCHECK_EQUAL(tree.getNodeID(), subNodeID + 1);
 }
 
+
+OFTEST(dcmsr_navigateTreeNodes)
+{
+    DSRTree<> tree;
+    OFString posString;
+    const size_t nodeID = createSimpleTree(tree);
+    /* check the root node, i.e. no parent and no siblings */
+    OFCHECK_EQUAL(tree.gotoRoot(), nodeID + 0);
+    OFCHECK(tree.getParentNode() == NULL);
+    OFCHECK(!tree.hasSiblingNodes());
+    OFCHECK_EQUAL(tree.gotoPrevious(), 0);
+    OFCHECK_EQUAL(tree.gotoNext(), 0);
+    OFCHECK_EQUAL(tree.goUp(), 0);
+    OFCHECK_EQUAL(tree.getNodeID(), nodeID + 0);
+    /* check lookup of the first child node (without changing the cursor) */
+    if (tree.getChildNode() != NULL)
+        OFCHECK_EQUAL(tree.getChildNode()->getIdent(), nodeID + 1);
+    else
+        OFCHECK_FAIL("could not get child node");
+    OFCHECK_EQUAL(tree.getNodeID(), nodeID + 0);
+    /* check a node in the middle, i.e. with parent, siblings and child nodes */
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 2), nodeID + 2);
+    OFCHECK(tree.hasSiblingNodes());
+    if ((tree.getParentNode() != NULL) && (tree.getPreviousNode() != NULL) &&
+        (tree.getNextNode() != NULL) && (tree.getChildNode() != NULL))
+    {
+        OFCHECK_EQUAL(tree.getParentNode()->getIdent(), nodeID + 0);
+        OFCHECK_EQUAL(tree.getPreviousNode()->getIdent(), nodeID + 1);
+        OFCHECK_EQUAL(tree.getNextNode()->getIdent(), nodeID + 3);
+        OFCHECK_EQUAL(tree.getChildNode()->getIdent(), nodeID + 4);
+    } else
+        OFCHECK_FAIL("could not get related nodes");
+    OFCHECK_EQUAL(tree.getNodeID(), nodeID + 2);
+    /* go to the first and last sibling */
+    OFCHECK_EQUAL(tree.gotoFirst(), nodeID + 1);
+    OFCHECK_EQUAL(tree.gotoFirst(), nodeID + 1);
+    OFCHECK_EQUAL(tree.gotoPrevious(), 0);
+    OFCHECK_EQUAL(tree.getNodeID(), nodeID + 1);
+    OFCHECK_EQUAL(tree.gotoLast(), nodeID + 3);
+    OFCHECK_EQUAL(tree.getPosition(posString), "1.3");
+    OFCHECK_EQUAL(tree.gotoNext(), 0);
+    OFCHECK_EQUAL(tree.getNodeID(), nodeID + 3);
+    /* a node without child nodes */
+    OFCHECK(tree.getChildNode() == NULL);
+    OFCHECK_EQUAL(tree.goDown(), 0);
+    OFCHECK_EQUAL(tree.gotoChild(), 0);
+    OFCHECK_EQUAL(tree.getNodeID(), nodeID + 3);
+    /* go down and up again */
+    OFCHECK_EQUAL(tree.gotoPrevious(), nodeID + 2);
+    OFCHECK_EQUAL(tree.gotoChild(), nodeID + 4);
+    OFCHECK_EQUAL(tree.getLevel(), 3);
+    OFCHECK_EQUAL(tree.gotoParent(), nodeID + 2);
+    OFCHECK_EQUAL(tree.getLevel(), 2);
+}
+
+
+OFTEST(dcmsr_invalidTreeNodeOperations)
+{
+    DSRTree<> tree;
+    /* operations on an empty tree fail */
+    OFCHECK(!tree.isValid());
+    OFCHECK_EQUAL(tree.gotoRoot(), 0);
+    OFCHECK_EQUAL(tree.gotoNode(1), 0);
+    OFCHECK_EQUAL(tree.iterate(), 0);
+    OFCHECK_EQUAL(tree.getNodeID(), 0);
+    OFCHECK_EQUAL(tree.getLevel(), 0);
+    /* adding nothing fails, the cursor remains unchanged */
+    const size_t nodeID = createSimpleTree(tree);
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 2), nodeID + 2);
+    OFCHECK_EQUAL(tree.addNode(NULL), 0);
+    OFCHECK_EQUAL(tree.getNodeID(), nodeID + 2);
+    OFCHECK_EQUAL(tree.countNodes(), 6);
+    /* adding a node that has a preceding sibling (i.e. is part of a tree) fails */
+    DSRTree<> otherTree;
+    const size_t otherID = createSimpleTree(otherTree);
+    OFCHECK_EQUAL(otherTree.gotoNode(otherID + 3), otherID + 3);
+    OFCHECK_EQUAL(tree.addNode(otherTree.getNode()), 0);
+    OFCHECK_EQUAL(tree.replaceNode(otherTree.getNode()), 0);
+    OFCHECK_EQUAL(tree.countNodes(), 6);
+    OFCHECK_EQUAL(otherTree.countNodes(), 6);
+    /* searching for an invalid or unknown ID fails */
+    OFCHECK_EQUAL(tree.gotoNode(0), 0);
+    OFCHECK_EQUAL(tree.gotoNode(otherID), 0);
+    OFCHECK_EQUAL(tree.gotoRoot(), nodeID + 0);
+    /* new tree nodes always have a valid ID */
+    const DSRTreeNode node;
+    OFCHECK(node.hasValidNodeID());
+    OFCHECK(node.getIdent() > 0);
+}
+
+
+OFTEST(dcmsr_annotateTreeNode)
+{
+    DSRTreeNode node;
+    /* a new tree node has no annotation */
+    OFCHECK(!node.hasAnnotation());
+    OFCHECK(node.getAnnotation().isEmpty());
+    /* set an annotation, check and clear it */
+    node.setAnnotation(DSRTreeNodeAnnotation("some text"));
+    OFCHECK(node.hasAnnotation());
+    OFCHECK_EQUAL(node.getAnnotation().getText(), "some text");
+    node.clearAnnotation();
+    OFCHECK(!node.hasAnnotation());
+    /* an empty annotation is the same as no annotation */
+    node.setAnnotation(DSRTreeNodeAnnotation(""));
+    OFCHECK(!node.hasAnnotation());
+}
 
 OFTEST(dcmsr_createTreeNodesInThreads)
 {
