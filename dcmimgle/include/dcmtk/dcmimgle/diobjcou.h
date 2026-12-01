@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1996-2018, OFFIS e.V.
+ *  Copyright (C) 1996-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -37,7 +37,7 @@
  *---------------------*/
 
 /** Class to count number of instances (objects created from a certain class).
- *  used to manage more than one reference to an object in a secure way.
+ *  Used to manage more than one reference to an object in a secure way.
  */
 class DCMTK_DCMIMGLE_EXPORT DiObjectCounter
 {
@@ -59,7 +59,8 @@ class DCMTK_DCMIMGLE_EXPORT DiObjectCounter
     }
 
     /** remove a reference.
-     *  Decrease the internal counter by 1 and delete the object only if the counter is zero.
+     *  Decrease the internal counter by 1 and delete the object only if the
+     *  counter is zero.
      */
     inline void removeReference()
     {
@@ -93,11 +94,13 @@ class DCMTK_DCMIMGLE_EXPORT DiObjectCounter
     {
     }
 
-    /** destructor
+    /** destructor.
+     *  This destructor is pure virtual (but implemented), since this class is
+     *  only used as a base class. This also tells the compiler that there are
+     *  no objects of this class, which avoids a false positive warning on the
+     *  "delete this" call in removeReference().
      */
-    virtual ~DiObjectCounter()
-    {
-    }
+    virtual ~DiObjectCounter() = 0;
 
 
  private:
@@ -106,14 +109,23 @@ class DCMTK_DCMIMGLE_EXPORT DiObjectCounter
     unsigned long Counter;
 
 #ifdef WITH_THREADS
-    /** if compiled for multi-thread operation, the Mutex protecting
-     *  access to the value of this object.
+    /** if compiled for multi-thread operation, the Mutex protecting access to
+     *  the value of this object.
      *  @remark this member is only available if DCMTK is compiled with thread
-     *  support enabled.
+     *    support enabled.
      */
     OFMutex theMutex;
 #endif
 };
+
+
+/*----------------------*
+ *  inline definitions  *
+ *----------------------*/
+
+inline DiObjectCounter::~DiObjectCounter()
+{
+}
 
 
 #endif
