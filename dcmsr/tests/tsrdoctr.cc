@@ -83,7 +83,11 @@ OFTEST(dcmsr_addContentItem_3)
     /* first, create an empty document subtree */
     DSRDocumentSubTree tree;
     OFCHECK(!tree.hasConstraintChecker());
-    /* then, try to add some content items */
+    /* then, try to add some content items:
+     *   1      CONTAINER (root)
+     *   1.1    contains TEXT  (refTarget)
+     *   1.1.1  has properties CODE
+     */
     OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container));
     const size_t refTarget = tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent);
     OFCHECK(refTarget > 0);
@@ -205,7 +209,17 @@ OFTEST(dcmsr_gotoNodeByValue)
     /* first, create a new SR document */
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
     DSRDocumentTree &tree = doc.getTree();
-    /* then add some content items */
+    /* then add some content items:
+     *   1        CONTAINER (root)
+     *   1.1      contains TEXT
+     *   1.2      contains NUM "NUM #1"
+     *   1.2.1    has properties CODE  (nodeID1)
+     *   1.2.2    has concept mod CODE "Distance"  (nodeID2)
+     *   1.3      contains NUM "NUM #2"
+     *   1.3.1    has properties CODE  (nodeID3)
+     *   1.3.2    has concept mod CODE "Height"  (nodeID4)
+     *   1.3.2.1  has concept mod CODE "Unknown failure"  (nodeID5)
+     */
     OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Num, DSRTypes::AM_afterCurrent));
@@ -249,7 +263,18 @@ OFTEST(dcmsr_gotoMatchingNode)
     /* first, create a new SR document */
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
     DSRDocumentTree &tree = doc.getTree();
-    /* then add some content items */
+    /* then add some content items:
+     *   1        CONTAINER (root)
+     *   1.1      contains TEXT
+     *   1.2      contains NUM "NUM #1"
+     *   1.2.1    has properties CODE  (nodeID1)
+     *   1.2.2    has concept mod CODE "Distance"  (nodeID2)
+     *   1.3      contains NUM "NUM #2"
+     *   1.3.1    has properties CODE  (nodeID3)
+     *   1.3.2    has concept mod CODE "Height"  (nodeID4)
+     *   1.3.2.1  has concept mod CODE "Unknown failure"  (nodeID5)
+     *   1.3.2.2  has properties COMPOSITE  (nodeID6)
+     */
     OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Num, DSRTypes::AM_afterCurrent));
@@ -332,7 +357,17 @@ OFTEST(dcmsr_gotoNamedChildNode)
     /* first, create a new SR document */
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
     DSRDocumentTree &tree = doc.getTree();
-    /* then add some content items */
+    /* then add some content items:
+     *   1        CONTAINER (root)
+     *   1.1      contains TEXT
+     *   1.2      contains NUM "NUM #1"
+     *   1.2.1    has properties CODE
+     *   1.2.2    has concept mod CODE "Distance"  (nodeID1)
+     *   1.3      contains NUM "NUM #2"
+     *   1.3.1    has properties CODE
+     *   1.3.2    has concept mod CODE "Height"  (nodeID2)
+     *   1.3.2.1  has concept mod CODE "Unknown failure"
+     */
     OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Num, DSRTypes::AM_afterCurrent));
@@ -371,7 +406,17 @@ OFTEST(dcmsr_gotoNamedNodeInSubTree)
     /* first, create a new SR document */
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
     DSRDocumentTree &tree = doc.getTree();
-    /* then add some content items */
+    /* then add some content items:
+     *   1        CONTAINER (root)
+     *   1.1      contains TEXT
+     *   1.2      contains NUM "NUM #1"  (numID1)
+     *   1.2.1    has properties CODE
+     *   1.2.2    has concept mod CODE "Distance"  (nodeID1)
+     *   1.3      contains NUM "NUM #2"  (numID2)
+     *   1.3.1    has properties CODE
+     *   1.3.2    has concept mod CODE "Height"  (nodeID2)
+     *   1.3.2.1  has concept mod CODE "Unknown failure"  (nodeID3)
+     */
     OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Num, DSRTypes::AM_afterCurrent));
@@ -435,7 +480,11 @@ OFTEST(dcmsr_createDocSubTree)
 {
     /* first, create an empty document subtree */
     DSRDocumentSubTree tree;
-    /* then try to add some content items (no dedicated root) */
+    /* then try to add some content items (no dedicated root):
+     *   1    (unknown) TEXT
+     *   2    (unknown) NUM
+     *   2.1  has properties CODE
+     */
     OFCHECK(tree.addContentItem(DSRTypes::RT_unknown, DSRTypes::VT_Text));
     OFCHECK(tree.addContentItem(DSRTypes::RT_unknown, DSRTypes::VT_Num));
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasProperties, DSRTypes::VT_Code, DSRTypes::AM_belowCurrent));
@@ -471,7 +520,13 @@ OFTEST(dcmsr_cloneDocSubTree)
     /* first, create a new SR document */
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
     DSRDocumentTree &tree = doc.getTree();
-    /* then add some content items */
+    /* then add some content items:
+     *   1      CONTAINER (root)
+     *   1.1    contains TEXT
+     *   1.2    contains NUM "Distance"
+     *   1.2.1  has properties CODE
+     *   1.2.2  has concept mod CODE
+     */
     OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Num, DSRTypes::AM_afterCurrent));
@@ -503,7 +558,13 @@ OFTEST(dcmsr_insertDocSubTree_1)
 {
     /* first, create an empty document subtree*/
     DSRDocumentSubTree tree;
-    /* then create another document subtree with some content items */
+    /* then create another document subtree with some content items:
+     *   1      CONTAINER (root)
+     *   1.1    contains TEXT
+     *   1.2    contains NUM "Distance"
+     *   1.2.1  has properties CODE
+     *   1.2.2  has concept mod CODE
+     */
     DSRDocumentSubTree *newTree1 = new DSRDocumentSubTree;
     if (newTree1 != NULL)
     {
@@ -518,7 +579,11 @@ OFTEST(dcmsr_insertDocSubTree_1)
         OFCHECK_EQUAL(tree.countNodes(), 5);
     } else
         OFCHECK_FAIL("could not allocate memory for subtree");
-    /* create a third document subtree with some content items */
+    /* create a third document subtree with some content items:
+     *   1    (unknown) TEXT
+     *   2    (unknown) NUM
+     *   2.1  has properties CODE
+     */
     DSRDocumentSubTree *newTree2 = new DSRDocumentSubTree;
     if (newTree2 != NULL)
     {
@@ -529,6 +594,16 @@ OFTEST(dcmsr_insertDocSubTree_1)
         OFCHECK(tree.gotoNamedNode(DSRCodedEntryValue("121206", "DCM", "Distance")) > 0);
         OFCHECK(tree.insertSubTree(newTree2, DSRTypes::AM_belowCurrent, DSRTypes::RT_contains, OFTrue /*deleteIfFail*/).good());
         OFCHECK_EQUAL(tree.countNodes(), 8);
+        /* the resulting tree looks like this:
+         *   1        CONTAINER (root)
+         *   1.1      contains TEXT
+         *   1.2      contains NUM "Distance"
+         *   1.2.1    has properties CODE
+         *   1.2.2    has concept mod CODE
+         *   1.2.3    contains TEXT
+         *   1.2.4    contains NUM
+         *   1.2.4.1  has properties CODE
+         */
     } else
         OFCHECK_FAIL("could not allocate memory for subtree");
 }
@@ -559,7 +634,13 @@ OFTEST(dcmsr_insertDocSubTree_3)
     /* first, create a new SR document */
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
     DSRDocumentTree &tree = doc.getTree();
-    /* then add some content items */
+    /* then add some content items:
+     *   1      CONTAINER (root)
+     *   1.1    contains TEXT
+     *   1.2    contains NUM "Distance"
+     *   1.2.1  has properties CODE
+     *   1.2.2  has concept mod CODE
+     */
     OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Num, DSRTypes::AM_afterCurrent));
@@ -583,6 +664,19 @@ OFTEST(dcmsr_insertDocSubTree_3)
     OFCHECK(tree.gotoRoot() > 0);
     OFCHECK(tree.insertSubTree(newTree3, DSRTypes::AM_belowCurrent, DSRTypes::RT_unknown, OFTrue /*deleteIfFail*/).good());
     OFCHECK_EQUAL(tree.countNodes(), 11);
+    /* the resulting tree looks like this:
+     *   1      CONTAINER (root)
+     *   1.1    contains NUM "Distance"
+     *   1.1.1  has properties CODE
+     *   1.1.2  has concept mod CODE
+     *   1.2    contains TEXT
+     *   1.3    contains NUM "Distance"
+     *   1.3.1  has properties CODE
+     *   1.3.2  has concept mod CODE
+     *   1.4    contains NUM "Distance"
+     *   1.4.1  has properties CODE
+     *   1.4.2  has concept mod CODE
+     */
     /* and finally, delete all nodes */
     tree.clear();
     OFCHECK(tree.isEmpty());
@@ -595,7 +689,13 @@ OFTEST(dcmsr_removeDocSubTree)
     /* first, create a new SR document */
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
     DSRDocumentTree &tree = doc.getTree();
-    /* then add some content items */
+    /* then add some content items:
+     *   1      CONTAINER (root)
+     *   1.1    contains TEXT
+     *   1.2    contains NUM "Distance"
+     *   1.2.1  has properties CODE
+     *   1.2.2  has concept mod CODE
+     */
     OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Num, DSRTypes::AM_afterCurrent));
@@ -619,7 +719,13 @@ OFTEST(dcmsr_extractDocSubTree_1)
     /* first, create a new SR document */
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
     DSRDocumentTree &tree = doc.getTree();
-    /* then add some content items */
+    /* then add some content items:
+     *   1      CONTAINER (root)
+     *   1.1    contains TEXT
+     *   1.2    contains NUM "Distance"
+     *   1.2.1  has properties CODE
+     *   1.2.2  has concept mod CODE
+     */
     OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Num, DSRTypes::AM_afterCurrent));
@@ -647,7 +753,14 @@ OFTEST(dcmsr_extractDocSubTree_2)
     /* first, create a new SR document */
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
     DSRDocumentTree &tree = doc.getTree();
-    /* then, add some content items (incl. by-reference relationship) */
+    /* then, add some content items (incl. by-reference relationship):
+     *   1        CONTAINER (root)
+     *   1.1      contains TEXT "Summary"
+     *   1.1.1    has properties NUM  (refTarget)
+     *   1.1.2    has properties CODE
+     *   1.1.2.1  inferred from (by-reference to 1.1.1)  (refSource)
+     *   1.2      contains TEXT
+     */
     OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent));
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("121111", "DCM", "Summary")).good());
@@ -683,7 +796,13 @@ OFTEST(dcmsr_extractAndInsertDocSubTree_1)
     /* first, create a new SR document */
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
     DSRDocumentTree &tree = doc.getTree();
-    /* then add some content items */
+    /* then add some content items:
+     *   1      CONTAINER (root)
+     *   1.1    contains TEXT
+     *   1.2    contains NUM "Distance"
+     *   1.2.1  has properties CODE
+     *   1.2.2  has concept mod CODE
+     */
     OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Num, DSRTypes::AM_afterCurrent));
@@ -712,7 +831,13 @@ OFTEST(dcmsr_extractAndInsertDocSubTree_2)
     /* first, create a new SR document */
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
     DSRDocumentTree &tree = doc.getTree();
-    /* then add some content items */
+    /* then add some content items:
+     *   1      CONTAINER (root)
+     *   1.1    contains TEXT
+     *   1.2    contains NUM "Distance"
+     *   1.2.1  has properties CODE
+     *   1.2.2  has concept mod CODE
+     */
     OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Num, DSRTypes::AM_afterCurrent));
