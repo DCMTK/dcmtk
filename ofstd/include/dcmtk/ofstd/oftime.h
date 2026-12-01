@@ -359,13 +359,13 @@ class DCMTK_OFSTD_EXPORT OFTime
      */
     unsigned int getIntSecond() const;
 
-    /** get the milli second part of the currently stored second value
-     *  @return milli second part (0..999), 0 if unspecified
+    /** get the millisecond part of the currently stored second value
+     *  @return millisecond part (0..999), 0 if unspecified
      */
     unsigned int getMilliSecond() const;
 
-    /** get the micro second part of the currently stored second value
-     *  @return micro second part (0..999999), 0 if unspecified
+    /** get the microsecond part of the currently stored second value
+     *  @return microsecond part (0..999999), 0 if unspecified
      */
     unsigned int getMicroSecond() const;
 

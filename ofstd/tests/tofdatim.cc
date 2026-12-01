@@ -445,8 +445,8 @@ OFTEST(ofstd_OFDateTime_getDateTimeInTimeZone)
     COUT << "current minute: " << time1.getMinute() << OFendl;
     COUT << "current second: " << time1.getSecond() << OFendl;
     COUT << "current int second: " << time1.getIntSecond() << OFendl;
-    COUT << "current milli second: " << time1.getMilliSecond() << OFendl;
-    COUT << "current micro second: " << time1.getMicroSecond() << OFendl;
+    COUT << "current millisecond: " << time1.getMilliSecond() << OFendl;
+    COUT << "current microsecond: " << time1.getMicroSecond() << OFendl;
     COUT << "current time zone: " << time1.getTimeZone() << OFendl;
     COUT << "current time in hours: " << time1.getTimeInHours() << OFendl;
     COUT << "current time in seconds: " << time1.getTimeInSeconds() << OFendl;
