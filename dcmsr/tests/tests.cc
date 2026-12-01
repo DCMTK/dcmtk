@@ -42,6 +42,7 @@ OFTEST_REGISTER(dcmsr_cloneSubTree_2);
 OFTEST_REGISTER(dcmsr_extractSubTree);
 OFTEST_REGISTER(dcmsr_gotoParentUntilRoot);
 OFTEST_REGISTER(dcmsr_gotoAnnotatedTreeNode);
+OFTEST_REGISTER(dcmsr_replaceTreeNodeWithSubTree);
 OFTEST_REGISTER(dcmsr_createTreeNodesInThreads);
 OFTEST_REGISTER(dcmsr_addContentItem_1);
 OFTEST_REGISTER(dcmsr_addContentItem_2);

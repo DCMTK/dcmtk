@@ -640,6 +640,59 @@ OFTEST(dcmsr_gotoAnnotatedTreeNode)
 }
 
 
+/* create a simple tree of 6 nodes (with a single root node):
+ *   1      (nodeID + 0)
+ *   1.1    (nodeID + 1)
+ *   1.2    (nodeID + 2)
+ *   1.2.1  (nodeID + 4)
+ *   1.2.2  (nodeID + 5)
+ *   1.3    (nodeID + 3)
+ */
+static size_t createSimpleTree(DSRTree<> &tree)
+{
+    const size_t nodeID = tree.getNextNodeID();
+    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), nodeID + 0);
+    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 1);
+    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 2);
+    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 3);
+    OFCHECK_EQUAL(tree.gotoPrevious(), nodeID + 2);
+    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 4);
+    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 5);
+    OFCHECK_EQUAL(tree.countNodes(), 6);
+    return nodeID;
+}
+
+
+OFTEST(dcmsr_replaceTreeNodeWithSubTree)
+{
+    DSRTree<> tree;
+    OFString posString;
+    const size_t nodeID = createSimpleTree(tree);
+    /* create a subtree of 2 nodes that replaces a node with two child nodes */
+    DSRTree<> subTree;
+    const size_t subNodeID = subTree.addNode(new DSRTreeNode());
+    OFCHECK(subNodeID > 0);
+    OFCHECK_EQUAL(subTree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), subNodeID + 1);
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 2), nodeID + 2);
+    OFCHECK_EQUAL(tree.replaceNode(subTree.getAndRemoveRootNode()), subNodeID);
+    OFCHECK(subTree.isEmpty());
+    /* the old node and its child nodes have been deleted */
+    OFCHECK_EQUAL(tree.countNodes(), 5);
+    OFCHECK_EQUAL(tree.getPosition(posString), "1.2");
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 4), 0 /* not found */);
+    /* check the references to the siblings and to the new child node */
+    OFCHECK_EQUAL(tree.gotoNode(subNodeID), subNodeID);
+    OFCHECK_EQUAL(tree.gotoPrevious(), nodeID + 1);
+    OFCHECK_EQUAL(tree.gotoNext(), subNodeID);
+    OFCHECK_EQUAL(tree.gotoNext(), nodeID + 3);
+    OFCHECK_EQUAL(tree.gotoNode(subNodeID + 1), subNodeID + 1);
+    OFCHECK_EQUAL(tree.getPosition(posString), "1.2.1");
+    /* replacing a node by nothing fails */
+    OFCHECK_EQUAL(tree.replaceNode(NULL), 0);
+    OFCHECK_EQUAL(tree.getNodeID(), subNodeID + 1);
+}
+
+
 OFTEST(dcmsr_createTreeNodesInThreads)
 {
 #ifdef WITH_THREADS

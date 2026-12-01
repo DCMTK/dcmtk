@@ -811,6 +811,7 @@ size_t DSRTree<T>::replaceNode(T *node)
             if (this->NodeCursor->Prev != NULL)
             {
                 (this->NodeCursor->Prev)->Next = node;
+                node->Prev = this->NodeCursor->Prev;
                 /* remove reference to former sibling */
                 this->NodeCursor->Prev = NULL;
             } else {
