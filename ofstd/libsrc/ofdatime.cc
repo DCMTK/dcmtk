@@ -90,8 +90,10 @@ static int compareDateTime(const OFDateTime &dateTime1,
     int result = 0;
     Sint64 seconds1 = 0;
     Sint64 seconds2 = 0;
-    const OFBool valid1 = dateTime1.getSecondsSinceUnixEpoch(seconds1);
-    const OFBool valid2 = dateTime2.getSecondsSinceUnixEpoch(seconds2);
+    double fraction1 = 0.0;
+    double fraction2 = 0.0;
+    const OFBool valid1 = dateTime1.getSecondsSinceUnixEpoch(seconds1, fraction1);
+    const OFBool valid2 = dateTime2.getSecondsSinceUnixEpoch(seconds2, fraction2);
     if (valid1 && valid2)
     {
         if (seconds1 != seconds2)
@@ -107,11 +109,7 @@ static int compareDateTime(const OFDateTime &dateTime1,
                 result = (leapSecond1) ? -1 : 1;
             else
             {
-                /* the integral number of seconds is identical, so compare the fractional part,
-                 * which does not depend on the time zone (the offset is rounded to full seconds)
-                 */
-                const double fraction1 = dateTime1.getTime().getFractionOfSecond();
-                const double fraction2 = dateTime2.getTime().getFractionOfSecond();
+                /* the integral number of seconds is identical, so compare the fractional part */
                 if (fraction1 != fraction2)
                     result = (fraction1 < fraction2) ? -1 : 1;
             }
@@ -387,23 +385,9 @@ OFBool OFDateTime::setSecondsSinceUnixEpoch(const Sint64 seconds,
 }
 
 
-OFBool OFDateTime::getSecondsSinceUnixEpoch(double &seconds) const
-{
-    if (isValid())
-    {
-        const Sint64 days = getDaysSinceUnixEpoch(Date.getYear(), Date.getMonth(), Date.getDay());
-        /* the time corrected by the time zone might be negative or exceed one day, which
-         * handles the "overflow" from one day to another
-         */
-        seconds = OFstatic_cast(double, days) * 86400.0 + Time.getTimeInSeconds(OFTrue /*useTimeZone*/, OFFalse /*normalize*/);
-        return OFTrue;
-    }
-    return OFFalse;
-}
-
-
 OFBool OFDateTime::getSecondsSinceUnixEpoch(Sint64 &seconds) const
 {
+    OFBool result = OFFalse;
     if (isValid())
     {
         const Sint64 days = getDaysSinceUnixEpoch(Date.getYear(), Date.getMonth(), Date.getDay());
@@ -413,9 +397,23 @@ OFBool OFDateTime::getSecondsSinceUnixEpoch(Sint64 &seconds) const
         const Sint64 second = (Time.hasSecond()) ? OFstatic_cast(Sint64, floor(Time.getSecond())) : 0;
         const Sint64 timeZone = (Time.hasTimeZone()) ? OFstatic_cast(Sint64, floor(Time.getTimeZone() * 3600.0 + 0.5)) : 0;
         seconds = days * 86400 + OFstatic_cast(Sint64, Time.getHour()) * 3600 + OFstatic_cast(Sint64, Time.getMinute()) * 60 + second - timeZone;
-        return OFTrue;
+        result = OFTrue;
     }
-    return OFFalse;
+    return result;
+}
+
+
+OFBool OFDateTime::getSecondsSinceUnixEpoch(Sint64 &seconds,
+                                            double &fraction) const
+{
+    OFBool result = OFFalse;
+    if (getSecondsSinceUnixEpoch(seconds))
+    {
+        /* the fractional part of a second does not depend on the time zone (full minutes) */
+        fraction = Time.getFractionOfSecond();
+        result = OFTrue;
+    }
+    return result;
 }
 
 
@@ -431,11 +429,11 @@ OFDateTime OFDateTime::getDateTimeInTimeZone(const double timeZone) const
     /* create a new date/time object */
     OFDateTime dateTime;
     Sint64 seconds = 0;
-    if (OFTime::isTimeZoneValid(timeZone) && getSecondsSinceUnixEpoch(seconds))
+    double fraction = 0.0;
+    if (OFTime::isTimeZoneValid(timeZone) && getSecondsSinceUnixEpoch(seconds, fraction))
     {
         /* a leap second is converted based on the preceding second (see below) */
         const OFBool leapSecond = Time.hasLeapSecond();
-        const double fraction = Time.getFractionOfSecond();
         /* the time zone is rounded to full minutes in the same way as by class OFTime */
         OFTime timeZoneValue;
         timeZoneValue.setTimeZone(timeZone);

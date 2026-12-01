@@ -280,17 +280,6 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  i.e.\ since 1970-01-01 00:00:00 Coordinated Universal Time (UTC).
      *  The time zone of the stored value is taken into account. If no time zone is specified,
      *  the time is assumed to be UTC. Date/time values before the epoch result in negative values.
-     *  @param seconds reference to variable where the result is stored (including the fractional
-     *    part of a second)
-     *  @return OFTrue if the stored date/time value is valid and the result variable has been
-     *    set, OFFalse otherwise
-     */
-    OFBool getSecondsSinceUnixEpoch(double &seconds) const;
-
-    /** get the currently stored date/time value as the number of seconds since the "Unix Epoch",
-     *  i.e.\ since 1970-01-01 00:00:00 Coordinated Universal Time (UTC).
-     *  The time zone of the stored value is taken into account. If no time zone is specified,
-     *  the time is assumed to be UTC. Date/time values before the epoch result in negative values.
      *  The fractional part of a second is discarded by rounding down (towards negative infinity),
      *  i.e. the result is the largest integer not greater than the exact value, e.g. -1 (and not
      *  0) for 1969-12-31 23:59:59.5 UTC.
@@ -300,6 +289,21 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *    set, OFFalse otherwise
      */
     OFBool getSecondsSinceUnixEpoch(Sint64 &seconds) const;
+
+    /** get the currently stored date/time value as the number of seconds since the "Unix Epoch",
+     *  i.e.\ since 1970-01-01 00:00:00 Coordinated Universal Time (UTC), and the fractional part
+     *  of a second.
+     *  This is the counterpart of setSecondsSinceUnixEpoch(), i.e. the integral number of seconds
+     *  is rounded down (see above) and the fractional part of a second is always added, e.g. -1
+     *  seconds and a fraction of 0.5 for 1969-12-31 23:59:59.5 UTC.
+     *  @param seconds reference to variable where the integral number of seconds is stored
+     *  @param fraction reference to variable where the fractional part of a second is stored,
+     *    in the range [0.0,1.0[
+     *  @return OFTrue if the stored date/time value is valid and the result variables have been
+     *    set, OFFalse otherwise
+     */
+    OFBool getSecondsSinceUnixEpoch(Sint64 &seconds,
+                                    double &fraction) const;
 
     /** get the currently stored date and time in Coordinated Universal Time (UTC), i.e.\ with
      *  time zone "+00:00". If no time zone is specified for the stored value, it is assumed to
