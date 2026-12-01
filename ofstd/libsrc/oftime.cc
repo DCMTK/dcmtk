@@ -498,7 +498,7 @@ OFBool OFTime::setSystemTime(const time_t &tt,
                     dayDiff = 1;
                 else if (lt->tm_yday < gt->tm_yday)
                     dayDiff = -1;
-                /* retrieve and store the time zone in minutes (supports range [-12.0, +14.0]) */
+                /* retrieve and store the time zone in minutes (supports range [-12.0,+14.0]) */
                 timeZone = OFstatic_cast(TimeZoneType, (lt->tm_hour - gt->tm_hour + dayDiff * 24) * 60 + (lt->tm_min - gt->tm_min));
             }
             /* add fractional part of a second */

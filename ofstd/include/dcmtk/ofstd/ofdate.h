@@ -26,7 +26,7 @@
 #include "dcmtk/config/osconfig.h"
 
 BEGIN_EXTERN_C
-#include <sys/types.h>    /* for struct time_t */
+#include <sys/types.h>    /* for time_t */
 END_EXTERN_C
 
 #include "dcmtk/ofstd/ofstring.h"      /* for class OFString */
@@ -42,7 +42,7 @@ END_EXTERN_C
  */
 class DCMTK_OFSTD_EXPORT OFDate
 {
-    /// allow class OFDateTime to access protected class members
+    // allow class OFDateTime to access protected class members
     friend class OFDateTime;
 
 
@@ -146,7 +146,7 @@ class DCMTK_OFSTD_EXPORT OFDate
     OFBool hasLeapYear() const;
 
     /** set the date value to the specified date.
-     *  Before the new value is set, it is checked using the isValid() method.
+     *  Before the new value is set, it is checked using the isDateValid() method.
      *  @param year new year value to be set
      *  @param month new month value to be set
      *  @param day new day value to be set
@@ -157,21 +157,21 @@ class DCMTK_OFSTD_EXPORT OFDate
                    const unsigned int day);
 
     /** set the date value to the specified year.
-     *  Before the new value is set, it is checked using the isValid() method.
+     *  Before the new value is set, it is checked using the isDateValid() method.
      *  @param year new year value to be set
      *  @return OFTrue if the new value is valid and has been set, OFFalse otherwise
      */
     OFBool setYear(const unsigned int year);
 
     /** set the date value to the specified month.
-     *  Before the new value is set, it is checked using the isValid() method.
+     *  Before the new value is set, it is checked using the isDateValid() method.
      *  @param month new month value to be set
      *  @return OFTrue if the new value is valid and has been set, OFFalse otherwise
      */
     OFBool setMonth(const unsigned int month);
 
     /** set the date value to the specified day.
-     *  Before the new value is set, it is checked using the isValid() method.
+     *  Before the new value is set, it is checked using the isDateValid() method.
      *  @param day new day value to be set
      *  @return OFTrue if the new value is valid and has been set, OFFalse otherwise
      */
@@ -193,7 +193,7 @@ class DCMTK_OFSTD_EXPORT OFDate
      *  @param formatCheck mode for checking the format (see above). With IFC_strict, only the
      *    two ISO date formats are accepted, with IFC_basicOnly or IFC_extendedOnly only one of
      *    them. With IFC_lenient, other delimiters are also accepted.
-     *  @return OFTrue if input is valid and result variable has been set, OFFalse otherwise
+     *  @return OFTrue if input is valid and the new value has been set, OFFalse otherwise
      */
     OFBool setISOFormattedDate(const OFString &formattedDate,
                                const E_ISOFormatCheck formatCheck = IFC_lenient);
@@ -218,7 +218,8 @@ class DCMTK_OFSTD_EXPORT OFDate
      *  and "YYYYMMDD" (without delimiters, useful for DICOM date type).
      *  @param formattedDate reference to string variable where the result is stored
      *  @param showDelimiter flag, indicating whether to use delimiters ("-") or not
-     *  @return OFTrue if result variable has been set, OFFalse otherwise
+     *  @return OFTrue if result variable has been set, i.e. the date is valid, OFFalse
+     *    otherwise
      */
     OFBool getISOFormattedDate(OFString &formattedDate,
                                const OFBool showDelimiter = OFTrue) const;

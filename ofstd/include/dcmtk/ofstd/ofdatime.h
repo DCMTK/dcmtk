@@ -37,7 +37,7 @@
 
 /** This class is a combination of OFDate and OFTime.
  *  @note Please note that support for the leap second is limited: a value of 60 seconds is
- *    accepted (i.e. regarded as valid) but calculations based on such a time value might be
+ *    accepted (i.e. considered valid), but calculations based on such a time value might be
  *    incorrect.
  */
 class DCMTK_OFSTD_EXPORT OFDateTime
@@ -55,17 +55,17 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      */
     OFDateTime(const OFDateTime &dateTime);
 
-    /** copy constructor
+    /** constructor with date and time object
      *  @param dateVal date object to be copied
      *  @param timeVal time object to be copied
      */
     OFDateTime(const OFDate &dateVal,
                const OFTime &timeVal);
 
-    /** constructor
+    /** constructor with init values
      *  @param year year value to be set
      *  @param month month value to be set
-     *  @param day new value to be set
+     *  @param day day value to be set
      *  @param hour hour value to be set
      *  @param minute minute value to be set
      *  @param second optional second value to be set (including fraction of seconds)
@@ -159,7 +159,8 @@ class DCMTK_OFSTD_EXPORT OFDateTime
     OFBool operator>(const OFDateTime &dateTime) const;
 
     /** reset the date/time value.
-     *  Sets all date and all time components to "0" (or "unspecified" in case of the time zone).
+     *  Sets all date and all time components to "0" (or "unspecified" in case of the second and
+     *  the time zone).
      *  Please note that the date becomes invalid.
      */
     void clear();
@@ -246,7 +247,7 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *    zone) use delimiters or none, with IFC_basicOnly or IFC_extendedOnly only the basic or
      *    extended format. With IFC_lenient, other delimiters, separators and combinations are
      *    also accepted.
-     *  @return OFTrue if input is valid and result variable has been set, OFFalse otherwise
+     *  @return OFTrue if input is valid and the new value has been set, OFFalse otherwise
      */
     OFBool setISOFormattedDateTime(const OFString &formattedDateTime,
                                    const E_ISOFormatCheck formatCheck = IFC_lenient);
@@ -326,7 +327,7 @@ class DCMTK_OFSTD_EXPORT OFDateTime
     OFDateTime getDateTimeInTimeZone(const double timeZone) const;
 
     /** get the currently stored date/time value in ISO format.
-     *  The ISO time formats supported by this function are
+     *  The ISO date/time formats supported by this function are
      *  - "YYYY-MM-DD HH:MM[:SS[.FFFFFF]] [&ZZ:ZZ]" (with delimiters),
      *  - "YYYY-MM-DD'T'HH:MM[:SS[.FFFFFF]][&ZZ:ZZ]" (according to ISO 8601) and
      *  - "YYYYMMDDHHMM[SS[.FFFFFF]][&ZZZZ]" (without delimiters, useful for DICOM datetime type)
@@ -335,10 +336,11 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  the "&" is a placeholder for the sign symbol ("+" or "-").
      *  @param formattedDateTime reference to string variable where the result is stored
      *  @param showSeconds add optional seconds (":SS" or "SS") to the resulting string if OFTrue.
-     *    By default, the seconds are only added if a value is specified.
+     *    Unless 'createMissingPart' is OFTrue, the seconds are only added if a value is specified.
      *  @param showFraction add optional fractional part of a second (".FFFFFF") if OFTrue.
-     *    Requires parameter 'seconds' to be also OFTrue. By default, the fractional part is only
-     *    added if the second value is not an integer (see OFTime::hasFractionOfSecond()).
+     *    Requires parameter 'showSeconds' to be also OFTrue. Unless 'createMissingPart' is OFTrue,
+     *    the fractional part is only added if the second value is not an integer (see
+     *    OFTime::hasFractionOfSecond()).
      *  @param showTimeZone add optional time zone ("&ZZ:ZZ" or "&ZZZZ") to the resulting string
      *    if OFTrue. The time zone indicates the offset from the Coordinated Universal Time (UTC)
      *    in hours and minutes. The time zone is only added if a value is specified.
@@ -387,7 +389,7 @@ class DCMTK_OFSTD_EXPORT OFDateTime
  *  The output format is "YYYY-MM-DD HH:MM[:SS[.FFFFFF]] [&ZZ:ZZ]". Optional parts are not created
  *  if missing. If an error occurs, nothing is printed.
  *  @param stream output stream
- *  @param time OFDateTime object to print
+ *  @param dateTime OFDateTime object to print
  *  @return reference to the output stream
  */
 DCMTK_OFSTD_EXPORT STD_NAMESPACE ostream &operator<<(STD_NAMESPACE ostream &stream,

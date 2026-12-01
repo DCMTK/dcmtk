@@ -23,7 +23,7 @@
 #include "dcmtk/config/osconfig.h"
 
 BEGIN_EXTERN_C
-#include <sys/types.h>    /* for struct time_t */
+#include <sys/types.h>    /* for time_t */
 END_EXTERN_C
 
 #include "dcmtk/ofstd/ofdatime.h"
@@ -463,7 +463,7 @@ OFBool OFDateTime::getISOFormattedDateTime(OFString &formattedDateTime,
                                            const OFString &dateTimeSeparator,
                                            const OFString &timeZoneSeparator) const
 {
-    /* get formatted date first component */
+    /* get formatted date component first */
     OFBool result = Date.getISOFormattedDate(formattedDateTime, showDelimiter);
     if (result)
     {

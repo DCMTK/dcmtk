@@ -26,7 +26,7 @@
 #include "dcmtk/config/osconfig.h"
 
 BEGIN_EXTERN_C
-#include <sys/types.h>    /* for struct time_t */
+#include <sys/types.h>    /* for time_t */
 END_EXTERN_C
 
 #include "dcmtk/ofstd/ofstring.h"      /* for class OFString */
@@ -174,7 +174,7 @@ class DCMTK_OFSTD_EXPORT OFTime
 
     /** check whether the currently stored time value is valid.
      *  Valid ranges: [0,24[ for 'hour', [0,60[ for 'minute', [0.0,60.0] for 'second'
-     *  (including leap second) and [-12.0,+14.0] for 'timeZone'
+     *  (including leap second) and [-12.0,+14.0] for 'timeZone' (if specified)
      *  @return OFTrue if the stored value is valid, OFFalse otherwise
      */
     OFBool isValid() const;
@@ -247,9 +247,9 @@ class DCMTK_OFSTD_EXPORT OFTime
     /** set the time zone to the specified value.
      *  The time zone is given as the offset (in hours) to the Coordinated Universal Time (UTC).
      *  Valid values are for instance "+1.0" (plus one hour) and "-2.5" (minus two and a half
-     *  hour, i.e. 2 hours and 30 minutes). Before the new value is set, it is checked using
+     *  hours, i.e. 2 hours and 30 minutes). Before the new value is set, it is checked using
      *  isTimeZoneSpecified() and isTimeZoneValid().
-     *  @param timeZone new timeZone value to be set
+     *  @param timeZone new time zone value to be set
      *  @return OFTrue if the new value is valid and has been set, OFFalse otherwise
      */
     OFBool setTimeZone(const double timeZone);
@@ -324,7 +324,7 @@ class DCMTK_OFSTD_EXPORT OFTime
      *    three ISO time formats are accepted, i.e. either all components (including the time
      *    zone) use delimiters or none, with IFC_basicOnly or IFC_extendedOnly only the basic or
      *    extended format. With IFC_lenient, other delimiters and combinations are also accepted.
-     *  @return OFTrue if input is valid and result variable has been set, OFFalse otherwise
+     *  @return OFTrue if input is valid and the new value has been set, OFFalse otherwise
      */
     OFBool setISOFormattedTime(const OFString &formattedTime,
                                const E_ISOFormatCheck formatCheck = IFC_lenient);
@@ -343,7 +343,7 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  @param formatCheck mode for checking the format (see above). With IFC_strict, only the
      *    two ISO time zone formats are accepted, with IFC_basicOnly or IFC_extendedOnly only one
      *    of them. With IFC_lenient, other delimiters are also accepted.
-     *  @return OFTrue if input is valid and result variable has been set, OFFalse otherwise
+     *  @return OFTrue if input is valid and the new value has been set, OFFalse otherwise
      */
     OFBool setISOFormattedTimeZone(const OFString &formattedTimeZone,
                                    const E_ISOFormatCheck formatCheck = IFC_lenient);
@@ -459,10 +459,11 @@ class DCMTK_OFSTD_EXPORT OFTime
      *    it is not added to the output parameter 'formattedTime'.
      *  @param formattedTime reference to string variable where the result is stored
      *  @param showSeconds add optional seconds (":SS" or "SS") to the resulting string if OFTrue.
-     *    By default, the seconds are only added if a value is specified.
+     *    Unless 'createMissingPart' is OFTrue, the seconds are only added if a value is specified.
      *  @param showFraction add optional fractional part of a second (".FFFFFF") if OFTrue.
-     *    Requires parameter 'seconds' to be also OFTrue. By default, the fractional part is only
-     *    added if the second value is not an integer (see hasFractionOfSecond()).
+     *    Requires parameter 'showSeconds' to be also OFTrue. Unless 'createMissingPart' is OFTrue,
+     *    the fractional part is only added if the second value is not an integer (see
+     *    hasFractionOfSecond()).
      *  @param showTimeZone add optional time zone ("&ZZ:ZZ" or "&ZZZZ") to the resulting string
      *    if OFTrue. The time zone indicates the offset from the Coordinated Universal Time (UTC)
      *    in hours and minutes. The time zone is only added if a value is specified.
@@ -589,7 +590,7 @@ class DCMTK_OFSTD_EXPORT OFTime
 
     /** set the time to the specified system time.
      *  This function uses the operating system's local time for the given 'tt' value and also
-     *  tries to determine the local time zone offset (in the range [-12.0, +14.0]). Please
+     *  tries to determine the local time zone offset (in the range [-12.0,+14.0]). Please
      *  note that the fractional part of a second (milli-/microseconds), if requested, is
      *  retrieved from the current system time, not from 'tt'.
      *  @param tt system time (in seconds since 1970-01-01 00:00:00 UTC) to be set
@@ -712,8 +713,8 @@ class DCMTK_OFSTD_EXPORT OFTime
     static OFoptional<SecondStruct> convertSecond(const double second);
 
     /** check whether the given time is valid.
-     *  This function uses the internal representation of the second value (see isTimeValid()
-     *  for details).
+     *  This function uses the internal representation of the second and time zone value (see
+     *  isTimeValid() for details).
      *  @param hour hour value to be checked
      *  @param minute minute value to be checked
      *  @param second second value to be checked (not set if unspecified)
