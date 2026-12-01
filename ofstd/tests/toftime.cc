@@ -376,6 +376,40 @@ OFTEST(ofstd_OFTime_setISOFormattedTimeZone)
 }
 
 
+OFTEST(ofstd_OFTime_setSecond)
+{
+    OFTime time1;
+    OFString tmpString;
+
+    /* the fractional part of a second is stored with a precision of one microsecond */
+    OFCHECK(time1.setTime(12, 15, 12.001));
+    OFCHECK_EQUAL(time1.getMilliSecond(), 1);
+    OFCHECK_EQUAL(time1.getMicroSecond(), 1000);
+    OFCHECK(time1.setSecond(30.1234567));
+    OFCHECK_EQUAL(time1.getMicroSecond(), 123457);
+    OFCHECK_EQUAL(time1.getSecond(), 30.123457);
+    OFCHECK(time1.setSecond(0.0000004));
+    OFCHECK(!time1.hasFractionOfSecond());
+    /* the rounding never changes the integral part of the second value */
+    OFCHECK(time1.setSecond(59.9999996));
+    OFCHECK_EQUAL(time1.getIntSecond(), 59);
+    OFCHECK_EQUAL(time1.getMicroSecond(), 999999);
+    OFCHECK(!time1.hasLeapSecond());
+    OFCHECK(time1.getISOFormattedTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/));
+    OFCHECK_EQUAL(tmpString, "12:15:59.999999");
+    OFCHECK(time1.setTimeInSeconds(86399.9999996, 0, OFFalse /*normalize*/));
+    OFCHECK_EQUAL(time1.getHour(), 23);
+    OFCHECK_EQUAL(time1.getMinute(), 59);
+    OFCHECK_EQUAL(time1.getIntSecond(), 59);
+    OFCHECK_EQUAL(time1.getMicroSecond(), 999999);
+    /* the second value is checked after the fractional part has been rounded */
+    OFCHECK(time1.setSecond(60.0000004));
+    OFCHECK(time1.hasLeapSecond());
+    OFCHECK(!time1.setSecond(60.000001));
+    OFCHECK(!time1.setSecond(-0.0000004));
+}
+
+
 OFTEST(ofstd_OFTime_setTimeInSeconds)
 {
     OFTime time1;

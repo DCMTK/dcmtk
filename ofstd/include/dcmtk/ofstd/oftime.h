@@ -31,6 +31,7 @@ END_EXTERN_C
 
 #include "dcmtk/ofstd/ofstring.h"      /* for class OFString */
 #include "dcmtk/ofstd/ofdtfmt.h"       /* for E_ISOFormatCheck */
+#include "dcmtk/ofstd/ofoption.h"      /* for class OFoptional */
 
 
 /*---------------------*
@@ -41,6 +42,9 @@ END_EXTERN_C
  *  @note Please note that support for the leap second is limited: a value of 60 seconds is
  *    accepted (i.e. considered valid), but calculations based on such a time value might be
  *    incorrect.
+ *  @note The second value is stored with a precision of one microsecond, i.e. the fractional
+ *    part of a second is rounded to full microseconds. The integral part of the second value
+ *    is never changed by this rounding, e.g. 59.9999996 seconds are stored as 59.999999.
  */
 class DCMTK_OFSTD_EXPORT OFTime
 {
@@ -498,7 +502,8 @@ class DCMTK_OFSTD_EXPORT OFTime
 
     /** check whether the given time is valid.
      *  Valid ranges: [0,24[ for 'hour', [0,60[ for 'minute', [0.0,60.0] for 'second' (including
-     *  leap second) and [-12.0,+14.0] for 'timeZone' (if specified)
+     *  leap second) and [-12.0,+14.0] for 'timeZone' (if specified). The second value is checked
+     *  after its fractional part has been rounded to full microseconds (see class description).
      *  @param hour hour value to be checked
      *  @param minute minute value to be checked
      *  @param second optional second value to be checked
@@ -592,14 +597,67 @@ class DCMTK_OFSTD_EXPORT OFTime
 
  private:
 
+    /** Internal structure defining the second value, i.e.\ the integral part and the
+     *  fractional part of a second
+     */
+    struct SecondStruct
+    {
+        /** constructor.
+         *  The fractional part is rounded to full microseconds, but the integral part is never
+         *  changed by this rounding, e.g. 59.9999996 results in 59 and 999999. Values that are
+         *  outside the range of the integral part (including infinite values and "Not a Number")
+         *  are limited to this range.
+         *  @param second second value (including the fractional part of a second)
+         */
+        explicit SecondStruct(const double second);
+
+        /** get the second value (including the fractional part of a second)
+         *  @return second value as a floating-point number
+         */
+        double getValue() const;
+
+        /** check whether the second value is valid, i.e.\ within the range of 0 to 60 seconds
+         *  (including leap second)
+         *  @return OFTrue if the second value is valid, OFFalse otherwise
+         */
+        OFBool isValid() const;
+
+        /// integral part of the second value (0..60 if valid)
+        signed int Integral;
+
+        /// fractional part of the second value in microseconds (0..999999, 0 = no fraction)
+        unsigned int MicroSecond;
+    };
+
+    /** convert the given second value to the internal representation (without checking it).
+     *  See SecondStruct::SecondStruct() for details on rounding and limiting.
+     *  @param second second value to be converted, or "unspecified"
+     *  @return internal representation of the second value (not set if unspecified)
+     */
+    static OFoptional<SecondStruct> convertSecond(const double second);
+
+    /** check whether the given time is valid.
+     *  This function uses the internal representation of the second value (see isTimeValid()
+     *  for details).
+     *  @param hour hour value to be checked
+     *  @param minute minute value to be checked
+     *  @param second second value to be checked (not set if unspecified)
+     *  @param timeZone optional offset to Coordinated Universal Time (UTC) in hours
+     *  @return OFTrue if the given time is valid, OFFalse otherwise
+     */
+    static OFBool checkTime(const unsigned int hour,
+                            const unsigned int minute,
+                            const OFoptional<SecondStruct> &second,
+                            const double timeZone);
+
     /// currently stored hour value
     unsigned int Hour;
 
     /// currently stored minute value
     unsigned int Minute;
 
-    /// currently stored second value (including fraction of seconds)
-    double Second;
+    /// currently stored second value (not set if unspecified)
+    OFoptional<SecondStruct> Second;
 
     /// currently stored time zone value, i.e. time difference to UTC in hours
     double TimeZone;

@@ -440,7 +440,7 @@ OFDateTime OFDateTime::getDateTimeInTimeZone(const double timeZone) const
         {
             /* restore the leap second, i.e. second 59 becomes 60 */
             if (leapSecond)
-                dateTime.Time.Second += 1;
+                dateTime.Time.Second->Integral += 1;
             /* preserve the presence or absence of seconds */
             if (!Time.hasSecond())
                 dateTime.Time.clearSecond();
