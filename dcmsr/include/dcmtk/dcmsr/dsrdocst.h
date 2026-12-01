@@ -693,7 +693,9 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      *  has to be created with new() - do not use a reference to a local variable.
      *  If the node could be added successfully, the cursor is set to it automatically.
      *  Otherwise, the cursor remains unchanged.  A node with an invalid ID (i.e. 0) is
-     *  never added.
+     *  never added, and neither is a node if the cursor is invalid (e.g. after a failed
+     *  search) but the tree is not empty.  The given node must not be part of another
+     *  tree.
      ** @param  node     pointer to the new node to be added
      *  @param  addMode  flag specifying at which position to add the new node
      *                   (e.g. after or below the current node)
@@ -724,8 +726,9 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
     virtual DSRDocumentTreeNode *extractNode();
 
     /** get pointer to root node and "forget" the internal reference to this node.
-     *  In other words: after calling this method, the stored tree will be empty.
-     *  This also means that the caller is responsible for deleting the allocated memory.
+     *  In other words: after calling this method, the stored tree will be empty and the
+     *  internal cursor will be invalid.  This also means that the caller is responsible
+     *  for deleting the allocated memory.
      ** @return pointer to root node, might be NULL (empty tree)
      */
     virtual DSRDocumentTreeNode *getAndRemoveRootNode();

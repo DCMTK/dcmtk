@@ -996,7 +996,31 @@ OFTEST(dcmsr_invalidTreeNodeOperations)
     /* searching for an invalid or unknown ID fails */
     OFCHECK_EQUAL(tree.gotoNode(0), 0);
     OFCHECK_EQUAL(tree.gotoNode(otherID), 0);
+    /* adding a node to a non-empty tree with invalid cursor also fails */
+    if (!tree.isValid())
+    {
+        DSRTreeNode *node = new DSRTreeNode();
+        OFCHECK_EQUAL(tree.addNode(node), 0);
+        OFCHECK_EQUAL(tree.countNodes(), 6);
+        delete node;
+    } else
+        OFCHECK_FAIL("cursor should be invalid after failed search");
     OFCHECK_EQUAL(tree.gotoRoot(), nodeID + 0);
+    /* after removing the root node, the tree is empty and the cursor is invalid */
+    DSRTree<> singleTree;
+    OFCHECK(singleTree.addNode(new DSRTreeNode()) > 0);
+    DSRTreeNode *rootNode = singleTree.getAndRemoveRootNode();
+    OFCHECK(rootNode != NULL);
+    OFCHECK(singleTree.isEmpty());
+    OFCHECK(!singleTree.isValid());
+    /* so, a new node becomes the root node of this tree */
+    const size_t newRootID = singleTree.addNode(new DSRTreeNode());
+    OFCHECK(newRootID > 0);
+    OFCHECK_EQUAL(singleTree.gotoRoot(), newRootID);
+    OFCHECK_EQUAL(singleTree.countNodes(), 1);
+    if (rootNode != NULL)
+        OFCHECK(rootNode->getDown() == NULL);
+    delete rootNode;
     /* new tree nodes always have a valid ID */
     const DSRTreeNode node;
     OFCHECK(node.hasValidNodeID());

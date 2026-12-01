@@ -319,7 +319,9 @@ template<typename T = DSRTreeNode> class DSRTree
      *  should be created with new() - do not use a reference to a local variable.
      *  If the node could be added successfully, the cursor is set to it automatically.
      *  Otherwise, the cursor remains unchanged.  A node with an invalid ID (i.e. 0) is
-     *  never added.
+     *  never added, and neither is a node if the cursor is invalid (e.g. after a failed
+     *  search) but the tree is not empty.  The given node must not be part of another
+     *  tree.
      ** @param  node     pointer to the new node to be added
      *  @param  addMode  flag specifying at which position to add the new node
      ** @return ID of the new node if successful, 0 otherwise
@@ -349,8 +351,9 @@ template<typename T = DSRTreeNode> class DSRTree
     virtual T *extractNode();
 
     /** get pointer to root node and "forget" the internal reference to this node.
-     *  In other words: after calling this method, the stored tree will be empty.
-     *  This also means that the caller is responsible for deleting the allocated memory.
+     *  In other words: after calling this method, the stored tree will be empty and the
+     *  internal cursor will be invalid.  This also means that the caller is responsible
+     *  for deleting the allocated memory.
      ** @return pointer to root node, might be NULL (empty tree)
      */
     virtual T *getAndRemoveRootNode();
@@ -802,12 +805,15 @@ size_t DSRTree<T>::addNode(T *node,
                     break;
             }
             this->NodeCursor = node;
-        } else {
+            nodeID = node->getIdent();
+        } else if (this->RootNode == NULL) {
             /* originally, the tree was empty */
             this->RootNode = this->NodeCursor = node;
             this->Position.initialize();
+            nodeID = node->getIdent();
         }
-        nodeID = this->NodeCursor->getIdent();
+        /* otherwise, the cursor is invalid but the tree is not empty (e.g. after a failed
+           search), so the node is not added */
     }
     return nodeID;
 }
@@ -934,6 +940,8 @@ T *DSRTree<T>::getAndRemoveRootNode()
     T *root = RootNode;
     /* "forget" reference to root node */
     RootNode = NULL;
+    /* also reset the cursor, since it might point to a node of the "removed" tree */
+    DSRTreeNodeCursor<T>::clear();
     return root;
 }
 
