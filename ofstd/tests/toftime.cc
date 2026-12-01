@@ -220,8 +220,11 @@ OFTEST(ofstd_OFTime_isLeapSecond)
     OFCHECK(OFTime(23, 59, 60) < OFTime(23, 59, 59));
     /* check leap second values */
     OFCHECK( OFTime::isLeapSecond(60));
-    OFCHECK( OFTime::isLeapSecond(60.5));
+    OFCHECK( OFTime::isLeapSecond(60.0000004));
+    OFCHECK(!OFTime::isLeapSecond(60.000001));
+    OFCHECK(!OFTime::isLeapSecond(60.5));
     OFCHECK(!OFTime::isLeapSecond(59.999999));
+    OFCHECK(!OFTime::isLeapSecond(59.9999996));
     OFCHECK(!OFTime::isLeapSecond(61));
     OFCHECK(!OFTime::isLeapSecond(0));
     OFCHECK(!OFTime::isLeapSecond(OFTime::unspecifiedSecond));

@@ -524,8 +524,9 @@ class DCMTK_OFSTD_EXPORT OFTime
     static OFBool isSecondSpecified(const double second);
 
     /** check whether the given second value is a leap second.
-     *  A leap second is the 61st second of a minute, i.e. its value is at least 60 but less than
-     *  61 (including the fractional part of a second, if any).
+     *  A leap second is the 61st second of a minute, i.e. its value is 60. The second value is
+     *  checked after its fractional part has been rounded to full microseconds (see class
+     *  description), e.g. 60.0000004 is regarded as a leap second, but 60.5 is not.
      *  @param second second value to be checked
      *  @return OFTrue if the given second value is specified and is a leap second, OFFalse
      *    otherwise
@@ -649,6 +650,11 @@ class DCMTK_OFSTD_EXPORT OFTime
          *  @return OFTrue if the second value is valid, OFFalse otherwise
          */
         OFBool isValid() const;
+
+        /** check whether the second value is a leap second, i.e.\ exactly 60 seconds
+         *  @return OFTrue if the second value is a leap second, OFFalse otherwise
+         */
+        OFBool isLeapSecond() const;
 
         /// integral part of the second value (0..60 if valid)
         signed int Integral;

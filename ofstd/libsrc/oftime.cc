@@ -166,7 +166,13 @@ double OFTime::SecondStruct::getValue() const
 
 OFBool OFTime::SecondStruct::isValid() const
 {
-    return (Integral >= 0) && ((Integral < 60) || ((Integral == 60) && (MicroSecond == 0)));
+    return (Integral >= 0) && ((Integral < 60) || isLeapSecond());
+}
+
+
+OFBool OFTime::SecondStruct::isLeapSecond() const
+{
+    return (Integral == 60) && (MicroSecond == 0);
 }
 
 
@@ -295,7 +301,7 @@ OFBool OFTime::hasFractionOfSecond() const
 
 OFBool OFTime::hasLeapSecond() const
 {
-    return isValid() && (Second) && (Second->Integral == 60);
+    return isValid() && (Second) && Second->isLeapSecond();
 }
 
 
@@ -1084,7 +1090,9 @@ OFBool OFTime::isSecondSpecified(const double second)
 
 OFBool OFTime::isLeapSecond(const double second)
 {
-    return isSecondSpecified(second) && (second >= 60) && (second < 61);
+    /* check the second value that would be stored, i.e. after rounding the fractional part */
+    const OFoptional<SecondStruct> secondValue = convertSecond(second);
+    return (secondValue) && secondValue->isLeapSecond();
 }
 
 
