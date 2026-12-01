@@ -391,11 +391,9 @@ OFBool OFDateTime::getSecondsSinceUnixEpoch(Sint64 &seconds) const
     if (isValid())
     {
         const Sint64 days = getDaysSinceUnixEpoch(Date.getYear(), Date.getMonth(), Date.getDay());
-        /* use integer arithmetic in order to avoid rounding errors, e.g. for time zones that are
-         * not a multiple of 15 minutes (the time zone is given in hours, the result is rounded)
-         */
+        /* use integer arithmetic in order to avoid rounding errors (the time zone in minutes) */
         const Sint64 second = (Time.hasSecond()) ? OFstatic_cast(Sint64, floor(Time.getSecond())) : 0;
-        const Sint64 timeZone = (Time.hasTimeZone()) ? OFstatic_cast(Sint64, floor(Time.getTimeZone() * 3600.0 + 0.5)) : 0;
+        const Sint64 timeZone = OFstatic_cast(Sint64, Time.getTimeZoneInMinutes()) * 60;
         seconds = days * 86400 + OFstatic_cast(Sint64, Time.getHour()) * 3600 + OFstatic_cast(Sint64, Time.getMinute()) * 60 + second - timeZone;
         result = OFTrue;
     }
@@ -438,7 +436,7 @@ OFDateTime OFDateTime::getDateTimeInTimeZone(const double timeZone) const
         OFTime timeZoneValue;
         timeZoneValue.setTimeZone(timeZone);
         /* use integer arithmetic in order to avoid rounding errors (see getSecondsSinceUnixEpoch) */
-        const Sint64 offset = OFstatic_cast(Sint64, floor(timeZoneValue.getTimeZone() * 3600.0 + 0.5));
+        const Sint64 offset = OFstatic_cast(Sint64, timeZoneValue.getTimeZoneInMinutes()) * 60;
         /* the date/time value is set in UTC, so the time zone has to be changed afterwards */
         if (dateTime.setSecondsSinceUnixEpoch(seconds - ((leapSecond) ? 1 : 0) + offset, fraction) &&
             dateTime.Time.setTimeZone(timeZone))

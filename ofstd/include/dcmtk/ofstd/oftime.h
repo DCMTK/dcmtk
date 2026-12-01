@@ -251,8 +251,11 @@ class DCMTK_OFSTD_EXPORT OFTime
     /** set the time zone to the specified value.
      *  The time zone is given as the offset (in hours and minutes) to the Coordinated Universal
      *  Time (UTC). Before the new value is set, it is checked using the isTimeZoneValid() method.
-     *  @param hour new hour value to be set for the time zone
-     *  @param minute new minute value to be set for the time zone
+     *  Please note that a negative time zone with zero hours (e.g. "-00:30") cannot be specified
+     *  this way, since the sign is taken from the hour value. Use setTimeZone(const double) or
+     *  setISOFormattedTimeZone() instead.
+     *  @param hour new hour value to be set for the time zone (including the sign)
+     *  @param minute new minute value to be set for the time zone (0..59)
      *  @return OFTrue if the new value is valid and has been set, OFFalse otherwise
      */
     OFBool setTimeZone(const signed int hour,
@@ -553,6 +556,9 @@ class DCMTK_OFSTD_EXPORT OFTime
 
  protected:
 
+    /// type of the internal representation of the time zone, i.e.\ offset to UTC in minutes
+    typedef signed int TimeZoneType;
+
     /** set the time to the specified system time.
      *  This function uses the operating system's local time for the given 'tt' value and also
      *  tries to determine the local time zone offset (in the range [-12.0, +14.0]). Please
@@ -575,6 +581,13 @@ class DCMTK_OFSTD_EXPORT OFTime
      */
     OFBool setSystemTime(const time_t &tt,
                          const unsigned int microSeconds);
+
+    /** get the currently stored time zone value in minutes.
+     *  This is the internal representation of the time zone, i.e. the offset to Coordinated
+     *  Universal Time (UTC) in minutes, which avoids rounding issues of floating-point numbers.
+     *  @return time zone value in minutes (might be invalid, i.e. out of range), 0 if unspecified
+     */
+    TimeZoneType getTimeZoneInMinutes() const;
 
     /* --- static helper functions --- */
 
@@ -622,9 +635,6 @@ class DCMTK_OFSTD_EXPORT OFTime
 
 
  private:
-
-    /// type of the internal representation of the time zone, i.e.\ offset to UTC in minutes
-    typedef signed int TimeZoneType;
 
     /** Internal structure defining the second value, i.e.\ the integral part and the
      *  fractional part of a second
@@ -702,6 +712,36 @@ class DCMTK_OFSTD_EXPORT OFTime
      */
     static OFBool checkTimeZone(const OFoptional<TimeZoneType> &timeZone,
                                 const OFBool acceptUnspecified);
+
+    /** parse the given ISO formatted time zone, i.e.\ "&HHMM" (basic format) or "&HH:MM"
+     *  (extended format, in lenient mode also with another delimiter instead of ":").
+     *  The sign is handled separately, since it would get lost when scanning "-00" as a signed
+     *  number, e.g. "-0030".
+     *  @param formattedTimeZone ISO formatted time zone to be parsed
+     *  @param length length of the ISO formatted time zone (number of characters)
+     *  @param strictCheck if OFTrue, only ":" is accepted as a delimiter
+     *  @param delimiterUsed reference to variable where it is stored whether a delimiter is used
+     *  @param timeZone reference to variable where the parsed time zone is stored (in minutes)
+     *  @return OFTrue if the given time zone could be parsed, OFFalse otherwise
+     */
+    static OFBool parseISOFormattedTimeZone(const char *formattedTimeZone,
+                                            const size_t length,
+                                            const OFBool strictCheck,
+                                            OFBool &delimiterUsed,
+                                            TimeZoneType &timeZone);
+
+    /** set the time value to the given values in the internal representation.
+     *  Before the new value is set, it is checked using checkTime().
+     *  @param hour new hour value to be set
+     *  @param minute new minute value to be set
+     *  @param second new second value to be set (not set if unspecified)
+     *  @param timeZone new time zone value to be set (not set if unspecified)
+     *  @return OFTrue if the new value is valid and has been set, OFFalse otherwise
+     */
+    OFBool storeTime(const unsigned int hour,
+                     const unsigned int minute,
+                     const OFoptional<SecondStruct> &second,
+                     const OFoptional<TimeZoneType> &timeZone);
 
     /** get the currently stored time in microseconds since "00:00:00" UTC (if a time zone is
      *  specified). The resulting value is normalized to the range of one day, i.e. a leap second

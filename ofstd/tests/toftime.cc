@@ -428,12 +428,18 @@ OFTEST(ofstd_OFTime_setTimeZone)
     OFCHECK_EQUAL(time1.getTimeZone(), time2.getTimeZone());
     OFCHECK(time2.setTimeZone(-11, 59));
     OFCHECK_EQUAL(time2.getTimeZone(), -(11.0 + 59.0 / 60));
+    /* the minute value is checked separately (the current value is not changed) */
+    OFCHECK(!time2.setTimeZone(1, 60));
+    OFCHECK(!time2.setTimeZone(-1, 75));
+    OFCHECK_EQUAL(time2.getTimeZone(), -(11.0 + 59.0 / 60));
     /* the time zone is checked after it has been rounded */
     OFCHECK(time1.setTimeZone(14.004));
     OFCHECK_EQUAL(time1.getTimeZone(), 14);
     OFCHECK(!time1.setTimeZone(14.01));
     OFCHECK(OFTime::isTimeZoneValid(-12.004));
     OFCHECK(!OFTime::isTimeZoneValid(-12.01));
+    /* the time in seconds is computed exactly (based on the time zone in minutes) */
+    OFCHECK_EQUAL(OFTime(12, 15, 0, 14.01).getTimeInSeconds(OFTrue /*useTimeZone*/, OFFalse /*normalize*/), -6360);
     /* time values with different time zones are compared exactly */
     OFCHECK_EQUAL(OFTime(0, 0, 59.999999, -(11.0 + 59.0 / 60)), OFTime(23, 59, 59.999999, -12));
     /* the conversion to another time zone is exact */
