@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2018, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -62,7 +62,7 @@ class DCMTK_DCMSR_EXPORT DSRTreeNode
         Next(NULL),
         Down(NULL),
         Annotation(annotation),
-        Ident(IdentCounter++)   // tbc: is this MT-safe?
+        Ident(createIdent())
     {
     }
 
@@ -148,13 +148,13 @@ class DCMTK_DCMSR_EXPORT DSRTreeNode
 
   protected:
 
-    /** get current value of global node counter
+    /** get current value of global node counter.
+     *  Please note that in multi-thread applications, the returned value is not
+     *  necessarily the identifier of the next node created by the calling thread, since
+     *  other threads might create new nodes in the meantime.
      ** @return current value of global node counter
      */
-    inline static size_t getIdentCounter()
-    {
-        return IdentCounter;
-    }
+    static size_t getIdentCounter();
 
     /// pointer to previous tree node (if any)
     DSRTreeNode *Prev;
@@ -169,11 +169,14 @@ class DCMTK_DCMSR_EXPORT DSRTreeNode
 
   private:
 
+    /** create a new unique identifier from the global node counter.
+     *  This function is thread-safe if DCMTK is compiled with thread support.
+     ** @return new unique identifier
+     */
+    static size_t createIdent();
+
     /// unique identifier (created automatically)
     const size_t Ident;
-
-    /// global counter used to create the unique identifiers
-    static size_t IdentCounter;
 
 
  // --- declaration of copy constructor and assignment operator
@@ -235,7 +238,10 @@ template<typename T = DSRTreeNode> class DSRTree
     size_t countNodes() const;
 
     /** get ID of the next node to be created.
-     *  The node ID uniquely identifies a content item in the document tree.
+     *  The node ID uniquely identifies a content item in the document tree. Please note
+     *  that in multi-thread applications, the returned value is not necessarily the ID of
+     *  the next node created by the calling thread, since other threads might create new
+     *  nodes in the meantime.
      ** @return ID of the next node to be created (should never be 0)
      */
     inline size_t getNextNodeID() const;

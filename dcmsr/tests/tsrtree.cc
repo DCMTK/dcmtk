@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2012-2017, OFFIS e.V.
+ *  Copyright (C) 2012-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -26,6 +26,40 @@
 #include "dcmtk/ofstd/oftest.h"
 
 #include "dcmtk/dcmsr/dsrtree.h"
+
+#ifdef WITH_THREADS
+#include "dcmtk/ofstd/ofthread.h"
+#include "dcmtk/ofstd/ofvector.h"
+
+
+// number of threads and number of nodes created by each thread
+static const size_t NumberOfThreads = 8;
+static const size_t NumberOfNodes = 10000;
+
+
+// thread that creates a number of tree nodes and stores their identifiers
+class CreateTreeNodesThread
+  : public OFThread
+{
+  public:
+    CreateTreeNodesThread()
+      : OFThread(),
+        Idents(NumberOfNodes, 0)
+    {
+    }
+
+    virtual void run()
+    {
+        for (size_t i = 0; i < NumberOfNodes; ++i)
+        {
+            const DSRTreeNode node;
+            Idents[i] = node.getIdent();
+        }
+    }
+
+    OFVector<size_t> Idents;
+};
+#endif /* WITH_THREADS */
 
 
 OFTEST(dcmsr_addTreeNode_1)
@@ -603,4 +637,39 @@ OFTEST(dcmsr_gotoAnnotatedTreeNode)
     tree.clearAnnotations();
     OFCHECK_EQUAL(tree.gotoNode(DSRTreeNodeAnnotation("root")), 0 /* not found */);
     OFCHECK_EQUAL(tree.gotoNode(DSRTreeNodeAnnotation("third child")), 0 /* not found */);
+}
+
+
+OFTEST(dcmsr_createTreeNodesInThreads)
+{
+#ifdef WITH_THREADS
+    DSRTree<> tree;
+    const size_t nodeID = tree.getNextNodeID();
+    /* create tree nodes in multiple threads at the same time */
+    CreateTreeNodesThread threads[NumberOfThreads];
+    for (size_t i = 0; i < NumberOfThreads; ++i)
+        OFCHECK_EQUAL(threads[i].start(), 0);
+    for (size_t i = 0; i < NumberOfThreads; ++i)
+        OFCHECK_EQUAL(threads[i].join(), 0);
+    /* check whether the expected number of identifiers has been created */
+    OFCHECK_EQUAL(tree.getNextNodeID(), nodeID + NumberOfThreads * NumberOfNodes);
+    /* check whether each identifier has been created exactly once */
+    OFVector<OFBool> used(NumberOfThreads * NumberOfNodes, OFFalse);
+    size_t errors = 0;
+    for (size_t i = 0; i < NumberOfThreads; ++i)
+    {
+        for (size_t j = 0; j < NumberOfNodes; ++j)
+        {
+            /* identifiers outside the expected range result in a very large index */
+            const size_t index = threads[i].Idents[j] - nodeID;
+            if ((index < used.size()) && !used[index])
+                used[index] = OFTrue;
+            else
+                ++errors;
+        }
+    }
+    OFCHECK_EQUAL(errors, 0);
+#else
+    DCMSR_WARN("DCMTK compiled without thread support, unit test dcmsr_createTreeNodesInThreads skipped");
+#endif /* WITH_THREADS */
 }
