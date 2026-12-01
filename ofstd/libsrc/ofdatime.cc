@@ -284,9 +284,13 @@ OFBool OFDateTime::setDateTime(const OFDate &dateVal,
 
 OFBool OFDateTime::setCurrentDateTime()
 {
-    /* set current system date and time, use the same "time_t" struct to avoid inconsistencies */
-    const time_t tt = time(NULL);
-    return Date.setCurrentDate(tt) && Time.setCurrentTime(tt);
+    OFBool status = OFFalse;
+    time_t seconds = 0;
+    unsigned int microSeconds = 0;
+    /* set current system date and time, use the same point in time to avoid inconsistencies */
+    if (OFTime::getSystemTime(seconds, microSeconds))
+        status = Date.setCurrentDate(seconds) && Time.setSystemTime(seconds, microSeconds);
+    return status;
 }
 
 

@@ -565,7 +565,29 @@ class DCMTK_OFSTD_EXPORT OFTime
     OFBool setCurrentTime(const time_t &tt,
                           const OFBool includeFraction = OFTrue);
 
+    /** set the time to the given system time.
+     *  This function uses the operating system's local time for the given 'tt' value and also
+     *  tries to determine the local time zone offset (in the range [-12.0,+14.0]).
+     *  @param tt system time (in seconds since 1970-01-01 00:00:00 UTC) to be set
+     *  @param microSeconds fractional part of a second in microseconds (0..999999) to be set
+     *  @return OFTrue if the given time is valid and has been set, OFFalse otherwise
+     */
+    OFBool setSystemTime(const time_t &tt,
+                         const unsigned int microSeconds);
+
     /* --- static helper functions --- */
+
+    /** get the current system time with a precision of one microsecond (if available).
+     *  The integral number of seconds and the fractional part of a second are retrieved by a
+     *  single call of an operating system function, i.e. they belong to the same point in time.
+     *  @param seconds reference to variable where the number of seconds since 1970-01-01
+     *    00:00:00 UTC is stored
+     *  @param microSeconds reference to variable where the fractional part of a second in
+     *    microseconds (0..999999) is stored
+     *  @return OFTrue if the current system time could be retrieved, OFFalse otherwise
+     */
+    static OFBool getSystemTime(time_t &seconds,
+                                unsigned int &microSeconds);
 
     /** get the given time in seconds
      *  @param hour hour value of the given time [0,23]

@@ -447,13 +447,33 @@ OFBool OFTime::setTimeInHours(const double hours,
 
 OFBool OFTime::setCurrentTime()
 {
-    /* get the current system time and call the "real" function */
-    return setCurrentTime(time(NULL), OFTrue /*includeFraction*/);
+    OFBool status = OFFalse;
+    time_t seconds = 0;
+    unsigned int microSeconds = 0;
+    /* get the current system time (including the fractional part of a second) */
+    if (getSystemTime(seconds, microSeconds))
+        status = setSystemTime(seconds, microSeconds);
+    return status;
 }
 
 
 OFBool OFTime::setCurrentTime(const time_t &tt,
                               const OFBool includeFraction)
+{
+    unsigned int microSeconds = 0;
+    /* the fractional part of a second is retrieved from the current system time (if requested) */
+    if (includeFraction)
+    {
+        time_t seconds = 0;
+        if (!getSystemTime(seconds, microSeconds))
+            microSeconds = 0;
+    }
+    return setSystemTime(tt, microSeconds);
+}
+
+
+OFBool OFTime::setSystemTime(const time_t &tt,
+                             const unsigned int microSeconds)
 {
     OFBool status = OFFalse;
     /* check for valid return value of time() */
@@ -498,20 +518,8 @@ OFBool OFTime::setCurrentTime(const time_t &tt,
                 /* retrieve and store the time zone (supports range [-12.0, +14.0]) */
                 timeZone = (lt->tm_hour - gt->tm_hour + dayDiff * 24) + OFstatic_cast(double, lt->tm_min - gt->tm_min) / 60.0;
             }
-            /* add fractional part of a second (if requested) */
-            if (includeFraction)
-            {
-#ifdef HAVE_WINDOWS_H
-                /* Windows: no microseconds available, use milliseconds instead */
-                SYSTEMTIME timebuf;
-                GetSystemTime(&timebuf);
-                seconds += OFstatic_cast(double, timebuf.wMilliseconds) / 1000;
-#else /* Unix */
-                struct timeval tv;
-                if (gettimeofday(&tv, NULL) == 0)
-                    seconds += OFstatic_cast(double, tv.tv_usec) / 1000000;
-#endif
-            }
+            /* add fractional part of a second */
+            seconds += OFstatic_cast(double, microSeconds) / 1000000;
             /* avoid invalid second value in case of leap second (tm_sec == 60) */
             if (seconds > 60.0)
                 seconds = 60.0;
@@ -954,6 +962,40 @@ void OFTime::setTimeInMicroSeconds(const Sint64 microSeconds)
 
 
 // -- static helper functions --
+
+OFBool OFTime::getSystemTime(time_t &seconds,
+                             unsigned int &microSeconds)
+{
+    OFBool status = OFFalse;
+#ifdef HAVE_WINDOWS_H
+    FILETIME fileTime;
+#if defined(_WIN32_WINNT) && (_WIN32_WINNT >= 0x0602)
+    /* Windows 8 and newer: precision of less than one microsecond */
+    GetSystemTimePreciseAsFileTime(&fileTime);
+#else
+    GetSystemTimeAsFileTime(&fileTime);
+#endif
+    /* convert 100-nanosecond intervals since 1601-01-01 to microseconds since 1970-01-01, the
+     * offset between both dates is 116444736000000000 (in 100-nanosecond intervals)
+     */
+    const Uint64 ticks = (OFstatic_cast(Uint64, fileTime.dwHighDateTime) << 32) | fileTime.dwLowDateTime;
+    const Uint64 offset = OFstatic_cast(Uint64, 116444736) * 1000000000;
+    const Uint64 value = (ticks - offset) / 10;
+    seconds = OFstatic_cast(time_t, value / 1000000);
+    microSeconds = OFstatic_cast(unsigned int, value % 1000000);
+    status = OFTrue;
+#else /* Unix */
+    struct timeval tv;
+    if (gettimeofday(&tv, NULL) == 0)
+    {
+        seconds = tv.tv_sec;
+        microSeconds = OFstatic_cast(unsigned int, tv.tv_usec);
+        status = OFTrue;
+    }
+#endif
+    return status;
+}
+
 
 OFTime OFTime::getCurrentTime()
 {
