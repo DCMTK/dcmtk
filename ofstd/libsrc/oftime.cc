@@ -64,6 +64,9 @@ const double OFTime::unspecifiedSecond = OFnumeric_limits<double>::max();
 const double OFTime::unspecifiedTimeZone = OFnumeric_limits<double>::max();
 #endif
 
+// any value outside the valid range of [-720,+840] minutes (i.e. [-12:00,+14:00]) would work here
+const OFTime::TimeZoneType OFTime::invalidTimeZone = OFnumeric_limits<OFTime::TimeZoneType>::max();
+
 
 /*--------------------*
  *  helper functions  *
@@ -284,6 +287,12 @@ OFBool OFTime::hasTimeZone() const
 }
 
 
+OFBool OFTime::hasUnusualTimeZone() const
+{
+    return checkUnusualTimeZone(TimeZone);
+}
+
+
 OFBool OFTime::setTime(const unsigned int hour,
                        const unsigned int minute,
                        const double second,
@@ -358,20 +367,14 @@ OFBool OFTime::setTimeZone(const signed int hour,
                            const unsigned int minute)
 {
     OFBool status = OFFalse;
-    /* the minute value has to be within the valid range, the hour value is also checked here in
-     * order to avoid an integer overflow (the resulting time zone is checked below)
-     */
-    if ((minute < 60) && (hour >= -14) && (hour <= 14))
+    /* convert to internal representation */
+    const OFoptional<TimeZoneType> timeZoneValue = convertTimeZone(hour, minute);
+    /* only change the currently stored value if the new time zone is valid */
+    if (checkTimeZone(timeZoneValue, OFFalse /*acceptUnspecified*/))
     {
-        /* convert hour and minute values to the internal representation (i.e. minutes) */
-        const TimeZoneType minutes = OFstatic_cast(TimeZoneType, minute);
-        const OFoptional<TimeZoneType> timeZoneValue((hour < 0) ? hour * 60 - minutes : hour * 60 + minutes);
-        /* only change the currently stored value if the new time zone is valid */
-        if (checkTimeZone(timeZoneValue, OFFalse /*acceptUnspecified*/))
-        {
-            TimeZone = timeZoneValue;
-            status = OFTrue;
-        }
+        TimeZone = timeZoneValue;
+        /* report that a new time zone has been set */
+        status = OFTrue;
     }
     return status;
 }
@@ -1103,6 +1106,21 @@ OFBool OFTime::isTimeZoneValid(const double timeZone,
 }
 
 
+OFBool OFTime::isTimeZoneUnusual(const double timeZone)
+{
+    /* check the time zone that would be stored, i.e. after rounding it to full minutes */
+    return checkUnusualTimeZone(convertTimeZone(timeZone));
+}
+
+
+OFBool OFTime::isTimeZoneUnusual(const signed int hour,
+                                 const unsigned int minute)
+{
+    /* check the time zone that would be stored */
+    return checkUnusualTimeZone(convertTimeZone(hour, minute));
+}
+
+
 OFoptional<OFTime::TimeZoneType> OFTime::convertTimeZone(const double timeZone)
 {
     OFoptional<TimeZoneType> result;
@@ -1120,11 +1138,35 @@ OFoptional<OFTime::TimeZoneType> OFTime::convertTimeZone(const double timeZone)
 }
 
 
+OFoptional<OFTime::TimeZoneType> OFTime::convertTimeZone(const signed int hour,
+                                                         const unsigned int minute)
+{
+    /* the value is invalid if the minute value is out of range, the hour value is also checked
+     * here in order to avoid an integer overflow (the resulting time zone is checked later)
+     */
+    TimeZoneType value = invalidTimeZone;
+    if ((minute < 60) && (hour >= -14) && (hour <= 14))
+    {
+        /* convert hour and minute values to minutes (the sign is taken from the hour value) */
+        const TimeZoneType minutes = OFstatic_cast(TimeZoneType, minute);
+        value = (hour < 0) ? hour * 60 - minutes : hour * 60 + minutes;
+    }
+    return OFoptional<TimeZoneType>(value);
+}
+
+
 OFBool OFTime::checkTimeZone(const OFoptional<TimeZoneType> &timeZone,
                              const OFBool acceptUnspecified)
 {
     /* check whether given time zone is unspecified and/or within the valid range */
     return (timeZone) ? ((*timeZone >= -12 * 60) && (*timeZone <= 14 * 60)) : acceptUnspecified;
+}
+
+
+OFBool OFTime::checkUnusualTimeZone(const OFoptional<TimeZoneType> &timeZone)
+{
+    /* all time zones that are currently used are a multiple of 15 minutes */
+    return checkTimeZone(timeZone, OFFalse /*acceptUnspecified*/) && (*timeZone % 15 != 0);
 }
 
 

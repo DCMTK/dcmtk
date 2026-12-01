@@ -238,6 +238,34 @@ OFTEST(ofstd_OFTime_isLeapSecond)
 }
 
 
+OFTEST(ofstd_OFTime_isTimeZoneUnusual)
+{
+    /* all time zones that are currently used are a multiple of 15 minutes */
+    OFCHECK(!OFTime::isTimeZoneUnusual(+1.0));
+    OFCHECK(!OFTime::isTimeZoneUnusual(-3.5));
+    OFCHECK(!OFTime::isTimeZoneUnusual(5.0 + 45.0 / 60));
+    OFCHECK(!OFTime::isTimeZoneUnusual(14));
+    /* other valid time zones are regarded as unusual */
+    OFCHECK( OFTime::isTimeZoneUnusual(1.0 + 10.0 / 60));
+    OFCHECK( OFTime::isTimeZoneUnusual(-(11.0 + 59.0 / 60)));
+    /* the time zone can also be given as hour and minute values */
+    OFCHECK(!OFTime::isTimeZoneUnusual(5, 45));
+    OFCHECK(!OFTime::isTimeZoneUnusual(-9, 30));
+    OFCHECK( OFTime::isTimeZoneUnusual(1, 10));
+    OFCHECK( OFTime::isTimeZoneUnusual(-11, 59));
+    OFCHECK(!OFTime::isTimeZoneUnusual(1, 60));
+    OFCHECK(!OFTime::isTimeZoneUnusual(14, 1));
+    /* invalid or unspecified time zones are not regarded as unusual */
+    OFCHECK(!OFTime::isTimeZoneUnusual(14.0 + 1.0 / 60));
+    OFCHECK(!OFTime::isTimeZoneUnusual(OFTime::unspecifiedTimeZone));
+    /* check the currently stored time zone */
+    OFCHECK(!OFTime(12, 15, 30, 5.0 + 45.0 / 60).hasUnusualTimeZone());
+    OFCHECK( OFTime(12, 15, 30, 1.0 + 10.0 / 60).hasUnusualTimeZone());
+    OFCHECK(!OFTime(12, 15, 30).hasUnusualTimeZone());
+    OFCHECK(!OFTime(12, 15, 30, 14.0 + 1.0 / 60).hasUnusualTimeZone());
+}
+
+
 OFTEST(ofstd_OFTime_setISOFormattedTime)
 {
     OFTime time1, time2;

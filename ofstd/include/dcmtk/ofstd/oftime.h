@@ -204,6 +204,12 @@ class DCMTK_OFSTD_EXPORT OFTime
      */
     OFBool hasTimeZone() const;
 
+    /** check whether the currently stored time zone is unusual.
+     *  See isTimeZoneUnusual() for details.
+     *  @return OFTrue if a time zone is specified, valid and unusual, OFFalse otherwise
+     */
+    OFBool hasUnusualTimeZone() const;
+
     /** set the time value to the specified time.
      *  Before the new value is set, it is checked using the isTimeValid() method.
      *  @param hour new hour value to be set
@@ -547,6 +553,28 @@ class DCMTK_OFSTD_EXPORT OFTime
     static OFBool isTimeZoneValid(const double timeZone,
                                   const OFBool acceptUnspecified = OFFalse);
 
+    /** check whether the given time zone is unusual, i.e.\ whether it is valid but not a multiple
+     *  of 15 minutes. All time zones that are currently used are a multiple of 15 minutes (e.g.
+     *  "+05:45"). The time zone is checked after it has been rounded to full minutes (see class
+     *  description).
+     *  @param timeZone offset to Coordinated Universal Time (UTC) in hours
+     *  @return OFTrue if the given time zone is valid and unusual, OFFalse otherwise (also if
+     *    the time zone is invalid or unspecified)
+     */
+    static OFBool isTimeZoneUnusual(const double timeZone);
+
+    /** check whether the given time zone is unusual (see above for details).
+     *  The time zone is given as the offset (in hours and minutes) to the Coordinated Universal
+     *  Time (UTC). Please note that a negative time zone with zero hours (e.g. "-00:30") cannot
+     *  be specified this way, since the sign is taken from the hour value.
+     *  @param hour hour value of the time zone (including the sign)
+     *  @param minute minute value of the time zone (0..59)
+     *  @return OFTrue if the given time zone is valid and unusual, OFFalse otherwise (also if
+     *    the minute value is out of range)
+     */
+    static OFBool isTimeZoneUnusual(const signed int hour,
+                                    const unsigned int minute);
+
     /** check whether the given time zone is specified
      *  @param timeZone offset to Coordinated Universal Time (UTC) in hours
      *  @return OFTrue if the given time zone is specified, OFFalse otherwise
@@ -636,6 +664,9 @@ class DCMTK_OFSTD_EXPORT OFTime
 
  private:
 
+    /// value of the internal representation that denotes an invalid time zone (out of range)
+    static const TimeZoneType invalidTimeZone;
+
     /** Internal structure defining the second value, i.e.\ the integral part and the
      *  fractional part of a second
      */
@@ -703,6 +734,18 @@ class DCMTK_OFSTD_EXPORT OFTime
      */
     static OFoptional<TimeZoneType> convertTimeZone(const double timeZone);
 
+    /** convert the given time zone value to the internal representation (without checking it).
+     *  The time zone is given as the offset (in hours and minutes) to the Coordinated Universal
+     *  Time (UTC). If the minute value is out of range (or the hour value is far out of range),
+     *  the value 'invalidTimeZone' is returned.
+     *  @param hour hour value of the time zone (including the sign)
+     *  @param minute minute value of the time zone (0..59)
+     *  @return internal representation of the time zone, i.e.\ offset to Coordinated Universal
+     *    Time (UTC) in minutes
+     */
+    static OFoptional<TimeZoneType> convertTimeZone(const signed int hour,
+                                                    const unsigned int minute);
+
     /** check whether the given time zone is valid.
      *  This function uses the internal representation of the time zone value (see
      *  isTimeZoneValid() for details).
@@ -712,6 +755,14 @@ class DCMTK_OFSTD_EXPORT OFTime
      */
     static OFBool checkTimeZone(const OFoptional<TimeZoneType> &timeZone,
                                 const OFBool acceptUnspecified);
+
+    /** check whether the given time zone is unusual.
+     *  This function uses the internal representation of the time zone value (see
+     *  isTimeZoneUnusual() for details).
+     *  @param timeZone time zone value to be checked (not set if unspecified)
+     *  @return OFTrue if the given time zone is valid and unusual, OFFalse otherwise
+     */
+    static OFBool checkUnusualTimeZone(const OFoptional<TimeZoneType> &timeZone);
 
     /** parse the given ISO formatted time zone, i.e.\ "&HHMM" (basic format) or "&HH:MM"
      *  (extended format, in lenient mode also with another delimiter instead of ":").
