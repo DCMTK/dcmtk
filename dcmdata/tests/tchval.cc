@@ -128,6 +128,10 @@ OFTEST(dcmdata_checkStringValue)
   CHECK_GOOD( "DT-30", DcmDateTime::checkStringValue("202412311200-0059"));
   CHECK_BAD ( "DT-31", DcmDateTime::checkStringValue("202412311200-0060"));
   CHECK_GOOD( "DT-32", DcmDateTime::checkStringValue("202412311200+0030"));
+  /* a second value of 60 is valid (leap second) */
+  CHECK_GOOD( "DT-33", DcmDateTime::checkStringValue("20161231235960"));
+  CHECK_GOOD( "DT-34", DcmDateTime::checkStringValue("20161231235960.000000+0000"));
+  CHECK_BAD ( "DT-35", DcmDateTime::checkStringValue("20161231235961"));
 
   /* test "Decimal String" */
   CHECK_GOOD( "DS-01", DcmDecimalString::checkStringValue(" 0", "1") )
@@ -249,6 +253,11 @@ OFTEST(dcmdata_checkStringValue)
   CHECK_BAD ( "TM-14", DcmTime::checkStringValue("12:30", "1", OFTrue) )
   CHECK_GOOD( "TM-15", DcmTime::checkStringValue("12 ", "1") )
   CHECK_BAD ( "TM-16", DcmTime::checkStringValue(" ", "1") )
+  /* a second value of 60 is valid (leap second) */
+  CHECK_GOOD( "TM-17", DcmTime::checkStringValue("235960", "1") )
+  CHECK_GOOD( "TM-18", DcmTime::checkStringValue("235960.000000", "1") )
+  CHECK_BAD ( "TM-19", DcmTime::checkStringValue("235961", "1") )
+  CHECK_GOOD( "TM-20", DcmTime::checkStringValue("23:59:60.000000", "1", OFTrue) )
 
   /* test "Unlimited Characters" */
   CHECK_GOOD( "UC-01", DcmUnlimitedCharacters::checkStringValue("ABC", "1") )
