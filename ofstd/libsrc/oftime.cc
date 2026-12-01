@@ -154,7 +154,13 @@ OFTime::SecondStruct::SecondStruct(const double second)
 double OFTime::SecondStruct::getValue() const
 {
     /* compute the value in one step in order to get the closest floating-point number */
+#ifndef __i386__
     return (OFstatic_cast(double, Integral) * 1000000.0 + OFstatic_cast(double, MicroSecond)) / 1000000.0;
+#else
+    /* store the value in memory in order to round it to double precision (x87 FPU) */
+    volatile double result = (OFstatic_cast(double, Integral) * 1000000.0 + OFstatic_cast(double, MicroSecond)) / 1000000.0;
+    return result;
+#endif
 }
 
 
@@ -692,8 +698,19 @@ unsigned int OFTime::getMicroSecond() const
 
 double OFTime::getFractionOfSecond() const
 {
-    /* return fractional part of seconds */
-    return (Second) ? OFstatic_cast(double, Second->MicroSecond) / 1000000.0 : 0.0;
+    double result = 0.0;
+    if (Second)
+    {
+        /* return fractional part of seconds */
+#ifndef __i386__
+        result = OFstatic_cast(double, Second->MicroSecond) / 1000000.0;
+#else
+        /* store the value in memory in order to round it to double precision (x87 FPU) */
+        volatile double value = OFstatic_cast(double, Second->MicroSecond) / 1000000.0;
+        result = value;
+#endif
+    }
+    return result;
 }
 
 
@@ -708,7 +725,13 @@ double OFTime::getTimeZone() const
         const unsigned int tzTotal = OFstatic_cast(unsigned int, (*TimeZone < 0) ? -*TimeZone : *TimeZone);
         const unsigned int tzHours = tzTotal / 60;
         const unsigned int tzMinutes = tzTotal % 60;
+#ifndef __i386__
         const double value = OFstatic_cast(double, tzHours) + OFstatic_cast(double, tzMinutes) / 60;
+#else
+        /* store the values in memory in order to round them to double precision (x87 FPU) */
+        volatile double fraction = OFstatic_cast(double, tzMinutes) / 60;
+        volatile double value = OFstatic_cast(double, tzHours) + fraction;
+#endif
         result = (*TimeZone < 0) ? -value : value;
     }
     return result;
