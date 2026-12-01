@@ -1,0 +1,7 @@
+#if defined(__clang__)
+/* no such warning in Clang */
+#elif ( defined(__GNUC__) && ((__GNUC__ > 4) || ((__GNUC__ == 4) && (__GNUC_MINOR__ >= 7))) )
+#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+#elif defined(_MSC_VER)
+/* no such warning in MSVC */
+#endif
