@@ -351,7 +351,8 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *    "T" (for ISO 8601 format). Only used if 'showDelimiter' is true.
      *  @param timeZoneSeparator separator between ISO time value and time zone, e.g. " " (default)
      *    or "" (for ISO 8601 format). Only used if 'showDelimiter' is true.
-     *  @return OFTrue if result variable has been set, OFFalse otherwise
+     *  @return OFTrue if result variable has been set, i.e. the date and time are valid, OFFalse
+     *    otherwise
      */
     OFBool getISOFormattedDateTime(OFString &formattedDateTime,
                                    const OFBool showSeconds = OFTrue,

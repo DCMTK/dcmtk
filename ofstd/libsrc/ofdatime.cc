@@ -463,9 +463,9 @@ OFBool OFDateTime::getISOFormattedDateTime(OFString &formattedDateTime,
                                            const OFString &dateTimeSeparator,
                                            const OFString &timeZoneSeparator) const
 {
+    OFBool result = OFFalse;
     /* get formatted date component first */
-    OFBool result = Date.getISOFormattedDate(formattedDateTime, showDelimiter);
-    if (result)
+    if (Date.getISOFormattedDate(formattedDateTime, showDelimiter))
     {
         /* ... then get the formatted time component */
         OFString timeString;
@@ -474,11 +474,12 @@ OFBool OFDateTime::getISOFormattedDateTime(OFString &formattedDateTime,
             if (showDelimiter)
                 formattedDateTime += dateTimeSeparator;
             formattedDateTime += timeString;
+            result = OFTrue;
         }
-    } else {
-        /* clear result variable in case of error */
-        formattedDateTime.clear();
     }
+    /* clear result variable in case of error (i.e. invalid date or time) */
+    if (!result)
+        formattedDateTime.clear();
     return result;
 }
 

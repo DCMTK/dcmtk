@@ -125,6 +125,13 @@ OFTEST(ofstd_OFDateTime_getISOFormattedDateTime)
     OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/,
         OFFalse /*showDelimiter*/, OFFalse /*createMissingPart*/, "" /*dateTimeSeparator*/, "" /*timeZoneSeparator*/));
     OFCHECK_EQUAL(tmpString, "20001231121530+0200");
+    /* check invalid date or time (result variable is cleared) */
+    const OFDateTime dateTime2(2000, 12, 31, 24, 0);
+    OFCHECK(!dateTime2.getISOFormattedDateTime(tmpString));
+    OFCHECK(tmpString.empty());
+    const OFDateTime dateTime3(2000, 12, 32, 12, 0);
+    OFCHECK(!dateTime3.getISOFormattedDateTime(tmpString));
+    OFCHECK(tmpString.empty());
 }
 
 
