@@ -266,6 +266,43 @@ OFTEST(ofstd_OFTime_isTimeZoneUnusual)
 }
 
 
+OFTEST(ofstd_OFTime_isTimeZoneValid)
+{
+    /* the valid range is [-12.0,+14.0] */
+    OFCHECK( OFTime::isTimeZoneValid(-12.0));
+    OFCHECK( OFTime::isTimeZoneValid(0.0));
+    OFCHECK( OFTime::isTimeZoneValid(5.0 + 45.0 / 60));
+    OFCHECK( OFTime::isTimeZoneValid(14.0));
+    OFCHECK(!OFTime::isTimeZoneValid(-12.0 - 1.0 / 60));
+    OFCHECK(!OFTime::isTimeZoneValid(14.0 + 1.0 / 60));
+    /* an unspecified time zone is only accepted on request */
+    OFCHECK(!OFTime::isTimeZoneValid(OFTime::unspecifiedTimeZone));
+    OFCHECK( OFTime::isTimeZoneValid(OFTime::unspecifiedTimeZone, OFTrue /*acceptUnspecified*/));
+    OFCHECK(!OFTime::isTimeZoneValid(14.5, OFTrue /*acceptUnspecified*/));
+    /* the time zone can also be given as hour and minute values */
+    OFCHECK( OFTime::isTimeZoneValid(-12, 0));
+    OFCHECK( OFTime::isTimeZoneValid(0, 0));
+    OFCHECK( OFTime::isTimeZoneValid(5, 45));
+    OFCHECK( OFTime::isTimeZoneValid(-9, 30));
+    OFCHECK( OFTime::isTimeZoneValid(14, 0));
+    OFCHECK(!OFTime::isTimeZoneValid(-12, 1));
+    OFCHECK(!OFTime::isTimeZoneValid(14, 1));
+    OFCHECK(!OFTime::isTimeZoneValid(-13, 0));
+    OFCHECK(!OFTime::isTimeZoneValid(15, 0));
+    /* the minute value is checked separately */
+    OFCHECK(!OFTime::isTimeZoneValid(1, 60));
+    OFCHECK(!OFTime::isTimeZoneValid(-1, 75));
+    /* very large values must not cause an integer overflow */
+    OFCHECK(!OFTime::isTimeZoneValid(2000000000, 0));
+    OFCHECK(!OFTime::isTimeZoneValid(-2000000000, 59));
+    /* the result is the same as for setting the time zone */
+    OFTime time;
+    OFCHECK_EQUAL(OFTime::isTimeZoneValid(5, 45), time.setTimeZone(5, 45));
+    OFCHECK_EQUAL(OFTime::isTimeZoneValid(14, 1), time.setTimeZone(14, 1));
+    OFCHECK_EQUAL(time.getTimeZone(), 5.0 + 45.0 / 60);
+}
+
+
 OFTEST(ofstd_OFTime_setISOFormattedTime)
 {
     OFTime time1, time2;

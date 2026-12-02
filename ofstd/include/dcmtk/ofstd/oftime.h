@@ -554,6 +554,19 @@ class DCMTK_OFSTD_EXPORT OFTime
     static OFBool isTimeZoneValid(const double timeZone,
                                   const OFBool acceptUnspecified = OFFalse);
 
+    /** check whether the given time zone is valid, i.e.\ within the valid range (see above for
+     *  details).
+     *  The time zone is given as the offset (in hours and minutes) to the Coordinated Universal
+     *  Time (UTC). Please note that a negative time zone with zero hours (e.g. "-00:30") cannot
+     *  be specified this way, since the sign is taken from the hour value.
+     *  @param hour hour value of the time zone (including the sign)
+     *  @param minute minute value of the time zone (0..59)
+     *  @return OFTrue if the given time zone is valid, OFFalse otherwise (also if the minute
+     *    value is out of range)
+     */
+    static OFBool isTimeZoneValid(const signed int hour,
+                                  const unsigned int minute);
+
     /** check whether the given time zone is unusual, i.e.\ whether it is valid but not a multiple
      *  of 15 minutes. All time zones that are currently used are a multiple of 15 minutes (e.g.
      *  "+05:45"). The time zone is checked after it has been rounded to full minutes (see class

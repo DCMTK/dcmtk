@@ -1106,6 +1106,14 @@ OFBool OFTime::isTimeZoneValid(const double timeZone,
 }
 
 
+OFBool OFTime::isTimeZoneValid(const signed int hour,
+                               const unsigned int minute)
+{
+    /* check the time zone that would be stored */
+    return checkTimeZone(convertTimeZone(hour, minute), OFFalse /*acceptUnspecified*/);
+}
+
+
 OFBool OFTime::isTimeZoneUnusual(const double timeZone)
 {
     /* check the time zone that would be stored, i.e. after rounding it to full minutes */
