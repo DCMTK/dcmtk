@@ -86,6 +86,19 @@ static OFBool checkParentNodes(DSRTree<T> &tree)
     return result;
 }
 
+
+// tree that allows for setting the cursor to any of its nodes, i.e. without the stack
+// of parent nodes that is created when navigating from the root node to this node
+class TreeWithPartialCursor
+  : public DSRTree<>
+{
+  public:
+    DSRTypes::NodeID setCursorToNode(DSRTreeNode *node)
+    {
+        return setCursor(node);
+    }
+};
+
 OFTEST(dcmsr_addTreeNode_1)
 {
     DSRTree<> tree;
@@ -1372,5 +1385,64 @@ OFTEST(dcmsr_parentNodeOfTreeNodes)
         delete clonedTree;
     } else
         OFCHECK_FAIL("could not clone subtree");
+    OFCHECK(checkParentNodes(tree));
+}
+
+
+OFTEST(dcmsr_modifyTreeWithPartialCursor)
+{
+    TreeWithPartialCursor tree;
+    /* first, create a simple tree (see above) */
+    const DSRTypes::NodeID nodeID = createSimpleTree(tree);
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 2), nodeID + 2);
+    const DSRTreeNode *node2 = tree.getNode();
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 4), nodeID + 4);
+    DSRTreeNode *node4 = tree.getNode();
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 5), nodeID + 5);
+    DSRTreeNode *node5 = tree.getNode();
+    /* add a node before the first child node, the cursor does not know the parent node */
+    OFCHECK_EQUAL(tree.setCursorToNode(node4), nodeID + 4);
+    OFCHECK(!tree.hasParentNode());
+    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_beforeCurrent), nodeID + 6);
+    DSRTreeNode *node6 = tree.getNode();
+    OFCHECK(node2->getDown() == node6);
+    OFCHECK(checkParentNodes(tree));
+    /* add a node before the last child node, i.e. after the previous sibling */
+    OFCHECK_EQUAL(tree.setCursorToNode(node5), nodeID + 5);
+    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_beforeCurrent), nodeID + 7);
+    DSRTreeNode *node7 = tree.getNode();
+    OFCHECK(node4->getNext() == node7);
+    OFCHECK(node5->getPrev() == node7);
+    OFCHECK_EQUAL(tree.countNodes(), 8);
+    OFCHECK(checkParentNodes(tree));
+    /* replace the first child node */
+    OFCHECK_EQUAL(tree.setCursorToNode(node6), nodeID + 6);
+    OFCHECK_EQUAL(tree.replaceNode(new DSRTreeNode()), nodeID + 8);
+    DSRTreeNode *node8 = tree.getNode();
+    OFCHECK(node2->getDown() == node8);
+    OFCHECK(node4->getPrev() == node8);
+    OFCHECK_EQUAL(tree.countNodes(), 8);
+    OFCHECK(checkParentNodes(tree));
+    /* extract the first child node (with following siblings) */
+    OFCHECK_EQUAL(tree.setCursorToNode(node8), nodeID + 8);
+    OFCHECK(tree.extractNode() == node8);
+    delete node8;
+    OFCHECK(node2->getDown() == node4);
+    OFCHECK(node4->getPrev() == NULL);
+    OFCHECK_EQUAL(tree.getNodeID(), nodeID + 4);
+    OFCHECK(checkParentNodes(tree));
+    /* extract the remaining child nodes, the last one has no siblings */
+    OFCHECK(tree.extractNode() == node4);
+    delete node4;
+    OFCHECK(tree.extractNode() == node7);
+    delete node7;
+    OFCHECK_EQUAL(tree.getNodeID(), nodeID + 5);
+    OFCHECK(tree.extractNode() == node5);
+    delete node5;
+    OFCHECK(node2->getDown() == NULL);
+    /* the cursor is invalid, but the tree is not empty */
+    OFCHECK(!tree.isValid());
+    OFCHECK(!tree.isEmpty());
+    OFCHECK_EQUAL(tree.countNodes(), 4);
     OFCHECK(checkParentNodes(tree));
 }

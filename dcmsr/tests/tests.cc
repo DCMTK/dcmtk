@@ -51,6 +51,7 @@ OFTEST_REGISTER(dcmsr_annotateTreeNode);
 OFTEST_REGISTER(dcmsr_createTreeNodesInThreads);
 OFTEST_REGISTER(dcmsr_treeNodeCounterOverflow);
 OFTEST_REGISTER(dcmsr_parentNodeOfTreeNodes);
+OFTEST_REGISTER(dcmsr_modifyTreeWithPartialCursor);
 OFTEST_REGISTER(dcmsr_addContentItem_1);
 OFTEST_REGISTER(dcmsr_addContentItem_2);
 OFTEST_REGISTER(dcmsr_addContentItem_3);

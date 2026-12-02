@@ -789,11 +789,12 @@ DSRTypes::NodeID DSRTree<T>::addNode(T *node,
                     /* set parent node and goto last node (sibling), if any */
                     lastNode = setParentNode(node, this->NodeCursor->Up);
                     lastNode->Next = this->NodeCursor;
-                    /* connect to current node */
-                    if ((this->NodeCursor->Prev != NULL) && (this->Position > 1))
+                    /* connect to previous node or to parent node (if any) */
+                    if (this->NodeCursor->Prev != NULL)
                         (this->NodeCursor->Prev)->Next = node;
-                    else if (!this->NodeCursorStack.empty() && (this->Position == 1))
-                        this->NodeCursorStack.top()->Down = node;
+                    else if (this->NodeCursor->Up != NULL)
+                        (this->NodeCursor->Up)->Down = node;
+                    /* connect to current node */
                     this->NodeCursor->Prev = lastNode;
                     /* check whether root node has been replaced */
                     if (this->NodeCursor == this->RootNode)
@@ -872,12 +873,8 @@ DSRTypes::NodeID DSRTree<T>::replaceNode(T *node)
                 this->NodeCursor->Prev = NULL;
             } else {
                 /* is there any direct parent node? */
-                if (!this->NodeCursorStack.empty())
-                {
-                    DSRTreeNode *parent = this->NodeCursorStack.top();
-                    if (parent != NULL)
-                        parent->Down = node;
-                }
+                if (this->NodeCursor->Up != NULL)
+                    (this->NodeCursor->Up)->Down = node;
             }
             /* set parent node and goto last node (sibling), if any */
             DSRTreeNode *lastNode = setParentNode(node, this->NodeCursor->Up);
@@ -892,6 +889,9 @@ DSRTypes::NodeID DSRTree<T>::replaceNode(T *node)
             /* check whether root node has been replaced */
             if (this->NodeCursor == this->RootNode)
                 this->RootNode = node;
+            /* remove reference to former parent node, since the old node becomes the root
+               of the temporary tree that is used to delete it (see below) */
+            this->NodeCursor->Up = NULL;
             /* free memory of old (now replaced) node */
             deleteTreeFromRootNode(this->NodeCursor);
             /* set cursor to new node */
@@ -919,12 +919,8 @@ T *DSRTree<T>::extractNode()
             else
             {
                 /* is there any direct parent node? */
-                if (!this->NodeCursorStack.empty())
-                {
-                    DSRTreeNode *parent = this->NodeCursorStack.top();
-                    if (parent != NULL)
-                        parent->Down = cursor->Next;
-                }
+                if (cursor->Up != NULL)
+                    (cursor->Up)->Down = cursor->Next;
             }
             /* connect to next node */
             if (cursor->Next != NULL)
@@ -939,24 +935,22 @@ T *DSRTree<T>::extractNode()
                 --this->Position;
             }
         } else {
-            /* no siblings: check for child nodes */
+            /* no siblings: remove reference from parent node (if any) */
+            if (cursor->Up != NULL)
+                (cursor->Up)->Down = NULL;
+            /* set cursor to parent node (if known) */
             if (!this->NodeCursorStack.empty())
             {
                 this->NodeCursor = this->NodeCursorStack.top();
                 this->NodeCursorStack.pop();
                 this->Position.goUp();
-                /* should never be NULL, but ... */
-                if (this->NodeCursor != NULL)
-                    this->NodeCursor->Down = NULL;
-                else
-                {
-                    this->RootNode = NULL;                  // tree is now empty
-                    this->Position.clear();
-                }
             } else {
-                this->RootNode = this->NodeCursor = NULL;   // tree is now empty
+                this->NodeCursor = NULL;
                 this->Position.clear();
             }
+            /* check whether root node has been extracted */
+            if (cursor == this->RootNode)
+                this->RootNode = NULL;                      // tree is now empty
         }
         /* remove references to former siblings and parent node */
         cursor->Prev = NULL;
