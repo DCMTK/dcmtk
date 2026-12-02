@@ -47,6 +47,7 @@ OFTEST_REGISTER(ofstd_OFDateTime_comparisonOperators);
 OFTEST_REGISTER(ofstd_OFDateTime_getDateTimeInTimeZone);
 OFTEST_REGISTER(ofstd_OFDateTime_getISOFormattedDateTime);
 OFTEST_REGISTER(ofstd_OFDateTime_getSecondsSinceUnixEpoch);
+OFTEST_REGISTER(ofstd_OFDateTime_isDateTimeValid);
 OFTEST_REGISTER(ofstd_OFDateTime_setSecondsSinceUnixEpoch);
 OFTEST_REGISTER(ofstd_OFDateTime_setISOFormattedDateTime);
 OFTEST_REGISTER(ofstd_OFList_1);

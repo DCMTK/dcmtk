@@ -410,6 +410,37 @@ OFTEST(ofstd_OFDateTime_getDateTimeInTimeZone)
 }
 
 
+OFTEST(ofstd_OFDateTime_isDateTimeValid)
+{
+    OFDateTime dateTime;
+
+    /* check valid date/time values (with and without optional components) */
+    OFCHECK(OFDateTime::isDateTimeValid(2000, 12, 31, 12, 15));
+    OFCHECK(OFDateTime::isDateTimeValid(2000, 2, 29, 0, 0, 0));
+    OFCHECK(OFDateTime::isDateTimeValid(2016, 12, 31, 23, 59, 60, 0));
+    OFCHECK(OFDateTime::isDateTimeValid(2000, 12, 31, 12, 15, 30.5, -12));
+    OFCHECK(OFDateTime::isDateTimeValid(2000, 12, 31, 12, 15, OFTime::unspecifiedSecond, 14));
+    /* check invalid date values */
+    OFCHECK(!OFDateTime::isDateTimeValid(2000, 13, 1, 12, 15));
+    OFCHECK(!OFDateTime::isDateTimeValid(2001, 2, 29, 12, 15));
+    OFCHECK(!OFDateTime::isDateTimeValid(2000, 4, 31, 12, 15));
+    OFCHECK(!OFDateTime::isDateTimeValid(2000, 1, 0, 12, 15));
+    /* check invalid time values */
+    OFCHECK(!OFDateTime::isDateTimeValid(2000, 12, 31, 24, 0));
+    OFCHECK(!OFDateTime::isDateTimeValid(2000, 12, 31, 12, 60));
+    OFCHECK(!OFDateTime::isDateTimeValid(2000, 12, 31, 12, 15, 60.5));
+    OFCHECK(!OFDateTime::isDateTimeValid(2000, 12, 31, 12, 15, -1));
+    OFCHECK(!OFDateTime::isDateTimeValid(2000, 12, 31, 12, 15, 30, 14.5));
+    OFCHECK(!OFDateTime::isDateTimeValid(2000, 12, 31, 12, 15, 30, -12.5));
+    /* the result is the same as for setting the date/time value */
+    OFCHECK_EQUAL(OFDateTime::isDateTimeValid(2000, 2, 29, 12, 15, 30, 1), dateTime.setDateTime(2000, 2, 29, 12, 15, 30, 1));
+    OFCHECK_EQUAL(OFDateTime::isDateTimeValid(2001, 2, 29, 12, 15, 30, 1), dateTime.setDateTime(2001, 2, 29, 12, 15, 30, 1));
+    OFCHECK_EQUAL(OFDateTime::isDateTimeValid(2000, 2, 29, 12, 15, 30, 15), dateTime.setDateTime(2000, 2, 29, 12, 15, 30, 15));
+    /* the current value is not changed by an invalid date/time value */
+    OFCHECK_EQUAL(dateTime, OFDateTime(2000, 2, 29, 12, 15, 30, 1));
+}
+
+
 // These tests check that getting the current date and time works.
 // The results for this cannot(?) be verified automatically.
 #if 0

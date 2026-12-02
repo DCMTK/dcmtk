@@ -166,13 +166,13 @@ class DCMTK_OFSTD_EXPORT OFDateTime
     void clear();
 
     /** check whether the currently stored date and time value is valid.
-     *  See classes OFDate and OFTime for details.
+     *  See isDateTimeValid() for details.
      *  @return OFTrue if the stored value is valid, OFFalse otherwise
      */
     OFBool isValid() const;
 
     /** set the date/time value.
-     *  Before the new value is set, it is checked using the isValid() method.
+     *  Before the new value is set, it is checked using the isDateTimeValid() method.
      *  @param year new year value to be set
      *  @param month new month value to be set
      *  @param day new day value to be set
@@ -369,6 +369,25 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  @return date/time object with the current system date and time set
      */
     static OFDateTime getCurrentDateTime();
+
+    /** check whether the given date and time is valid.
+     *  See OFDate::isDateValid() and OFTime::isTimeValid() for details.
+     *  @param year year value to be checked
+     *  @param month month value to be checked
+     *  @param day day value to be checked
+     *  @param hour hour value to be checked
+     *  @param minute minute value to be checked
+     *  @param second optional second value to be checked
+     *  @param timeZone optional offset to Coordinated Universal Time (UTC) in hours
+     *  @return OFTrue if the given date and time is valid, OFFalse otherwise
+     */
+    static OFBool isDateTimeValid(const unsigned int year,
+                                  const unsigned int month,
+                                  const unsigned int day,
+                                  const unsigned int hour,
+                                  const unsigned int minute,
+                                  const double second = OFTime::unspecifiedSecond,
+                                  const double timeZone = OFTime::unspecifiedTimeZone);
 
 
  private:

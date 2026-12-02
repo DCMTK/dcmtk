@@ -239,7 +239,7 @@ OFBool OFDateTime::setDateTime(const unsigned int year,
 {
     OFBool result = OFFalse;
     /* check whether new date and time are valid */
-    if (OFDate::isDateValid(year, month, day) && OFTime::isTimeValid(hour, minute, second, timeZone))
+    if (isDateTimeValid(year, month, day, hour, minute, second, timeZone))
         result = Date.setDate(year, month, day) && Time.setTime(hour, minute, second, timeZone);
     return result;
 }
@@ -494,6 +494,19 @@ OFDateTime OFDateTime::getCurrentDateTime()
     dateTime.setCurrentDateTime();
     /* return by-value */
     return dateTime;
+}
+
+
+OFBool OFDateTime::isDateTimeValid(const unsigned int year,
+                                   const unsigned int month,
+                                   const unsigned int day,
+                                   const unsigned int hour,
+                                   const unsigned int minute,
+                                   const double second,
+                                   const double timeZone)
+{
+    /* check whether given date and time are valid */
+    return OFDate::isDateValid(year, month, day) && OFTime::isTimeValid(hour, minute, second, timeZone);
 }
 
 
