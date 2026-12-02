@@ -36,6 +36,7 @@
 #include "dcmtk/dcmsr/dsrstpl.h"
 
 #include "dcmtk/dcmdata/dcdatset.h"
+#include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcdict.h"
 #include "dcmtk/ofstd/oflimits.h"
 
@@ -284,6 +285,69 @@ OFTEST(dcmsr_childNodesAfterReading)
     OFCHECK_EQUAL(root->getChildCount(), 4);
     OFCHECK(checkParentNodes(newTree));
     OFCHECK(checkChildNodes(newTree));
+}
+
+
+OFTEST(dcmsr_readInvalidByReferenceRelationship)
+{
+    /* make sure data dictionary is loaded */
+    if (!dcmDataDict.isDictionaryLoaded())
+    {
+        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
+        return;
+    }
+
+    /* first, create an SR document with a by-reference relationship:
+     *   1      CONTAINER (root)
+     *   1.1    contains TEXT
+     *   1.2    contains TEXT
+     *   1.2.1  inferred from: by-reference to 1.1
+     */
+    DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
+    DSRDocumentTree &tree = doc.getTree();
+    const DSRCodedEntryValue containerCode("121070", "DCM", "Findings");
+    const DSRCodedEntryValue textCode("121071", "DCM", "Finding");
+    OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container, containerCode).good());
+    OFCHECK(tree.addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, textCode).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("text 1").good());
+    const DSRTypes::NodeID targetID = tree.getNodeID();
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, textCode).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("text 2").good());
+    OFCHECK(tree.addByReferenceRelationship(DSRTypes::RT_inferredFrom, targetID) > 0);
+    /* write it to a dataset and check the encoded reference */
+    DcmDataset dataset;
+    DcmElement *delem = NULL;
+    OFString value;
+    OFCHECK(doc.write(dataset).good());
+    OFCHECK(dataset.findAndGetElement(DCM_ReferencedContentItemIdentifier, delem, OFTrue /*searchIntoSub*/).good());
+    if (delem != NULL)
+    {
+        OFCHECK(delem->getOFStringArray(value).good());
+        OFCHECK_EQUAL(value, "1\\1");
+        DSRDocument newDoc;
+        OFCHECK(newDoc.read(dataset).good());
+        OFCHECK_EQUAL(newDoc.getTree().countNodes(), 4);
+        /* the ordinal positions start from 1 */
+        OFCHECK(delem->putString("1\\0").good());
+        OFCHECK(newDoc.read(dataset) == SR_EC_InvalidValue);
+        /* the first value denotes the root content item */
+        OFCHECK(delem->putString("2\\1").good());
+        OFCHECK(newDoc.read(dataset) == SR_EC_InvalidValue);
+        /* the invalid value can be accepted (but the by-reference relationship is still invalid) */
+        OFCHECK(newDoc.read(dataset, DSRTypes::RF_acceptInvalidContentItemValue).good());
+        OFCHECK_EQUAL(newDoc.getTree().countNodes(), 4);
+        OFCHECK(newDoc.read(dataset, DSRTypes::RF_ignoreContentItemErrors).good());
+        OFCHECK_EQUAL(newDoc.getTree().countNodes(), 4);
+        DcmDataset newDataset;
+        OFCHECK(newDoc.write(newDataset).bad());
+        /* reading can continue (but the by-reference relationship is still invalid) */
+        OFCHECK(newDoc.read(dataset, DSRTypes::RF_skipInvalidContentItems).good());
+        OFCHECK_EQUAL(newDoc.getTree().countNodes(), 4);
+        OFCHECK(newDoc.getTree().gotoNode("1.2.1") > 0);
+        newDataset.clear();
+        OFCHECK(newDoc.write(newDataset).bad());
+    } else
+        OFCHECK_FAIL("could not find ReferencedContentItemIdentifier in dataset");
 }
 
 
