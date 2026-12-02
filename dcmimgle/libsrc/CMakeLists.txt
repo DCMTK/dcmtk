@@ -21,6 +21,7 @@ DCMTK_ADD_LIBRARY(dcmimgle
   dimomod.cc
   dimoopx.cc
   dimopx.cc
+  diobjcou.cc
   diovdat.cc
   diovlay.cc
   diovlimg.cc

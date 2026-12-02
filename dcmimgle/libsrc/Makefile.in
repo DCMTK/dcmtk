@@ -25,7 +25,7 @@ LOCALDEFS =
 
 objs = dcmimage.o didocu.o diimage.o diinpx.o diutils.o \
 	dimoimg.o dimoimg3.o dimoimg4.o dimoimg5.o \
-	dimo1img.o dimo2img.o dimomod.o dimopx.o dimoopx.o \
+	dimo1img.o dimo2img.o dimomod.o dimopx.o dimoopx.o diobjcou.o \
 	diovlay.o diovdat.o diovpln.o diovlimg.o dibaslut.o diluptab.o \
 	didispfn.o didislut.o digsdfn.o digsdlut.o diciefn.o dicielut.o
 

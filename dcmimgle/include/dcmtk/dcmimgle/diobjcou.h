@@ -98,7 +98,9 @@ class DCMTK_DCMIMGLE_EXPORT DiObjectCounter
      *  This destructor is pure virtual (but implemented), since this class is
      *  only used as a base class. This also tells the compiler that there are
      *  no objects of this class, which avoids a false positive warning on the
-     *  "delete this" call in removeReference().
+     *  "delete this" call in removeReference(). The destructor is not defined
+     *  inline, since this could cause a warning regarding the DLL linkage on
+     *  some platforms (e.g.\ MinGW).
      */
     virtual ~DiObjectCounter() = 0;
 
@@ -117,15 +119,6 @@ class DCMTK_DCMIMGLE_EXPORT DiObjectCounter
     OFMutex theMutex;
 #endif
 };
-
-
-/*----------------------*
- *  inline definitions  *
- *----------------------*/
-
-inline DiObjectCounter::~DiObjectCounter()
-{
-}
 
 
 #endif
