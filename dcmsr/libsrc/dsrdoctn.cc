@@ -975,6 +975,8 @@ OFCondition DSRDocumentTreeNode::createAndAppendNewNode(DSRDocumentTreeNode *&pr
             /* make sure that the new node has a valid identifier */
             if (node->hasValidNodeID())
             {
+                /* set parent node */
+                node->Up = this;
                 /* first child node */
                 if (previousNode == NULL)
                     Down = node;

@@ -61,6 +61,7 @@ class DCMTK_DCMSR_EXPORT DSRTreeNode
       : Prev(NULL),
         Next(NULL),
         Down(NULL),
+        Up(NULL),
         Annotation(annotation),
         Ident(createIdent())
     {
@@ -104,6 +105,18 @@ class DCMTK_DCMSR_EXPORT DSRTreeNode
     inline DSRTreeNode *getDown() const
     {
         return Down;
+    }
+
+    /** get pointer to parent node.
+     *  The nodes on the top level of a tree (i.e. the root node and its siblings) have
+     *  no parent node.  Please note that the parent node is always part of the same tree,
+     *  i.e. it does not cross the boundary of an included template, which might also be
+     *  included by other nodes, e.g. after the tree has been copied.
+     ** @return pointer to parent node (might be NULL)
+     */
+    inline DSRTreeNode *getUp() const
+    {
+        return Up;
     }
 
     /** get unique identifier of this node
@@ -182,6 +195,8 @@ class DCMTK_DCMSR_EXPORT DSRTreeNode
     DSRTreeNode *Next;
     /// pointer to first child node (if any)
     DSRTreeNode *Down;
+    /// pointer to parent node (if any)
+    DSRTreeNode *Up;
 
     /// annotation of the tree node (optional)
     DSRTreeNodeAnnotation Annotation;
@@ -431,6 +446,14 @@ template<typename T = DSRTreeNode> class DSRTree
 
 
   private:
+
+    /** set the parent node of the given node and all its following siblings
+     ** @param  node    pointer to the first node of a list of siblings (might be NULL)
+     *  @param  parent  pointer to the parent node (NULL for the top level of a tree)
+     ** @return pointer to the last node of the list of siblings (NULL if 'node' is NULL)
+     */
+    static DSRTreeNode *setParentNode(DSRTreeNode *node,
+                                      DSRTreeNode *parent);
 
     /// pointer to the root tree node
     T *RootNode;
@@ -752,9 +775,8 @@ DSRTypes::NodeID DSRTree<T>::addNode(T *node,
             {
                 case AM_afterCurrent:
                     node->Prev = this->NodeCursor;
-                    /* goto last node (sibling), if any */
-                    while (lastNode->Next != NULL)
-                        lastNode = lastNode->Next;
+                    /* set parent node and goto last node (sibling), if any */
+                    lastNode = setParentNode(node, this->NodeCursor->Up);
                     lastNode->Next = this->NodeCursor->Next;
                     /* connect to current node */
                     if (this->NodeCursor->Next != NULL)
@@ -764,9 +786,8 @@ DSRTypes::NodeID DSRTree<T>::addNode(T *node,
                     break;
                 case AM_beforeCurrent:
                     node->Prev = this->NodeCursor->Prev;
-                    /* goto last node (sibling), if any */
-                    while (lastNode->Next != NULL)
-                        lastNode = lastNode->Next;
+                    /* set parent node and goto last node (sibling), if any */
+                    lastNode = setParentNode(node, this->NodeCursor->Up);
                     lastNode->Next = this->NodeCursor;
                     /* connect to current node */
                     if ((this->NodeCursor->Prev != NULL) && (this->Position > 1))
@@ -779,6 +800,8 @@ DSRTypes::NodeID DSRTree<T>::addNode(T *node,
                         this->RootNode = node;
                     break;
                 case AM_belowCurrent:
+                    /* set parent node (for all siblings) */
+                    setParentNode(node, this->NodeCursor);
                     /* store old position */
                     this->Position.goDown();
                     this->NodeCursorStack.push(this->NodeCursor);
@@ -800,15 +823,14 @@ DSRTypes::NodeID DSRTree<T>::addNode(T *node,
                         this->NodeCursor->Down = node;
                     break;
                 case AM_belowCurrentBeforeFirstChild:
+                    /* set parent node and goto last node (sibling), if any */
+                    lastNode = setParentNode(node, this->NodeCursor);
                     /* store old position */
                     this->Position.goDown();
                     this->NodeCursorStack.push(this->NodeCursor);
                     /* parent node has already child nodes */
                     if (this->NodeCursor->Down != NULL)
                     {
-                        /* goto last node (sibling), if any */
-                        while (lastNode->Next != NULL)
-                            lastNode = lastNode->Next;
                         /* connect to (current) first child */
                         lastNode->Next = this->NodeCursor->Down;
                         (this->NodeCursor->Down)->Prev = lastNode;
@@ -857,13 +879,11 @@ DSRTypes::NodeID DSRTree<T>::replaceNode(T *node)
                         parent->Down = node;
                 }
             }
+            /* set parent node and goto last node (sibling), if any */
+            DSRTreeNode *lastNode = setParentNode(node, this->NodeCursor->Up);
             /* connect to next node */
             if (this->NodeCursor->Next != NULL)
             {
-                DSRTreeNode *lastNode = node;
-                /* goto last node (sibling), if any */
-                while (lastNode->Next != NULL)
-                    lastNode = lastNode->Next;
                 (this->NodeCursor->Next)->Prev = lastNode;
                 lastNode->Next = this->NodeCursor->Next;
                 /* remove reference to former sibling */
@@ -938,9 +958,10 @@ T *DSRTree<T>::extractNode()
                 this->Position.clear();
             }
         }
-        /* remove references to former siblings */
+        /* remove references to former siblings and parent node */
         cursor->Prev = NULL;
         cursor->Next = NULL;
+        cursor->Up = NULL;
     }
     return cursor;
 }
@@ -1042,6 +1063,24 @@ void DSRTree<T>::deleteTreeFromRootNode(T *rootNode)
     /* create a temporary tree object from the given node, */
     /* the content will be deleted during destruction */
     DSRTree<T> tree(rootNode);
+}
+
+
+// private methods
+
+template<typename T>
+DSRTreeNode *DSRTree<T>::setParentNode(DSRTreeNode *node,
+                                      DSRTreeNode *parent)
+{
+    DSRTreeNode *lastNode = node;
+    /* set parent node for the given node and all its following siblings */
+    while (node != NULL)
+    {
+        node->Up = parent;
+        lastNode = node;
+        node = node->Next;
+    }
+    return lastNode;
 }
 
 

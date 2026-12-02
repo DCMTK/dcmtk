@@ -39,6 +39,28 @@
 #include "dcmtk/ofstd/oflimits.h"
 
 
+// check whether the parent node is set correctly for all nodes of the given tree,
+// i.e. whether it is identical to the parent node determined by the cursor
+template<typename T>
+static OFBool checkParentNodes(DSRTree<T> &tree)
+{
+    OFBool result = OFTrue;
+    /* save the cursor of the tree since it is moved below */
+    const DSRTreeNodeCursor<T> savedCursor(tree);
+    if (tree.gotoRoot() > 0)
+    {
+        DSRTreeNodeCursor<T> cursor(tree);
+        do {
+            if (cursor.getNode()->getUp() != cursor.getParentNode())
+                result = OFFalse;
+        } while (result && (cursor.iterate() > 0));
+    }
+    /* restore the cursor of the tree */
+    OFstatic_cast(DSRTreeNodeCursor<T> &, tree) = savedCursor;
+    return result;
+}
+
+
 OFTEST(dcmsr_addContentItem_1)
 {
     /* first, create an SR document to get an empty SR tree */
@@ -196,6 +218,10 @@ OFTEST(dcmsr_readDocTreeAfterOverflow)
     OFCHECK(DocumentTreeNodeCounter::setNextNodeID(nodeID));
     OFCHECK(newDoc.read(dataset).good());
     OFCHECK_EQUAL(newDoc.getTree().countNodes(), 2);
+    OFCHECK(checkParentNodes(newDoc.getTree()));
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(doc.getTree()));
+    OFCHECK(checkParentNodes(newDoc.getTree()));
 }
 
 
@@ -596,6 +622,8 @@ OFTEST(dcmsr_createDocSubTree)
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_invalid) == 0);
     OFCHECK(tree.addContentItem(DSRTypes::RT_invalid, DSRTypes::VT_invalid) == 0);
     OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container) == 0);
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(tree));
 }
 
 
@@ -614,6 +642,9 @@ OFTEST(dcmsr_copyDocSubTree)
     OFCHECK(newTree.goDown() > 0);
     OFCHECK_EQUAL(newTree.getCurrentContentItem().getValueType(), DSRTypes::VT_Code);
     OFCHECK_EQUAL(newTree.getCurrentContentItem().getRelationshipType(), DSRTypes::RT_hasProperties);
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(tree));
+    OFCHECK(checkParentNodes(newTree));
 }
 
 
@@ -653,6 +684,8 @@ OFTEST(dcmsr_cloneDocSubTree)
         delete newTree;
     } else
         OFCHECK_FAIL("could not create clone of subtree");
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(doc.getTree()));
 }
 
 
@@ -708,6 +741,8 @@ OFTEST(dcmsr_insertDocSubTree_1)
          */
     } else
         OFCHECK_FAIL("could not allocate memory for subtree");
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(tree));
 }
 
 
@@ -728,6 +763,8 @@ OFTEST(dcmsr_insertDocSubTree_2)
     /* original tree should still be empty */
     OFCHECK(tree.isEmpty());
     OFCHECK_EQUAL(tree.countNodes(), 0);
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(tree));
 }
 
 
@@ -783,6 +820,8 @@ OFTEST(dcmsr_insertDocSubTree_3)
     tree.clear();
     OFCHECK(tree.isEmpty());
     OFCHECK_EQUAL(tree.countNodes(), 0);
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(doc.getTree()));
 }
 
 
@@ -813,6 +852,8 @@ OFTEST(dcmsr_removeDocSubTree)
     OFCHECK(tree.removeSubTree().good());
     OFCHECK_EQUAL(tree.countNodes(), 0);
     OFCHECK(tree.removeSubTree().bad());
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(doc.getTree()));
 }
 
 
@@ -847,6 +888,8 @@ OFTEST(dcmsr_extractDocSubTree_1)
         delete subTree;
     } else
         OFCHECK_FAIL("could not extract subtree from document");
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(doc.getTree()));
 }
 
 
@@ -890,6 +933,8 @@ OFTEST(dcmsr_extractDocSubTree_2)
         delete subTree;
     } else
         OFCHECK_FAIL("could not extract subtree from document");
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(doc.getTree()));
 }
 
 
@@ -925,6 +970,8 @@ OFTEST(dcmsr_extractAndInsertDocSubTree_1)
         OFCHECK_EQUAL(tree.countNodes(), 5);
     } else
         OFCHECK_FAIL("could not extract subtree from document");
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(doc.getTree()));
 }
 
 
@@ -963,4 +1010,6 @@ OFTEST(dcmsr_extractAndInsertDocSubTree_2)
         OFCHECK_EQUAL(tree.countNodes(), 0);
     } else
         OFCHECK_FAIL("could not extract subtree from document");
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(doc.getTree()));
 }

@@ -64,6 +64,28 @@ class CreateTreeNodesThread
 #endif /* WITH_THREADS */
 
 
+
+// check whether the parent node is set correctly for all nodes of the given tree,
+// i.e. whether it is identical to the parent node determined by the cursor
+template<typename T>
+static OFBool checkParentNodes(DSRTree<T> &tree)
+{
+    OFBool result = OFTrue;
+    /* save the cursor of the tree since it is moved below */
+    const DSRTreeNodeCursor<T> savedCursor(tree);
+    if (tree.gotoRoot() > 0)
+    {
+        DSRTreeNodeCursor<T> cursor(tree);
+        do {
+            if (cursor.getNode()->getUp() != cursor.getParentNode())
+                result = OFFalse;
+        } while (result && (cursor.iterate() > 0));
+    }
+    /* restore the cursor of the tree */
+    OFstatic_cast(DSRTreeNodeCursor<T> &, tree) = savedCursor;
+    return result;
+}
+
 OFTEST(dcmsr_addTreeNode_1)
 {
     DSRTree<> tree;
@@ -143,6 +165,8 @@ OFTEST(dcmsr_addTreeNode_1)
     tree.clear();
     OFCHECK(tree.isEmpty());
     OFCHECK_EQUAL(tree.countNodes(), 0);
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(tree));
 }
 
 
@@ -173,6 +197,9 @@ OFTEST(dcmsr_addTreeNode_2)
     OFCHECK_EQUAL(tree.iterate(), nodeID + 4);
     OFCHECK_EQUAL(tree.iterate(), nodeID + 5);
     OFCHECK_EQUAL(tree.iterate(), nodeID + 2);
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(tree));
+    OFCHECK(checkParentNodes(newTree));
 }
 
 
@@ -203,6 +230,9 @@ OFTEST(dcmsr_addTreeNode_3)
     OFCHECK_EQUAL(tree.iterate(), nodeID + 5);
     OFCHECK_EQUAL(tree.iterate(), nodeID + 1);
     OFCHECK_EQUAL(tree.iterate(), nodeID + 2);
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(tree));
+    OFCHECK(checkParentNodes(newTree));
 }
 
 
@@ -244,6 +274,9 @@ OFTEST(dcmsr_addTreeNode_4)
     OFCHECK_EQUAL(tree.iterate(), nodeID + 3);
     OFCHECK_EQUAL(tree.iterate(), nodeID + 4);
     OFCHECK_EQUAL(tree.iterate(), nodeID + 5);
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(tree));
+    OFCHECK(checkParentNodes(newTree));
 }
 
 
@@ -285,6 +318,9 @@ OFTEST(dcmsr_addTreeNode_5)
     OFCHECK_EQUAL(tree.iterate(), nodeID + 5);
     OFCHECK_EQUAL(tree.iterate(), nodeID + 1);
     OFCHECK_EQUAL(tree.iterate(), nodeID + 2);
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(tree));
+    OFCHECK(checkParentNodes(newTree));
 }
 
 
@@ -321,6 +357,9 @@ OFTEST(dcmsr_addTreeNode_6)
      *   4.2    (nodeID + 2)
      */
     OFCHECK_EQUAL(tree.gotoRoot(), nodeID + 3);
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(tree));
+    OFCHECK(checkParentNodes(newTree));
 }
 
 
@@ -358,6 +397,8 @@ OFTEST(dcmsr_replaceTreeNode)
     OFCHECK_EQUAL(tree.gotoRoot(), nodeID + 0);
     OFCHECK_EQUAL(tree.replaceNode(new DSRTreeNode()), nodeID + 7);
     OFCHECK_EQUAL(tree.countNodes(), 1);
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(tree));
 }
 
 
@@ -454,6 +495,8 @@ OFTEST(dcmsr_treeWithoutRoot)
     tree.clear();
     OFCHECK(tree.isEmpty());
     OFCHECK_EQUAL(tree.countNodes(), 0);
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(tree));
 }
 
 
@@ -525,6 +568,9 @@ OFTEST(dcmsr_copyTree)
     /* and the original tree should be unchanged */
     OFCHECK_EQUAL(tree.gotoRoot(), nodeID + 0);
     OFCHECK_EQUAL(tree.countNodes(), 6);
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(tree));
+    OFCHECK(checkParentNodes(newTree));
 }
 
 
@@ -561,6 +607,9 @@ OFTEST(dcmsr_assignTree)
     otherTree = tree;
     OFCHECK_EQUAL(otherTree.countNodes(), 6);
     OFCHECK(otherTree.gotoRoot() >= nodeID + 12);
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(tree));
+    OFCHECK(checkParentNodes(otherTree));
 }
 
 
@@ -613,9 +662,12 @@ OFTEST(dcmsr_cloneSubTree_1)
         OFCHECK(newTree->hasPreviousNode());
         OFCHECK(!newTree->hasNextNode());
         OFCHECK(!newTree->hasChildNodes());
+        OFCHECK(checkParentNodes(*newTree));
         delete newTree;
     } else
         OFCHECK_FAIL("could not create clone of subtree");
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(tree));
 }
 
 
@@ -662,9 +714,12 @@ OFTEST(dcmsr_cloneSubTree_2)
         OFCHECK(newTree->hasPreviousNode());
         OFCHECK(!newTree->hasNextNode());
         OFCHECK(!newTree->hasChildNodes());
+        OFCHECK(checkParentNodes(*newTree));
         delete newTree;
     } else
         OFCHECK_FAIL("could not create clone of subtree");
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(tree));
 }
 
 
@@ -696,6 +751,7 @@ OFTEST(dcmsr_extractSubTree)
         OFCHECK_EQUAL(subTree->getNodeID(), nodeID + 2);
         OFCHECK_EQUAL(subTree->iterate(), nodeID + 4);
         OFCHECK_EQUAL(subTree->iterate(), nodeID + 5);
+        OFCHECK(checkParentNodes(*subTree));
         delete subTree;
     } else
         OFCHECK_FAIL("could not extract subtree");
@@ -704,6 +760,8 @@ OFTEST(dcmsr_extractSubTree)
     OFCHECK_EQUAL(tree.gotoRoot(), nodeID + 0);
     OFCHECK_EQUAL(tree.iterate(), nodeID + 1);
     OFCHECK_EQUAL(tree.iterate(), nodeID + 3);
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(tree));
 }
 
 
@@ -847,6 +905,8 @@ OFTEST(dcmsr_removeTreeNode)
     OFCHECK(!tree.isValid());
     /* removing a node from an empty tree fails */
     OFCHECK_EQUAL(tree.removeNode(), 0);
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(tree));
 }
 
 
@@ -878,11 +938,15 @@ OFTEST(dcmsr_extractTreeNode)
         OFCHECK_EQUAL(newTree.getPosition(posString), "1.1.2");
         OFCHECK_EQUAL(newTree.gotoRoot(), rootID);
         OFCHECK_EQUAL(tree.gotoNode(nodeID + 5), 0 /* not found */);
+        OFCHECK(checkParentNodes(newTree));
     } else
         OFCHECK_FAIL("could not extract node");
     /* extracting a node from an empty tree fails */
     DSRTree<> emptyTree;
     OFCHECK(emptyTree.extractNode() == NULL);
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(tree));
+    OFCHECK(checkParentNodes(emptyTree));
 }
 
 
@@ -913,6 +977,9 @@ OFTEST(dcmsr_replaceTreeNodeWithSubTree)
     /* replacing a node by nothing fails */
     OFCHECK_EQUAL(tree.replaceNode(NULL), 0);
     OFCHECK_EQUAL(tree.getNodeID(), subNodeID + 1);
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(tree));
+    OFCHECK(checkParentNodes(subTree));
 }
 
 
@@ -1027,6 +1094,10 @@ OFTEST(dcmsr_invalidTreeNodeOperations)
     const DSRTreeNode node;
     OFCHECK(node.hasValidNodeID());
     OFCHECK(node.getIdent() > 0);
+    /* check parent node of all tree nodes */
+    OFCHECK(checkParentNodes(tree));
+    OFCHECK(checkParentNodes(otherTree));
+    OFCHECK(checkParentNodes(singleTree));
 }
 
 
@@ -1125,4 +1196,181 @@ OFTEST(dcmsr_treeNodeCounterOverflow)
     OFCHECK_EQUAL(tree.getNextNodeID(), nodeID);
     OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), nodeID);
     OFCHECK_EQUAL(tree.countNodes(), 3);
+}
+
+
+/* create a list of two siblings (the first one with a child node):
+ *   1      (nodeID + 0)
+ *   1.1    (nodeID + 1)
+ *   2      (nodeID + 2)
+ */
+static DSRTypes::NodeID createListOfSiblings(DSRTree<> &tree)
+{
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
+    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), nodeID + 0);
+    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 1);
+    OFCHECK_EQUAL(tree.goUp(), nodeID + 0);
+    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 2);
+    OFCHECK_EQUAL(tree.countNodes(), 3);
+    return nodeID;
+}
+
+
+OFTEST(dcmsr_parentNodeOfTreeNodes)
+{
+    DSRTree<> tree;
+    DSRTree<> list;
+    DSRTypes::NodeID listID = 0;
+    /* first, create a simple tree (see above) */
+    const DSRTypes::NodeID nodeID = createSimpleTree(tree);
+    OFCHECK(checkParentNodes(tree));
+    OFCHECK_EQUAL(tree.gotoRoot(), nodeID);
+    const DSRTreeNode *root = tree.getNode();
+    OFCHECK(root->getUp() == NULL);
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 2), nodeID + 2);
+    const DSRTreeNode *node2 = tree.getNode();
+    OFCHECK(node2->getUp() == root);
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 3), nodeID + 3);
+    const DSRTreeNode *node3 = tree.getNode();
+    OFCHECK(node3->getUp() == root);
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 5), nodeID + 5);
+    const DSRTreeNode *node5 = tree.getNode();
+    OFCHECK(node5->getUp() == node2);
+    /* the nodes on the top level of the list have no parent node */
+    listID = createListOfSiblings(list);
+    OFCHECK(checkParentNodes(list));
+    /* add a list of siblings after the current node */
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 1), nodeID + 1);
+    OFCHECK_EQUAL(tree.addNode(list.getAndRemoveRootNode(), DSRTypes::AM_afterCurrent), listID);
+    OFCHECK(tree.getNode()->getUp() == root);
+    OFCHECK_EQUAL(tree.gotoNext(), listID + 2);
+    OFCHECK(tree.getNode()->getUp() == root);
+    OFCHECK(checkParentNodes(tree));
+    /* add a list of siblings before the current (first child) node */
+    listID = createListOfSiblings(list);
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 4), nodeID + 4);
+    OFCHECK_EQUAL(tree.addNode(list.getAndRemoveRootNode(), DSRTypes::AM_beforeCurrent), listID);
+    OFCHECK(tree.getNode()->getUp() == node2);
+    OFCHECK(node2->getDown() == tree.getNode());
+    OFCHECK_EQUAL(tree.gotoNext(), listID + 2);
+    OFCHECK(tree.getNode()->getUp() == node2);
+    OFCHECK(checkParentNodes(tree));
+    /* add a list of siblings below the current node (with child nodes) */
+    listID = createListOfSiblings(list);
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 2), nodeID + 2);
+    OFCHECK_EQUAL(tree.addNode(list.getAndRemoveRootNode(), DSRTypes::AM_belowCurrent), listID);
+    OFCHECK(tree.getNode()->getUp() == node2);
+    OFCHECK_EQUAL(tree.gotoNext(), listID + 2);
+    OFCHECK(tree.getNode()->getUp() == node2);
+    OFCHECK(checkParentNodes(tree));
+    /* add a list of siblings below the current node (without child nodes) */
+    listID = createListOfSiblings(list);
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 3), nodeID + 3);
+    OFCHECK_EQUAL(tree.addNode(list.getAndRemoveRootNode(), DSRTypes::AM_belowCurrent), listID);
+    OFCHECK(tree.getNode()->getUp() == node3);
+    OFCHECK_EQUAL(tree.gotoNext(), listID + 2);
+    OFCHECK(tree.getNode()->getUp() == node3);
+    OFCHECK(checkParentNodes(tree));
+    /* add a list of siblings below the current node, before its first child */
+    listID = createListOfSiblings(list);
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 2), nodeID + 2);
+    OFCHECK_EQUAL(tree.addNode(list.getAndRemoveRootNode(), DSRTypes::AM_belowCurrentBeforeFirstChild), listID);
+    OFCHECK(tree.getNode()->getUp() == node2);
+    OFCHECK(node2->getDown() == tree.getNode());
+    OFCHECK_EQUAL(tree.gotoNext(), listID + 2);
+    OFCHECK(tree.getNode()->getUp() == node2);
+    OFCHECK(checkParentNodes(tree));
+    /* ... also if there are no child nodes */
+    listID = createListOfSiblings(list);
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 5), nodeID + 5);
+    OFCHECK_EQUAL(tree.addNode(list.getAndRemoveRootNode(), DSRTypes::AM_belowCurrentBeforeFirstChild), listID);
+    OFCHECK(tree.getNode()->getUp() == node5);
+    OFCHECK_EQUAL(tree.gotoNext(), listID + 2);
+    OFCHECK(tree.getNode()->getUp() == node5);
+    OFCHECK(checkParentNodes(tree));
+    /* replace the current (first child) node by a list of siblings */
+    listID = createListOfSiblings(list);
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 1), nodeID + 1);
+    OFCHECK_EQUAL(tree.replaceNode(list.getAndRemoveRootNode()), listID);
+    OFCHECK(tree.getNode()->getUp() == root);
+    OFCHECK(root->getDown() == tree.getNode());
+    OFCHECK_EQUAL(tree.gotoNext(), listID + 2);
+    OFCHECK(tree.getNode()->getUp() == root);
+    OFCHECK(checkParentNodes(tree));
+    /* replace the current (last child) node by a list of siblings */
+    listID = createListOfSiblings(list);
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 5), nodeID + 5);
+    OFCHECK_EQUAL(tree.replaceNode(list.getAndRemoveRootNode()), listID);
+    OFCHECK(tree.getNode()->getUp() == node2);
+    OFCHECK_EQUAL(tree.gotoNext(), listID + 2);
+    OFCHECK(tree.getNode()->getUp() == node2);
+    OFCHECK(checkParentNodes(tree));
+    /* add a list of siblings before the root node, i.e. on the top level */
+    listID = createListOfSiblings(list);
+    OFCHECK_EQUAL(tree.gotoRoot(), nodeID);
+    OFCHECK_EQUAL(tree.addNode(list.getAndRemoveRootNode(), DSRTypes::AM_beforeCurrent), listID);
+    OFCHECK(tree.getNode()->getUp() == NULL);
+    OFCHECK_EQUAL(tree.gotoNext(), listID + 2);
+    OFCHECK(tree.getNode()->getUp() == NULL);
+    OFCHECK(checkParentNodes(tree));
+    /* replace the (new) root node by a list of siblings */
+    const DSRTypes::NodeID rootID = listID;
+    listID = createListOfSiblings(list);
+    OFCHECK_EQUAL(tree.gotoRoot(), rootID);
+    OFCHECK_EQUAL(tree.replaceNode(list.getAndRemoveRootNode()), listID);
+    OFCHECK(tree.getNode()->getUp() == NULL);
+    OFCHECK_EQUAL(tree.gotoNext(), listID + 2);
+    OFCHECK(tree.getNode()->getUp() == NULL);
+    OFCHECK(checkParentNodes(tree));
+    /* extract a subtree, its root node has no parent node */
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 2), nodeID + 2);
+    DSRTree<> *subTree = tree.extractSubTree();
+    if (subTree != NULL)
+    {
+        OFCHECK(node2->getUp() == NULL);
+        OFCHECK(node2->getDown() != NULL);
+        OFCHECK(node2->getDown()->getUp() == node2);
+        OFCHECK(checkParentNodes(*subTree));
+        /* and insert it again below another node */
+        OFCHECK_EQUAL(tree.gotoNode(nodeID + 3), nodeID + 3);
+        OFCHECK_EQUAL(tree.addNode(subTree->getAndRemoveRootNode(), DSRTypes::AM_belowCurrent), nodeID + 2);
+        OFCHECK(node2->getUp() == node3);
+        delete subTree;
+    } else
+        OFCHECK_FAIL("could not extract subtree");
+    OFCHECK(checkParentNodes(tree));
+    /* extract a single node (with child nodes) */
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 2), nodeID + 2);
+    DSRTreeNode *node = tree.extractNode();
+    if (node != NULL)
+    {
+        OFCHECK(node->getUp() == NULL);
+        OFCHECK(node->getPrev() == NULL);
+        OFCHECK(node->getNext() == NULL);
+        OFCHECK(checkParentNodes(tree));
+        /* create a new tree with this node as the root */
+        DSRTree<> newTree;
+        OFCHECK_EQUAL(newTree.addNode(node), nodeID + 2);
+        OFCHECK(node->getUp() == NULL);
+        OFCHECK(checkParentNodes(newTree));
+    } else
+        OFCHECK_FAIL("could not extract node");
+    /* remove a node (with child nodes) */
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 3), nodeID + 3);
+    OFCHECK(tree.removeNode() > 0);
+    OFCHECK(checkParentNodes(tree));
+    /* copy the tree and clone a subtree */
+    OFCHECK_EQUAL(tree.gotoRoot(), listID);
+    DSRTree<> copiedTree(tree);
+    OFCHECK_EQUAL(copiedTree.countNodes(), tree.countNodes());
+    OFCHECK(checkParentNodes(copiedTree));
+    OFCHECK_EQUAL(tree.gotoNode(nodeID), nodeID);
+    DSRTree<> *clonedTree = tree.cloneSubTree();
+    if (clonedTree != NULL)
+    {
+        OFCHECK(checkParentNodes(*clonedTree));
+        delete clonedTree;
+    } else
+        OFCHECK_FAIL("could not clone subtree");
+    OFCHECK(checkParentNodes(tree));
 }
