@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2016-2024, OFFIS e.V.
+ *  Copyright (C) 2016-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -201,7 +201,10 @@ public:
                 {
                     &OFvariant::template copy_assign_alternative<Alternatives>...
                 };
-                (this->*assignment[m_Index])( rhs );
+                // the local variable avoids a false positive warning of GCC with
+                // -fsanitize=undefined (-Wmaybe-uninitialized), also used below
+                const functor selected = assignment[m_Index];
+                (this->*selected)( rhs );
             }
         }
         return *this;
@@ -224,7 +227,8 @@ public:
                 {
                     &OFvariant::template move_assign_alternative<Alternatives>...
                 };
-                (this->*assignment[m_Index])( std::move( rhs ) );
+                const functor selected = assignment[m_Index];
+                (this->*selected)( std::move( rhs ) );
             }
         }
         return *this;
@@ -300,7 +304,8 @@ private:
             &OFvariant::template copy_construct_alternative<Alternatives>...
         };
         assert( m_Index < sizeof...(Alternatives) );
-        (this->*constructor[m_Index])( rhs );
+        const functor selected = constructor[m_Index];
+        (this->*selected)( rhs );
     }
 
     void move_construct( OFvariant&& rhs )
@@ -311,7 +316,8 @@ private:
             &OFvariant::template move_construct_alternative<Alternatives>...
         };
         assert( m_Index < sizeof...(Alternatives) );
-        (this->*constructor[m_Index])( std::move( rhs ) );
+        const functor selected = constructor[m_Index];
+        (this->*selected)( std::move( rhs ) );
     }
 
     void destroy()
@@ -322,7 +328,8 @@ private:
             &OFvariant::template destructor<Alternatives>...
         };
         assert( m_Index < sizeof...(Alternatives) );
-        (this->*destructor[m_Index])();
+        const functor selected = destructor[m_Index];
+        (this->*selected)();
     }
 
     alignas(traits::alignment()) std::uint8_t m_Content[traits::size()];
