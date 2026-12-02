@@ -59,7 +59,7 @@ class DCMTK_DCMSR_EXPORT DSRPositionCounter
 
     /** assignment operator
      ** @param  counter  object to be copied
-     ** @return reference to modified cursor (this object)
+     ** @return reference to modified counter (this object)
      */
     DSRPositionCounter &operator=(const DSRPositionCounter &counter);
 
@@ -71,9 +71,10 @@ class DCMTK_DCMSR_EXPORT DSRPositionCounter
         return Position;
     }
 
-    /** pre-increment operator.  Increases the position on the current level by 1.
-     *  Also makes the position counter valid if it was invalid before.
-     ** @return reference to modified cursor (this object)
+    /** pre-increment operator.
+     *  Increases the position on the current level by 1.  Also makes the position
+     *  counter valid if it was invalid before.
+     ** @return reference to modified counter (this object)
      */
     inline DSRPositionCounter &operator++()
     {
@@ -81,9 +82,10 @@ class DCMTK_DCMSR_EXPORT DSRPositionCounter
         return *this;
     }
 
-    /** pre-decrement operator.  Decreases the position on the current level by 1.
-     *  This makes the position counter invalid if the position was 1 before.
-     ** @return reference to modified cursor (this object)
+    /** pre-decrement operator.
+     *  Decreases the position on the current level by 1.  This makes the position
+     *  counter invalid if the position was 1 before.
+     ** @return reference to modified counter (this object)
      */
     inline DSRPositionCounter &operator--()
     {
@@ -92,15 +94,33 @@ class DCMTK_DCMSR_EXPORT DSRPositionCounter
         return *this;
     }
 
-    /** addition assignment operator.  Increases the position on the current level by
-     *  the given value.  Also makes the position counter valid if it was invalid before
-     *  (and the given value is greater than 0).
+    /** addition assignment operator.
+     *  Increases the position on the current level by the given value.  Also makes the
+     *  position counter valid if it was invalid before (and the given value is greater
+     *  than 0).
      ** @param  value  value to be added to the position on the current level
-     ** @return reference to modified cursor (this object)
+     ** @return reference to modified counter (this object)
      */
     inline DSRPositionCounter &operator+=(const size_t value)
     {
         Position += value;
+        return *this;
+    }
+
+    /** subtraction assignment operator.
+     *  Decreases the position on the current level by the given value.  This makes the
+     *  position counter invalid if the given value is greater than or equal to the
+     *  position.
+     ** @param  value  value to be subtracted from the position on the current level
+     ** @return reference to modified counter (this object)
+     */
+    inline DSRPositionCounter &operator-=(const size_t value)
+    {
+        /* avoid underflow */
+        if (Position > value)
+            Position -= value;
+        else
+            Position = 0;
         return *this;
     }
 

@@ -111,8 +111,9 @@ class DSRTreeNodeCursor
     virtual OFBool isValid() const;
 
     /** count number of children of the current node.
-     *  This method iterates over all children of the current node, either on all
-     *  sub-levels or on the first child level only.
+     *  This method either iterates over all children of the current node on all
+     *  sub-levels, or returns the number of children on the first child level only
+     *  (without iterating over them).
      ** @param  searchIntoSub  flag indicating whether to search into sub-trees
      *                         ("deep search") or on the first child level only
      ** @return number of children of the current node, 0 if none
@@ -424,14 +425,20 @@ size_t DSRTreeNodeCursor<T>::countChildNodes(const OFBool searchIntoSub) const
     size_t count = 0;
     if (NodeCursor != NULL)
     {
-        /* do we have any children at all? */
-        DSRTreeNodeCursor<T> cursor(NodeCursor->getDown());
-        if (cursor.isValid())
+        if (searchIntoSub)
         {
-            /* iterate over all child nodes */
-            do {
-                ++count;
-            } while (cursor.iterate(searchIntoSub));
+            /* do we have any children at all? */
+            DSRTreeNodeCursor<T> cursor(NodeCursor->getDown());
+            if (cursor.isValid())
+            {
+                /* iterate over all child nodes */
+                do {
+                    ++count;
+                } while (cursor.iterate(searchIntoSub));
+            }
+        } else {
+            /* the number of child nodes on the first level is stored in the node */
+            count = NodeCursor->getChildCount();
         }
     }
     return count;
@@ -526,10 +533,20 @@ DSRTypes::NodeID DSRTreeNodeCursor<T>::gotoFirst()
     NodeID nodeID = 0;
     if (NodeCursor != NULL)
     {
-        while (NodeCursor->getPrev() != NULL)
+        /* use type 'T' since class DSRTreeNode is only forward declared here */
+        const T *parent = OFstatic_cast(const T *, NodeCursor->getUp());
+        /* go directly to the first sibling if the level has been entered via the parent */
+        if ((parent != NULL) && !NodeCursorStack.empty() && (NodeCursorStack.top() == parent))
         {
-            NodeCursor = NodeCursor->getPrev();
-            --Position;
+            NodeCursor = OFstatic_cast(T *, parent->getDown());
+            Position -= OFstatic_cast(size_t, Position) - 1;
+        } else {
+            /* otherwise, iterate over all preceding siblings (e.g. on the top level) */
+            while (NodeCursor->getPrev() != NULL)
+            {
+                NodeCursor = NodeCursor->getPrev();
+                --Position;
+            }
         }
         nodeID = NodeCursor->getIdent();
     }
@@ -543,10 +560,20 @@ DSRTypes::NodeID DSRTreeNodeCursor<T>::gotoLast()
     NodeID nodeID = 0;
     if (NodeCursor != NULL)
     {
-        while (NodeCursor->getNext() != NULL)
+        /* use type 'T' since class DSRTreeNode is only forward declared here */
+        const T *parent = OFstatic_cast(const T *, NodeCursor->getUp());
+        /* go directly to the last sibling if the level has been entered via the parent */
+        if ((parent != NULL) && !NodeCursorStack.empty() && (NodeCursorStack.top() == parent))
         {
-            NodeCursor = NodeCursor->getNext();
-            ++Position;
+            NodeCursor = OFstatic_cast(T *, parent->getLast());
+            Position += parent->getChildCount() - OFstatic_cast(size_t, Position);
+        } else {
+            /* otherwise, iterate over all following siblings (e.g. on the top level) */
+            while (NodeCursor->getNext() != NULL)
+            {
+                NodeCursor = NodeCursor->getNext();
+                ++Position;
+            }
         }
         nodeID = NodeCursor->getIdent();
     }

@@ -170,6 +170,44 @@ OFTEST(dcmsr_navigateTreeNodes)
 }
 
 
+OFTEST(dcmsr_gotoFirstAndLastNode)
+{
+    DSRTree<> tree;
+    OFString posString;
+    const DSRTypes::NodeID nodeID = createSimpleTree(tree);
+    /* add two siblings to the root node */
+    OFCHECK_EQUAL(tree.gotoRoot(), nodeID + 0);
+    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 6);
+    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 7);
+    /* go to the first and last node on the top level, i.e. without parent node */
+    OFCHECK_EQUAL(tree.gotoFirst(), nodeID + 0);
+    OFCHECK_EQUAL(tree.getPosition(posString), "1");
+    OFCHECK_EQUAL(tree.gotoLast(), nodeID + 7);
+    OFCHECK_EQUAL(tree.getPosition(posString), "3");
+    /* go to the first and last node on lower levels, i.e. with parent node */
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 2), nodeID + 2);
+    OFCHECK_EQUAL(tree.gotoLast(), nodeID + 3);
+    OFCHECK_EQUAL(tree.getPosition(posString), "1.3");
+    OFCHECK_EQUAL(tree.gotoFirst(), nodeID + 1);
+    OFCHECK_EQUAL(tree.getPosition(posString), "1.1");
+    OFCHECK_EQUAL(tree.gotoNode(nodeID + 5), nodeID + 5);
+    OFCHECK_EQUAL(tree.gotoFirst(), nodeID + 4);
+    OFCHECK_EQUAL(tree.getPosition(posString), "1.2.1");
+    OFCHECK_EQUAL(tree.gotoLast(), nodeID + 5);
+    OFCHECK_EQUAL(tree.getPosition(posString), "1.2.2");
+    OFCHECK_EQUAL(tree.goUp(), nodeID + 2);
+    OFCHECK_EQUAL(tree.getPosition(posString), "1.2");
+    /* a cursor that starts in the middle of a list of siblings does not know the parent node,
+       so the position is relative to the start node (and becomes invalid before it) */
+    DSRTreeNodeCursor<> cursor(tree.getNode());
+    OFCHECK_EQUAL(cursor.getPosition(posString), "1");
+    OFCHECK_EQUAL(cursor.gotoLast(), nodeID + 3);
+    OFCHECK_EQUAL(cursor.getPosition(posString), "2");
+    OFCHECK_EQUAL(cursor.gotoFirst(), nodeID + 1);
+    OFCHECK_EQUAL(cursor.getPosition(posString), "");
+}
+
+
 OFTEST(dcmsr_gotoNodeByValue)
 {
     /* first, create a new SR document */

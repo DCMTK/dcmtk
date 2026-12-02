@@ -99,6 +99,39 @@ OFTEST(dcmsr_getPosition)
 }
 
 
+OFTEST(dcmsr_positionCounter)
+{
+    OFString posString;
+    DSRPositionCounter counter;
+    OFCHECK(!counter.isValid());
+    OFCHECK_EQUAL(counter.getLevel(), 0);
+    counter.initialize();
+    OFCHECK(counter.isValid());
+    OFCHECK_EQUAL(counter.getLevel(), 1);
+    OFCHECK_EQUAL(counter.getString(posString), "1");
+    /* increase and decrease the position on the current level */
+    ++counter;
+    counter += 3;
+    OFCHECK_EQUAL(OFstatic_cast(size_t, counter), 5);
+    --counter;
+    counter -= 2;
+    OFCHECK_EQUAL(OFstatic_cast(size_t, counter), 2);
+    /* go one level down and up again */
+    OFCHECK(counter.goDown());
+    counter += 4;
+    OFCHECK_EQUAL(counter.getLevel(), 2);
+    OFCHECK_EQUAL(counter.getString(posString), "2.5");
+    OFCHECK(counter.goUp());
+    OFCHECK_EQUAL(counter.getString(posString), "2");
+    /* subtracting too much makes the counter invalid (without underflow) */
+    counter -= 3;
+    OFCHECK(!counter.isValid());
+    OFCHECK_EQUAL(OFstatic_cast(size_t, counter), 0);
+    counter -= 1;
+    OFCHECK_EQUAL(OFstatic_cast(size_t, counter), 0);
+}
+
+
 OFTEST(dcmsr_countChildNodes)
 {
     DSRTree<> tree;
@@ -130,10 +163,13 @@ OFTEST(dcmsr_countChildNodes)
     OFCHECK_EQUAL(tree.countChildNodes(OFFalse /*searchIntoSub*/), 3);
     tree.gotoNode(nodeID + 1);
     OFCHECK_EQUAL(tree.countChildNodes(), 0);
+    OFCHECK_EQUAL(tree.countChildNodes(OFFalse /*searchIntoSub*/), 0);
     tree.gotoNode(nodeID + 2);
     OFCHECK_EQUAL(tree.countChildNodes(), 2);
+    OFCHECK_EQUAL(tree.countChildNodes(OFFalse /*searchIntoSub*/), 2);
     tree.gotoNode(nodeID + 3);
     OFCHECK_EQUAL(tree.countChildNodes(), 1);
+    OFCHECK_EQUAL(tree.countChildNodes(OFFalse /*searchIntoSub*/), 1);
 }
 
 
