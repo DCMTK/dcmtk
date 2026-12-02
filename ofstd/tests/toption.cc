@@ -63,6 +63,16 @@ OFTEST(ofstd_optional)
     OFCHECK( o1 >= 1 );
     OFCHECK( 1 <= o1 );
 
+    // compare const objects (with another object, a value and nullopt)
+    const OFoptional<int> c0, c1( 1 ), c2( 2 ), c3( 3 );
+    OFCHECK( c3 == o2 && o2 == c3 && c2 != c3 && c0 != c1 );
+    OFCHECK( c0 < c1 && c1 < c2 && c2 > c1 && c1 > c0 );
+    OFCHECK( c0 <= c0 && c1 <= c2 && c2 >= c2 && c2 >= c0 );
+    OFCHECK( c1 == 1 && c1 != 2 && c0 != 1 && c1 < 2 && c0 < 1 && c2 > 1 );
+    OFCHECK( c1 <= 1 && c0 <= 1 && c2 >= 2 && !( c0 >= 1 ) );
+    OFCHECK( c0 == OFnullopt && c1 != OFnullopt && !( c1 < OFnullopt ) && c1 > OFnullopt );
+    OFCHECK( c0 <= OFnullopt && !( c1 <= OFnullopt ) && c0 >= OFnullopt && c1 >= OFnullopt );
+
     // access the content, also with a default value if disengaged
     OFCHECK( o2.value() == 3 );
     OFCHECK( o2.value_or( 42 ) == 3 );

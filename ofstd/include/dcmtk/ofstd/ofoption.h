@@ -617,98 +617,98 @@ public:
         return !rhs || lhs >= *rhs;
     }
 
-    bool operator==( OFnullopt_t )
+    bool operator==( OFnullopt_t ) const
     {
         return !*this;
     }
 
-    bool operator==( const OFoptional& rhs )
+    bool operator==( const OFoptional& rhs ) const
     {
         return ( !*this && !rhs ) || ( OFoptional_traits<T>::state() == rhs.state() && **this == *rhs );
     }
 
     template<typename X>
-    bool operator==( const X& rhs )
+    bool operator==( const X& rhs ) const
     {
         return OFoptional_traits<T>::state() && **this == rhs;
     }
 
-    bool operator!=( OFnullopt_t )
+    bool operator!=( OFnullopt_t ) const
     {
         return OFoptional_traits<T>::state();
     }
 
-    bool operator!=( const OFoptional& rhs )
+    bool operator!=( const OFoptional& rhs ) const
     {
         return OFoptional_traits<T>::state() != rhs.state() || ( rhs.state() && **this != *rhs );
     }
 
     template<typename X>
-    bool operator!=( const X& rhs )
+    bool operator!=( const X& rhs ) const
     {
         return !*this || **this != rhs;
     }
 
-    bool operator<( OFnullopt_t )
+    bool operator<( OFnullopt_t ) const
     {
         return OFFalse;
     }
 
-    bool operator<( const OFoptional& rhs )
+    bool operator<( const OFoptional& rhs ) const
     {
         return OFoptional_traits<T>::state() < rhs.state() || ( rhs.state() && **this < *rhs );
     }
 
     template<typename X>
-    bool operator<( const X& rhs )
+    bool operator<( const X& rhs ) const
     {
         return !*this || **this < rhs;
     }
 
-    bool operator>( OFnullopt_t )
+    bool operator>( OFnullopt_t ) const
     {
         return OFoptional_traits<T>::state();
     }
 
-    bool operator>( const OFoptional& rhs )
+    bool operator>( const OFoptional& rhs ) const
     {
         return OFoptional_traits<T>::state() > rhs.state() || ( OFoptional_traits<T>::state() && **this > *rhs );
     }
 
     template<typename X>
-    bool operator>( const X& rhs )
+    bool operator>( const X& rhs ) const
     {
         return OFoptional_traits<T>::state() && **this > rhs;
     }
 
-    bool operator<=( OFnullopt_t )
+    bool operator<=( OFnullopt_t ) const
     {
         return !*this;
     }
 
-    bool operator<=( const OFoptional& rhs )
+    bool operator<=( const OFoptional& rhs ) const
     {
         return !*this || ( rhs.state() && **this <= *rhs );
     }
 
     template<typename X>
-    bool operator<=( const X& rhs )
+    bool operator<=( const X& rhs ) const
     {
         return !*this || **this <= rhs;
     }
 
-    bool operator>=( OFnullopt_t )
+    bool operator>=( OFnullopt_t ) const
     {
         return OFTrue;
     }
 
-    bool operator>=( const OFoptional& rhs )
+    bool operator>=( const OFoptional& rhs ) const
     {
         return !rhs || ( OFoptional_traits<T>::state() && **this >= *rhs );
     }
 
     template<typename X>
-    bool operator>=( const X& rhs )
+    bool operator>=( const X& rhs ) const
     {
         return OFoptional_traits<T>::state() && **this >= rhs;
     }
