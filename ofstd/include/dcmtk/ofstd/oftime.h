@@ -394,6 +394,21 @@ class DCMTK_OFSTD_EXPORT OFTime
      */
     double getTimeZone() const;
 
+    /** get the currently stored time zone value in hours and minutes.
+     *  The time zone is given as the offset (in hours and minutes) to the Coordinated Universal
+     *  Time (UTC). Please note that a negative time zone with zero hours (e.g. "-00:30") cannot
+     *  be retrieved this way, since the sign is taken from the hour value. Use getTimeZone() or
+     *  getISOFormattedTimeZone() instead.
+     *  @param hour reference to variable where the hour value of the time zone is stored
+     *    (including the sign)
+     *  @param minute reference to variable where the minute value of the time zone is stored
+     *    (0..59)
+     *  @return OFTrue if the time zone is specified and valid and if it could be retrieved,
+     *    OFFalse otherwise (the output parameters are not changed in this case)
+     */
+    OFBool getTimeZone(signed int &hour,
+                       unsigned int &minute) const;
+
     /** get the currently stored time in seconds
      *  @param useTimeZone use the currently set time zone to correct the result
      *  @param normalize if OFTrue, the resulting value is normalized to the valid range
@@ -646,8 +661,8 @@ class DCMTK_OFSTD_EXPORT OFTime
                                 unsigned int &microSeconds);
 
     /** get the given time in seconds
-     *  @param hour hour value of the given time [0,23]
-     *  @param minute minute value of the given time [0,59]
+     *  @param hour hour value of the given time (0..23)
+     *  @param minute minute value of the given time (0..59)
      *  @param second second value of the given time [0.0,60.0] or "unspecified"
      *  @param timeZone optional offset to Coordinated Universal Time (UTC) in hours
      *  @param normalize if OFTrue, the resulting value is normalized to the valid range
@@ -661,8 +676,8 @@ class DCMTK_OFSTD_EXPORT OFTime
                                    const OFBool normalize = OFTrue);
 
     /** get the given time in hours
-     *  @param hour hour value of the given time [0,23]
-     *  @param minute minute value of the given time [0,59]
+     *  @param hour hour value of the given time (0..23)
+     *  @param minute minute value of the given time (0..59)
      *  @param second second value of the given time [0.0,60.0] or "unspecified"
      *  @param timeZone optional offset to Coordinated Universal Time (UTC) in hours
      *  @param normalize if OFTrue, the resulting value is normalized to the valid range

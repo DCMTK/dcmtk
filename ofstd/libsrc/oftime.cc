@@ -725,6 +725,24 @@ double OFTime::getTimeZone() const
 }
 
 
+OFBool OFTime::getTimeZone(signed int &hour,
+                           unsigned int &minute) const
+{
+    OFBool status = OFFalse;
+    /* check for valid time zone, a negative one with zero hours (e.g. "-00:30") cannot be returned */
+    if (checkTimeZone(TimeZone, OFFalse /*acceptUnspecified*/) && ((*TimeZone >= 0) || (*TimeZone <= -60)))
+    {
+        /* convert time zone from minutes to hours and minutes (the sign is taken from the hour value) */
+        const unsigned int tzTotal = OFstatic_cast(unsigned int, (*TimeZone < 0) ? -*TimeZone : *TimeZone);
+        const signed int tzHours = OFstatic_cast(signed int, tzTotal / 60);
+        hour = (*TimeZone < 0) ? -tzHours : tzHours;
+        minute = tzTotal % 60;
+        status = OFTrue;
+    }
+    return status;
+}
+
+
 OFTime::TimeZoneType OFTime::getTimeZoneInMinutes() const
 {
     /* return the internal representation (or 0 if unspecified) */

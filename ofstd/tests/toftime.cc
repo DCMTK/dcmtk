@@ -205,6 +205,61 @@ OFTEST(ofstd_OFTime_getTimeInTimeZone)
 }
 
 
+OFTEST(ofstd_OFTime_getTimeZone)
+{
+    OFTime time1;
+    signed int hour = 0;
+    unsigned int minute = 0;
+
+    /* check time zones with hours and minutes (also the limits of the valid range) */
+    OFCHECK(time1.setTimeZone(5, 45));
+    OFCHECK(time1.getTimeZone(hour, minute));
+    OFCHECK_EQUAL(hour, 5);
+    OFCHECK_EQUAL(minute, 45);
+    OFCHECK(time1.setTimeZone(-9.5));
+    OFCHECK(time1.getTimeZone(hour, minute));
+    OFCHECK_EQUAL(hour, -9);
+    OFCHECK_EQUAL(minute, 30);
+    OFCHECK(time1.setISOFormattedTimeZone("-12:00"));
+    OFCHECK(time1.getTimeZone(hour, minute));
+    OFCHECK_EQUAL(hour, -12);
+    OFCHECK_EQUAL(minute, 0);
+    OFCHECK(time1.setISOFormattedTimeZone("+14:00"));
+    OFCHECK(time1.getTimeZone(hour, minute));
+    OFCHECK_EQUAL(hour, 14);
+    OFCHECK_EQUAL(minute, 0);
+    OFCHECK(time1.setISOFormattedTimeZone("+00:30"));
+    OFCHECK(time1.getTimeZone(hour, minute));
+    OFCHECK_EQUAL(hour, 0);
+    OFCHECK_EQUAL(minute, 30);
+    /* a negative time zone with zero hours cannot be returned (the output parameters are not changed) */
+    OFCHECK(time1.setISOFormattedTimeZone("-00:30"));
+    OFCHECK(!time1.getTimeZone(hour, minute));
+    OFCHECK_EQUAL(hour, 0);
+    OFCHECK_EQUAL(minute, 30);
+    OFCHECK_EQUAL(time1.getTimeZone(), -0.5);
+    /* an unspecified or invalid time zone results in an error */
+    time1.clearTimeZone();
+    OFCHECK(!time1.getTimeZone(hour, minute));
+    OFCHECK(!OFTime(12, 0, 0, 15).getTimeZone(hour, minute));
+    OFCHECK_EQUAL(hour, 0);
+    OFCHECK_EQUAL(minute, 30);
+    /* all valid time zones are returned unchanged (except for the ones that cannot be represented) */
+    for (signed int h = -12; h <= 14; ++h)
+    {
+        for (unsigned int m = 0; m < 60; ++m)
+        {
+            if (time1.setTimeZone(h, m))
+            {
+                OFCHECK(time1.getTimeZone(hour, minute));
+                OFCHECK_EQUAL(hour, h);
+                OFCHECK_EQUAL(minute, m);
+            }
+        }
+    }
+}
+
+
 OFTEST(ofstd_OFTime_isLeapSecond)
 {
     OFTime time1;

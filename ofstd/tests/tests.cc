@@ -76,6 +76,7 @@ OFTEST_REGISTER(ofstd_OFTime_getCoordinatedUniversalTime);
 OFTEST_REGISTER(ofstd_OFTime_getISOFormattedTime);
 OFTEST_REGISTER(ofstd_OFTime_getISOFormattedTimeZone);
 OFTEST_REGISTER(ofstd_OFTime_getTimeInTimeZone);
+OFTEST_REGISTER(ofstd_OFTime_getTimeZone);
 OFTEST_REGISTER(ofstd_OFTime_isLeapSecond);
 OFTEST_REGISTER(ofstd_OFTime_isTimeZoneUnusual);
 OFTEST_REGISTER(ofstd_OFTime_isTimeZoneValid);
