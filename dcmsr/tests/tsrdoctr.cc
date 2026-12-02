@@ -36,6 +36,7 @@
 #include "dcmtk/dcmsr/dsrstpl.h"
 
 #include "dcmtk/dcmdata/dcdatset.h"
+#include "dcmtk/dcmdata/dcdict.h"
 #include "dcmtk/ofstd/oflimits.h"
 
 #include "tsrhelp.h"
@@ -173,6 +174,13 @@ OFTEST(dcmsr_includeTemplateAfterOverflow)
 
 OFTEST(dcmsr_readDocTreeAfterOverflow)
 {
+    /* make sure data dictionary is loaded */
+    if (!dcmDataDict.isDictionaryLoaded())
+    {
+        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
+        return;
+    }
+
     /* first, create an SR document with two content items:
      *   1    CONTAINER (root)
      *   1.1  contains TEXT "Finding"
@@ -210,6 +218,13 @@ OFTEST(dcmsr_readDocTreeAfterOverflow)
 
 OFTEST(dcmsr_childNodesAfterReading)
 {
+    /* make sure data dictionary is loaded */
+    if (!dcmDataDict.isDictionaryLoaded())
+    {
+        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
+        return;
+    }
+
     /* first, create an SR document with some content items:
      *   1      CONTAINER (root)
      *   1.1    contains TEXT

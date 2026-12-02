@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2025, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2025-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -28,6 +28,7 @@
 #include "dcmtk/dcmdata/dcuid.h"
 #include "dcmtk/dcmdata/dcdatset.h"
 #include "dcmtk/dcmdata/dcdeftag.h"
+#include "dcmtk/dcmdata/dcdict.h"
 #include "dcmtk/dcmdata/dctypes.h"
 
 #include "dcmtk/dcmsr/dsrimgvl.h"
@@ -37,6 +38,13 @@
 
 OFTEST(dcmsr_createMonochromeIconImage)
 {
+    /* make sure data dictionary is loaded */
+    if (!dcmDataDict.isDictionaryLoaded())
+    {
+        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
+        return;
+    }
+
     DSRImageReferenceValue imgValue(UID_CTImageStorage, "1.2.3.4.5.6.7.8.9.0.98");
     OFCHECK(!imgValue.hasIconImage());
 
@@ -78,6 +86,13 @@ OFTEST(dcmsr_createMonochromeIconImage)
 
 OFTEST(dcmsr_createColorIconImage)
 {
+    /* make sure data dictionary is loaded */
+    if (!dcmDataDict.isDictionaryLoaded())
+    {
+        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
+        return;
+    }
+
     DSRImageReferenceValue imgValue(UID_CTImageStorage, "1.2.3.4.5.6.7.8.9.0.99");
     OFCHECK(!imgValue.hasIconImage());
 
