@@ -87,7 +87,8 @@ class DCMTK_DCMSR_EXPORT DSRIncludedTemplateNodeCursor
 
     /** count number of children of the current node.
      *  This method iterates over all children of the current node, either on all
-     *  sub-levels or on the first child level only.
+     *  sub-levels or on the first child level only.  Nodes of included sub-templates
+     *  are also counted, as well as the DSRIncludedTemplateTreeNode instances themselves.
      ** @param  searchIntoSub  flag indicating whether to search into sub-trees
      *                         ("deep search") or on the first child level only
      ** @return number of children of the current node, 0 if none

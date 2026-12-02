@@ -95,9 +95,9 @@ size_t DSRIncludedTemplateNodeCursor::countChildNodes(const OFBool searchIntoSub
     size_t count = 0;
     if (NodeCursor != NULL)
     {
-        /* do we have any children at all? */
-        DSRDocumentTreeNodeCursor cursor(*this);
-        if (cursor.goDown())
+        /* do we have any children at all? (start with an empty stack of parent nodes) */
+        DSRIncludedTemplateNodeCursor cursor(OFconst_cast(DSRDocumentTreeNode *, getChildNode()));
+        if (cursor.isValid())
         {
             /* iterate over all child nodes */
             do {

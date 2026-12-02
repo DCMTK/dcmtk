@@ -359,3 +359,35 @@ OFTEST(dcmsr_templateWithByReferenceRelationship_2)
     OFCHECK(doc.setTreeFromRootTemplate(rootTempl, OFTrue /*expandTree*/).good());
     OFCHECK_EQUAL(doc.getTree().countNodes(), 8);
 }
+
+
+OFTEST(dcmsr_countChildNodesInTemplates)
+{
+    /* create a root template with two included sub-templates (see above):
+     *   1      CONTAINER (root)
+     *   1.1    included TID 1003: PNAME
+     *   1.2    included TID 1410: CONTAINER
+     *   1.2.1  contains TEXT
+     *   1.2.2  contains UIDREF
+     */
+    SRTestTemplate1500 templ;
+    DSRIncludedTemplateNodeCursor cursor;
+    if (templ.getTree().getCursorToRootNode(cursor))
+    {
+        /* the included template nodes and their content items are counted */
+        OFCHECK_EQUAL(cursor.countChildNodes(), 6);
+        OFCHECK_EQUAL(cursor.countChildNodes(OFFalse /*searchIntoSub*/), 2);
+        /* the first included template consists of a single content item */
+        OFCHECK(cursor.gotoChild() > 0);
+        OFCHECK_EQUAL(cursor.countChildNodes(), 1);
+        OFCHECK_EQUAL(cursor.countChildNodes(OFFalse /*searchIntoSub*/), 1);
+        /* the second one consists of a CONTAINER with two child nodes */
+        OFCHECK(cursor.gotoNext() > 0);
+        OFCHECK_EQUAL(cursor.countChildNodes(), 3);
+        OFCHECK_EQUAL(cursor.countChildNodes(OFFalse /*searchIntoSub*/), 1);
+        OFCHECK(cursor.gotoChild() > 0);
+        OFCHECK_EQUAL(cursor.countChildNodes(), 2);
+        OFCHECK_EQUAL(cursor.countChildNodes(OFFalse /*searchIntoSub*/), 2);
+    } else
+        OFCHECK_FAIL("could not get cursor to root node");
+}
