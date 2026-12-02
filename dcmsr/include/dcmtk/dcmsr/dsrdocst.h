@@ -704,6 +704,28 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
     virtual size_t addNode(DSRDocumentTreeNode *node,
                            const E_AddMode addMode = AM_afterCurrent);
 
+    /** create new content item and add it to the current one.
+     *  This method is used internally by the addContentItem() and addChildContentItem()
+     *  methods that create a new node, and provides the reason in case of error.  The
+     *  method canAddContentItem() is called internally to check parameters first.  If
+     *  the node could be added successfully, the cursor is set to it automatically.
+     *  @note Derived classes that want to change how new content items are created and
+     *        added should override this method, not the addContentItem() variant
+     *        returning a node ID.
+     ** @param  relationshipType  relationship type of node to be added with regard to
+     *                            the current one
+     *  @param  valueType         value type of node to be added
+     *  @param  addMode           flag specifying at which position to add the new node
+     *                            (e.g. after or below the current node)
+     *  @param  nodeID            variable where the ID of the new node is stored
+     *                            (0 if the node could not be added)
+     ** @return status, EC_Normal if successful, an error code otherwise
+     */
+    virtual OFCondition createAndAddContentItem(const E_RelationshipType relationshipType,
+                                                const E_ValueType valueType,
+                                                const E_AddMode addMode,
+                                                size_t &nodeID);
+
     /** replace current node by the given one.
      *  Please note that no copy of the given node is created.  Therefore, the node
      *  should be created with new() - do not use a reference to a local variable.  If

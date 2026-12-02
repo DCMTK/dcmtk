@@ -544,22 +544,8 @@ size_t DSRDocumentSubTree::addContentItem(const E_RelationshipType relationshipT
                                           const E_AddMode addMode)
 {
     size_t nodeID = 0;
-    if (canAddContentItem(relationshipType, valueType, addMode))
-    {
-        /* create a new node ... */
-        DSRDocumentTreeNode *node = createDocumentTreeNode(relationshipType, valueType);
-        if (node != NULL)
-        {
-            /* ... and add it to the current node */
-            nodeID = addNode(node, addMode);
-            /* in case of error, free allocated memory */
-            if (nodeID == 0)
-            {
-                delete node;
-                node = NULL;
-            }
-        }
-    }
+    /* call the function doing the real work (status is not needed here) */
+    createAndAddContentItem(relationshipType, valueType, addMode, nodeID);
     return nodeID;
 }
 
@@ -599,9 +585,10 @@ OFCondition DSRDocumentSubTree::addContentItem(const E_RelationshipType relation
                                                const DSRCodedEntryValue &conceptName,
                                                const OFBool check)
 {
-    OFCondition result = EC_Normal;
-    /* call the functions doing the real work */
-    if (addContentItem(relationshipType, valueType, AM_afterCurrent) > 0)
+    size_t nodeID = 0;
+    /* call the function doing the real work */
+    OFCondition result = createAndAddContentItem(relationshipType, valueType, AM_afterCurrent, nodeID);
+    if (result.good())
     {
         if (!conceptName.isEmpty())
         {
@@ -609,8 +596,7 @@ OFCondition DSRDocumentSubTree::addContentItem(const E_RelationshipType relation
             if (getCurrentContentItem().setConceptName(conceptName, check).bad())
                 result = SR_EC_InvalidConceptName;
         }
-    } else
-        result = SR_EC_CannotAddContentItem;
+    }
     return result;
 }
 
@@ -620,9 +606,10 @@ OFCondition DSRDocumentSubTree::addChildContentItem(const E_RelationshipType rel
                                                     const DSRCodedEntryValue &conceptName,
                                                     const OFBool check)
 {
-    OFCondition result = EC_Normal;
-    /* call the functions doing the real work */
-    if (addContentItem(relationshipType, valueType, AM_belowCurrent) > 0)
+    size_t nodeID = 0;
+    /* call the function doing the real work */
+    OFCondition result = createAndAddContentItem(relationshipType, valueType, AM_belowCurrent, nodeID);
+    if (result.good())
     {
         if (!conceptName.isEmpty())
         {
@@ -630,8 +617,7 @@ OFCondition DSRDocumentSubTree::addChildContentItem(const E_RelationshipType rel
             if (getCurrentContentItem().setConceptName(conceptName, check).bad())
                 result = SR_EC_InvalidConceptName;
         }
-    } else
-        result = SR_EC_CannotAddContentItem;
+    }
     return result;
 }
 
@@ -984,6 +970,37 @@ size_t DSRDocumentSubTree::addNode(DSRDocumentTreeNode *node,
 {
     /* might add further checks later on */
     return DSRTree<DSRDocumentTreeNode>::addNode(node, addMode);
+}
+
+
+OFCondition DSRDocumentSubTree::createAndAddContentItem(const E_RelationshipType relationshipType,
+                                                        const E_ValueType valueType,
+                                                        const E_AddMode addMode,
+                                                        size_t &nodeID)
+{
+    OFCondition result = SR_EC_CannotAddContentItem;
+    nodeID = 0;
+    if (canAddContentItem(relationshipType, valueType, addMode))
+    {
+        /* create a new node ... */
+        DSRDocumentTreeNode *node = createDocumentTreeNode(relationshipType, valueType);
+        if (node != NULL)
+        {
+            /* ... and add it to the current node */
+            nodeID = addNode(node, addMode);
+            if (nodeID == 0)
+            {
+                /* check whether the node has a valid identifier */
+                if (!node->hasValidNodeID())
+                    result = SR_EC_CannotCreateUniqueNodeID;
+                /* in case of error, free allocated memory */
+                delete node;
+                node = NULL;
+            } else
+                result = EC_Normal;
+        }
+    }
+    return result;
 }
 
 

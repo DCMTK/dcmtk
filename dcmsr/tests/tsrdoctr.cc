@@ -125,6 +125,10 @@ OFTEST(dcmsr_addContentItem_4)
     DSRDocumentTreeNode *node = new DSRTextTreeNode(DSRTypes::RT_contains);
     OFCHECK(tree.addContentItem(node, DSRTypes::AM_belowCurrent, OFTrue /*deleteIfFail*/) == SR_EC_CannotCreateUniqueNodeID);
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent) == 0);
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRCodedEntryValue("121071", "DCM", "Finding")) == SR_EC_CannotCreateUniqueNodeID);
+    OFCHECK(tree.addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRCodedEntryValue("121071", "DCM", "Finding")) == SR_EC_CannotCreateUniqueNodeID);
+    /* other reasons are still reported as before */
+    OFCHECK(tree.addChildContentItem(DSRTypes::RT_invalid, DSRTypes::VT_Text, DSRCodedEntryValue("121071", "DCM", "Finding")) == SR_EC_CannotAddContentItem);
     OFCHECK_EQUAL(tree.countNodes(), 1);
     /* restore the tree node counter, so content items can be added again:
      *   1    CONTAINER (root)
