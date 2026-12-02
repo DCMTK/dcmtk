@@ -26,6 +26,7 @@
 #include "dcmtk/ofstd/oftest.h"
 
 #include "dcmtk/dcmsr/dsrdoc.h"
+#include "dcmtk/dcmsr/dsrreftn.h"
 
 #include "tsrhelp.h"
 
@@ -76,6 +77,62 @@ OFTEST(dcmsr_copyDocSubTree)
     OFCHECK(checkChildNodes(newTree));
 }
 
+
+OFTEST(dcmsr_copyDocSubTreeWithByReference)
+{
+    /* first, create a document subtree with by-reference relationships:
+     *   1      CONTAINER (root)
+     *   1.1    contains TEXT
+     *   1.2    contains TEXT
+     *   1.2.1  inferred from 1.1
+     *   1.2.2  inferred from 1.1
+     *   1.2.3  inferred from 1.1
+     */
+    DSRDocumentSubTree tree;
+    OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container) > 0);
+    const DSRTypes::NodeID nodeID = tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent);
+    OFCHECK(nodeID > 0);
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text) > 0);
+    for (size_t i = 0; i < 3; ++i)
+        OFCHECK(tree.addByReferenceRelationship(DSRTypes::RT_inferredFrom, nodeID) > 0);
+    /* change the position strings of the by-reference relationships (the node IDs are kept) */
+    const char *references[] = { "1.1", "1.01", "1.3" };
+    size_t count = 0;
+    DSRDocumentTreeNodeCursor cursor;
+    if (tree.getCursorToRootNode(cursor))
+    {
+        do {
+            DSRDocumentTreeNode *treeNode = cursor.getNode();
+            if ((treeNode != NULL) && (treeNode->getValueType() == DSRTypes::VT_byReference) && (count < 3))
+            {
+                OFCHECK_EQUAL(OFstatic_cast(DSRByReferenceTreeNode *, treeNode)->updateReference(OFString(references[count])), count != 1);
+                ++count;
+            }
+        } while (cursor.iterate());
+    }
+    OFCHECK_EQUAL(count, 3);
+    /* then copy this tree, which updates the by-reference relationships based on the position */
+    DSRDocumentSubTree newTree(tree);
+    OFCHECK_EQUAL(newTree.countNodes(), 6);
+    const DSRTypes::NodeID targetID = newTree.gotoNode("1.1");
+    OFCHECK(targetID > 0);
+    for (size_t i = 0; i < 3; ++i)
+    {
+        OFString position("1.2.");
+        position += OFstatic_cast(char, '1' + i);
+        OFCHECK(newTree.gotoNode(position) > 0);
+        const DSRDocumentTreeNode *treeNode = newTree.getCurrentNode();
+        if ((treeNode != NULL) && (treeNode->getValueType() == DSRTypes::VT_byReference))
+        {
+            const DSRByReferenceTreeNode *node = OFstatic_cast(const DSRByReferenceTreeNode *, treeNode);
+            OFCHECK_EQUAL(node->getReferencedContentItem(), references[i]);
+            /* only the first reference can be resolved (in particular, "1.01" is not the same as "1.1") */
+            OFCHECK_EQUAL(node->hasValidValue(), i == 0);
+            OFCHECK_EQUAL(node->getReferencedNodeID(), (i == 0) ? targetID : 0);
+        } else
+            OFCHECK_FAIL("could not find by-reference relationship at position " << position);
+    }
+}
 
 OFTEST(dcmsr_cloneDocSubTree)
 {

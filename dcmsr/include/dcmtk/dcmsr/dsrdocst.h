@@ -33,6 +33,7 @@
 #include "dcmtk/dcmsr/dsrcitem.h"
 
 #include "dcmtk/ofstd/ofmem.h"
+#include "dcmtk/ofstd/ofmap.h"
 
 
 /*------------------------*
@@ -865,6 +866,54 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
 
 
   private:
+
+    /** Internal structure storing the target content item of a by-reference relationship
+     */
+    struct DCMTK_DCMSR_EXPORT ReferenceTargetStruct
+    {
+        /** default constructor
+         */
+        ReferenceTargetStruct()
+          : Node(NULL),
+            Position()
+        {}
+
+        /// target content item (NULL if not found)
+        DSRDocumentTreeNode *Node;
+        /// position string of the target content item (only determined if needed)
+        OFString Position;
+    };
+
+    /// type of the map storing the target content items searched by position string
+    typedef OFMap<OFString, ReferenceTargetStruct> ReferenceTargetsByPosition;
+    /// type of the map storing the target content items searched by node ID
+    typedef OFMap<NodeID, ReferenceTargetStruct> ReferenceTargetsByNodeID;
+
+    /** collect the target content items of all by-reference relationships.
+     *  First, the references of all by-reference relationships in the document tree are
+     *  collected, i.e. the position strings (only those with a valid format) if the mode
+     *  DSRTypes::CM_updateNodeID is specified and the node IDs otherwise.  Then, the
+     *  target content items are searched in a single pass through the document tree.
+     *  If a node ID occurs more than once (e.g. in a sub-template that is included more
+     *  than once), the first occurrence is used.
+     ** @tparam  T_Cursor           template type used for the cursor iterating the
+     *                              document (sub)tree
+     ** @param   mode               mode used to customize the checking process (see
+     *                              checkByReferenceRelationships())
+     *  @param   flags              flags used to customize the position strings of the
+     *                              target content items (see DSRTypes::PF_xxx)
+     *  @param   targetsByPosition  map that is filled with the target content items
+     *                              if DSRTypes::CM_updateNodeID is specified
+     *  @param   targetsByNodeID    map that is filled with the target content items
+     *                              otherwise
+     ** @return number of by-reference relationships in the document tree (including
+     *          those with an invalid reference)
+     */
+    template <typename T_Cursor>
+    size_t collectReferenceTargets(const size_t mode,
+                                   const size_t flags,
+                                   ReferenceTargetsByPosition &targetsByPosition,
+                                   ReferenceTargetsByNodeID &targetsByNodeID);
 
     /// current content item.  Introduced to avoid the external use of pointers.
     DSRContentItem CurrentContentItem;

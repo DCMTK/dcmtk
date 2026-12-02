@@ -1152,43 +1152,53 @@ OFCondition DSRDocumentSubTree::checkByReferenceRelationships(const size_t mode,
             /* specify for all content items not to be the target of a by-reference relationship */
             if (mode & CM_resetReferenceTargetFlag)
                 resetReferenceTargetFlag();
-            /* pass flags to reference cursor (see below) */
-            const DSRPositionCounter posCounter(flags);
-            /* start at the root of the document tree */
+            /* search by position string or by node ID? */
+            const OFBool searchByPosition = (mode & CM_updateNodeID) > 0;
+            /* first, collect the target content items of all by-reference relationships */
+            ReferenceTargetsByPosition targetsByPosition;
+            ReferenceTargetsByNodeID targetsByNodeID;
+            const size_t count = collectReferenceTargets<T_Cursor>(mode, flags, targetsByPosition, targetsByNodeID);
+            /* start at the root of the document tree (if there are any by-reference relationships) */
             T_Cursor cursor(getRoot());
-            if (cursor.isValid())
+            if ((count > 0) && cursor.isValid())
             {
-                /* for all content items */
+                /* then, check/update all by-reference relationships */
                 do {
                     /* only check/update by-reference relationships */
                     if (cursor.getNode()->getValueType() == VT_byReference)
                     {
                         NodeID refNodeID = 0;
+                        DSRDocumentTreeNode *targetNode = NULL;
+                        OFBool invalidPosition = OFFalse;
                         OFString nodePosString;
                         cursor.getPosition(nodePosString);
                         /* type cast to access members of by-reference class */
                         DSRByReferenceTreeNode *byRefNode = OFstatic_cast(DSRByReferenceTreeNode *, cursor.getNode());
                         if (flags & RF_showCurrentlyProcessedItem)
                             DCMSR_INFO("Updating by-reference relationship in content item " << nodePosString);
-                        /* start searching from root node, be careful with large trees! (tbd: might be improved later on) */
-                        T_Cursor refCursor(getRoot(), &posCounter);
-                        if (mode & CM_updateNodeID)
+                        if (searchByPosition)
                         {
                             /* update node ID (based on position string) */
-                            refNodeID = refCursor.gotoNode(byRefNode->getReferencedContentItem());
-                            const DSRDocumentTreeNode *targetNode = (refNodeID > 0) ? refCursor.getNode() : NULL;
+                            ReferenceTargetsByPosition::const_iterator iter = targetsByPosition.find(byRefNode->getReferencedContentItem());
+                            if (iter != targetsByPosition.end())
+                                targetNode = iter->second.Node;
+                            else
+                                invalidPosition = !byRefNode->getReferencedContentItem().empty();
+                            if (targetNode != NULL)
+                                refNodeID = targetNode->getNodeID();
                             const E_ValueType targetValueType = (targetNode != NULL) ? targetNode->getValueType() : VT_invalid;
                             byRefNode->updateReference(refNodeID, targetValueType);
                         } else {
                             /* node ID is expected to be valid */
-                            refNodeID = refCursor.gotoNode(byRefNode->getReferencedNodeID());
+                            ReferenceTargetsByNodeID::const_iterator iter = targetsByNodeID.find(byRefNode->getReferencedNodeID());
+                            if (iter != targetsByNodeID.end())
+                                targetNode = iter->second.Node;
+                            if (targetNode != NULL)
+                                refNodeID = targetNode->getNodeID();
                             if (mode & CM_updatePositionString)
                             {
-                                OFString refPosString;
-                                /* update position string */
-                                if (refNodeID > 0)
-                                    refCursor.getPosition(refPosString);
-                                byRefNode->updateReference(refPosString);
+                                /* update position string (empty if target not found) */
+                                byRefNode->updateReference((iter != targetsByNodeID.end()) ? iter->second.Position : OFString());
                             } else if (refNodeID == 0)
                                 byRefNode->invalidateReference();
                         }
@@ -1201,9 +1211,8 @@ OFCondition DSRDocumentSubTree::checkByReferenceRelationships(const size_t mode,
                                 /* check whether target node is an ancestor of source node (prevent loops) */
                                 if (refContentItem.empty() || validByReferenceRelationship(nodePosString, refContentItem))
                                 {
-                                    /* refCursor should now point to the reference target (refNodeID > 0) */
+                                    /* targetNode is valid if refNodeID > 0 (just to be sure, it is checked below) */
                                     const DSRDocumentTreeNode *parentNode = cursor.getParentNode();
-                                    DSRDocumentTreeNode *targetNode = refCursor.getNode();
                                     if ((parentNode != NULL) && (targetNode != NULL))
                                     {
                                         /* specify that this content item is target of an by-reference relationship */
@@ -1234,6 +1243,9 @@ OFCondition DSRDocumentSubTree::checkByReferenceRelationships(const size_t mode,
                                 }
                             } else
                                 DCMSR_WARN("Source and target content item of by-reference relationship are identical");
+                        } else if (invalidPosition) {
+                            DCMSR_WARN("Invalid position \"" << refContentItem << "\" of target content item of by-reference relationship "
+                                << "at content item \"" << nodePosString << "\"");
                         } else {
                             if (refContentItem.empty())
                                 DCMSR_WARN("Target content item of by-reference relationship does not exist");
@@ -1247,6 +1259,71 @@ OFCondition DSRDocumentSubTree::checkByReferenceRelationships(const size_t mode,
     } else
         result = EC_IllegalParameter;
     return result;
+}
+
+
+template <typename T_Cursor>
+size_t DSRDocumentSubTree::collectReferenceTargets(const size_t mode,
+                                                   const size_t flags,
+                                                   ReferenceTargetsByPosition &targetsByPosition,
+                                                   ReferenceTargetsByNodeID &targetsByNodeID)
+{
+    size_t count = 0;
+    /* search by position string or by node ID? */
+    const OFBool searchByPosition = (mode & CM_updateNodeID) > 0;
+    /* start at the root of the document tree */
+    T_Cursor cursor(getRoot());
+    if (cursor.isValid())
+    {
+        /* first, collect the references of all by-reference relationships */
+        do {
+            if (cursor.getNode()->getValueType() == VT_byReference)
+            {
+                const DSRByReferenceTreeNode *byRefNode = OFstatic_cast(const DSRByReferenceTreeNode *, cursor.getNode());
+                ++count;
+                if (searchByPosition)
+                {
+                    /* invalid position strings are reported by the caller */
+                    if (checkForValidReference(byRefNode->getReferencedContentItem()))
+                        targetsByPosition[byRefNode->getReferencedContentItem()] = ReferenceTargetStruct();
+                }
+                else if (byRefNode->getReferencedNodeID() > 0)
+                    targetsByNodeID[byRefNode->getReferencedNodeID()] = ReferenceTargetStruct();
+            }
+        } while (cursor.iterate());
+        /* then, search for the target content items in a single pass through the tree */
+        size_t remaining = searchByPosition ? targetsByPosition.size() : targetsByNodeID.size();
+        if (remaining > 0)
+        {
+            /* pass flags to the cursor (used for the position string) */
+            const DSRPositionCounter posCounter(flags);
+            T_Cursor refCursor(getRoot(), &posCounter);
+            OFString position;
+            do {
+                if (searchByPosition)
+                {
+                    ReferenceTargetsByPosition::iterator iter = targetsByPosition.find(refCursor.getPosition(position));
+                    /* the position of a content item is unique */
+                    if (iter != targetsByPosition.end())
+                    {
+                        iter->second.Node = refCursor.getNode();
+                        --remaining;
+                    }
+                } else {
+                    ReferenceTargetsByNodeID::iterator iter = targetsByNodeID.find(refCursor.getNodeID());
+                    /* use the first occurrence (the nodes of a sub-template that is included more than once are visited more than once) */
+                    if ((iter != targetsByNodeID.end()) && (iter->second.Node == NULL))
+                    {
+                        iter->second.Node = refCursor.getNode();
+                        if (mode & CM_updatePositionString)
+                            refCursor.getPosition(iter->second.Position);
+                        --remaining;
+                    }
+                }
+            } while ((remaining > 0) && refCursor.iterate());
+        }
+    }
+    return count;
 }
 
 
