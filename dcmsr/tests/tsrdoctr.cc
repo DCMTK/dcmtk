@@ -33,7 +33,9 @@
 #include "dcmtk/dcmsr/dsrimgtn.h"
 #include "dcmtk/dcmsr/dsrnumtn.h"
 #include "dcmtk/dcmsr/dsrtextn.h"
+#include "dcmtk/dcmsr/dsrstpl.h"
 
+#include "dcmtk/dcmdata/dcdatset.h"
 #include "dcmtk/ofstd/oflimits.h"
 
 
@@ -124,10 +126,72 @@ OFTEST(dcmsr_addContentItem_4)
     OFCHECK(tree.addContentItem(node, DSRTypes::AM_belowCurrent, OFTrue /*deleteIfFail*/) == SR_EC_CannotCreateUniqueNodeID);
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent) == 0);
     OFCHECK_EQUAL(tree.countNodes(), 1);
-    /* restore the tree node counter, so content items can be added again */
+    /* restore the tree node counter, so content items can be added again:
+     *   1    CONTAINER (root)
+     *   1.1  contains TEXT  (nodeID)
+     */
     OFCHECK(DocumentTreeNodeCounter::setNextNodeID(nodeID));
     OFCHECK_EQUAL(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent), nodeID);
     OFCHECK_EQUAL(tree.countNodes(), 2);
+}
+
+
+// helper class providing access to protected methods of the class DSRDocumentSubTree
+class DocumentSubTreeWithTemplate
+  : public DSRDocumentSubTree
+{
+  public:
+    OFCondition addTemplate(const DSRSharedSubTemplate &subTemplate)
+    {
+        return includeTemplate(subTemplate);
+    }
+};
+
+
+OFTEST(dcmsr_includeTemplateAfterOverflow)
+{
+    /* first, create an empty document subtree and a template */
+    DocumentSubTreeWithTemplate tree;
+    DSRSharedSubTemplate subTemplate(new DSRSubTemplate("1234", "99TEST"));
+    const size_t nodeID = tree.getNextNodeID();
+    /* no more identifiers can be created, so including the template should fail */
+    OFCHECK(DocumentTreeNodeCounter::setNextNodeID(OFnumeric_limits<size_t>::max()));
+    OFCHECK(tree.addTemplate(subTemplate) == SR_EC_CannotCreateUniqueNodeID);
+    OFCHECK(tree.isEmpty());
+    /* restore the tree node counter, so the template can be included again */
+    OFCHECK(DocumentTreeNodeCounter::setNextNodeID(nodeID));
+    OFCHECK(tree.addTemplate(subTemplate).good());
+    OFCHECK_EQUAL(tree.countNodes(), 1);
+}
+
+
+OFTEST(dcmsr_readDocTreeAfterOverflow)
+{
+    /* first, create an SR document with two content items:
+     *   1    CONTAINER (root)
+     *   1.1  contains TEXT "Finding"
+     */
+    DSRDocument doc(DSRTypes::DT_BasicTextSR);
+    DSRDocumentTree &tree = doc.getTree();
+    OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container, DSRCodedEntryValue("121070", "DCM", "Findings")).good());
+    OFCHECK(tree.addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRCodedEntryValue("121071", "DCM", "Finding")).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("some text").good());
+    /* and write it to a dataset */
+    DcmDataset dataset;
+    OFCHECK(doc.write(dataset).good());
+    DSRDocument newDoc;
+    const size_t nodeID = tree.getNextNodeID();
+    /* no more identifiers can be created, so reading the root content item should fail */
+    OFCHECK(DocumentTreeNodeCounter::setNextNodeID(OFnumeric_limits<size_t>::max()));
+    OFCHECK(newDoc.read(dataset) == SR_EC_CannotCreateUniqueNodeID);
+    OFCHECK(newDoc.getTree().isEmpty());
+    /* only one more identifier can be created, so reading the child content item fails */
+    OFCHECK(DocumentTreeNodeCounter::setNextNodeID(OFnumeric_limits<size_t>::max() - 1));
+    OFCHECK(newDoc.read(dataset) == SR_EC_CannotCreateUniqueNodeID);
+    /* restore the tree node counter, so the document can be read again */
+    OFCHECK(DocumentTreeNodeCounter::setNextNodeID(nodeID));
+    OFCHECK(newDoc.read(dataset).good());
+    OFCHECK_EQUAL(newDoc.getTree().countNodes(), 2);
 }
 
 

@@ -311,8 +311,8 @@ OFCondition DSRDocumentTreeNode::readXML(const DSRXMLDocument &doc,
                     result = node->readXML(doc, cursor, documentType, flags, depth + 1 /* increase the nesting level by 1 */);
                     /* print node error message (if any) */
                     doc.printGeneralNodeError(cursor, result);
-                } else {
-                    /* create new node failed */
+                } else if (result != SR_EC_CannotCreateUniqueNodeID) {
+                    /* create new node failed (an invalid node identifier is already reported) */
                     DCMSR_ERROR("Cannot add \"" << relationshipTypeToReadableName(relationshipType) << " "
                         << valueTypeToDefinedTerm(valueType /*target item*/) << "\" to "
                         << valueTypeToDefinedTerm(ValueType /*source item*/) << " in "
@@ -1084,8 +1084,8 @@ OFCondition DSRDocumentTreeNode::readContentSequence(DcmItem &dataset,
                                 /* read Document Content Macro */
                                 if (result.good())
                                     result = node->readDocumentContentMacro(*ditem, constraintChecker, location, flags);
-                            } else {
-                                /* create new node failed */
+                            } else if (result != SR_EC_CannotCreateUniqueNodeID) {
+                                /* create new node failed (an invalid node identifier is already reported) */
 
                                 /* determine document type */
                                 const E_DocumentType documentType = (constraintChecker != NULL) ? constraintChecker->getDocumentType() : DT_invalid;

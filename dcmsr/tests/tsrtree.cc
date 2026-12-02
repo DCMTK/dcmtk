@@ -1105,7 +1105,7 @@ OFTEST(dcmsr_treeNodeCounterOverflow)
     /* set the tree node counter close to its maximum value */
     OFCHECK(TreeNodeCounter::setNextNodeID(maxNodeID - 2));
     OFCHECK_EQUAL(tree.getNextNodeID(), maxNodeID - 2);
-    /* the last two identifiers are still valid */
+    /* the last two identifiers are still valid (nodes on the same level) */
     OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), maxNodeID - 2);
     OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), maxNodeID - 1);
     /* but no more identifiers can be created */
