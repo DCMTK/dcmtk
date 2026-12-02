@@ -701,6 +701,10 @@ double OFTime::getFractionOfSecond() const
 }
 
 
+/* GCC might report a false positive when the optional time zone is read (after inlining) */
+#include DCMTK_DIAGNOSTIC_PUSH
+#include DCMTK_DIAGNOSTIC_IGNORE_MAYBE_UNINITIALIZED
+
 double OFTime::getTimeZone() const
 {
     double result = unspecifiedTimeZone;
@@ -723,6 +727,9 @@ double OFTime::getTimeZone() const
     }
     return result;
 }
+
+
+#include DCMTK_DIAGNOSTIC_POP
 
 
 OFBool OFTime::getTimeZone(signed int &hour,
