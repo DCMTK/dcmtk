@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2017-2022, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2017-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Source file for class TID300_Measurement
@@ -213,7 +213,7 @@ OFCondition TID300_Measurement<T1, T2, T3, T4, T5>::addFindingSite(const DSRCode
                 STORE_RESULT(subTree->addContentItem(RT_hasConceptMod, VT_Code, CODE_SCT_FindingSite, check));
                 CHECK_RESULT(subTree->getCurrentContentItem().setCodeValue(site, check));
                 CHECK_RESULT(subTree->getCurrentContentItem().setAnnotationText("TID 300 - Row 5"));
-                const size_t lastNode = subTree->getNodeID();
+                const NodeID lastNode = subTree->getNodeID();
                 /* TID 300 (Measurement) Row 6 - optional */
                 if (laterality.hasSelectedValue())
                 {
@@ -359,7 +359,7 @@ OFCondition TID300_Measurement<T1, T2, T3, T4, T_Purpose>::addSpatialCoordinates
                 STORE_RESULT(subTree->addContentItem(RT_inferredFrom, VT_SCoord, purpose, check));
                 CHECK_RESULT(subTree->getCurrentContentItem().setSpatialCoordinates(coordinatesValue, check));
                 CHECK_RESULT(subTree->getCurrentContentItem().setAnnotationText("TID 320 - Row 3"));
-                const size_t lastNode = subTree->getNodeID();
+                const NodeID lastNode = subTree->getNodeID();
                 /* TID 320 (Image or Spatial Coordinates) Row 4 */
                 CHECK_RESULT(subTree->addChildContentItem(RT_selectedFrom, VT_Image, DSRCodedEntryValue() /* no concept name */));
                 CHECK_RESULT(subTree->getCurrentContentItem().setImageReference(imageReference, check));

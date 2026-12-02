@@ -63,7 +63,7 @@ DSRDocumentSubTree::DSRDocumentSubTree(DSRDocumentTreeNode *rootNode)
 
 
 DSRDocumentSubTree::DSRDocumentSubTree(const DSRDocumentTreeNodeCursor &startCursor,
-                                       size_t stopAfterNodeID)
+                                       NodeID stopAfterNodeID)
   : DSRTree<DSRDocumentTreeNode>(startCursor, stopAfterNodeID),
     ConstraintChecker(NULL),
     CurrentContentItem()
@@ -357,11 +357,11 @@ size_t DSRDocumentSubTree::countNodes(const OFBool searchIntoSubTemplates,
 }
 
 
-size_t DSRDocumentSubTree::gotoMatchingNode(const DSRDocumentTreeNodeFilter &filter,
-                                            const OFBool startFromRoot,
-                                            const OFBool searchIntoSub)
+DSRTypes::NodeID DSRDocumentSubTree::gotoMatchingNode(const DSRDocumentTreeNodeFilter &filter,
+                                                      const OFBool startFromRoot,
+                                                      const OFBool searchIntoSub)
 {
-    size_t nodeID = 0;
+    NodeID nodeID = 0;
     if (startFromRoot)
         gotoRoot();
     const DSRDocumentTreeNode *node;
@@ -376,22 +376,22 @@ size_t DSRDocumentSubTree::gotoMatchingNode(const DSRDocumentTreeNodeFilter &fil
 }
 
 
-size_t DSRDocumentSubTree::gotoNextMatchingNode(const DSRDocumentTreeNodeFilter &filter,
-                                                const OFBool searchIntoSub)
+DSRTypes::NodeID DSRDocumentSubTree::gotoNextMatchingNode(const DSRDocumentTreeNodeFilter &filter,
+                                                          const OFBool searchIntoSub)
 {
     /* first, goto "next" node */
-    size_t nodeID = iterate(searchIntoSub);
+    NodeID nodeID = iterate(searchIntoSub);
     if (nodeID > 0)
         nodeID = gotoMatchingNode(filter, OFFalse /*startFromRoot*/, searchIntoSub);
     return nodeID;
 }
 
 
-size_t DSRDocumentSubTree::gotoNamedNode(const DSRCodedEntryValue &conceptName,
-                                         const OFBool startFromRoot,
-                                         const OFBool searchIntoSub)
+DSRTypes::NodeID DSRDocumentSubTree::gotoNamedNode(const DSRCodedEntryValue &conceptName,
+                                                   const OFBool startFromRoot,
+                                                   const OFBool searchIntoSub)
 {
-    size_t nodeID = 0;
+    NodeID nodeID = 0;
     if (conceptName.isValid())
     {
         if (startFromRoot)
@@ -409,20 +409,20 @@ size_t DSRDocumentSubTree::gotoNamedNode(const DSRCodedEntryValue &conceptName,
 }
 
 
-size_t DSRDocumentSubTree::gotoNamedChildNode(const DSRCodedEntryValue &conceptName)
+DSRTypes::NodeID DSRDocumentSubTree::gotoNamedChildNode(const DSRCodedEntryValue &conceptName)
 {
     /* first, goto child node */
-    size_t nodeID = gotoChild();
+    NodeID nodeID = gotoChild();
     if (nodeID > 0)
         nodeID = gotoNamedNode(conceptName, OFFalse /*startFromRoot*/, OFFalse /*searchIntoSub*/);
     return nodeID;
 }
 
 
-size_t DSRDocumentSubTree::gotoNamedNodeInSubTree(const DSRCodedEntryValue &conceptName,
-                                                  const OFBool searchIntoSub)
+DSRTypes::NodeID DSRDocumentSubTree::gotoNamedNodeInSubTree(const DSRCodedEntryValue &conceptName,
+                                                            const OFBool searchIntoSub)
 {
-    size_t nodeID = 0;
+    NodeID nodeID = 0;
     if (hasChildNodes())
     {
         /* start from first child node */
@@ -446,29 +446,29 @@ size_t DSRDocumentSubTree::gotoNamedNodeInSubTree(const DSRCodedEntryValue &conc
 }
 
 
-size_t DSRDocumentSubTree::gotoNextNamedNode(const DSRCodedEntryValue &conceptName,
-                                             const OFBool searchIntoSub)
+DSRTypes::NodeID DSRDocumentSubTree::gotoNextNamedNode(const DSRCodedEntryValue &conceptName,
+                                                       const OFBool searchIntoSub)
 {
     /* first, goto "next" node */
-    size_t nodeID = iterate(searchIntoSub);
+    NodeID nodeID = iterate(searchIntoSub);
     if (nodeID > 0)
         nodeID = gotoNamedNode(conceptName, OFFalse /*startFromRoot*/, searchIntoSub);
     return nodeID;
 }
 
 
-size_t DSRDocumentSubTree::gotoAnnotatedNode(const OFString &annotationText,
-                                             const OFBool startFromRoot)
+DSRTypes::NodeID DSRDocumentSubTree::gotoAnnotatedNode(const OFString &annotationText,
+                                                       const OFBool startFromRoot)
 {
     /* call the inherited function */
     return gotoNode(DSRTreeNodeAnnotation(annotationText), startFromRoot);
 }
 
 
-size_t DSRDocumentSubTree::gotoNextAnnotatedNode(const OFString &annotationText)
+DSRTypes::NodeID DSRDocumentSubTree::gotoNextAnnotatedNode(const OFString &annotationText)
 {
     /* first, goto "next" node */
-    size_t nodeID = iterate();
+    NodeID nodeID = iterate();
     if (nodeID > 0)
         nodeID = gotoAnnotatedNode(annotationText, OFFalse /*startFromRoot*/);
     return nodeID;
@@ -539,11 +539,11 @@ OFBool DSRDocumentSubTree::canAddByReferenceRelationship(const E_RelationshipTyp
 }
 
 
-size_t DSRDocumentSubTree::addContentItem(const E_RelationshipType relationshipType,
-                                          const E_ValueType valueType,
-                                          const E_AddMode addMode)
+DSRTypes::NodeID DSRDocumentSubTree::addContentItem(const E_RelationshipType relationshipType,
+                                                    const E_ValueType valueType,
+                                                    const E_AddMode addMode)
 {
-    size_t nodeID = 0;
+    NodeID nodeID = 0;
     /* call the function doing the real work (status is not needed here) */
     createAndAddContentItem(relationshipType, valueType, addMode, nodeID);
     return nodeID;
@@ -585,7 +585,7 @@ OFCondition DSRDocumentSubTree::addContentItem(const E_RelationshipType relation
                                                const DSRCodedEntryValue &conceptName,
                                                const OFBool check)
 {
-    size_t nodeID = 0;
+    NodeID nodeID = 0;
     /* call the function doing the real work */
     OFCondition result = createAndAddContentItem(relationshipType, valueType, AM_afterCurrent, nodeID);
     if (result.good())
@@ -606,7 +606,7 @@ OFCondition DSRDocumentSubTree::addChildContentItem(const E_RelationshipType rel
                                                     const DSRCodedEntryValue &conceptName,
                                                     const OFBool check)
 {
-    size_t nodeID = 0;
+    NodeID nodeID = 0;
     /* call the function doing the real work */
     OFCondition result = createAndAddContentItem(relationshipType, valueType, AM_belowCurrent, nodeID);
     if (result.good())
@@ -622,10 +622,10 @@ OFCondition DSRDocumentSubTree::addChildContentItem(const E_RelationshipType rel
 }
 
 
-size_t DSRDocumentSubTree::addByReferenceRelationship(const E_RelationshipType relationshipType,
-                                                      const size_t referencedNodeID)
+DSRTypes::NodeID DSRDocumentSubTree::addByReferenceRelationship(const E_RelationshipType relationshipType,
+                                                                const NodeID referencedNodeID)
 {
-    size_t nodeID = 0;
+    NodeID nodeID = 0;
     if (referencedNodeID > 0)
     {
         /* always start from root node */
@@ -791,14 +791,14 @@ DSRDocumentSubTree *DSRDocumentSubTree::extractSubTree()
 }
 
 
-size_t DSRDocumentSubTree::removeCurrentContentItem()
+DSRTypes::NodeID DSRDocumentSubTree::removeCurrentContentItem()
 {
     /* remove the current node from the tree (including all child nodes) */
     return removeNode();
 }
 
 
-OFCondition DSRDocumentSubTree::removeSubTree(const size_t searchID)
+OFCondition DSRDocumentSubTree::removeSubTree(const NodeID searchID)
 {
     OFCondition result = EC_Normal;
     /* we cannot remove anything from an empty tree */
@@ -831,7 +831,7 @@ DSRDocumentTreeNode *DSRDocumentSubTree::cloneCurrentTreeNode() const
 }
 
 
-DSRDocumentSubTree *DSRDocumentSubTree::cloneSubTree(const size_t stopAfterNodeID) const
+DSRDocumentSubTree *DSRDocumentSubTree::cloneSubTree(const NodeID stopAfterNodeID) const
 {
     /* create a copy of the specified subtree */
     return new DSRDocumentSubTree(NodeCursor, stopAfterNodeID);
@@ -965,8 +965,8 @@ DSRDocumentTreeNode *DSRDocumentSubTree::getNode() const
 }
 
 
-size_t DSRDocumentSubTree::addNode(DSRDocumentTreeNode *node,
-                                   const E_AddMode addMode)
+DSRTypes::NodeID DSRDocumentSubTree::addNode(DSRDocumentTreeNode *node,
+                                             const E_AddMode addMode)
 {
     /* might add further checks later on */
     return DSRTree<DSRDocumentTreeNode>::addNode(node, addMode);
@@ -976,7 +976,7 @@ size_t DSRDocumentSubTree::addNode(DSRDocumentTreeNode *node,
 OFCondition DSRDocumentSubTree::createAndAddContentItem(const E_RelationshipType relationshipType,
                                                         const E_ValueType valueType,
                                                         const E_AddMode addMode,
-                                                        size_t &nodeID)
+                                                        NodeID &nodeID)
 {
     OFCondition result = SR_EC_CannotAddContentItem;
     nodeID = 0;
@@ -1004,7 +1004,7 @@ OFCondition DSRDocumentSubTree::createAndAddContentItem(const E_RelationshipType
 }
 
 
-size_t DSRDocumentSubTree::replaceNode(DSRDocumentTreeNode *node)
+DSRTypes::NodeID DSRDocumentSubTree::replaceNode(DSRDocumentTreeNode *node)
 {
     /* might add further checks later on */
     return DSRTree<DSRDocumentTreeNode>::replaceNode(node);
@@ -1025,7 +1025,7 @@ DSRDocumentTreeNode *DSRDocumentSubTree::getAndRemoveRootNode()
 }
 
 
-size_t DSRDocumentSubTree::removeNode()
+DSRTypes::NodeID DSRDocumentSubTree::removeNode()
 {
     /* might add further checks later on */
     return DSRTree<DSRDocumentTreeNode>::removeNode();
@@ -1033,7 +1033,7 @@ size_t DSRDocumentSubTree::removeNode()
 
 
 DSRDocumentSubTree *DSRDocumentSubTree::cloneSubTree(const DSRDocumentTreeNodeCursor &startCursor,
-                                                     const size_t stopAfterNodeID)
+                                                     const NodeID stopAfterNodeID)
 {
     /* create a copy of the specified subtree */
     return new DSRDocumentSubTree(startCursor, stopAfterNodeID);
@@ -1163,7 +1163,7 @@ OFCondition DSRDocumentSubTree::checkByReferenceRelationships(const size_t mode,
                     /* only check/update by-reference relationships */
                     if (cursor.getNode()->getValueType() == VT_byReference)
                     {
-                        size_t refNodeID = 0;
+                        NodeID refNodeID = 0;
                         OFString nodePosString;
                         cursor.getPosition(nodePosString);
                         /* type cast to access members of by-reference class */

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2016-2017, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2016-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -71,10 +71,10 @@ DSRDocumentTreeNodeCursor &DSRDocumentTreeNodeCursor::operator=(DSRDocumentTreeN
 }
 
 
-size_t DSRDocumentTreeNodeCursor::gotoMatchingNode(const DSRDocumentTreeNodeFilter &filter,
-                                                   const OFBool searchIntoSub)
+DSRTypes::NodeID DSRDocumentTreeNodeCursor::gotoMatchingNode(const DSRDocumentTreeNodeFilter &filter,
+                                                             const OFBool searchIntoSub)
 {
-    size_t nodeID = 0;
+    NodeID nodeID = 0;
     const DSRDocumentTreeNode *node;
     /* iterate over all nodes */
     do {
@@ -87,11 +87,11 @@ size_t DSRDocumentTreeNodeCursor::gotoMatchingNode(const DSRDocumentTreeNodeFilt
 }
 
 
-size_t DSRDocumentTreeNodeCursor::gotoNextMatchingNode(const DSRDocumentTreeNodeFilter &filter,
-                                                       const OFBool searchIntoSub)
+DSRTypes::NodeID DSRDocumentTreeNodeCursor::gotoNextMatchingNode(const DSRDocumentTreeNodeFilter &filter,
+                                                                 const OFBool searchIntoSub)
 {
     /* first, goto "next" node */
-    size_t nodeID = iterate(searchIntoSub);
+    NodeID nodeID = iterate(searchIntoSub);
     if (nodeID > 0)
         nodeID = gotoMatchingNode(filter, searchIntoSub);
     return nodeID;

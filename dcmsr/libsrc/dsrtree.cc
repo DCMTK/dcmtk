@@ -43,33 +43,33 @@
 #ifdef WITH_THREADS
 #ifdef HAVE_STL_ATOMIC
 // tree node counter used to create unique identifiers (atomic, i.e. thread-safe)
-static STD_NAMESPACE atomic<size_t> IdentCounter(1);
+static STD_NAMESPACE atomic<DSRTypes::NodeID> IdentCounter(1);
 #else
 // tree node counter used to create unique identifiers
-static size_t IdentCounter = 1;
+static DSRTypes::NodeID IdentCounter = 1;
 // mutex protecting access to the tree node counter
 static OFMutex IdentCounterMutex;
 #endif /* HAVE_STL_ATOMIC */
 #else
 // tree node counter used to create unique identifiers
-static size_t IdentCounter = 1;
+static DSRTypes::NodeID IdentCounter = 1;
 #endif /* WITH_THREADS */
 
 // maximum value of the tree node counter, i.e. no more identifiers can be created
-static const size_t MaxIdentCounter = OFnumeric_limits<size_t>::max();
+static const DSRTypes::NodeID MaxIdentCounter = OFnumeric_limits<DSRTypes::NodeID>::max();
 
 
 /*------------------*
  *  implementation  *
  *------------------*/
 
-size_t DSRTreeNode::getNextNodeID()
+DSRTypes::NodeID DSRTreeNode::getNextNodeID()
 {
 #if defined(WITH_THREADS) && !defined(HAVE_STL_ATOMIC)
     IdentCounterMutex.lock();
 #endif
     /* get current value of the counter (atomic operation if available) */
-    const size_t counter = IdentCounter;
+    const NodeID counter = IdentCounter;
 #if defined(WITH_THREADS) && !defined(HAVE_STL_ATOMIC)
     IdentCounterMutex.unlock();
 #endif
@@ -78,7 +78,7 @@ size_t DSRTreeNode::getNextNodeID()
 }
 
 
-OFBool DSRTreeNode::setNextNodeID(const size_t nodeID)
+OFBool DSRTreeNode::setNextNodeID(const NodeID nodeID)
 {
     OFBool result = OFFalse;
     /* the value 0 denotes an invalid identifier */
@@ -98,13 +98,13 @@ OFBool DSRTreeNode::setNextNodeID(const size_t nodeID)
 }
 
 
-size_t DSRTreeNode::createIdent()
+DSRTypes::NodeID DSRTreeNode::createIdent()
 {
     /* the value 0 denotes an invalid identifier */
-    size_t ident = 0;
+    NodeID ident = 0;
 #ifdef WITH_THREADS
 #ifdef HAVE_STL_ATOMIC
-    size_t counter = IdentCounter.load();
+    NodeID counter = IdentCounter.load();
     /* try to increase the counter until it succeeds or the maximum has been reached */
     while ((ident == 0) && (counter < MaxIdentCounter))
     {

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2016-2017, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2016-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -100,7 +100,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNodeCursor
      *                         ("deep search") or on the current level only
      ** @return ID of the new current node if successful, 0 otherwise
      */
-    virtual size_t gotoMatchingNode(const DSRDocumentTreeNodeFilter &filter,
+    virtual NodeID gotoMatchingNode(const DSRDocumentTreeNodeFilter &filter,
                                     const OFBool searchIntoSub = OFTrue);
 
     /** set internal cursor to the next matching node.
@@ -111,7 +111,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNodeCursor
      *                         ("deep search") or on the current level only
      ** @return ID of the new current node if successful, 0 otherwise
      */
-    virtual size_t gotoNextMatchingNode(const DSRDocumentTreeNodeFilter &filter,
+    virtual NodeID gotoNextMatchingNode(const DSRDocumentTreeNodeFilter &filter,
                                         const OFBool searchIntoSub = OFTrue);
 };
 

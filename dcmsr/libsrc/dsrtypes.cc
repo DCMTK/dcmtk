@@ -1820,7 +1820,7 @@ size_t DSRTypes::createHTMLAnnexEntry(STD_NAMESPACE ostream &docStream,
 size_t DSRTypes::createHTMLFootnote(STD_NAMESPACE ostream &docStream,
                                     STD_NAMESPACE ostream &footnoteStream,
                                     size_t &footnoteNumber,
-                                    const size_t nodeID,
+                                    const NodeID nodeID,
                                     const size_t flags)
 {
     /* hyperlink to corresponding footnote */

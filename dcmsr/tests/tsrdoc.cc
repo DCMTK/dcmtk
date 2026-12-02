@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2014-2025, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2014-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -113,10 +113,10 @@ OFTEST(dcmsr_changeDocumentType_2)
     OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent));
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("121111", "DCM", "Summary")).good());
-    const size_t refTarget = tree.addContentItem(DSRTypes::RT_hasProperties, DSRTypes::VT_Num, DSRTypes::AM_belowCurrent);
+    const DSRTypes::NodeID refTarget = tree.addContentItem(DSRTypes::RT_hasProperties, DSRTypes::VT_Num, DSRTypes::AM_belowCurrent);
     OFCHECK(refTarget > 0);
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasProperties, DSRTypes::VT_Code, DSRTypes::AM_afterCurrent));
-    const size_t refSource = tree.addByReferenceRelationship(DSRTypes::RT_inferredFrom, refTarget);
+    const DSRTypes::NodeID refSource = tree.addByReferenceRelationship(DSRTypes::RT_inferredFrom, refTarget);
     OFCHECK(refSource > 0);
     OFCHECK(tree.gotoRoot());
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent));

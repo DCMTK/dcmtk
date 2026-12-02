@@ -59,7 +59,7 @@ class CreateTreeNodesThread
         }
     }
 
-    OFVector<size_t> Idents;
+    OFVector<DSRTypes::NodeID> Idents;
 };
 #endif /* WITH_THREADS */
 
@@ -67,7 +67,7 @@ class CreateTreeNodesThread
 OFTEST(dcmsr_addTreeNode_1)
 {
     DSRTree<> tree;
-    const size_t nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
     OFCHECK_EQUAL(tree.countNodes(), 0);
     /* first, create a simple tree of 6 nodes and check the references:
      *   1      (nodeID + 0)
@@ -149,7 +149,7 @@ OFTEST(dcmsr_addTreeNode_1)
 OFTEST(dcmsr_addTreeNode_2)
 {
     DSRTree<> tree;
-    const size_t nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
     OFCHECK_EQUAL(tree.countNodes(), 0);
     /* first, create a simple tree of 3 nodes and check the references */
     OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), nodeID + 0);
@@ -179,7 +179,7 @@ OFTEST(dcmsr_addTreeNode_2)
 OFTEST(dcmsr_addTreeNode_3)
 {
     DSRTree<> tree;
-    const size_t nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
     OFCHECK_EQUAL(tree.countNodes(), 0);
     /* first, create a simple tree of 3 nodes and check the references */
     OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), nodeID + 0);
@@ -209,7 +209,7 @@ OFTEST(dcmsr_addTreeNode_3)
 OFTEST(dcmsr_addTreeNode_4)
 {
     DSRTree<> tree;
-    const size_t nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
     OFCHECK_EQUAL(tree.countNodes(), 0);
     /* first, create a simple tree of 3 nodes and check the references:
      *   1      (nodeID + 0)
@@ -250,7 +250,7 @@ OFTEST(dcmsr_addTreeNode_4)
 OFTEST(dcmsr_addTreeNode_5)
 {
     DSRTree<> tree;
-    const size_t nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
     OFCHECK_EQUAL(tree.countNodes(), 0);
     /* first, create a simple tree of 3 nodes and check the references:
      *   1      (nodeID + 0)
@@ -291,7 +291,7 @@ OFTEST(dcmsr_addTreeNode_5)
 OFTEST(dcmsr_addTreeNode_6)
 {
     DSRTree<> tree;
-    const size_t nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
     OFCHECK_EQUAL(tree.countNodes(), 0);
     /* first, create a simple tree of 3 nodes and check the references:
      *   1      (nodeID + 0)
@@ -327,7 +327,7 @@ OFTEST(dcmsr_addTreeNode_6)
 OFTEST(dcmsr_replaceTreeNode)
 {
     DSRTree<> tree;
-    const size_t nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
     OFCHECK_EQUAL(tree.countNodes(), 0);
     /* first, create a simple tree of 6 nodes and check the references:
      *   1      (nodeID + 0)
@@ -365,7 +365,7 @@ OFTEST(dcmsr_getPosition)
 {
     DSRTree<> tree;
     OFString posString;
-    const size_t nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
     /* create a simple tree of 4 nodes and directly check the position strings:
      *   1      (nodeID + 0)
      *   1.1    (nodeID + 1)
@@ -393,7 +393,7 @@ OFTEST(dcmsr_getPosition)
 OFTEST(dcmsr_countChildNodes)
 {
     DSRTree<> tree;
-    const size_t nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
     OFCHECK_EQUAL(tree.countNodes(), 0);
     /* first, create a simple tree of 7 nodes (with a single root node):
      *   1      (nodeID + 0)
@@ -431,7 +431,7 @@ OFTEST(dcmsr_countChildNodes)
 OFTEST(dcmsr_treeWithoutRoot)
 {
     DSRTree<> tree;
-    const size_t nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
     OFCHECK_EQUAL(tree.countNodes(), 0);
     /* first, create a simple tree of 6 nodes (with 3 nodes on top-level!):
      *   1      (nodeID + 0)
@@ -460,7 +460,7 @@ OFTEST(dcmsr_treeWithoutRoot)
 OFTEST(dcmsr_copyTree)
 {
     DSRTree<> tree;
-    const size_t nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
     /* first, create a simple tree of 6 nodes (with a single root node):
      *   1      (nodeID + 0)
      *   1.1    (nodeID + 1)
@@ -531,7 +531,7 @@ OFTEST(dcmsr_copyTree)
 OFTEST(dcmsr_assignTree)
 {
     DSRTree<> tree;
-    const size_t nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
     /* first, create a simple tree of 6 nodes (with a single root node):
      *   1      (nodeID + 0)
      *   1.1    (nodeID + 1)
@@ -567,7 +567,7 @@ OFTEST(dcmsr_assignTree)
 OFTEST(dcmsr_cloneSubTree_1)
 {
     DSRTree<> tree;
-    const size_t nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
     /* first, create a simple tree of 6 nodes (with a single root node):
      *   1      (nodeID + 0)
      *   1.1    (nodeID + 1)
@@ -622,7 +622,7 @@ OFTEST(dcmsr_cloneSubTree_1)
 OFTEST(dcmsr_cloneSubTree_2)
 {
     DSRTree<> tree;
-    const size_t nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
     /* first, create a simple tree of 6 nodes (with a single root node):
      *   1      (nodeID + 0)
      *   1.1    (nodeID + 1)
@@ -671,7 +671,7 @@ OFTEST(dcmsr_cloneSubTree_2)
 OFTEST(dcmsr_extractSubTree)
 {
     DSRTree<> tree;
-    const size_t nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
     /* first, create a simple tree of 6 nodes (with a single root node):
      *   1      (nodeID + 0)
      *   1.1    (nodeID + 1)
@@ -710,7 +710,7 @@ OFTEST(dcmsr_extractSubTree)
 OFTEST(dcmsr_gotoParentUntilRoot)
 {
     DSRTree<> tree;
-    const size_t rootID = tree.getNextNodeID();
+    const DSRTypes::NodeID rootID = tree.getNextNodeID();
     /* first, create a simple tree of 8 nodes and check the references:
      *   1          (rootID + 0)
      *   1.1        (rootID + 1)
@@ -732,8 +732,8 @@ OFTEST(dcmsr_gotoParentUntilRoot)
     OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), rootID + 6);
     OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), rootID + 7);
     /* then, go one level up until the root node is reached */
-    size_t prevID;
-    size_t nodeID = tree.getNodeID();
+    DSRTypes::NodeID prevID;
+    DSRTypes::NodeID nodeID = tree.getNodeID();
     do {
         prevID = nodeID;
         nodeID = tree.gotoParent();
@@ -757,7 +757,7 @@ OFTEST(dcmsr_gotoParentUntilRoot)
 OFTEST(dcmsr_gotoAnnotatedTreeNode)
 {
     DSRTree<> tree;
-    const size_t nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
     /* first, create a simple tree of 6 nodes (5 of them are annotated):
      *   1      (nodeID + 0)  "root"
      *   1.1    (nodeID + 1)  "first child"
@@ -800,9 +800,9 @@ OFTEST(dcmsr_gotoAnnotatedTreeNode)
  *   1.2.2  (nodeID + 5)
  *   1.3    (nodeID + 3)
  */
-static size_t createSimpleTree(DSRTree<> &tree)
+static DSRTypes::NodeID createSimpleTree(DSRTree<> &tree)
 {
-    const size_t nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
     OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), nodeID + 0);
     OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 1);
     OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 2);
@@ -819,7 +819,7 @@ OFTEST(dcmsr_removeTreeNode)
 {
     DSRTree<> tree;
     OFString posString;
-    const size_t nodeID = createSimpleTree(tree);
+    const DSRTypes::NodeID nodeID = createSimpleTree(tree);
     /* remove first child node, cursor is set to the next sibling */
     OFCHECK_EQUAL(tree.gotoNode(nodeID + 4), nodeID + 4);
     OFCHECK_EQUAL(tree.removeNode(), nodeID + 5);
@@ -854,7 +854,7 @@ OFTEST(dcmsr_extractTreeNode)
 {
     DSRTree<> tree;
     OFString posString;
-    const size_t nodeID = createSimpleTree(tree);
+    const DSRTypes::NodeID nodeID = createSimpleTree(tree);
     /* extract a node with two child nodes from the tree */
     OFCHECK_EQUAL(tree.gotoNode(nodeID + 2), nodeID + 2);
     DSRTreeNode *node = tree.extractNode();
@@ -869,7 +869,7 @@ OFTEST(dcmsr_extractTreeNode)
         OFCHECK_EQUAL(tree.countNodes(), 3);
         /* then, add the extracted node (incl. child nodes) to another tree */
         DSRTree<> newTree;
-        const size_t rootID = newTree.addNode(new DSRTreeNode());
+        const DSRTypes::NodeID rootID = newTree.addNode(new DSRTreeNode());
         OFCHECK(rootID > 0);
         OFCHECK_EQUAL(newTree.addNode(node, DSRTypes::AM_belowCurrent), nodeID + 2);
         OFCHECK_EQUAL(newTree.countNodes(), 4);
@@ -890,10 +890,10 @@ OFTEST(dcmsr_replaceTreeNodeWithSubTree)
 {
     DSRTree<> tree;
     OFString posString;
-    const size_t nodeID = createSimpleTree(tree);
+    const DSRTypes::NodeID nodeID = createSimpleTree(tree);
     /* create a subtree of 2 nodes that replaces a node with two child nodes */
     DSRTree<> subTree;
-    const size_t subNodeID = subTree.addNode(new DSRTreeNode());
+    const DSRTypes::NodeID subNodeID = subTree.addNode(new DSRTreeNode());
     OFCHECK(subNodeID > 0);
     OFCHECK_EQUAL(subTree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), subNodeID + 1);
     OFCHECK_EQUAL(tree.gotoNode(nodeID + 2), nodeID + 2);
@@ -920,7 +920,7 @@ OFTEST(dcmsr_navigateTreeNodes)
 {
     DSRTree<> tree;
     OFString posString;
-    const size_t nodeID = createSimpleTree(tree);
+    const DSRTypes::NodeID nodeID = createSimpleTree(tree);
     /* check the root node, i.e. no parent and no siblings */
     OFCHECK_EQUAL(tree.gotoRoot(), nodeID + 0);
     OFCHECK(tree.getParentNode() == NULL);
@@ -982,14 +982,14 @@ OFTEST(dcmsr_invalidTreeNodeOperations)
     OFCHECK_EQUAL(tree.getNodeID(), 0);
     OFCHECK_EQUAL(tree.getLevel(), 0);
     /* adding nothing fails, the cursor remains unchanged */
-    const size_t nodeID = createSimpleTree(tree);
+    const DSRTypes::NodeID nodeID = createSimpleTree(tree);
     OFCHECK_EQUAL(tree.gotoNode(nodeID + 2), nodeID + 2);
     OFCHECK_EQUAL(tree.addNode(NULL), 0);
     OFCHECK_EQUAL(tree.getNodeID(), nodeID + 2);
     OFCHECK_EQUAL(tree.countNodes(), 6);
     /* adding a node that has a preceding sibling (i.e. is part of a tree) fails */
     DSRTree<> otherTree;
-    const size_t otherID = createSimpleTree(otherTree);
+    const DSRTypes::NodeID otherID = createSimpleTree(otherTree);
     OFCHECK_EQUAL(otherTree.gotoNode(otherID + 3), otherID + 3);
     OFCHECK_EQUAL(tree.addNode(otherTree.getNode()), 0);
     OFCHECK_EQUAL(tree.replaceNode(otherTree.getNode()), 0);
@@ -1016,7 +1016,7 @@ OFTEST(dcmsr_invalidTreeNodeOperations)
     OFCHECK(singleTree.isEmpty());
     OFCHECK(!singleTree.isValid());
     /* so, a new node becomes the root node of this tree */
-    const size_t newRootID = singleTree.addNode(new DSRTreeNode());
+    const DSRTypes::NodeID newRootID = singleTree.addNode(new DSRTreeNode());
     OFCHECK(newRootID > 0);
     OFCHECK_EQUAL(singleTree.gotoRoot(), newRootID);
     OFCHECK_EQUAL(singleTree.countNodes(), 1);
@@ -1051,7 +1051,7 @@ OFTEST(dcmsr_createTreeNodesInThreads)
 {
 #ifdef WITH_THREADS
     DSRTree<> tree;
-    const size_t nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
     /* create tree nodes in multiple threads at the same time */
     CreateTreeNodesThread threads[NumberOfThreads];
     for (size_t i = 0; i < NumberOfThreads; ++i)
@@ -1087,7 +1087,7 @@ class TreeNodeCounter
   : public DSRTreeNode
 {
   public:
-    static OFBool setNextNodeID(const size_t nodeID)
+    static OFBool setNextNodeID(const NodeID nodeID)
     {
         return DSRTreeNode::setNextNodeID(nodeID);
     }
@@ -1097,8 +1097,8 @@ class TreeNodeCounter
 OFTEST(dcmsr_treeNodeCounterOverflow)
 {
     DSRTree<> tree;
-    const size_t nodeID = tree.getNextNodeID();
-    const size_t maxNodeID = OFnumeric_limits<size_t>::max();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID maxNodeID = OFnumeric_limits<DSRTypes::NodeID>::max();
     /* the value 0 denotes an invalid identifier, so it cannot be set */
     OFCHECK(!TreeNodeCounter::setNextNodeID(0));
     OFCHECK_EQUAL(tree.getNextNodeID(), nodeID);

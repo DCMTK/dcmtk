@@ -93,7 +93,7 @@ OFTEST(dcmsr_addContentItem_3)
      *   1.1.1  has properties CODE
      */
     OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container));
-    const size_t refTarget = tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent);
+    const DSRTypes::NodeID refTarget = tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent);
     OFCHECK(refTarget > 0);
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasProperties, DSRTypes::VT_Code, DSRTypes::AM_belowCurrent) > 0);
     /* creating a loop (reference to ancestor) should fail */
@@ -106,7 +106,7 @@ class DocumentTreeNodeCounter
   : public DSRTreeNode
 {
   public:
-    static OFBool setNextNodeID(const size_t nodeID)
+    static OFBool setNextNodeID(const NodeID nodeID)
     {
         return DSRTreeNode::setNextNodeID(nodeID);
     }
@@ -117,9 +117,9 @@ OFTEST(dcmsr_addContentItem_4)
 {
     /* first, create an empty document subtree */
     DSRDocumentSubTree tree;
-    const size_t nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
     /* set the tree node counter to its last valid value */
-    OFCHECK(DocumentTreeNodeCounter::setNextNodeID(OFnumeric_limits<size_t>::max() - 1));
+    OFCHECK(DocumentTreeNodeCounter::setNextNodeID(OFnumeric_limits<DSRTypes::NodeID>::max() - 1));
     OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container) > 0);
     /* no more identifiers can be created, so adding content items should fail */
     DSRDocumentTreeNode *node = new DSRTextTreeNode(DSRTypes::RT_contains);
@@ -157,9 +157,9 @@ OFTEST(dcmsr_includeTemplateAfterOverflow)
     /* first, create an empty document subtree and a template */
     DocumentSubTreeWithTemplate tree;
     DSRSharedSubTemplate subTemplate(new DSRSubTemplate("1234", "99TEST"));
-    const size_t nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
     /* no more identifiers can be created, so including the template should fail */
-    OFCHECK(DocumentTreeNodeCounter::setNextNodeID(OFnumeric_limits<size_t>::max()));
+    OFCHECK(DocumentTreeNodeCounter::setNextNodeID(OFnumeric_limits<DSRTypes::NodeID>::max()));
     OFCHECK(tree.addTemplate(subTemplate) == SR_EC_CannotCreateUniqueNodeID);
     OFCHECK(tree.isEmpty());
     /* restore the tree node counter, so the template can be included again */
@@ -184,13 +184,13 @@ OFTEST(dcmsr_readDocTreeAfterOverflow)
     DcmDataset dataset;
     OFCHECK(doc.write(dataset).good());
     DSRDocument newDoc;
-    const size_t nodeID = tree.getNextNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
     /* no more identifiers can be created, so reading the root content item should fail */
-    OFCHECK(DocumentTreeNodeCounter::setNextNodeID(OFnumeric_limits<size_t>::max()));
+    OFCHECK(DocumentTreeNodeCounter::setNextNodeID(OFnumeric_limits<DSRTypes::NodeID>::max()));
     OFCHECK(newDoc.read(dataset) == SR_EC_CannotCreateUniqueNodeID);
     OFCHECK(newDoc.getTree().isEmpty());
     /* only one more identifier can be created, so reading the child content item fails */
-    OFCHECK(DocumentTreeNodeCounter::setNextNodeID(OFnumeric_limits<size_t>::max() - 1));
+    OFCHECK(DocumentTreeNodeCounter::setNextNodeID(OFnumeric_limits<DSRTypes::NodeID>::max() - 1));
     OFCHECK(newDoc.read(dataset) == SR_EC_CannotCreateUniqueNodeID);
     /* restore the tree node counter, so the document can be read again */
     OFCHECK(DocumentTreeNodeCounter::setNextNodeID(nodeID));
@@ -327,11 +327,11 @@ OFTEST(dcmsr_gotoNodeByValue)
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Num, DSRTypes::AM_afterCurrent));
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("N-1", "99_PRV", "NUM #1")).good());
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasProperties, DSRTypes::VT_Code, DSRTypes::AM_belowCurrent));
-    const size_t nodeID1 = tree.getNodeID();
+    const DSRTypes::NodeID nodeID1 = tree.getNodeID();
     const DSRDocumentTreeNode *node1 = tree.getCurrentNode();
     OFCHECK(tree.getCurrentContentItem().setObservationDateTime("201708080800").good());
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasConceptMod, DSRTypes::VT_Code, DSRTypes::AM_afterCurrent));
-    const size_t nodeID2 = tree.getNodeID();
+    const DSRTypes::NodeID nodeID2 = tree.getNodeID();
     const DSRDocumentTreeNode *node2 = tree.getCurrentNode();
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("121206", "DCM", "Distance")).good());
     OFCHECK(tree.getCurrentContentItem().setObservationDateTime("201708081200").good());
@@ -339,16 +339,16 @@ OFTEST(dcmsr_gotoNodeByValue)
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Num, DSRTypes::AM_afterCurrent));
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("N-2", "99_PRV", "NUM #2")).good());
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasProperties, DSRTypes::VT_Code, DSRTypes::AM_belowCurrent));
-    const size_t nodeID3 = tree.getNodeID();
+    const DSRTypes::NodeID nodeID3 = tree.getNodeID();
     const DSRDocumentTreeNode *node3 = tree.getCurrentNode();
     OFCHECK(tree.getCurrentContentItem().setObservationDateTime("201708280800").good());
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasConceptMod, DSRTypes::VT_Code, DSRTypes::AM_afterCurrent));
-    const size_t nodeID4 = tree.getNodeID();
+    const DSRTypes::NodeID nodeID4 = tree.getNodeID();
     const DSRDocumentTreeNode *node4 = tree.getCurrentNode();
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("121207", "DCM", "Height")).good());
     OFCHECK(tree.getCurrentContentItem().setObservationDateTime("201708280800").good());
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasConceptMod, DSRTypes::VT_Code, DSRTypes::AM_belowCurrent));
-    const size_t nodeID5 = tree.getNodeID();
+    const DSRTypes::NodeID nodeID5 = tree.getNodeID();
     const DSRDocumentTreeNode *node5 = tree.getCurrentNode();
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("111221", "DCM", "Unknown failure")).good());
     /* and check the "search by value" function */
@@ -382,27 +382,27 @@ OFTEST(dcmsr_gotoMatchingNode)
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Num, DSRTypes::AM_afterCurrent));
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("N-1", "99_PRV", "NUM #1")).good());
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasProperties, DSRTypes::VT_Code, DSRTypes::AM_belowCurrent));
-    const size_t nodeID1 = tree.getNodeID();
+    const DSRTypes::NodeID nodeID1 = tree.getNodeID();
     OFCHECK(tree.getCurrentContentItem().setObservationDateTime("201708080800").good());
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasConceptMod, DSRTypes::VT_Code, DSRTypes::AM_afterCurrent));
-    const size_t nodeID2 = tree.getNodeID();
+    const DSRTypes::NodeID nodeID2 = tree.getNodeID();
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("121206", "DCM", "Distance")).good());
     OFCHECK(tree.getCurrentContentItem().setObservationDateTime("201708081200").good());
     OFCHECK(tree.goUp() > 0);
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Num, DSRTypes::AM_afterCurrent));
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("N-2", "99_PRV", "NUM #2")).good());
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasProperties, DSRTypes::VT_Code, DSRTypes::AM_belowCurrent));
-    const size_t nodeID3 = tree.getNodeID();
+    const DSRTypes::NodeID nodeID3 = tree.getNodeID();
     OFCHECK(tree.getCurrentContentItem().setObservationDateTime("201708280800").good());
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasConceptMod, DSRTypes::VT_Code, DSRTypes::AM_afterCurrent));
-    const size_t nodeID4 = tree.getNodeID();
+    const DSRTypes::NodeID nodeID4 = tree.getNodeID();
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("121207", "DCM", "Height")).good());
     OFCHECK(tree.getCurrentContentItem().setObservationDateTime("201708280800").good());
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasConceptMod, DSRTypes::VT_Code, DSRTypes::AM_belowCurrent));
-    const size_t nodeID5 = tree.getNodeID();
+    const DSRTypes::NodeID nodeID5 = tree.getNodeID();
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("111221", "DCM", "Unknown failure")).good());
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasProperties, DSRTypes::VT_Composite, DSRTypes::AM_afterCurrent));
-    const size_t nodeID6 = tree.getNodeID();
+    const DSRTypes::NodeID nodeID6 = tree.getNodeID();
     /* and check the "search by filter" function */
     OFCHECK_EQUAL(tree.gotoMatchingNode(DSRDocumentTreeNodeConceptNameFilter(DSRCodedEntryValue("121206", "DCM", "Distance"))), nodeID2);
     OFCHECK_EQUAL(tree.gotoNextMatchingNode(DSRDocumentTreeNodeValueTypeFilter(DSRTypes::VT_Code)), nodeID3);
@@ -446,7 +446,7 @@ OFTEST(dcmsr_gotoNamedNode)
     /* then add some content items */
     OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container, DSRCodedEntryValue("121111", "DCM", "Summary")).good());
     OFCHECK(tree.addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Num, DSRCodedEntryValue("121206", "DCM", "Distance")).good());
-    const size_t nodeID = tree.getNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNodeID();
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRCodedEntryValue("1234", "99_PRV", "NOS")).good());
     /* and check the "search by name" function */
     OFCHECK_EQUAL(tree.gotoNamedNode(DSRCodedEntryValue("121206", "DCM", "Distance")), nodeID);
@@ -476,14 +476,14 @@ OFTEST(dcmsr_gotoNamedChildNode)
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("N-1", "99_PRV", "NUM #1")).good());
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasProperties, DSRTypes::VT_Code, DSRTypes::AM_belowCurrent));
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasConceptMod, DSRTypes::VT_Code, DSRTypes::AM_afterCurrent));
-    const size_t nodeID1 = tree.getNodeID();
+    const DSRTypes::NodeID nodeID1 = tree.getNodeID();
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("121206", "DCM", "Distance")).good());
     OFCHECK(tree.goUp() > 0);
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Num, DSRTypes::AM_afterCurrent));
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("N-2", "99_PRV", "NUM #2")).good());
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasProperties, DSRTypes::VT_Code, DSRTypes::AM_belowCurrent));
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasConceptMod, DSRTypes::VT_Code, DSRTypes::AM_afterCurrent));
-    const size_t nodeID2 = tree.getNodeID();
+    const DSRTypes::NodeID nodeID2 = tree.getNodeID();
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("121207", "DCM", "Height")).good());
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasConceptMod, DSRTypes::VT_Code, DSRTypes::AM_belowCurrent));
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("111221", "DCM", "Unknown failure")).good());
@@ -525,29 +525,29 @@ OFTEST(dcmsr_gotoNamedNodeInSubTree)
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("N-1", "99_PRV", "NUM #1")).good());
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasProperties, DSRTypes::VT_Code, DSRTypes::AM_belowCurrent));
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasConceptMod, DSRTypes::VT_Code, DSRTypes::AM_afterCurrent));
-    const size_t nodeID1 = tree.getNodeID();
+    const DSRTypes::NodeID nodeID1 = tree.getNodeID();
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("121206", "DCM", "Distance")).good());
     OFCHECK(tree.goUp() > 0);
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Num, DSRTypes::AM_afterCurrent));
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("N-2", "99_PRV", "NUM #2")).good());
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasProperties, DSRTypes::VT_Code, DSRTypes::AM_belowCurrent));
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasConceptMod, DSRTypes::VT_Code, DSRTypes::AM_afterCurrent));
-    const size_t nodeID2 = tree.getNodeID();
+    const DSRTypes::NodeID nodeID2 = tree.getNodeID();
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("121207", "DCM", "Height")).good());
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasConceptMod, DSRTypes::VT_Code, DSRTypes::AM_belowCurrent));
-    const size_t nodeID3 = tree.getNodeID();
+    const DSRTypes::NodeID nodeID3 = tree.getNodeID();
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("111221", "DCM", "Unknown failure")).good());
     /* and check the "search by name" function */
     OFCHECK(tree.gotoNamedNode(DSRCodedEntryValue("N-1", "99_PRV", "NUM #1")) > 0);
     OFCHECK_EQUAL(tree.gotoNamedNodeInSubTree(DSRCodedEntryValue("121206", "DCM", "Distance")), nodeID1);
-    const size_t numID1 = tree.gotoNamedNode(DSRCodedEntryValue("N-1", "99_PRV", "NUM #1"));
+    const DSRTypes::NodeID numID1 = tree.gotoNamedNode(DSRCodedEntryValue("N-1", "99_PRV", "NUM #1"));
     OFCHECK(numID1 > 0);
     OFCHECK(tree.gotoNamedNodeInSubTree(DSRCodedEntryValue("121207", "DCM", "Height")) == 0);
     /* the cursor should not have been moved */
     OFCHECK_EQUAL(tree.getNodeID(), numID1);
     OFCHECK(tree.gotoNamedNode(DSRCodedEntryValue("N-1", "99_PRV", "NUM #1")) > 0);
     OFCHECK(tree.gotoNamedChildNode(DSRCodedEntryValue("111221", "DCM", "Unknown failure")) == 0);
-    const size_t numID2 = tree.gotoNamedNode(DSRCodedEntryValue("N-2", "99_PRV", "NUM #2"));
+    const DSRTypes::NodeID numID2 = tree.gotoNamedNode(DSRCodedEntryValue("N-2", "99_PRV", "NUM #2"));
     OFCHECK(numID2 > 0);
     OFCHECK(tree.gotoNamedNodeInSubTree(DSRCodedEntryValue("121206", "DCM", "Distance")) == 0);
     /* the cursor should not have been moved */
@@ -569,7 +569,7 @@ OFTEST(dcmsr_gotoAnnotatedNode)
     OFCHECK(tree.getCurrentContentItem().setAnnotationText("Root Node").good());
     OFCHECK(tree.addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Num, DSRCodedEntryValue("121206", "DCM", "Distance")).good());
     OFCHECK(tree.getCurrentContentItem().setAnnotationText("Numeric Node").good());
-    const size_t nodeID = tree.getNodeID();
+    const DSRTypes::NodeID nodeID = tree.getNodeID();
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRCodedEntryValue("1234", "99_PRV", "NOS")).good());
     OFCHECK(tree.getCurrentContentItem().setAnnotationText("Text Node").good());
     /* and check the "search by name" function */
@@ -866,10 +866,10 @@ OFTEST(dcmsr_extractDocSubTree_2)
     OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container));
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent));
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("121111", "DCM", "Summary")).good());
-    const size_t refTarget = tree.addContentItem(DSRTypes::RT_hasProperties, DSRTypes::VT_Num, DSRTypes::AM_belowCurrent);
+    const DSRTypes::NodeID refTarget = tree.addContentItem(DSRTypes::RT_hasProperties, DSRTypes::VT_Num, DSRTypes::AM_belowCurrent);
     OFCHECK(refTarget > 0);
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasProperties, DSRTypes::VT_Code, DSRTypes::AM_afterCurrent));
-    const size_t refSource = tree.addByReferenceRelationship(DSRTypes::RT_inferredFrom, refTarget);
+    const DSRTypes::NodeID refSource = tree.addByReferenceRelationship(DSRTypes::RT_inferredFrom, refTarget);
     OFCHECK(refSource > 0);
     OFCHECK(tree.gotoRoot());
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent));

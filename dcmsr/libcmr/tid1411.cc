@@ -489,7 +489,7 @@ OFCondition TID1411_VolumetricROIMeasurements<T1, T2, T3, T4>::addFindingSite(co
                 CHECK_RESULT(subTree->addContentItem(RT_hasConceptMod, VT_Code, CODE_SCT_FindingSite, check));
                 CHECK_RESULT(subTree->getCurrentContentItem().setCodeValue(site, check));
                 CHECK_RESULT(subTree->getCurrentContentItem().setAnnotationText("TID 1419 - Row 2"));
-                const size_t lastNode = subTree->getNodeID();
+                const NodeID lastNode = subTree->getNodeID();
                 /* TID 1419 (ROI Measurements) Row 3 - optional */
                 if (laterality.hasSelectedValue())
                 {

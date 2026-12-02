@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2017, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -125,7 +125,7 @@ void DSRTemplateCommon::reserveEntriesInNodeList(const size_t count,
 
 
 void DSRTemplateCommon::storeEntryInNodeList(const size_t pos,
-                                             const size_t nodeID)
+                                             const DSRTypes::NodeID nodeID)
 {
     /* make sure that entry can be stored */
     if (pos >= NodeList.size())
@@ -134,9 +134,9 @@ void DSRTemplateCommon::storeEntryInNodeList(const size_t pos,
 }
 
 
-size_t DSRTemplateCommon::getEntryFromNodeList(const size_t pos) const
+DSRTypes::NodeID DSRTemplateCommon::getEntryFromNodeList(const size_t pos) const
 {
-    size_t nodeID = 0;
+    DSRTypes::NodeID nodeID = 0;
     /* make sure that entry exists */
     if (pos < NodeList.size())
         nodeID = NodeList[pos];
@@ -144,10 +144,10 @@ size_t DSRTemplateCommon::getEntryFromNodeList(const size_t pos) const
 }
 
 
-size_t DSRTemplateCommon::gotoEntryFromNodeList(DSRDocumentTreeNodeCursor &cursor,
-                                                const size_t pos) const
+DSRTypes::NodeID DSRTemplateCommon::gotoEntryFromNodeList(DSRDocumentTreeNodeCursor &cursor,
+                                                          const size_t pos) const
 {
-    size_t nodeID = 0;
+    DSRTypes::NodeID nodeID = 0;
     /* make sure that cursor is valid and list entry exists */
     if ((cursor.isValid()) && (pos < NodeList.size()))
     {
@@ -160,10 +160,10 @@ size_t DSRTemplateCommon::gotoEntryFromNodeList(DSRDocumentTreeNodeCursor &curso
 }
 
 
-size_t DSRTemplateCommon::gotoEntryFromNodeList(DSRDocumentSubTree *tree,
-                                                const size_t pos)
+DSRTypes::NodeID DSRTemplateCommon::gotoEntryFromNodeList(DSRDocumentSubTree *tree,
+                                                          const size_t pos)
 {
-    size_t nodeID = 0;
+    DSRTypes::NodeID nodeID = 0;
     /* make sure that tree is valid and list entry exists */
     if ((tree != NULL) && (pos < NodeList.size()))
     {
@@ -176,11 +176,11 @@ size_t DSRTemplateCommon::gotoEntryFromNodeList(DSRDocumentSubTree *tree,
 }
 
 
-size_t DSRTemplateCommon::gotoLastEntryFromNodeList(DSRDocumentSubTree *tree,
-                                                    const size_t lastPos,
-                                                    const size_t firstPos)
+DSRTypes::NodeID DSRTemplateCommon::gotoLastEntryFromNodeList(DSRDocumentSubTree *tree,
+                                                              const size_t lastPos,
+                                                              const size_t firstPos)
 {
-    size_t nodeID = 0;
+    DSRTypes::NodeID nodeID = 0;
     /* make sure that tree is valid and list entry exists */
     if ((tree != NULL) && (firstPos <= lastPos) && (lastPos < NodeList.size()))
     {

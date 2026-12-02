@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2017-2022, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2017-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Source file for class TID1419_ROIMeasurements_Measurement
@@ -215,7 +215,7 @@ OFCondition TID1419_ROIMeasurements_Measurement<T1, T2, T3, T4>::addFindingSite(
                 STORE_RESULT(subTree->addContentItem(RT_hasConceptMod, VT_Code, CODE_SCT_FindingSite, check));
                 CHECK_RESULT(subTree->getCurrentContentItem().setCodeValue(site, check));
                 CHECK_RESULT(subTree->getCurrentContentItem().setAnnotationText("TID 1419 - Row 9"));
-                const size_t lastNode = subTree->getNodeID();
+                const NodeID lastNode = subTree->getNodeID();
                 /* TID 1419 (ROI Measurements) Row 10 - optional */
                 if (laterality.hasSelectedValue())
                 {

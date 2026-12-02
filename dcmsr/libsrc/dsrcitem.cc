@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2024, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -141,9 +141,9 @@ DSRTypes::E_RelationshipType DSRContentItem::getRelationshipType() const
 }
 
 
-size_t DSRContentItem::getReferencedNodeID() const
+DSRTypes::NodeID DSRContentItem::getReferencedNodeID() const
 {
-    size_t nodeID = 0;
+    NodeID nodeID = 0;
     if (TreeNode != NULL)
     {
         if (TreeNode->getValueType() == VT_byReference)

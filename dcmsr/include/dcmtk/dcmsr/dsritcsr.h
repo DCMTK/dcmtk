@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2016-2017, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2016-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -97,14 +97,14 @@ class DCMTK_DCMSR_EXPORT DSRIncludedTemplateNodeCursor
     /** goto first child node (one level down)
      ** @return ID of the first child node if successful, 0 otherwise
      */
-    virtual size_t goDown();
+    virtual NodeID goDown();
 
     /** iterate over all nodes (starting from current position)
      ** @param  searchIntoSub  flag indicating whether to search into sub-trees
      *                         ("deep search") or on the current level only
      ** @return ID of the next node if successful, 0 otherwise
      */
-    virtual size_t iterate(const OFBool searchIntoSub = OFTrue);
+    virtual NodeID iterate(const OFBool searchIntoSub = OFTrue);
 };
 
 

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2024, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -123,7 +123,7 @@ class DCMTK_DCMSR_EXPORT DSRContentItem
      *  Applicable to: by-reference relationships
      ** @return ID of the referenced node if valid, 0 otherwise
      */
-    size_t getReferencedNodeID() const;
+    NodeID getReferencedNodeID() const;
 
     /** get string value.
      *  Applicable to: TEXT, DATETIME, DATE, TIME, UIDREF, PNAME

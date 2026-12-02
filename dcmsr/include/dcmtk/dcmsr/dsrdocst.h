@@ -268,7 +268,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      *                         ("deep search") or on the current level only
      ** @return ID of the new current node if successful, 0 otherwise
      */
-    virtual size_t gotoMatchingNode(const DSRDocumentTreeNodeFilter &filter,
+    virtual NodeID gotoMatchingNode(const DSRDocumentTreeNodeFilter &filter,
                                     const OFBool startFromRoot = OFTrue,
                                     const OFBool searchIntoSub = OFTrue);
 
@@ -282,7 +282,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      *                         ("deep search") or on the current level only
      ** @return ID of the new current node if successful, 0 otherwise
      */
-    virtual size_t gotoNextMatchingNode(const DSRDocumentTreeNodeFilter &filter,
+    virtual NodeID gotoNextMatchingNode(const DSRDocumentTreeNodeFilter &filter,
                                         const OFBool searchIntoSub = OFTrue);
 
     /** set internal cursor to a named node.
@@ -297,7 +297,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      *                         ("deep search") or on the current level only
      ** @return ID of the new current node if successful, 0 otherwise
      */
-    virtual size_t gotoNamedNode(const DSRCodedEntryValue &conceptName,
+    virtual NodeID gotoNamedNode(const DSRCodedEntryValue &conceptName,
                                  const OFBool startFromRoot = OFTrue,
                                  const OFBool searchIntoSub = OFTrue);
 
@@ -312,7 +312,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      ** @param  conceptName  concept name of the node to be searched for
      ** @return ID of the new current node if successful, 0 otherwise
      */
-    virtual size_t gotoNamedChildNode(const DSRCodedEntryValue &conceptName);
+    virtual NodeID gotoNamedChildNode(const DSRCodedEntryValue &conceptName);
 
     /** set internal cursor to a named node in the subtree below the current node.
      *  If more than one node exists with the given concept name, the first one will
@@ -323,7 +323,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      *                         ("deep search") or on the first sub-level only
      ** @return ID of the new current node if successful, 0 otherwise
      */
-    virtual size_t gotoNamedNodeInSubTree(const DSRCodedEntryValue &conceptName,
+    virtual NodeID gotoNamedNodeInSubTree(const DSRCodedEntryValue &conceptName,
                                           const OFBool searchIntoSub = OFTrue);
 
     /** set internal cursor to the next named node.
@@ -336,7 +336,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      *                         ("deep search") or on the current level only
      ** @return ID of the new current node if successful, 0 otherwise
      */
-    virtual size_t gotoNextNamedNode(const DSRCodedEntryValue &conceptName,
+    virtual NodeID gotoNextNamedNode(const DSRCodedEntryValue &conceptName,
                                      const OFBool searchIntoSub = OFTrue);
 
     /** set internal cursor to an annotated node.
@@ -350,7 +350,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      *                          the current one
      ** @return ID of the new current node if successful, 0 otherwise
      */
-    virtual size_t gotoAnnotatedNode(const OFString &annotationText,
+    virtual NodeID gotoAnnotatedNode(const OFString &annotationText,
                                      const OFBool startFromRoot = OFTrue);
 
     /** set internal cursor to the next annotated node.
@@ -361,7 +361,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      ** @param  annotationText  annotation text of the node to be searched for
      ** @return ID of the new current node if successful, 0 otherwise
      */
-    virtual size_t gotoNextAnnotatedNode(const OFString &annotationText);
+    virtual NodeID gotoNextAnnotatedNode(const OFString &annotationText);
 
     /** check whether specified content item can be added to the current one.
      *  This method can be used to decide which type of content items can be added prior
@@ -402,7 +402,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      *                            (e.g. after or below the current node)
      ** @return ID of new node if successful, 0 otherwise
      */
-    virtual size_t addContentItem(const E_RelationshipType relationshipType,
+    virtual NodeID addContentItem(const E_RelationshipType relationshipType,
                                   const E_ValueType valueType,
                                   const E_AddMode addMode = AM_afterCurrent);
 
@@ -472,8 +472,8 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      *  @param  referencedNodeID  ID of the referenced node (target content item)
      ** @return ID of new pseudo-node if successful, 0 otherwise
      */
-    virtual size_t addByReferenceRelationship(const E_RelationshipType relationshipType,
-                                              const size_t referencedNodeID);
+    virtual NodeID addByReferenceRelationship(const E_RelationshipType relationshipType,
+                                              const NodeID referencedNodeID);
 
     /** update the position strings used to encode by-reference relationships (if any).
      *  Internally, this method calls checkByReferenceRelationships() with the 'mode'
@@ -546,7 +546,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      ** @return ID of the node which became the current one after deletion, 0 if an error
      *    occurred or the tree is now empty.
      */
-    virtual size_t removeCurrentContentItem();
+    virtual NodeID removeCurrentContentItem();
 
     /** remove a subtree from this tree.
      *  The subtree to be removed (and deleted) is either specified by the current node or
@@ -558,7 +558,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      *                    By default (0), the current node is used.
      ** @return status, EC_Normal if successful, an error code otherwise
      */
-    virtual OFCondition removeSubTree(const size_t searchID = 0);
+    virtual OFCondition removeSubTree(const NodeID searchID = 0);
 
     /** clone the current tree node.
      *  Internally, the copy constructor of the respective tree node class is used, so the
@@ -577,7 +577,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      *                           current node with all of its child nodes (if any).
      ** @return pointer to a copy of the specified subtree, NULL in case of error
      */
-    virtual DSRDocumentSubTree *cloneSubTree(const size_t stopAfterNodeID = 0) const;
+    virtual DSRDocumentSubTree *cloneSubTree(const NodeID stopAfterNodeID = 0) const;
 
     /** created an expanded version of this (sub)tree.
      *  Expanded means that no instance of DSRIncludedTemplateTreeNode will exist in the new
@@ -674,7 +674,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      *  @param  stopAfterNodeID  ID of the node after which the cloning should stop
      */
     DSRDocumentSubTree(const DSRDocumentTreeNodeCursor &startCursor,
-                       size_t stopAfterNodeID);
+                       NodeID stopAfterNodeID);
 
     /** fast, non-throwing swap function.
      *  The time complexity of this function is constant.
@@ -701,7 +701,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      *                   (e.g. after or below the current node)
      ** @return ID of the new node if successful, 0 otherwise
      */
-    virtual size_t addNode(DSRDocumentTreeNode *node,
+    virtual NodeID addNode(DSRDocumentTreeNode *node,
                            const E_AddMode addMode = AM_afterCurrent);
 
     /** create new content item and add it to the current one.
@@ -724,7 +724,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
     virtual OFCondition createAndAddContentItem(const E_RelationshipType relationshipType,
                                                 const E_ValueType valueType,
                                                 const E_AddMode addMode,
-                                                size_t &nodeID);
+                                                NodeID &nodeID);
 
     /** replace current node by the given one.
      *  Please note that no copy of the given node is created.  Therefore, the node
@@ -736,7 +736,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      ** @param  node  pointer to the new node to replace the current one
      ** @return ID of the new node if successful, 0 otherwise
      */
-    virtual size_t replaceNode(DSRDocumentTreeNode *node);
+    virtual NodeID replaceNode(DSRDocumentTreeNode *node);
 
     /** extract current node from tree.
      *  Please note that not only the specified node but also all of its child nodes are
@@ -763,7 +763,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      ** @return ID of the node which became the current one after deletion, 0 if an error
      *          occurred or the tree is now empty.
      */
-    virtual size_t removeNode();
+    virtual NodeID removeNode();
 
     /** include specified sub-template, i.e.\ add a new DSRIncludedTemplateTreeNode, which
      *  references this template, to the current content item.
@@ -858,7 +858,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      ** @return pointer to a copy of the specified subtree, NULL in case of error
      */
     static DSRDocumentSubTree *cloneSubTree(const DSRDocumentTreeNodeCursor &startCursor,
-                                            const size_t stopAfterNodeID = 0);
+                                            const NodeID stopAfterNodeID = 0);
 
     /// check relationship content constraints of the associated IOD
     DSRIODConstraintChecker *ConstraintChecker;

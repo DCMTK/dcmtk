@@ -881,6 +881,12 @@ class DCMTK_DCMSR_EXPORT DSRTypes
         AM_belowCurrentBeforeFirstChild
     };
 
+    /** type used for the unique identifier of a tree node (node ID).
+     *  The node ID is created automatically when a new node is created.  The value 0
+     *  is used to indicate an invalid node ID, e.g. if no more IDs can be created.
+     */
+    typedef size_t NodeID;
+
 
   // --- destructor ---
 
@@ -1646,7 +1652,7 @@ class DCMTK_DCMSR_EXPORT DSRTypes
     static size_t createHTMLFootnote(STD_NAMESPACE ostream &docStream,
                                      STD_NAMESPACE ostream &footnoteStream,
                                      size_t &footnoteNumber,
-                                     const size_t nodeID,
+                                     const NodeID nodeID,
                                      const size_t flags = 0);
 
     /** append one output stream to another.

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2022, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Source file for class TID1001_ObservationContext
@@ -90,7 +90,7 @@ OFCondition TID1001_ObservationContext::addPersonObserver(const OFString &person
         /* if everything was OK, insert new subtree into the template */
         if (result.good())
         {
-            const size_t lastNode = subTree->getNodeID();
+            const NodeID lastNode = subTree->getNodeID();
             /* order is significant, so go to last person observer */
             if (gotoLastEntryFromNodeList(this, LAST_PERSON_OBSERVER) > 0)
             {
@@ -194,7 +194,7 @@ OFCondition TID1001_ObservationContext::addDeviceObserver(const OFString &device
         /* if everything was OK, insert new subtree into the template */
         if (result.good())
         {
-            const size_t lastNode = subTree->getNodeID();
+            const NodeID lastNode = subTree->getNodeID();
             /* order is significant, so go to last device (or person) observer */
             gotoLastEntryFromNodeList(this, LAST_DEVICE_OBSERVER);
             /* insert subtree at current position */

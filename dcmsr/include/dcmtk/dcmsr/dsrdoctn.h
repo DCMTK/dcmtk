@@ -312,7 +312,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
     /** get ID of the current tree node
      ** @return ID of the current tree node, 0 if no unique ID could be created
      */
-    inline size_t getNodeID() const
+    inline NodeID getNodeID() const
     {
         return getIdent();
     }
@@ -548,7 +548,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
     /** get unique identifier of this node
      ** @return unique identifier of this node, 0 if no unique identifier could be created
      */
-    inline size_t getIdent() const
+    inline NodeID getIdent() const
     {
         return DSRTreeNode::getIdent();
     }

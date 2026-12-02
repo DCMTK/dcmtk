@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2022, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Source file for class TID1600_ImageLibrary
@@ -153,7 +153,7 @@ OFCondition TID1600_ImageLibrary::addImageEntry(DcmItem &dataset,
             CHECK_RESULT(imageRef.setReference(dataset, check));
             CHECK_RESULT(tid1601->getCurrentContentItem().setImageReference(imageRef, check));
             CHECK_RESULT(tid1601->getCurrentContentItem().setAnnotationText("TID 1601 - Row 1"));
-            const size_t lastNode = tid1601->getNodeID();
+            const NodeID lastNode = tid1601->getNodeID();
             /* TID 1601 (Image Library Entry) Row 2 */
             if (anyDescriptorsToBeAdded(mode, descriptors))
             {
@@ -318,7 +318,7 @@ OFCondition TID1600_ImageLibrary::moveCommonImageDescriptorsToImageGroups()
                         {
                             if (subTree != NULL)
                             {
-                                size_t nodeID = subTree->gotoRoot();
+                                NodeID nodeID = subTree->gotoRoot();
                                 /* check whether there are any common descriptors */
                                 if (nodeID > 0)
                                 {

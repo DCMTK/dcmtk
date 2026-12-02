@@ -109,7 +109,7 @@ class DCMTK_DCMSR_EXPORT DSRTreeNode
     /** get unique identifier of this node
      ** @return unique identifier of this node, 0 if no unique identifier could be created
      */
-    inline size_t getIdent() const
+    inline NodeID getIdent() const
     {
         return Ident;
     }
@@ -165,7 +165,7 @@ class DCMTK_DCMSR_EXPORT DSRTreeNode
      ** @return ID of the next node to be created, 0 if no more IDs can be created (i.e.
      *          the maximum number of nodes has been reached)
      */
-    static size_t getNextNodeID();
+    static NodeID getNextNodeID();
 
     /** set ID of the next node to be created.
      *  @warning This method is intended for testing purposes only, e.g. in order to
@@ -174,7 +174,7 @@ class DCMTK_DCMSR_EXPORT DSRTreeNode
      ** @param  nodeID  ID of the next node to be created (has to be greater than 0)
      ** @return OFTrue if the given ID is valid and has been set, OFFalse otherwise
      */
-    static OFBool setNextNodeID(const size_t nodeID);
+    static OFBool setNextNodeID(const NodeID nodeID);
 
     /// pointer to previous tree node (if any)
     DSRTreeNode *Prev;
@@ -195,10 +195,10 @@ class DCMTK_DCMSR_EXPORT DSRTreeNode
      *  invalid identifier 0 is returned, i.e. the node cannot be added to a tree.
      ** @return new unique identifier, 0 if no more identifiers can be created
      */
-    static size_t createIdent();
+    static NodeID createIdent();
 
     /// unique identifier (created automatically)
-    const size_t Ident;
+    const NodeID Ident;
 
 
  // --- declaration of copy constructor and assignment operator
@@ -219,6 +219,9 @@ template<typename T = DSRTreeNode> class DSRTree
 {
 
   public:
+
+    // ensure that NodeID from DSRTypes is used (avoids ambiguity with DSRTreeNodeCursor)
+    using DSRTypes::NodeID;
 
     /** default constructor
      */
@@ -269,12 +272,12 @@ template<typename T = DSRTreeNode> class DSRTree
      *  new nodes in the meantime.
      ** @return ID of the next node to be created, 0 if no more IDs can be created
      */
-    inline size_t getNextNodeID() const;
+    inline NodeID getNextNodeID() const;
 
     /** set internal cursor to root node
      ** @return ID of root node if successful, 0 otherwise
      */
-    inline size_t gotoRoot();
+    inline NodeID gotoRoot();
 
     /** set internal cursor to specified node.
      *  If the node cannot be found, the cursor might have been moved and might even be
@@ -284,7 +287,7 @@ template<typename T = DSRTreeNode> class DSRTree
      *                         or the current one
      ** @return ID of the new current node if successful, 0 otherwise
      */
-    size_t gotoNode(const size_t searchID,
+    NodeID gotoNode(const NodeID searchID,
                     const OFBool startFromRoot = OFTrue);
 
     /** set internal cursor to specified node.
@@ -297,7 +300,7 @@ template<typename T = DSRTreeNode> class DSRTree
      *                         or the current one
      ** @return ID of the new current node if successful, 0 otherwise
      */
-    size_t gotoNode(const OFString &reference,
+    NodeID gotoNode(const OFString &reference,
                     const OFBool startFromRoot = OFTrue);
 
     /** set internal cursor to specified node.
@@ -308,7 +311,7 @@ template<typename T = DSRTreeNode> class DSRTree
      *                         or the current one
      ** @return ID of the new current node if successful, 0 otherwise
      */
-    size_t gotoNode(const DSRTreeNodeAnnotation &annotation,
+    NodeID gotoNode(const DSRTreeNodeAnnotation &annotation,
                     const OFBool startFromRoot = OFTrue);
 
     /** set internal cursor to specified node (given by its value).
@@ -320,7 +323,7 @@ template<typename T = DSRTreeNode> class DSRTree
      *                         or the current one
      ** @return ID of the new current node if successful, 0 otherwise
      */
-    size_t gotoNode(const T &nodeValue,
+    NodeID gotoNode(const T &nodeValue,
                     const OFBool startFromRoot = OFTrue);
 
     /** add new node to the current one.
@@ -335,7 +338,7 @@ template<typename T = DSRTreeNode> class DSRTree
      *  @param  addMode  flag specifying at which position to add the new node
      ** @return ID of the new node if successful, 0 otherwise
      */
-    virtual size_t addNode(T *node,
+    virtual NodeID addNode(T *node,
                            const E_AddMode addMode = AM_afterCurrent);
 
     /** replace current node by the given one.
@@ -348,7 +351,7 @@ template<typename T = DSRTreeNode> class DSRTree
      ** @param  node  pointer to the new node to replace the current one
      ** @return ID of the new node if successful, 0 otherwise
      */
-    virtual size_t replaceNode(T *node);
+    virtual NodeID replaceNode(T *node);
 
     /** extract current node from tree.
      *  Please note that not only the specified node but also all of its child nodes are
@@ -375,7 +378,7 @@ template<typename T = DSRTreeNode> class DSRTree
      ** @return ID of the node which became the current one after deletion, 0 if an error
      *          occurred or the tree is now empty.
      */
-    virtual size_t removeNode();
+    virtual NodeID removeNode();
 
     /** extract a subtree, i.e.\ a fragment from this tree.
      *  The subtree is specified by the current node, which becomes the root of the subtree.
@@ -390,7 +393,7 @@ template<typename T = DSRTreeNode> class DSRTree
      *                           current node with all of its child nodes (if any).
      ** @return pointer to a copy of the specified subtree, NULL in case of error
      */
-    virtual DSRTree<T> *cloneSubTree(const size_t stopAfterNodeID = 0) const;
+    virtual DSRTree<T> *cloneSubTree(const NodeID stopAfterNodeID = 0) const;
 
 
   protected:
@@ -407,7 +410,7 @@ template<typename T = DSRTreeNode> class DSRTree
      *  @param  stopAfterNodeID  ID of the node after which the cloning should stop
      */
     DSRTree(const DSRTreeNodeCursor<T> &startCursor,
-            size_t stopAfterNodeID);
+            NodeID stopAfterNodeID);
 
     /** fast, non-throwing swap function.
      *  The time complexity of this function is constant.
@@ -516,7 +519,7 @@ DSRTree<T>::DSRTree(T *rootNode)
 
 template<typename T>
 DSRTree<T>::DSRTree(const DSRTreeNodeCursor<T> &startCursor,
-                    size_t stopAfterNodeID)
+                    NodeID stopAfterNodeID)
   : DSRTreeNodeCursor<T>(),
     RootNode(NULL)
 {
@@ -611,7 +614,7 @@ void DSRTree<T>::clear()
 {
     if (gotoRoot())
     {
-        size_t nodeID = 0;
+        NodeID nodeID = 0;
         /* there might be more than one node at top-level */
         do {
             /* so delete them all */
@@ -659,7 +662,7 @@ size_t DSRTree<T>::countNodes() const
 
 
 template<typename T>
-size_t DSRTree<T>::getNextNodeID() const
+DSRTypes::NodeID DSRTree<T>::getNextNodeID() const
 {
     /* the ID of the next node depends on the global node counter (shared by all trees) */
     return DSRTreeNode::getNextNodeID();
@@ -667,17 +670,17 @@ size_t DSRTree<T>::getNextNodeID() const
 
 
 template<typename T>
-size_t DSRTree<T>::gotoRoot()
+DSRTypes::NodeID DSRTree<T>::gotoRoot()
 {
     return this->setCursor(RootNode);
 }
 
 
 template<typename T>
-size_t DSRTree<T>::gotoNode(const size_t searchID,
-                            const OFBool startFromRoot)
+DSRTypes::NodeID DSRTree<T>::gotoNode(const NodeID searchID,
+                                      const OFBool startFromRoot)
 {
-    size_t nodeID = 0;
+    NodeID nodeID = 0;
     if (searchID > 0)
     {
         if (startFromRoot)
@@ -690,10 +693,10 @@ size_t DSRTree<T>::gotoNode(const size_t searchID,
 
 
 template<typename T>
-size_t DSRTree<T>::gotoNode(const OFString &reference,
-                            const OFBool startFromRoot)
+DSRTypes::NodeID DSRTree<T>::gotoNode(const OFString &reference,
+                                      const OFBool startFromRoot)
 {
-    size_t nodeID = 0;
+    NodeID nodeID = 0;
     if (!reference.empty())
     {
         if (startFromRoot)
@@ -706,10 +709,10 @@ size_t DSRTree<T>::gotoNode(const OFString &reference,
 
 
 template<typename T>
-size_t DSRTree<T>::gotoNode(const DSRTreeNodeAnnotation &annotation,
-                            const OFBool startFromRoot)
+DSRTypes::NodeID DSRTree<T>::gotoNode(const DSRTreeNodeAnnotation &annotation,
+                                      const OFBool startFromRoot)
 {
-    size_t nodeID = 0;
+    NodeID nodeID = 0;
     if (!annotation.isEmpty())
     {
         if (startFromRoot)
@@ -722,8 +725,8 @@ size_t DSRTree<T>::gotoNode(const DSRTreeNodeAnnotation &annotation,
 
 
 template<typename T>
-size_t DSRTree<T>::gotoNode(const T &nodeValue,
-                            const OFBool startFromRoot)
+DSRTypes::NodeID DSRTree<T>::gotoNode(const T &nodeValue,
+                                      const OFBool startFromRoot)
 {
     if (startFromRoot)
         gotoRoot();
@@ -733,10 +736,10 @@ size_t DSRTree<T>::gotoNode(const T &nodeValue,
 
 
 template<typename T>
-size_t DSRTree<T>::addNode(T *node,
-                           const E_AddMode addMode)
+DSRTypes::NodeID DSRTree<T>::addNode(T *node,
+                                     const E_AddMode addMode)
 {
-    size_t nodeID = 0;
+    NodeID nodeID = 0;
     /* make sure that 'node' points to a single node or to the "root" of a subtree,
        and that the node has a valid identifier */
     if ((node != NULL) && (node->Prev == NULL) && node->hasValidNodeID())
@@ -829,9 +832,9 @@ size_t DSRTree<T>::addNode(T *node,
 
 
 template<typename T>
-size_t DSRTree<T>::replaceNode(T *node)
+DSRTypes::NodeID DSRTree<T>::replaceNode(T *node)
 {
-    size_t nodeID = 0;
+    NodeID nodeID = 0;
     /* make sure that 'node' points to a single node or to the "root" of a subtree,
        and that the node has a valid identifier */
     if ((node != NULL) && (node->Prev == NULL) && node->hasValidNodeID())
@@ -956,9 +959,9 @@ T *DSRTree<T>::getAndRemoveRootNode()
 
 
 template<typename T>
-size_t DSRTree<T>::removeNode()
+DSRTypes::NodeID DSRTree<T>::removeNode()
 {
-    size_t nodeID = 0;
+    NodeID nodeID = 0;
     /* extract current node (incl. subtree) from tree */
     T *cursor = extractNode();
     if (cursor != NULL)
@@ -1007,7 +1010,7 @@ DSRTree<T> *DSRTree<T>::extractSubTree()
 
 
 template<typename T>
-DSRTree<T> *DSRTree<T>::cloneSubTree(const size_t stopAfterNodeID) const
+DSRTree<T> *DSRTree<T>::cloneSubTree(const NodeID stopAfterNodeID) const
 {
     /* create a copy of the specified subtree */
     return new DSRTree<T>(this->NodeCursor, stopAfterNodeID);

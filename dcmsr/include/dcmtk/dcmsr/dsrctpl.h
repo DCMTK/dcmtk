@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2017, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -169,13 +169,13 @@ class DCMTK_DCMSR_EXPORT DSRTemplateCommon
      *  @param  nodeID  ID of the node that should be stored at the given position
      */
     void storeEntryInNodeList(const size_t pos,
-                              const size_t nodeID);
+                              const DSRTypes::NodeID nodeID);
 
     /** get a particular entry from the list of node IDs
      ** @param  pos  index of the list entry to retrieve (starting from 0)
      ** @return node ID that is stored at the given position, 0 if not found or set
      */
-    size_t getEntryFromNodeList(const size_t pos) const;
+    DSRTypes::NodeID getEntryFromNodeList(const size_t pos) const;
 
     /** set given cursor to a specific node
      ** @param  cursor  reference to document tree node cursor that is used to start
@@ -183,16 +183,16 @@ class DCMTK_DCMSR_EXPORT DSRTemplateCommon
      *  @param  pos     index of the list entry that stores the ID of the node
      ** @return ID of the new current node within the tree if successful, 0 otherwise
      */
-    size_t gotoEntryFromNodeList(DSRDocumentTreeNodeCursor &cursor,
-                                 const size_t pos) const;
+    DSRTypes::NodeID gotoEntryFromNodeList(DSRDocumentTreeNodeCursor &cursor,
+                                           const size_t pos) const;
 
     /** set internal cursor of a given document tree to a specific node
      ** @param  tree  pointer to document tree where nodes and cursor are stored
      *  @param  pos   index of the list entry that stores the ID of the node
      ** @return ID of the new current node within the tree if successful, 0 otherwise
      */
-    size_t gotoEntryFromNodeList(DSRDocumentSubTree *tree,
-                                 const size_t pos);
+    DSRTypes::NodeID gotoEntryFromNodeList(DSRDocumentSubTree *tree,
+                                           const size_t pos);
 
     /** set internal cursor of a given document tree to a particular node.
      *  The node is determined from the list of node IDs, starting from the entry
@@ -205,9 +205,9 @@ class DCMTK_DCMSR_EXPORT DSRTemplateCommon
      *  @param  firstPos  optional index of the node list entry to stop searching
      ** @return ID of the new current node within the tree if successful, 0 otherwise
      */
-    size_t gotoLastEntryFromNodeList(DSRDocumentSubTree *tree,
-                                     const size_t lastPos,
-                                     const size_t firstPos = 0);
+    DSRTypes::NodeID gotoLastEntryFromNodeList(DSRDocumentSubTree *tree,
+                                               const size_t lastPos,
+                                               const size_t firstPos = 0);
 
 
   private:
@@ -225,7 +225,7 @@ class DCMTK_DCMSR_EXPORT DSRTemplateCommon
     OFBool OrderSignificantMode;
 
     /// list of node IDs used to remember certain positions in the template
-    OFVector<size_t> NodeList;
+    OFVector<DSRTypes::NodeID> NodeList;
 
  // --- declaration of default constructor and assignment operator
  // --- (the assignment operator is defined implicitly)

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2017-2022, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2017-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Source file for class TID1501_MeasurementGroup
@@ -303,7 +303,7 @@ OFCondition TID1501_MeasurementGroup<T1, T2, T3, T4, T5>::addFindingSite(const D
                 CHECK_RESULT(subTree->addContentItem(RT_hasConceptMod, VT_Code, CODE_SCT_FindingSite, check));
                 CHECK_RESULT(subTree->getCurrentContentItem().setCodeValue(site, check));
                 CHECK_RESULT(subTree->getCurrentContentItem().setAnnotationText("TID 1501 - Row 6"));
-                const size_t lastNode = subTree->getNodeID();
+                const NodeID lastNode = subTree->getNodeID();
                 /* 1501 (Measurement Group) Row 7 - optional */
                 if (laterality.hasSelectedValue())
                 {

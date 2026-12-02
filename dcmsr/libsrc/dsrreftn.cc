@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2024, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -42,7 +42,7 @@ DSRByReferenceTreeNode::DSRByReferenceTreeNode(const E_RelationshipType relation
 
 
 DSRByReferenceTreeNode::DSRByReferenceTreeNode(const E_RelationshipType relationshipType,
-                                               const size_t referencedNodeID,
+                                               const NodeID referencedNodeID,
                                                const E_ValueType targetValueType)
   : DSRDocumentTreeNode(relationshipType, VT_byReference),
     ValidReference(OFFalse),
@@ -178,7 +178,7 @@ void DSRByReferenceTreeNode::invalidateReference()
 }
 
 
-OFBool DSRByReferenceTreeNode::updateReference(const size_t referencedNodeID,
+OFBool DSRByReferenceTreeNode::updateReference(const NodeID referencedNodeID,
                                                const E_ValueType targetValueType)
 {
     ReferencedNodeID = referencedNodeID;

@@ -63,7 +63,7 @@ class DCMTK_DCMSR_EXPORT DSRByReferenceTreeNode
      *  @param  targetValueType   value type of the node to be referenced, i.e. the target
      */
     DSRByReferenceTreeNode(const E_RelationshipType relationshipType,
-                           const size_t referencedNodeID,
+                           const NodeID referencedNodeID,
                            const E_ValueType targetValueType);
 
     /** copy constructor.
@@ -148,7 +148,7 @@ class DCMTK_DCMSR_EXPORT DSRByReferenceTreeNode
     /** get ID of the referenced node (target content item)
      ** @return ID of the referenced node if valid, 0 otherwise
      */
-    size_t getReferencedNodeID() const
+    NodeID getReferencedNodeID() const
     {
         return ReferencedNodeID;
     }
@@ -182,7 +182,7 @@ class DCMTK_DCMSR_EXPORT DSRByReferenceTreeNode
      *  @param  targetValueType   value type of the node to be referenced, i.e. the target
      ** @return OFTrue if the reference is valid, OFFalse otherwise
      */
-    OFBool updateReference(const size_t referencedNodeID,
+    OFBool updateReference(const NodeID referencedNodeID,
                            const E_ValueType targetValueType);
 
     /** update reference the target content item (using the position string).
@@ -314,7 +314,7 @@ class DCMTK_DCMSR_EXPORT DSRByReferenceTreeNode
     OFString    ReferencedContentItem;
     /// node ID of the referenced node (target content item).
     /// The default value is 0.
-    size_t      ReferencedNodeID;
+    NodeID   ReferencedNodeID;
     /// value type of the referenced node (target content item).
     /// The default value is DSRTypes::VT_invalid.
     E_ValueType TargetValueType;
