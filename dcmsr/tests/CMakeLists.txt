@@ -5,12 +5,18 @@ DCMTK_ADD_TEST_EXECUTABLE(dcmsr_tests
   tsrcmr.cc
   tsrcodvl.cc
   tsrdoc.cc
+  tsrdocst.cc
   tsrdoctr.cc
+  tsrgoto.cc
   tsrlist.cc
   tsrimgvl.cc
   tsrnumvl.cc
   tsrtpl.cc
+  tsrtradd.cc
   tsrtree.cc
+  tsrtrlnk.cc
+  tsrtrmod.cc
+  tsrtrnid.cc
 )
 
 # make sure executables are linked to the corresponding libraries
