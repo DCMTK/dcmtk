@@ -61,6 +61,39 @@ static OFBool checkParentNodes(DSRTree<T> &tree)
 }
 
 
+// check whether the last child node and the number of child nodes are set correctly
+// for all nodes of the given tree, i.e. whether they match the list of child nodes
+template<typename T>
+static OFBool checkChildNodes(DSRTree<T> &tree)
+{
+    OFBool result = OFTrue;
+    /* save the cursor of the tree since it is moved below */
+    const DSRTreeNodeCursor<T> savedCursor(tree);
+    if (tree.gotoRoot() > 0)
+    {
+        DSRTreeNodeCursor<T> cursor(tree);
+        do {
+            const DSRTreeNode *node = cursor.getNode();
+            const DSRTreeNode *child = node->getDown();
+            const DSRTreeNode *last = NULL;
+            size_t count = 0;
+            /* determine last child node and number of child nodes (if any) */
+            while (child != NULL)
+            {
+                last = child;
+                child = child->getNext();
+                ++count;
+            }
+            if ((node->getLast() != last) || (node->getChildCount() != count))
+                result = OFFalse;
+        } while (result && (cursor.iterate() > 0));
+    }
+    /* restore the cursor of the tree */
+    OFstatic_cast(DSRTreeNodeCursor<T> &, tree) = savedCursor;
+    return result;
+}
+
+
 OFTEST(dcmsr_addContentItem_1)
 {
     /* first, create an SR document to get an empty SR tree */
@@ -219,9 +252,76 @@ OFTEST(dcmsr_readDocTreeAfterOverflow)
     OFCHECK(newDoc.read(dataset).good());
     OFCHECK_EQUAL(newDoc.getTree().countNodes(), 2);
     OFCHECK(checkParentNodes(newDoc.getTree()));
+    OFCHECK(checkChildNodes(newDoc.getTree()));
     /* check parent node of all tree nodes */
     OFCHECK(checkParentNodes(doc.getTree()));
+    OFCHECK(checkChildNodes(doc.getTree()));
     OFCHECK(checkParentNodes(newDoc.getTree()));
+    OFCHECK(checkChildNodes(newDoc.getTree()));
+}
+
+
+OFTEST(dcmsr_childNodesAfterReading)
+{
+    /* first, create an SR document with some content items:
+     *   1      CONTAINER (root)
+     *   1.1    contains TEXT
+     *   1.2    contains CONTAINER
+     *   1.2.1  contains TEXT
+     *   1.2.2  contains TEXT
+     *   1.2.3  contains TEXT
+     *   1.3    contains TEXT
+     */
+    DSRDocument doc(DSRTypes::DT_BasicTextSR);
+    DSRDocumentTree &tree = doc.getTree();
+    const DSRCodedEntryValue containerCode("121070", "DCM", "Findings");
+    const DSRCodedEntryValue textCode("121071", "DCM", "Finding");
+    OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container, containerCode).good());
+    OFCHECK(tree.addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, textCode).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("text 1").good());
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Container, containerCode).good());
+    OFCHECK(tree.addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, textCode).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("text 2").good());
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, textCode).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("text 3").good());
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, textCode).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("text 4").good());
+    OFCHECK(tree.goUp() > 0);
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, textCode).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("text 5").good());
+    OFCHECK_EQUAL(tree.countNodes(), 7);
+    /* write it to a dataset and read it again */
+    DcmDataset dataset;
+    OFCHECK(doc.write(dataset).good());
+    DSRDocument newDoc;
+    OFCHECK(newDoc.read(dataset).good());
+    DSRDocumentTree &newTree = newDoc.getTree();
+    OFCHECK_EQUAL(newTree.countNodes(), 7);
+    /* check last child node and number of child nodes of the read nodes */
+    DSRDocumentTreeNodeCursor cursor;
+    OFCHECK(newTree.getCursorToRootNode(cursor));
+    const DSRDocumentTreeNode *root = cursor.getNode();
+    OFCHECK_EQUAL(root->getChildCount(), 3);
+    OFCHECK(cursor.gotoChild() > 0);
+    OFCHECK(cursor.gotoNext() > 0);
+    const DSRDocumentTreeNode *container = cursor.getNode();
+    OFCHECK_EQUAL(container->getChildCount(), 3);
+    OFCHECK(cursor.gotoNext() > 0);
+    OFCHECK(root->getLast() == cursor.getNode());
+    OFCHECK(cursor.gotoPrevious() > 0);
+    OFCHECK(cursor.gotoChild() > 0);
+    OFCHECK(cursor.gotoLast() > 0);
+    OFCHECK(container->getLast() == cursor.getNode());
+    OFCHECK(checkParentNodes(newTree));
+    OFCHECK(checkChildNodes(newTree));
+    /* add a child node to the read root node, i.e. after its last child node */
+    OFString posString;
+    OFCHECK(newTree.gotoRoot() > 0);
+    OFCHECK(newTree.addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, textCode).good());
+    OFCHECK_EQUAL(newTree.getPosition(posString), "1.4");
+    OFCHECK_EQUAL(root->getChildCount(), 4);
+    OFCHECK(checkParentNodes(newTree));
+    OFCHECK(checkChildNodes(newTree));
 }
 
 
@@ -624,6 +724,7 @@ OFTEST(dcmsr_createDocSubTree)
     OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container) == 0);
     /* check parent node of all tree nodes */
     OFCHECK(checkParentNodes(tree));
+    OFCHECK(checkChildNodes(tree));
 }
 
 
@@ -644,7 +745,9 @@ OFTEST(dcmsr_copyDocSubTree)
     OFCHECK_EQUAL(newTree.getCurrentContentItem().getRelationshipType(), DSRTypes::RT_hasProperties);
     /* check parent node of all tree nodes */
     OFCHECK(checkParentNodes(tree));
+    OFCHECK(checkChildNodes(tree));
     OFCHECK(checkParentNodes(newTree));
+    OFCHECK(checkChildNodes(newTree));
 }
 
 
@@ -686,6 +789,7 @@ OFTEST(dcmsr_cloneDocSubTree)
         OFCHECK_FAIL("could not create clone of subtree");
     /* check parent node of all tree nodes */
     OFCHECK(checkParentNodes(doc.getTree()));
+    OFCHECK(checkChildNodes(doc.getTree()));
 }
 
 
@@ -743,6 +847,7 @@ OFTEST(dcmsr_insertDocSubTree_1)
         OFCHECK_FAIL("could not allocate memory for subtree");
     /* check parent node of all tree nodes */
     OFCHECK(checkParentNodes(tree));
+    OFCHECK(checkChildNodes(tree));
 }
 
 
@@ -765,6 +870,7 @@ OFTEST(dcmsr_insertDocSubTree_2)
     OFCHECK_EQUAL(tree.countNodes(), 0);
     /* check parent node of all tree nodes */
     OFCHECK(checkParentNodes(tree));
+    OFCHECK(checkChildNodes(tree));
 }
 
 
@@ -822,6 +928,7 @@ OFTEST(dcmsr_insertDocSubTree_3)
     OFCHECK_EQUAL(tree.countNodes(), 0);
     /* check parent node of all tree nodes */
     OFCHECK(checkParentNodes(doc.getTree()));
+    OFCHECK(checkChildNodes(doc.getTree()));
 }
 
 
@@ -854,6 +961,7 @@ OFTEST(dcmsr_removeDocSubTree)
     OFCHECK(tree.removeSubTree().bad());
     /* check parent node of all tree nodes */
     OFCHECK(checkParentNodes(doc.getTree()));
+    OFCHECK(checkChildNodes(doc.getTree()));
 }
 
 
@@ -890,6 +998,7 @@ OFTEST(dcmsr_extractDocSubTree_1)
         OFCHECK_FAIL("could not extract subtree from document");
     /* check parent node of all tree nodes */
     OFCHECK(checkParentNodes(doc.getTree()));
+    OFCHECK(checkChildNodes(doc.getTree()));
 }
 
 
@@ -935,6 +1044,7 @@ OFTEST(dcmsr_extractDocSubTree_2)
         OFCHECK_FAIL("could not extract subtree from document");
     /* check parent node of all tree nodes */
     OFCHECK(checkParentNodes(doc.getTree()));
+    OFCHECK(checkChildNodes(doc.getTree()));
 }
 
 
@@ -972,6 +1082,7 @@ OFTEST(dcmsr_extractAndInsertDocSubTree_1)
         OFCHECK_FAIL("could not extract subtree from document");
     /* check parent node of all tree nodes */
     OFCHECK(checkParentNodes(doc.getTree()));
+    OFCHECK(checkChildNodes(doc.getTree()));
 }
 
 
@@ -1012,4 +1123,5 @@ OFTEST(dcmsr_extractAndInsertDocSubTree_2)
         OFCHECK_FAIL("could not extract subtree from document");
     /* check parent node of all tree nodes */
     OFCHECK(checkParentNodes(doc.getTree()));
+    OFCHECK(checkChildNodes(doc.getTree()));
 }

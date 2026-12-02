@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2016, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2016-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -89,6 +89,18 @@ class DCMTK_DCMSR_EXPORT DSRPositionCounter
     {
         /* avoid underflow */
         if (Position > 0) --Position;
+        return *this;
+    }
+
+    /** addition assignment operator.  Increases the position on the current level by
+     *  the given value.  Also makes the position counter valid if it was invalid before
+     *  (and the given value is greater than 0).
+     ** @param  value  value to be added to the position on the current level
+     ** @return reference to modified cursor (this object)
+     */
+    inline DSRPositionCounter &operator+=(const size_t value)
+    {
+        Position += value;
         return *this;
     }
 

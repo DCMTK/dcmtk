@@ -44,6 +44,10 @@ template <typename T> class DSRTree;
  *---------------------*/
 
 /** Class for tree nodes
+ ** @note Derived classes that modify the references to other nodes directly (e.g. when
+ *        reading a document) have to keep them consistent, i.e. the last child node and
+ *        the number of child nodes have to be updated whenever the list of child nodes
+ *        changes, and the parent node has to be set for each new child node.
  */
 class DCMTK_DCMSR_EXPORT DSRTreeNode
   : protected DSRTypes
@@ -62,6 +66,8 @@ class DCMTK_DCMSR_EXPORT DSRTreeNode
         Next(NULL),
         Down(NULL),
         Up(NULL),
+        Last(NULL),
+        ChildCount(0),
         Annotation(annotation),
         Ident(createIdent())
     {
@@ -117,6 +123,25 @@ class DCMTK_DCMSR_EXPORT DSRTreeNode
     inline DSRTreeNode *getUp() const
     {
         return Up;
+    }
+
+    /** get pointer to last child node
+     ** @return pointer to last child node (might be NULL)
+     */
+    inline DSRTreeNode *getLast() const
+    {
+        return Last;
+    }
+
+    /** get number of child nodes.
+     *  Only the direct child nodes of this node are counted, i.e. not their child nodes
+     *  (if any).  Nodes of an included template are also not counted, since they are not
+     *  part of the same tree.
+     ** @return number of child nodes (0 if there are none)
+     */
+    inline size_t getChildCount() const
+    {
+        return ChildCount;
     }
 
     /** get unique identifier of this node
@@ -197,6 +222,10 @@ class DCMTK_DCMSR_EXPORT DSRTreeNode
     DSRTreeNode *Down;
     /// pointer to parent node (if any)
     DSRTreeNode *Up;
+    /// pointer to last child node (if any), see class description
+    DSRTreeNode *Last;
+    /// number of child nodes (0 if there are none), see class description
+    size_t ChildCount;
 
     /// annotation of the tree node (optional)
     DSRTreeNodeAnnotation Annotation;
@@ -450,10 +479,13 @@ template<typename T = DSRTreeNode> class DSRTree
     /** set the parent node of the given node and all its following siblings
      ** @param  node    pointer to the first node of a list of siblings (might be NULL)
      *  @param  parent  pointer to the parent node (NULL for the top level of a tree)
+     *  @param  count   variable that receives the number of nodes in the list of
+     *                  siblings (0 if 'node' is NULL)
      ** @return pointer to the last node of the list of siblings (NULL if 'node' is NULL)
      */
     static DSRTreeNode *setParentNode(DSRTreeNode *node,
-                                      DSRTreeNode *parent);
+                                      DSRTreeNode *parent,
+                                      size_t &count);
 
     /// pointer to the root tree node
     T *RootNode;
@@ -770,24 +802,31 @@ DSRTypes::NodeID DSRTree<T>::addNode(T *node,
         if (this->NodeCursor != NULL)
         {
             DSRTreeNode *lastNode = node;
+            size_t count = 0;
             /* update references based on 'addMode' */
             switch (addMode)
             {
                 case AM_afterCurrent:
                     node->Prev = this->NodeCursor;
                     /* set parent node and goto last node (sibling), if any */
-                    lastNode = setParentNode(node, this->NodeCursor->Up);
+                    lastNode = setParentNode(node, this->NodeCursor->Up, count);
                     lastNode->Next = this->NodeCursor->Next;
-                    /* connect to current node */
+                    /* connect to next node or update last child of parent node (if any) */
                     if (this->NodeCursor->Next != NULL)
                         (this->NodeCursor->Next)->Prev = lastNode;
+                    else if (this->NodeCursor->Up != NULL)
+                        (this->NodeCursor->Up)->Last = lastNode;
+                    /* connect to current node */
                     this->NodeCursor->Next = node;
+                    /* update number of child nodes of parent node (if any) */
+                    if (this->NodeCursor->Up != NULL)
+                        (this->NodeCursor->Up)->ChildCount += count;
                     ++this->Position;
                     break;
                 case AM_beforeCurrent:
                     node->Prev = this->NodeCursor->Prev;
                     /* set parent node and goto last node (sibling), if any */
-                    lastNode = setParentNode(node, this->NodeCursor->Up);
+                    lastNode = setParentNode(node, this->NodeCursor->Up, count);
                     lastNode->Next = this->NodeCursor;
                     /* connect to previous node or to parent node (if any) */
                     if (this->NodeCursor->Prev != NULL)
@@ -796,36 +835,42 @@ DSRTypes::NodeID DSRTree<T>::addNode(T *node,
                         (this->NodeCursor->Up)->Down = node;
                     /* connect to current node */
                     this->NodeCursor->Prev = lastNode;
+                    /* update number of child nodes of parent node (if any) */
+                    if (this->NodeCursor->Up != NULL)
+                        (this->NodeCursor->Up)->ChildCount += count;
                     /* check whether root node has been replaced */
                     if (this->NodeCursor == this->RootNode)
                         this->RootNode = node;
                     break;
                 case AM_belowCurrent:
-                    /* set parent node (for all siblings) */
-                    setParentNode(node, this->NodeCursor);
+                    /* set parent node (for all siblings) and goto last node (sibling), if any */
+                    lastNode = setParentNode(node, this->NodeCursor, count);
                     /* store old position */
                     this->Position.goDown();
                     this->NodeCursorStack.push(this->NodeCursor);
                     /* parent node has already child nodes */
                     if (this->NodeCursor->Down != NULL)
                     {
-                        DSRTreeNode *tempNode = this->NodeCursor->Down;
-                        /* goto last node (sibling) */
-                        while (tempNode->Next != NULL)
+                        /* should never happen, but ... */
+                        if (this->NodeCursor->Last == NULL)
                         {
-                            tempNode = tempNode->Next;
-                            ++this->Position;
+                            DCMSR_DEBUG("INTERNAL ERROR: DSRTree<>::addNode() found no pointer to last child node, determining it again");
+                            this->NodeCursor->Last = setParentNode(this->NodeCursor->Down, this->NodeCursor, this->NodeCursor->ChildCount);
                         }
                         /* connect to last child */
-                        tempNode->Next = node;
-                        node->Prev = tempNode;
-                        ++this->Position;
+                        (this->NodeCursor->Last)->Next = node;
+                        node->Prev = this->NodeCursor->Last;
+                        /* the new node follows the existing child nodes */
+                        this->Position += this->NodeCursor->ChildCount;
                     } else
                         this->NodeCursor->Down = node;
+                    /* update last child and number of child nodes */
+                    this->NodeCursor->Last = lastNode;
+                    this->NodeCursor->ChildCount += count;
                     break;
                 case AM_belowCurrentBeforeFirstChild:
                     /* set parent node and goto last node (sibling), if any */
-                    lastNode = setParentNode(node, this->NodeCursor);
+                    lastNode = setParentNode(node, this->NodeCursor, count);
                     /* store old position */
                     this->Position.goDown();
                     this->NodeCursorStack.push(this->NodeCursor);
@@ -835,8 +880,13 @@ DSRTypes::NodeID DSRTree<T>::addNode(T *node,
                         /* connect to (current) first child */
                         lastNode->Next = this->NodeCursor->Down;
                         (this->NodeCursor->Down)->Prev = lastNode;
+                    } else {
+                        /* no child nodes so far, so this is also the last child */
+                        this->NodeCursor->Last = lastNode;
                     }
                     this->NodeCursor->Down = node;
+                    /* update number of child nodes */
+                    this->NodeCursor->ChildCount += count;
                     break;
             }
             this->NodeCursor = node;
@@ -877,7 +927,8 @@ DSRTypes::NodeID DSRTree<T>::replaceNode(T *node)
                     (this->NodeCursor->Up)->Down = node;
             }
             /* set parent node and goto last node (sibling), if any */
-            DSRTreeNode *lastNode = setParentNode(node, this->NodeCursor->Up);
+            size_t count = 0;
+            DSRTreeNode *lastNode = setParentNode(node, this->NodeCursor->Up, count);
             /* connect to next node */
             if (this->NodeCursor->Next != NULL)
             {
@@ -885,7 +936,14 @@ DSRTypes::NodeID DSRTree<T>::replaceNode(T *node)
                 lastNode->Next = this->NodeCursor->Next;
                 /* remove reference to former sibling */
                 this->NodeCursor->Next = NULL;
+            } else {
+                /* update last child of parent node (if any) */
+                if (this->NodeCursor->Up != NULL)
+                    (this->NodeCursor->Up)->Last = lastNode;
             }
+            /* update number of child nodes of parent node (if any) */
+            if (this->NodeCursor->Up != NULL)
+                (this->NodeCursor->Up)->ChildCount += count - 1;
             /* check whether root node has been replaced */
             if (this->NodeCursor == this->RootNode)
                 this->RootNode = node;
@@ -910,6 +968,9 @@ T *DSRTree<T>::extractNode()
     /* extract current node (incl. subtree) from tree */
     if (cursor != NULL)
     {
+        /* update number of child nodes of parent node (if any) */
+        if (cursor->Up != NULL)
+            --(cursor->Up)->ChildCount;
         /* are there any siblings? */
         if ((cursor->Prev != NULL) || (cursor->Next != NULL))
         {
@@ -930,14 +991,20 @@ T *DSRTree<T>::extractNode()
                     this->RootNode = cursor->getNext();     // old root node deleted
                 this->NodeCursor = cursor->getNext();
             } else {
+                /* previous node is now the last child of the parent node (if any) */
+                if (cursor->Up != NULL)
+                    (cursor->Up)->Last = cursor->Prev;
                 /* set cursor to previous node since there is no next node */
                 this->NodeCursor = cursor->getPrev();
                 --this->Position;
             }
         } else {
-            /* no siblings: remove reference from parent node (if any) */
+            /* no siblings: remove references from parent node (if any) */
             if (cursor->Up != NULL)
+            {
                 (cursor->Up)->Down = NULL;
+                (cursor->Up)->Last = NULL;
+            }
             /* set cursor to parent node (if known) */
             if (!this->NodeCursorStack.empty())
             {
@@ -1064,15 +1131,18 @@ void DSRTree<T>::deleteTreeFromRootNode(T *rootNode)
 
 template<typename T>
 DSRTreeNode *DSRTree<T>::setParentNode(DSRTreeNode *node,
-                                      DSRTreeNode *parent)
+                                      DSRTreeNode *parent,
+                                      size_t &count)
 {
     DSRTreeNode *lastNode = node;
+    count = 0;
     /* set parent node for the given node and all its following siblings */
     while (node != NULL)
     {
         node->Up = parent;
         lastNode = node;
         node = node->Next;
+        ++count;
     }
     return lastNode;
 }

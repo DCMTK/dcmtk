@@ -986,6 +986,9 @@ OFCondition DSRDocumentTreeNode::createAndAppendNewNode(DSRDocumentTreeNode *&pr
                     previousNode->Next = node;
                     node->Prev = previousNode;
                 }
+                /* new node is the last child node */
+                Last = node;
+                ++ChildCount;
                 /* store new node for the next time */
                 previousNode = node;
             } else {
