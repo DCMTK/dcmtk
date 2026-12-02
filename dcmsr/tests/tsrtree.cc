@@ -27,6 +27,8 @@
 
 #include "dcmtk/dcmsr/dsrtree.h"
 
+#include "dcmtk/ofstd/oflimits.h"
+
 #ifdef WITH_THREADS
 #include "dcmtk/ofstd/ofthread.h"
 #include "dcmtk/ofstd/ofvector.h"
@@ -1077,4 +1079,50 @@ OFTEST(dcmsr_createTreeNodesInThreads)
 #else
     DCMSR_WARN("DCMTK compiled without thread support, unit test dcmsr_createTreeNodesInThreads skipped");
 #endif /* WITH_THREADS */
+}
+
+
+// helper class providing access to protected methods of the class DSRTreeNode
+class TreeNodeCounter
+  : public DSRTreeNode
+{
+  public:
+    static OFBool setNextNodeID(const size_t nodeID)
+    {
+        return DSRTreeNode::setNextNodeID(nodeID);
+    }
+};
+
+
+OFTEST(dcmsr_treeNodeCounterOverflow)
+{
+    DSRTree<> tree;
+    const size_t nodeID = tree.getNextNodeID();
+    const size_t maxNodeID = OFnumeric_limits<size_t>::max();
+    /* the value 0 denotes an invalid identifier, so it cannot be set */
+    OFCHECK(!TreeNodeCounter::setNextNodeID(0));
+    OFCHECK_EQUAL(tree.getNextNodeID(), nodeID);
+    /* set the tree node counter close to its maximum value */
+    OFCHECK(TreeNodeCounter::setNextNodeID(maxNodeID - 2));
+    OFCHECK_EQUAL(tree.getNextNodeID(), maxNodeID - 2);
+    /* the last two identifiers are still valid */
+    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), maxNodeID - 2);
+    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), maxNodeID - 1);
+    /* but no more identifiers can be created */
+    OFCHECK_EQUAL(tree.getNextNodeID(), 0);
+    DSRTreeNode *node = new DSRTreeNode();
+    OFCHECK(!node->hasValidNodeID());
+    OFCHECK_EQUAL(node->getIdent(), 0);
+    /* a node with an invalid identifier is never added to a tree */
+    OFCHECK_EQUAL(tree.addNode(node), 0);
+    OFCHECK_EQUAL(tree.countNodes(), 2);
+    OFCHECK_EQUAL(tree.getNodeID(), maxNodeID - 1);
+    delete node;
+    /* the tree node counter does not change after an overflow */
+    OFCHECK_EQUAL(tree.getNextNodeID(), 0);
+    /* restore the tree node counter, so valid identifiers can be created again */
+    OFCHECK(TreeNodeCounter::setNextNodeID(nodeID));
+    OFCHECK_EQUAL(tree.getNextNodeID(), nodeID);
+    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), nodeID);
+    OFCHECK_EQUAL(tree.countNodes(), 3);
 }

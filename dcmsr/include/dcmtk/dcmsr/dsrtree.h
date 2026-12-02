@@ -167,6 +167,15 @@ class DCMTK_DCMSR_EXPORT DSRTreeNode
      */
     static size_t getNextNodeID();
 
+    /** set ID of the next node to be created.
+     *  @warning This method is intended for testing purposes only, e.g. in order to
+     *           check the handling of an overflow of the tree node counter. It should
+     *           not be called while other threads are creating new nodes.
+     ** @param  nodeID  ID of the next node to be created (has to be greater than 0)
+     ** @return OFTrue if the given ID is valid and has been set, OFFalse otherwise
+     */
+    static OFBool setNextNodeID(const size_t nodeID);
+
     /// pointer to previous tree node (if any)
     DSRTreeNode *Prev;
     /// pointer to next tree node (if any)

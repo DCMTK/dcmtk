@@ -34,6 +34,8 @@
 #include "dcmtk/dcmsr/dsrnumtn.h"
 #include "dcmtk/dcmsr/dsrtextn.h"
 
+#include "dcmtk/ofstd/oflimits.h"
+
 
 OFTEST(dcmsr_addContentItem_1)
 {
@@ -94,6 +96,38 @@ OFTEST(dcmsr_addContentItem_3)
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasProperties, DSRTypes::VT_Code, DSRTypes::AM_belowCurrent) > 0);
     /* creating a loop (reference to ancestor) should fail */
     OFCHECK(tree.addByReferenceRelationship(DSRTypes::RT_inferredFrom, refTarget) == 0);
+}
+
+
+// helper class providing access to protected methods of the class DSRTreeNode
+class DocumentTreeNodeCounter
+  : public DSRTreeNode
+{
+  public:
+    static OFBool setNextNodeID(const size_t nodeID)
+    {
+        return DSRTreeNode::setNextNodeID(nodeID);
+    }
+};
+
+
+OFTEST(dcmsr_addContentItem_4)
+{
+    /* first, create an empty document subtree */
+    DSRDocumentSubTree tree;
+    const size_t nodeID = tree.getNextNodeID();
+    /* set the tree node counter to its last valid value */
+    OFCHECK(DocumentTreeNodeCounter::setNextNodeID(OFnumeric_limits<size_t>::max() - 1));
+    OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container) > 0);
+    /* no more identifiers can be created, so adding content items should fail */
+    DSRDocumentTreeNode *node = new DSRTextTreeNode(DSRTypes::RT_contains);
+    OFCHECK(tree.addContentItem(node, DSRTypes::AM_belowCurrent, OFTrue /*deleteIfFail*/) == SR_EC_CannotCreateUniqueNodeID);
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent) == 0);
+    OFCHECK_EQUAL(tree.countNodes(), 1);
+    /* restore the tree node counter, so content items can be added again */
+    OFCHECK(DocumentTreeNodeCounter::setNextNodeID(nodeID));
+    OFCHECK_EQUAL(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent), nodeID);
+    OFCHECK_EQUAL(tree.countNodes(), 2);
 }
 
 

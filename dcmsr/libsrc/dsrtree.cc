@@ -78,6 +78,26 @@ size_t DSRTreeNode::getNextNodeID()
 }
 
 
+OFBool DSRTreeNode::setNextNodeID(const size_t nodeID)
+{
+    OFBool result = OFFalse;
+    /* the value 0 denotes an invalid identifier */
+    if (nodeID > 0)
+    {
+#if defined(WITH_THREADS) && !defined(HAVE_STL_ATOMIC)
+        IdentCounterMutex.lock();
+#endif
+        /* set new value of the counter (atomic operation if available) */
+        IdentCounter = nodeID;
+#if defined(WITH_THREADS) && !defined(HAVE_STL_ATOMIC)
+        IdentCounterMutex.unlock();
+#endif
+        result = OFTrue;
+    }
+    return result;
+}
+
+
 size_t DSRTreeNode::createIdent()
 {
     /* the value 0 denotes an invalid identifier */
