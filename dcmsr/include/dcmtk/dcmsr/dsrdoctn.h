@@ -86,7 +86,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
      *  because the new tree node is not (yet) part of a document tree.  Furthermore, the
      *  following member variables of this class are also not copied but initialized with
      *  their respective default values:
-     *  - ReferenceTarget
+     *  - Flags (except for the flag indicating that the content item is marked)
      *  - MACParameters
      *  - DigitalSignatures
      *
@@ -265,7 +265,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
      */
     inline OFBool isMarked() const
     {
-        return MarkFlag;
+        return isFlagSet(NF_marked);
     }
 
     /** mark/unmark the current content item.
@@ -274,7 +274,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
      */
     inline void setMark(const OFBool flag)
     {
-        MarkFlag = flag;
+        setFlag(NF_marked, flag);
     }
 
     /** check whether the current content item is target of a by-reference relationship
@@ -282,7 +282,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
      */
     inline OFBool isReferenceTarget() const
     {
-        return ReferenceTarget;
+        return isFlagSet(NF_referenceTarget);
     }
 
     /** specify whether the current content item is target of a by-reference relationship
@@ -290,7 +290,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
      */
     inline void setReferenceTarget(const OFBool isTarget = OFTrue)
     {
-        ReferenceTarget = isTarget;
+        setFlag(NF_referenceTarget, isTarget);
     }
 
     /** check whether the current content item has any children
@@ -787,12 +787,39 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
 
   private:
 
-    /// flag indicating whether the content item is marked (e.g. used for digital signatures).
-    /// The default value is OFFalse.
-    OFBool             MarkFlag;
-    /// flag indicating whether the content item is referenced (by-reference relationship).
-    /// The default value is OFFalse.
-    OFBool             ReferenceTarget;
+  // --- flags for the content item (node flags, NF_xxx), see member variable 'Flags' ---
+
+    /// content item is marked (e.g. used for digital signatures)
+    static const size_t NF_marked;
+
+    /// content item is target of a by-reference relationship
+    static const size_t NF_referenceTarget;
+
+    /** check whether the given flag is set for the content item
+     ** @param  flag  flag to be checked (see NF_xxx)
+     ** @return OFTrue if the flag is set, OFFalse otherwise
+     */
+    inline OFBool isFlagSet(const size_t flag) const
+    {
+        return (Flags & flag) > 0;
+    }
+
+    /** set or reset the given flag for the content item
+     ** @param  flag   flag to be set or reset (see NF_xxx)
+     *  @param  value  set flag if OFTrue, reset it otherwise
+     */
+    inline void setFlag(const size_t flag,
+                        const OFBool value)
+    {
+        if (value)
+            Flags |= flag;
+        else
+            Flags &= ~flag;
+    }
+
+    /// flags for the content item (see NF_xxx).
+    /// The default value is 0, i.e. no flag set.
+    size_t             Flags;
 
     /// relationship type to the parent node (associated DICOM VR=CS, mandatory)
     E_RelationshipType RelationshipType;

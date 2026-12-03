@@ -391,6 +391,77 @@ OFTEST(dcmsr_copyContentItem)
 }
 
 
+OFTEST(dcmsr_contentItemFlags)
+{
+    /* first, check the flags of a single content item */
+    DSRTextTreeNode node(DSRTypes::RT_contains);
+    OFCHECK(!node.isMarked());
+    OFCHECK(!node.isReferenceTarget());
+    node.setMark(OFTrue);
+    OFCHECK(node.isMarked());
+    OFCHECK(!node.isReferenceTarget());
+    node.setReferenceTarget();
+    OFCHECK(node.isMarked());
+    OFCHECK(node.isReferenceTarget());
+    node.setMark(OFFalse);
+    OFCHECK(!node.isMarked());
+    OFCHECK(node.isReferenceTarget());
+    node.setMark(OFTrue);
+    /* the copy constructor only copies the mark */
+    DSRTextTreeNode copy(node);
+    OFCHECK(copy.isMarked());
+    OFCHECK(!copy.isReferenceTarget());
+    /* clearing the content item resets all flags */
+    node.clear();
+    OFCHECK(!node.isMarked());
+    OFCHECK(!node.isReferenceTarget());
+    /* then, check the flags of the content items in a document:
+     *   1      CONTAINER (root)
+     *   1.1    contains TEXT
+     *   1.2    contains TEXT (marked)
+     *   1.2.1  inferred from 1.1
+     */
+    if (!dcmDataDict.isDictionaryLoaded())
+    {
+        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
+        return;
+    }
+    DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
+    DSRDocumentTree &tree = doc.getTree();
+    OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container) > 0);
+    OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("121070", "DCM", "Findings")).good());
+    const DSRTypes::NodeID nodeID = tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent);
+    OFCHECK(nodeID > 0);
+    OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("121071", "DCM", "Finding")).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("first").good());
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_afterCurrent) > 0);
+    OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("121071", "DCM", "Finding")).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("second").good());
+    OFCHECK(tree.addByReferenceRelationship(DSRTypes::RT_inferredFrom, nodeID) > 0);
+    tree.getCurrentContentItem().setMark(OFTrue);
+    /* only the marked content item is added to the stack */
+    DcmDataset dataset;
+    DcmStack stack;
+    OFCHECK(doc.write(dataset, &stack).good());
+    OFCHECK_EQUAL(stack.card(), 1);
+    /* and the target of the by-reference relationship is known */
+    OFCHECK_EQUAL(tree.gotoNode(nodeID), nodeID);
+    const DSRDocumentTreeNode *treeNode = tree.getCurrentNode();
+    if (treeNode != NULL)
+    {
+        OFCHECK(treeNode->isReferenceTarget());
+        OFCHECK(!treeNode->isMarked());
+    } else
+        OFCHECK_FAIL("could not find target of by-reference relationship");
+    /* finally, unmark all content items */
+    tree.unmarkAllContentItems();
+    DcmDataset dataset2;
+    DcmStack stack2;
+    OFCHECK(doc.write(dataset2, &stack2).good());
+    OFCHECK_EQUAL(stack2.card(), 0);
+}
+
+
 OFTEST(dcmsr_getCurrentNode)
 {
     /* first, create a new SR document */

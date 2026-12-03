@@ -422,6 +422,7 @@ OFTEST(dcmsr_templateWithByReferenceRelationship_3)
     OFCHECK_EQUAL(count, 3);
 }
 
+
 OFTEST(dcmsr_countChildNodesInTemplates)
 {
     /* create a root template with two included sub-templates (see above):

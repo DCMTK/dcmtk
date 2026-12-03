@@ -37,11 +37,15 @@
 #include "dcmtk/dcmdata/dcvrul.h"
 
 
+/* flags for the content item */
+const size_t DSRDocumentTreeNode::NF_marked          = 1 << 0;
+const size_t DSRDocumentTreeNode::NF_referenceTarget = 1 << 1;
+
+
 DSRDocumentTreeNode::DSRDocumentTreeNode(const E_RelationshipType relationshipType,
                                          const E_ValueType valueType)
   : DSRTreeNode(),
-    MarkFlag(OFFalse),
-    ReferenceTarget(OFFalse),
+    Flags(0),
     RelationshipType(relationshipType),
     ValueType(valueType),
     ConceptName(),
@@ -58,8 +62,7 @@ DSRDocumentTreeNode::DSRDocumentTreeNode(const E_RelationshipType relationshipTy
 
 DSRDocumentTreeNode::DSRDocumentTreeNode(const DSRDocumentTreeNode &node)
   : DSRTreeNode(node.Annotation),
-    MarkFlag(node.MarkFlag),
-    ReferenceTarget(OFFalse),
+    Flags(node.Flags & NF_marked),
     RelationshipType(node.RelationshipType),
     ValueType(node.ValueType),
     ConceptName(node.ConceptName),
@@ -81,8 +84,7 @@ DSRDocumentTreeNode::~DSRDocumentTreeNode()
 
 void DSRDocumentTreeNode::clear()
 {
-    MarkFlag = OFFalse;
-    ReferenceTarget = OFFalse;
+    Flags = 0;
     ConceptName.clear();
     ObservationDateTime.clear();
     ObservationUID.clear();
@@ -433,7 +435,7 @@ void DSRDocumentTreeNode::writeXMLItemStart(STD_NAMESPACE ostream &stream,
         stream << "<" << valueTypeToXMLTagName(ValueType);
     if ((RelationshipType != RT_isRoot) && (flags & XF_relationshipTypeAsAttribute))
         stream << " relType=\"" << relationshipTypeToDefinedTerm(RelationshipType) << "\"";
-    if (ReferenceTarget || (flags & XF_alwaysWriteItemIdentifier))
+    if (isReferenceTarget() || (flags & XF_alwaysWriteItemIdentifier))
         stream << " id=\"" << getNodeID() << "\"";
     if (closingBracket)
         stream << ">" << OFendl;
@@ -468,7 +470,7 @@ OFCondition DSRDocumentTreeNode::renderHTML(STD_NAMESPACE ostream &docStream,
     if (!isValid())
         printInvalidContentItemMessage("Rendering", this);
     /* declare hyperlink target */
-    if (ReferenceTarget)
+    if (isReferenceTarget())
     {
         const char *attrName = (flags & DSRTypes::HF_XHTML11Compatibility) ? "id" : "name";
         const char *closeElm = (flags & DSRTypes::HF_XHTML11Compatibility) ? " /" : "></a";
@@ -825,7 +827,7 @@ OFCondition DSRDocumentTreeNode::writeDocumentRelationshipMacro(DcmItem &dataset
         DCMSR_WARN("Writing possibly incorrect digital signature - same as read from dataset");
     }
     /* add to marked items stack */
-    if (MarkFlag && (markedItems != NULL))
+    if (isMarked() && (markedItems != NULL))
         markedItems->push(&dataset);
     /* write Observation DateTime (conditional) */
     result = putStringValueToDataset(dataset, DCM_ObservationDateTime, ObservationDateTime, OFFalse /*allowEmpty*/);
