@@ -1264,6 +1264,12 @@ OFCondition DSRDocumentSubTree::checkByReferenceRelationships(const size_t mode,
                         {
                             DCMSR_WARN("Invalid position \"" << refContentItem << "\" of target content item of by-reference relationship "
                                 << "at content item \"" << nodePosString << "\"");
+                        }
+                        else if (!searchByPosition && (byRefNode->getReferencedNodeID() == 0))
+                        {
+                            /* the reference was already invalid (e.g. reported while reading), so do not report it again */
+                            DCMSR_DEBUG("Target content item of by-reference relationship "
+                                << "at content item \"" << nodePosString << "\" does not exist (already invalid)");
                         } else {
                             if (refContentItem.empty())
                             {
