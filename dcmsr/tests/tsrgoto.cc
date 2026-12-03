@@ -119,6 +119,7 @@ OFTEST(dcmsr_navigateTreeNodes)
 {
     DSRTree<> tree;
     OFString posString;
+    /* first, create a simple tree (see tsrhelp.h) */
     const DSRTypes::NodeID nodeID = createSimpleTree(tree);
     /* check the root node, i.e. no parent and no siblings */
     OFCHECK_EQUAL(tree.gotoRoot(), nodeID + 0);
@@ -174,8 +175,18 @@ OFTEST(dcmsr_gotoFirstAndLastNode)
 {
     DSRTree<> tree;
     OFString posString;
+    /* first, create a simple tree (see tsrhelp.h) */
     const DSRTypes::NodeID nodeID = createSimpleTree(tree);
-    /* add two siblings to the root node */
+    /* then, add two siblings to the root node:
+     *   1      (nodeID + 0)
+     *   1.1    (nodeID + 1)
+     *   1.2    (nodeID + 2)
+     *   1.2.1  (nodeID + 4)
+     *   1.2.2  (nodeID + 5)
+     *   1.3    (nodeID + 3)
+     *   2      (nodeID + 6)
+     *   3      (nodeID + 7)
+     */
     OFCHECK_EQUAL(tree.gotoRoot(), nodeID + 0);
     OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 6);
     OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 7);

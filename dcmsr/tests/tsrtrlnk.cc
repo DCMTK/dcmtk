@@ -79,7 +79,7 @@ OFTEST(dcmsr_parentNodeOfTreeNodes)
     DSRTree<> tree;
     DSRTree<> list;
     DSRTypes::NodeID listID = 0;
-    /* first, create a simple tree (see above) */
+    /* first, create a simple tree (see tsrhelp.h) */
     const DSRTypes::NodeID nodeID = createSimpleTree(tree);
     OFCHECK(checkParentNodes(tree));
     OFCHECK(checkChildNodes(tree));
@@ -257,7 +257,7 @@ OFTEST(dcmsr_parentNodeOfTreeNodes)
 OFTEST(dcmsr_modifyTreeWithPartialCursor)
 {
     TreeWithPartialCursor tree;
-    /* first, create a simple tree (see above) */
+    /* first, create a simple tree (see tsrhelp.h) */
     const DSRTypes::NodeID nodeID = createSimpleTree(tree);
     OFCHECK_EQUAL(tree.gotoNode(nodeID + 2), nodeID + 2);
     const DSRTreeNode *node2 = tree.getNode();
@@ -324,7 +324,7 @@ OFTEST(dcmsr_childNodesOfTreeNodes)
     DSRTree<> list;
     OFString posString;
     DSRTypes::NodeID listID = 0;
-    /* first, create a simple tree (see above) */
+    /* first, create a simple tree (see tsrhelp.h) */
     const DSRTypes::NodeID nodeID = createSimpleTree(tree);
     OFCHECK(checkChildNodes(tree));
     OFCHECK_EQUAL(tree.gotoRoot(), nodeID);
@@ -460,7 +460,11 @@ OFTEST(dcmsr_addNodeWithoutLastChild)
 {
     DSRTree<> tree;
     OFString posString;
-    /* first, create a tree with a root node and two child nodes */
+    /* first, create a tree with a root node and two child nodes:
+     *   1    (root node)
+     *   1.1
+     *   1.2  (last child node)
+     */
     InconsistentTreeNode *root = new InconsistentTreeNode();
     OFCHECK(tree.addNode(root) > 0);
     OFCHECK(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent) > 0);

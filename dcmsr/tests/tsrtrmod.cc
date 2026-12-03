@@ -34,6 +34,7 @@ OFTEST(dcmsr_removeTreeNode)
 {
     DSRTree<> tree;
     OFString posString;
+    /* first, create a simple tree (see tsrhelp.h) */
     const DSRTypes::NodeID nodeID = createSimpleTree(tree);
     /* remove first child node, cursor is set to the next sibling */
     OFCHECK_EQUAL(tree.gotoNode(nodeID + 4), nodeID + 4);
@@ -72,6 +73,7 @@ OFTEST(dcmsr_extractTreeNode)
 {
     DSRTree<> tree;
     OFString posString;
+    /* first, create a simple tree (see tsrhelp.h) */
     const DSRTypes::NodeID nodeID = createSimpleTree(tree);
     /* extract a node with two child nodes from the tree */
     OFCHECK_EQUAL(tree.gotoNode(nodeID + 2), nodeID + 2);
@@ -115,6 +117,7 @@ OFTEST(dcmsr_replaceTreeNodeWithSubTree)
 {
     DSRTree<> tree;
     OFString posString;
+    /* first, create a simple tree (see tsrhelp.h) */
     const DSRTypes::NodeID nodeID = createSimpleTree(tree);
     /* create a subtree of 2 nodes that replaces a node with two child nodes */
     DSRTree<> subTree;
@@ -156,8 +159,9 @@ OFTEST(dcmsr_invalidTreeNodeOperations)
     OFCHECK_EQUAL(tree.iterate(), 0);
     OFCHECK_EQUAL(tree.getNodeID(), 0);
     OFCHECK_EQUAL(tree.getLevel(), 0);
-    /* adding nothing fails, the cursor remains unchanged */
+    /* create a simple tree (see tsrhelp.h) */
     const DSRTypes::NodeID nodeID = createSimpleTree(tree);
+    /* adding nothing fails, the cursor remains unchanged */
     OFCHECK_EQUAL(tree.gotoNode(nodeID + 2), nodeID + 2);
     OFCHECK_EQUAL(tree.addNode(NULL), 0);
     OFCHECK_EQUAL(tree.getNodeID(), nodeID + 2);
