@@ -60,6 +60,12 @@ BEGIN_EXTERN_C
 #endif
 #endif
 
+#ifdef __QNXNTO__
+#include <ifaddrs.h>
+#include <net/if.h>
+#include <net/if_dl.h>
+#endif
+
 #ifdef __MINGW32__
 #include <winerror.h> /* needed for NO_ERROR constant on MinGW */
 #endif
@@ -1749,7 +1755,34 @@ dcmIsImageStorageSOPClassUID(const char* uid)
 
 // ********************************
 
-#ifndef HAVE_GETHOSTID
+#ifdef __QNXNTO__
+// Use a local link address so generating a UID does not depend on DNS.
+static unsigned long getQnxHostIdentifier()
+{
+    struct ifaddrs *addresses = NULL;
+    if (getifaddrs(&addresses) != 0)
+        return 0;
+
+    unsigned long identifier = 0;
+    for (const struct ifaddrs *entry = addresses; entry; entry = entry->ifa_next)
+    {
+        if (!entry->ifa_addr || entry->ifa_addr->sa_family != AF_LINK ||
+            (entry->ifa_flags & IFF_LOOPBACK))
+            continue;
+
+        const struct sockaddr_dl *link = OFreinterpret_cast(const struct sockaddr_dl *, entry->ifa_addr);
+        if (link->sdl_alen == 0)
+            continue;
+
+        OFCRC32 crc;
+        crc.addBlock(LLADDR(link), link->sdl_alen);
+        identifier = crc.getCRC32();
+        break;
+    }
+    freeifaddrs(addresses);
+    return identifier;
+}
+#elif !defined(HAVE_GETHOSTID)
 #if defined(HAVE_SYSINFO) && defined(HAVE_SYS_SYSTEMINFO_H)
 
 /* Implementation of gethostid() based on sysinfo().
@@ -1909,6 +1942,7 @@ long gethostid(void);
 
 // ********************************
 
+#ifndef __QNXNTO__
 /*
  * Global variable storing the return value of gethostid().
  * Since the variable is not declared in the header file it can only be used
@@ -1917,6 +1951,7 @@ long gethostid(void);
  */
 
 static unsigned long hostIdentifier = 0;
+#endif
 
 
 /*
@@ -1992,12 +2027,16 @@ char* dcmGenerateUniqueIdentifier(char* uid, const char* prefix)
 #ifdef WITH_THREADS
     uidCounterMutex.lock();
 #endif
+#ifdef __QNXNTO__
+    static const unsigned long hostIdentifier = getQnxHostIdentifier();
+#else
     if (hostIdentifier == 0)
     {
         /* On 64-bit Linux, the "32-bit identifier" returned by gethostid() is
            sign-extended to a 64-bit long, so we need to blank the upper 32 bits */
         hostIdentifier = OFstatic_cast(unsigned long, gethostid() & 0xffffffff);
     }
+#endif
     if (counterOfCurrentUID == 0)
         initCounterOfCurrentUID();
 
