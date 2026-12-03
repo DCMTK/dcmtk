@@ -96,6 +96,7 @@ OFTEST_REGISTER(dcmsr_setSpecificCharacterSet);
 OFTEST_REGISTER(dcmsr_changeDocumentType_1);
 OFTEST_REGISTER(dcmsr_changeDocumentType_2);
 OFTEST_REGISTER(dcmsr_setDocumentTree);
+OFTEST_REGISTER(dcmsr_readCodingSchemeIdentificationWithWrongTag);
 OFTEST_REGISTER(dcmsr_rootTemplate);
 OFTEST_REGISTER(dcmsr_subTemplate_1);
 OFTEST_REGISTER(dcmsr_subTemplate_2);

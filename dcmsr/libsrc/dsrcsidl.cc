@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2003-2016, OFFIS e.V.
+ *  Copyright (C) 2003-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -27,6 +27,7 @@
 #include "dcmtk/dcmsr/dsrxmld.h"
 
 #include "dcmtk/dcmdata/dcdeftag.h"
+#include "dcmtk/dcmdata/dctagnam.h"
 #include "dcmtk/dcmdata/dcuid.h"
 #include "dcmtk/dcmdata/dcvrcs.h"
 #include "dcmtk/dcmdata/dcvrlo.h"
@@ -111,6 +112,20 @@ OFCondition DSRCodingSchemeIdentificationList::read(DcmItem &dataset,
                     getAndCheckStringValueFromDataset(*ditem, DCM_CodingSchemeName, item->CodingSchemeName, "1", "3", "CodingSchemeIdentificationSequence");
                     getAndCheckStringValueFromDataset(*ditem, DCM_CodingSchemeVersion, item->CodingSchemeVersion, "1", "3", "CodingSchemeIdentificationSequence");
                     getAndCheckStringValueFromDataset(*ditem, DCM_CodingSchemeResponsibleOrganization, item->CodingSchemeResponsibleOrganization, "1", "3", "CodingSchemeIdentificationSequence");
+                    /* DCMTK versions from 2003 to 2014 (i.e. up to 3.6.0 and early snapshots of 3.6.1) erroneously
+                     * used ResponsibleOrganization (0010,2299) instead, so check for this attribute if necessary */
+                    if (item->CodingSchemeResponsibleOrganization.empty())
+                    {
+                        DCMSR_DEBUG("Checking for " << DcmTagWithName(DCM_ResponsibleOrganization)
+                            << " in CodingSchemeIdentificationSequence (erroneously used by older DCMTK versions)");
+                        getAndCheckStringValueFromDataset(*ditem, DCM_ResponsibleOrganization, item->CodingSchemeResponsibleOrganization, "1", "3", "CodingSchemeIdentificationSequence");
+                        if (!item->CodingSchemeResponsibleOrganization.empty())
+                        {
+                            DCMSR_WARN("Using " << DcmTagWithName(DCM_ResponsibleOrganization) << " as "
+                                << DcmTagWithName(DCM_CodingSchemeResponsibleOrganization)
+                                << " in CodingSchemeIdentificationSequence, probably written by an older DCMTK version");
+                        }
+                    }
                 }
             }
         }
