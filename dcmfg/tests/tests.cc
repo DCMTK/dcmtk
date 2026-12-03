@@ -26,6 +26,9 @@
 OFTEST_REGISTER(dcmfg_concatenation_creator);
 OFTEST_REGISTER(dcmfg_concatenation_creator_fail);
 OFTEST_REGISTER(dcmfg_concatenation_creator_short_pixdata);
+OFTEST_REGISTER(dcmfg_concatenation_creator_1bit_partial_byte);
+OFTEST_REGISTER(dcmfg_concatenation_creator_unsupported);
+OFTEST_REGISTER(dcmfg_concatenation_creator_pixel_data_element);
 OFTEST_REGISTER(dcmfg_concatenation_loader);
 OFTEST_REGISTER(dcmfg_concatenation_loader_short_pixdata);
 

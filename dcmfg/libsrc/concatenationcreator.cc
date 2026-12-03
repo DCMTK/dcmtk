@@ -131,6 +131,10 @@ OFCondition ConcatenationCreator::setCfgInput(DcmItem* srcDataset,
 
 OFCondition ConcatenationCreator::setCfgFramesPerInstance(Uint32 numFramesPerInstance)
 {
+    // An instance without frames makes no sense (and would lead to a division by zero later)
+    if (numFramesPerInstance == 0)
+        return EC_IllegalParameter;
+
     m_cfgNumFramesPerInstance = numFramesPerInstance;
     return EC_Normal;
 }
@@ -165,9 +169,13 @@ OFCondition ConcatenationCreator::writeNextInstance(DcmItem& dstDataset)
 
     // Compute position and number of bytes to be copied from source pixel data.
     // The products cannot overflow since configureCommon() made sure that the
-    // number of bits of all source frames fits into 64 bits.
+    // number of bits of all source frames fits into 64 bits. An instance always
+    // starts on a byte boundary of the source pixel data (see configureCommon())
+    // but for Bits Allocated = 1 the last byte of the last instance may be only
+    // partly occupied, so round up in order not to lose the remaining bits.
     const Uint64 srcPos64                = (m_numBitsFrame * m_currentSrcFrame) / 8;
-    const Uint64 numTotalBytesInstance64 = (m_numBitsFrame * numFramesThisInstance) / 8;
+    const Uint64 numTotalBitsInstance    = m_numBitsFrame * numFramesThisInstance;
+    const Uint64 numTotalBytesInstance64 = numTotalBitsInstance / 8 + ((numTotalBitsInstance % 8 != 0) ? 1 : 0);
     // Never read beyond the end of the source pixel data. This is already
     // checked in configureCommon() but the source pixel data could have been
     // replaced since then.
@@ -330,10 +338,22 @@ OFBool ConcatenationCreator::checkColorModel(DcmItem& srcDataset)
         DCMFG_ERROR("Photometric Interpretation is missing");
         return OFFalse;
     }
-    if ((str != "RGB") && (str != "MONOCHROME1") && (str != "MONOCHROME2") && (str != "YBR_FULL"))
+    // Color images are not supported since the frame size computation does
+    // not take more than one sample per pixel into account
+    if ((str != "MONOCHROME1") && (str != "MONOCHROME2"))
     {
         DCMFG_ERROR("Photometric Interpretation '" << str << "' not supported");
         return OFFalse;
+    }
+
+    Uint16 samplesPerPixel = 0;
+    if (srcDataset.findAndGetUint16(DCM_SamplesPerPixel, samplesPerPixel).good())
+    {
+        if (samplesPerPixel != 1)
+        {
+            DCMFG_ERROR("Samples per Pixel '" << samplesPerPixel << "' not supported (must be 1 if present)");
+            return OFFalse;
+        }
     }
 
     Uint16 p;
@@ -524,7 +544,8 @@ OFCondition ConcatenationCreator::configureCommon()
 
 
     // Check whether pixel data for one instance stays below 4 GB
-    const Uint64 numTotalBytesInstance = (m_numBitsFrame * m_dstNumFramesPerInstance) / 8;
+    const Uint64 numTotalBitsInstance  = m_numBitsFrame * m_dstNumFramesPerInstance;
+    const Uint64 numTotalBytesInstance = numTotalBitsInstance / 8 + ((numTotalBitsInstance % 8 != 0) ? 1 : 0);
     if (numTotalBytesInstance > m_MAX_PIXEL_DATA_LENGTH)
     {
         DCMFG_ERROR("Uncompressed pixel data must not exceed " << m_MAX_PIXEL_DATA_LENGTH << "bytes per concatenation instance");
@@ -564,12 +585,11 @@ OFCondition ConcatenationCreator::initSrcPixelData(DcmItem* srcDataset, OFBool t
     srcDataset->findAndGetElement(DCM_PixelData, elem);
     if (!elem)
         return FG_EC_PixelDataMissing;
-    DcmPixelData* pixDataElem = OFstatic_cast(DcmPixelData*, elem);
-    if (!pixDataElem)
-        return FG_EC_PixelDataMissing;
-    if (!pixDataElem->canWriteXfer(EXS_LittleEndianExplicit, EXS_LittleEndianExplicit /* ignored */))
+    // Only use the generic element interface in the following since the element
+    // is not necessarily of type DcmPixelData (e.g. if it has been read with VR "UN")
+    if (!elem->canWriteXfer(EXS_LittleEndianExplicit, EXS_LittleEndianExplicit /* ignored */))
         return EC_UnsupportedEncoding;
-    size_t pixDataLength = pixDataElem->getLength();
+    size_t pixDataLength = elem->getLength();
     Uint16 bitsAllocated = 0;
     srcDataset->findAndGetUint16(DCM_BitsAllocated, bitsAllocated);
        if ((bitsAllocated != 8) && (bitsAllocated != 16) && (bitsAllocated != 1))
@@ -579,7 +599,7 @@ OFCondition ConcatenationCreator::initSrcPixelData(DcmItem* srcDataset, OFBool t
     if (bitsAllocated <= 8)
     {
         Uint8 *pixelData = NULL;
-        result = pixDataElem->getUint8Array(pixelData);
+        result = elem->getUint8Array(pixelData);
         if (!pixelData || result.bad())
             return FG_EC_PixelDataMissing;
         m_srcPixelData = new DcmIODTypes::Frame<Uint8>(pixelData, pixDataLength);
@@ -587,7 +607,7 @@ OFCondition ConcatenationCreator::initSrcPixelData(DcmItem* srcDataset, OFBool t
     else // bits allocated = 16
     {
         Uint16 *pixelData = NULL;
-        result = pixDataElem->getUint16Array(pixelData);
+        result = elem->getUint16Array(pixelData);
         if (!pixelData || result.bad())
             return FG_EC_PixelDataMissing;
         m_srcPixelData = new DcmIODTypes::Frame<Uint16>(pixelData, pixDataLength);

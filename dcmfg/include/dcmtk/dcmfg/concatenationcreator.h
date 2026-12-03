@@ -37,6 +37,8 @@ class DcmSequenceOfItems;
  *  attribute, or a SOP Instance plus separate pixel data as a vector of frame data.
  *  The input file is uncompressed if necessary and possible, and the resulting
  *  concatenation instances will also contain uncompressed pixel data.
+ *  Only grayscale images (Photometric Interpretation MONOCHROME1 or MONOCHROME2,
+ *  one sample per pixel) with Bits Allocated 1, 8 or 16 are supported.
  *  During conversion, the original source pixel data is held into memory and
  *  additionally one of the concatenation instances the moment it is being produced
  *  when calling writeNextInstance() (see below).
@@ -107,8 +109,9 @@ public:
      *  The last concatenation instance might have less frames. This setting also
      *  directly determines the number of instances produced for a specific input.
      *  @param numFramesPerInstance The number of frames to be used for each instance
-     *         (last instance may differ)
-     *  @return EC_Normal if setting is ok, error otherwise
+     *         (last instance may differ), must be larger than 0
+     *  @return EC_Normal if setting is ok, error otherwise (the former setting
+     *          is kept in that case)
      */
     virtual OFCondition setCfgFramesPerInstance(Uint32 numFramesPerInstance);
 
@@ -153,19 +156,19 @@ protected:
      */
     virtual OFBool checkSOPClass(DcmItem& srcDataset);
 
-    /** Check whether color model (Photometric Interpretation) and planar configuration
-     *  are acceptable.
+    /** Check whether color model (Photometric Interpretation), Samples per Pixel
+     *  and planar configuration are acceptable.
      *  Right now this class supports the following color models:
      *  <ul>
-     *  <li>RGB</li>
-     *  <li>YBR_FULL</li>
      *  <li>MONOCHROME1</li>
      *  <li>MONOCHROME2</li>
      *  </ul>
-     *  Also, only Planar Configuration=0 is supported (or empty value implicating
-     *  the same plane configuration).
+     *  Color images (e.g. RGB or YBR_FULL) are not supported. Accordingly,
+     *  Samples per Pixel must be 1 if present. Also, only Planar Configuration=0
+     *  is supported (or empty value implicating the same plane configuration).
      *  @param  srcDataset The dataset to check
-     *  @return OFTrue if color model and planar configuration is permitted, OFFalse otherwise
+     *  @return OFTrue if color model, Samples per Pixel and planar configuration
+     *          are permitted, OFFalse otherwise
      */
     virtual OFBool checkColorModel(DcmItem& srcDataset);
 

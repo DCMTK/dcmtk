@@ -34,6 +34,7 @@
 #include "dcmtk/dcmdata/dcitem.h"
 #include "dcmtk/dcmdata/dcsequen.h"
 #include "dcmtk/dcmdata/dcuid.h"
+#include "dcmtk/dcmdata/dcvrobow.h"
 
 // NEMA CT Test files are available at:
 // ftp://medical.nema.org/medical/dicom/Multiframe/CT/nemamfct.images.tar.bz2
@@ -116,6 +117,8 @@ static void fillSourceDataset(DcmItem& dset,
 // Write all concatenation instances and collect the pixel data of all of them
 // (in the order written) in dstPixelData. Returns EC_Normal if all instances
 // could be written, the error returned by ConcatenationCreator otherwise.
+// Note that pixel data of odd length is padded to even length, i.e. only
+// the last instance should have an odd number of pixel data bytes.
 static OFCondition writeAllInstances(ConcatenationCreator& cc, OFVector<Uint8>& dstPixelData)
 {
     OFCondition result;
@@ -253,5 +256,110 @@ OFTEST(dcmfg_concatenation_creator_short_pixdata)
         OFCHECK(cc.setCfgInput(&dset, pixData, sizeof(pixData), OFFalse /* do not take ownership */).good());
         DcmItem dst;
         OFCHECK(cc.writeNextInstance(dst) == FG_EC_PixelDataDimensionsInvalid);
+    }
+}
+
+// Checks that for Bits Allocated = 1 no bits get lost if the last byte of a
+// concatenation instance is only partly occupied, i.e. that the number of
+// pixel data bytes of such an instance is rounded up to the next full byte.
+OFTEST(dcmfg_concatenation_creator_1bit_partial_byte)
+{
+    if (!dcmDataDict.isDictionaryLoaded())
+    {
+        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
+        return;
+    }
+
+    // 20 frames with 9 bits each (180 bits, i.e. 23 bytes): the first instance
+    // gets 16 frames (18 bytes), the last one 4 frames (36 bits, i.e. 5 bytes)
+    OFCHECK(splitBuffer(3, 3, 1, 20, 16, 23, 23).good());
+
+    // Same input but all 20 frames in a single instance (23 bytes)
+    OFCHECK(splitBuffer(3, 3, 1, 20, 20, 23, 23).good());
+}
+
+// Checks that ConcatenationCreator rejects configurations and input it cannot
+// handle: zero frames per instance (division by zero) and color images, whose
+// frames are larger than Rows * Columns * Bits Allocated.
+OFTEST(dcmfg_concatenation_creator_unsupported)
+{
+    if (!dcmDataDict.isDictionaryLoaded())
+    {
+        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
+        return;
+    }
+    Uint8 pixData[1600];
+    memset(pixData, 0, sizeof(pixData));
+
+    // Zero frames per instance is rejected, the default (25) is kept
+    {
+        DcmItem dset;
+        fillSourceDataset(dset, 8, 8, 8, 25, 25);
+        ConcatenationCreator cc;
+        OFCHECK(cc.setCfgFramesPerInstance(0).bad());
+        OFCHECK(cc.setCfgInput(&dset, pixData, sizeof(pixData), OFFalse /* do not take ownership */).good());
+        OFCHECK(cc.getNumInstances() == 1);
+        DcmItem dst;
+        OFCHECK(cc.writeNextInstance(dst).good());
+    }
+
+    // RGB image with three samples per pixel (4 frames with 192 bytes each)
+    {
+        DcmItem dset;
+        fillSourceDataset(dset, 8, 8, 8, 4, 4);
+        OFCHECK(dset.putAndInsertUint16(DCM_SamplesPerPixel, 3).good());
+        OFCHECK(dset.putAndInsertString(DCM_PhotometricInterpretation, "RGB").good());
+        ConcatenationCreator cc;
+        OFCHECK(cc.setCfgFramesPerInstance(2).good());
+        OFCHECK(cc.setCfgInput(&dset, pixData, 768, OFFalse /* do not take ownership */).good());
+        OFCHECK(cc.getNumInstances() == 0);
+        DcmItem dst;
+        OFCHECK(cc.writeNextInstance(dst) == FG_EC_UnsupportedPixelDataLayout);
+    }
+
+    // Monochrome image claiming three samples per pixel
+    {
+        DcmItem dset;
+        fillSourceDataset(dset, 8, 8, 8, 4, 4);
+        OFCHECK(dset.putAndInsertUint16(DCM_SamplesPerPixel, 3).good());
+        ConcatenationCreator cc;
+        OFCHECK(cc.setCfgFramesPerInstance(2).good());
+        OFCHECK(cc.setCfgInput(&dset, pixData, 768, OFFalse /* do not take ownership */).good());
+        DcmItem dst;
+        OFCHECK(cc.writeNextInstance(dst) == FG_EC_UnsupportedPixelDataLayout);
+    }
+}
+
+// Checks that ConcatenationCreator handles a Pixel Data attribute that is not
+// stored in an element of class DcmPixelData, as it happens when a dataset is
+// read from a file where Pixel Data is encoded with VR "UN".
+OFTEST(dcmfg_concatenation_creator_pixel_data_element)
+{
+    if (!dcmDataDict.isDictionaryLoaded())
+    {
+        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
+        return;
+    }
+    Uint8 pixData[1600];
+    for (size_t n = 0; n < sizeof(pixData); n++)
+    {
+        pixData[n] = OFstatic_cast(Uint8, n % 251);
+    }
+    DcmItem dset;
+    fillSourceDataset(dset, 8, 8, 8, 25, 25);
+    DcmOtherByteOtherWord* elem = new DcmOtherByteOtherWord(DcmTag(DCM_PixelData, EVR_OB));
+    OFCHECK(elem->putUint8Array(pixData, sizeof(pixData)).good());
+    OFCHECK(dset.insert(elem).good());
+
+    ConcatenationCreator cc;
+    OFCHECK(cc.setCfgFramesPerInstance(10).good());
+    OFCHECK(cc.setCfgInput(&dset, OFFalse /* do not take ownership */).good());
+    OFCHECK(cc.getNumInstances() == 3);
+    OFVector<Uint8> dst;
+    OFCHECK(writeAllInstances(cc, dst).good());
+    OFCHECK(dst.size() == sizeof(pixData));
+    if (dst.size() == sizeof(pixData))
+    {
+        OFCHECK(memcmp(&dst[0], pixData, sizeof(pixData)) == 0);
     }
 }
