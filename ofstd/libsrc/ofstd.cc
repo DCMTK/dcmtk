@@ -120,6 +120,10 @@ END_EXTERN_C
 #include <cstring>       /* for memset() */
 #include <sstream>
 
+#ifdef __QNXNTO__
+#include <charconv>
+#endif
+
 BEGIN_EXTERN_C
 #include <sys/stat.h>    /* for stat() */
 #ifdef HAVE_IO_H
@@ -1978,8 +1982,28 @@ double OFStandard::atof(const char *s, OFBool *success)
     STD_NAMESPACE locale mylocale("C");
     iss.imbue(mylocale);
 
+#ifdef __QNXNTO__
+    // Read at higher precision before rounding to double.
+    long double wide = 0;
+    if (iss >> wide)
+    {
+        const double limit = OFnumeric_limits<double>::max();
+        const long double midpoint = limit + STD_NAMESPACE ldexp(1.0L,
+            OFnumeric_limits<double>::max_exponent - OFnumeric_limits<double>::digits - 1);
+        const long double magnitude = STD_NAMESPACE fabs(wide);
+        if (magnitude < midpoint)
+        {
+            if (magnitude <= limit)
+                d = OFstatic_cast(double, wide);
+            else
+                d = wide < 0 ? -limit : limit;
+            if (success) *success = OFTrue;
+        }
+    }
+#else
     // convert string to double and set success flag
     if ((iss >> d) && success) *success = OFTrue;
+#endif
 
 #else /* ENABLE_IOSTREAM_BASED_ATOF_IMPLEMENTATION */
 
@@ -2434,6 +2458,40 @@ static void ftoa_convert(
     return;
   }
 
+  if (prec < 0) prec = FTOA_DEFPREC;
+
+#ifdef __QNXNTO__
+  if ((flags & FTOA_FORMAT_MASK) == OFStandard::ftoa_format_f)
+  {
+    // Use exact fixed decimal digits even when the integer part is very large.
+    STD_NAMESPACE string fixed(OFnumeric_limits<double>::max_exponent10 + 4 +
+        OFstatic_cast(size_t, prec), '\0');
+    char *first = &fixed[0];
+    const STD_NAMESPACE to_chars_result result = STD_NAMESPACE to_chars(
+        first, first + fixed.size(), val, STD_NAMESPACE chars_format::fixed, prec);
+    if (result.ec == STD_NAMESPACE errc())
+    {
+      fixed.resize(OFstatic_cast(size_t, result.ptr - first));
+      if (prec == 0 && (flags & OFStandard::ftoa_alternate))
+        fixed += '.';
+
+      if (width > 0 && OFstatic_cast(size_t, width) > fixed.size())
+      {
+        const size_t padding = OFstatic_cast(size_t, width) - fixed.size();
+        if (flags & OFStandard::ftoa_zeropad)
+          fixed.insert(fixed[0] == '-' ? 1 : 0, padding, '0');
+        else if (flags & OFStandard::ftoa_leftadj)
+          fixed.append(padding, ' ');
+        else
+          fixed.insert(0, padding, ' ');
+      }
+
+      OFStandard::strlcpy(dst, fixed.c_str(), siz);
+      return;
+    }
+  }
+#endif
+
   // create an output string stream
   STD_NAMESPACE ostringstream oss;
 
@@ -2448,7 +2506,6 @@ static void ftoa_convert(
   if (flags & OFStandard::ftoa_leftadj) oss << STD_NAMESPACE left;
 
   // set precision
-  if (prec < 0) prec = FTOA_DEFPREC;
   oss << STD_NAMESPACE setprecision(prec);
 
   // set uppercase

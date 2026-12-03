@@ -301,6 +301,23 @@ OFTEST(ofstd_ftoa)
   OFCHECK_EQUAL(OFTrue, success);
   OFCHECK_EQUAL(d, OFnumeric_limits<double>::max());
 
+#if defined(__QNXNTO__) && !defined(ENABLE_OLD_OFSTD_ATOF_IMPLEMENTATION) && !defined(ENABLE_CSTDIO_BASED_ATOF_IMPLEMENTATION)
+  // Check the negative rounding limit and reject a true overflow.
+  success = OFFalse;
+  d = OFStandard::atof(" -1.79769313486231571e+308", &success);
+  OFCHECK(success);
+  OFCHECK_EQUAL(d, -OFnumeric_limits<double>::max());
+  OFStandard::atof("1.797693134862316e+308", &success);
+  OFCHECK(!success);
+#endif
+
+  // Check every digit as well as the sign, zero padding and radix.
+  char fixedBuf[128];
+  OFStandard::ftoa(fixedBuf, sizeof(fixedBuf), -1.23456789E89,
+      OFStandard::ftoa_format_f | OFStandard::ftoa_zeropad | OFStandard::ftoa_alternate, 94, 0);
+  s = "-00123456789000000001289879654794749651599693037516376423694383402419518173398238313408626688.";
+  OFCHECK_EQUAL(fixedBuf, s);
+
   // now repeat the test for OFnumeric_limits<double>::min()
   OFStandard::ftoa(buf, 50, OFnumeric_limits<double>::min(), OFStandard::ftoa_format_e, 0, 17);
   s = "2.22507385850720138e-308";
