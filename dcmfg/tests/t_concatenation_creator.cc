@@ -363,3 +363,117 @@ OFTEST(dcmfg_concatenation_creator_pixel_data_element)
         OFCHECK(memcmp(&dst[0], pixData, sizeof(pixData)) == 0);
     }
 }
+
+// Create a dataset on the heap with the given number of 8x8 frames (8 bit) and
+// a Pixel Data attribute filled with a test pattern depending on seed
+static DcmItem* createSourceDataset(const Uint32 numFrames, const Uint8 seed)
+{
+    DcmItem* dset = new DcmItem();
+    fillSourceDataset(*dset, 8, 8, 8, numFrames, numFrames);
+    OFVector<Uint8> pixData(numFrames * 64);
+    for (size_t n = 0; n < pixData.size(); n++)
+    {
+        pixData[n] = OFstatic_cast(Uint8, (n + seed) % 251);
+    }
+    OFCHECK(dset->putAndInsertUint8Array(DCM_PixelData, &pixData[0], OFstatic_cast(unsigned long, pixData.size()))
+                .good());
+    return dset;
+}
+
+// Checks how ConcatenationCreator manages its input: a dataset handed over
+// including ownership is freed exactly once, and setting new input discards
+// the former one together with everything derived from it, also if the class
+// has already been configured for the former input.
+OFTEST(dcmfg_concatenation_creator_input_handling)
+{
+    if (!dcmDataDict.isDictionaryLoaded())
+    {
+        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
+        return;
+    }
+
+    // Dataset (with Pixel Data attribute) owned by the creator
+    {
+        ConcatenationCreator cc;
+        OFCHECK(cc.setCfgInput(createSourceDataset(25, 0), OFTrue /* take ownership */).good());
+        OFVector<Uint8> dst;
+        OFCHECK(writeAllInstances(cc, dst).good());
+        OFCHECK(dst.size() == 1600);
+    }
+
+    // New input after the creator has been configured for the former one
+    {
+        ConcatenationCreator cc;
+        DcmItem* first = createSourceDataset(25, 0);
+        OFCHECK(cc.setCfgInput(first, OFFalse /* do not take ownership */).good());
+        OFCHECK(cc.getNumInstances() == 1);
+        DcmItem* second = createSourceDataset(50, 100);
+        OFCHECK(cc.setCfgInput(second, OFFalse /* do not take ownership */).good());
+        delete first;
+        OFCHECK(cc.getNumInstances() == 2);
+        OFVector<Uint8> dst;
+        OFCHECK(writeAllInstances(cc, dst).good());
+        const Uint8* expected = NULL;
+        unsigned long count   = 0;
+        OFCHECK(second->findAndGetUint8Array(DCM_PixelData, expected, &count).good());
+        OFCHECK((count == 3200) && (dst.size() == 3200));
+        if (expected && (count == 3200) && (dst.size() == 3200))
+        {
+            OFCHECK(memcmp(&dst[0], expected, 3200) == 0);
+        }
+        delete second;
+    }
+
+    // Owned dataset replaced by another one, which is then set a second time
+    {
+        ConcatenationCreator cc;
+        OFCHECK(cc.setCfgInput(createSourceDataset(25, 0), OFTrue /* take ownership */).good());
+        DcmItem* second = createSourceDataset(50, 100);
+        OFCHECK(cc.setCfgInput(second, OFTrue /* take ownership */).good());
+        OFCHECK(cc.setCfgInput(second, OFTrue /* take ownership */).good());
+        OFCHECK(cc.getNumInstances() == 2);
+        OFVector<Uint8> dst;
+        OFCHECK(writeAllInstances(cc, dst).good());
+        OFCHECK(dst.size() == 3200);
+    }
+
+    // Owned dataset with separate, owned pixel data replaced by another one
+    {
+        ConcatenationCreator cc;
+        for (int n = 0; n < 2; n++)
+        {
+            DcmItem* dset = new DcmItem();
+            fillSourceDataset(*dset, 8, 8, 8, 25, 25);
+            Uint8* pixData = new Uint8[1600];
+            memset(pixData, n, 1600);
+            OFCHECK(cc.setCfgInput(dset, pixData, 1600, OFTrue /* take ownership */).good());
+        }
+        OFVector<Uint8> dst;
+        OFCHECK(writeAllInstances(cc, dst).good());
+        OFCHECK((dst.size() == 1600) && (dst[0] == 1));
+    }
+
+    // Invalid input: nothing is set, nothing is freed by the creator
+    {
+        ConcatenationCreator cc;
+        OFCHECK(cc.setCfgInput(OFnullptr, OFTrue /* take ownership */).bad());
+        DcmItem dset;
+        fillSourceDataset(dset, 8, 8, 8, 25, 25);
+        // no Pixel Data attribute
+        OFCHECK(cc.setCfgInput(&dset, OFTrue /* take ownership */).bad());
+        OFCHECK(cc.getNumInstances() == 0);
+    }
+}
+
+// Checks that ConcatenationCreator handles more than 65535 source frames,
+// i.e. that the frame counter does not overflow: 70000 frames of 2 bytes
+// each must end up in 70 instances with unchanged pixel data.
+OFTEST(dcmfg_concatenation_creator_many_frames)
+{
+    if (!dcmDataDict.isDictionaryLoaded())
+    {
+        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
+        return;
+    }
+    OFCHECK(splitBuffer(1, 2, 8, 70000, 1000, 140000, 140000).good());
+}

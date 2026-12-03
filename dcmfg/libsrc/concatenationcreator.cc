@@ -66,16 +66,18 @@ ConcatenationCreator::ConcatenationCreator()
 
 ConcatenationCreator::~ConcatenationCreator()
 {
-    if (m_cfgTransferOwnership)
-    {
-        delete m_srcDataset;
-    }
-    // knows whether to free pixel data or not
-    delete m_srcPixelData;
+    clearInput();
 }
 
 OFCondition ConcatenationCreator::setCfgInput(DcmItem* srcDataset, OFBool transferOwnership)
 {
+    // Discard former input (if any)
+    clearInput(srcDataset, OFnullptr);
+
+    // Check input parameters
+    if (!srcDataset)
+        return EC_IllegalParameter;
+
     // Check pixel data exists and is in native format (i.e. uncompressed)
     OFCondition result = initSrcPixelData(srcDataset, transferOwnership);
     if (result.good())
@@ -92,13 +94,14 @@ OFCondition ConcatenationCreator::setCfgInput(DcmItem* srcDataset,
                                               size_t pixelDataLength,
                                               OFBool transferOwnership)
 {
+    // Discard former input (if any)
+    clearInput(srcDataset, pixelData);
+
     // Check input parameters
     if (!pixelData)
         return FG_EC_PixelDataMissing;
 
     m_srcDataset           = srcDataset;
-    delete m_srcPixelData;
-    m_srcPixelData  = NULL;
     m_srcPixelData         = new DcmIODTypes::Frame<Uint8>(pixelData, pixelDataLength);
     m_srcPixelData->setReleaseMemory(transferOwnership);
     m_cfgTransferOwnership = transferOwnership;
@@ -113,13 +116,14 @@ OFCondition ConcatenationCreator::setCfgInput(DcmItem* srcDataset,
                                               size_t pixelDataLength,
                                               OFBool transferOwnership)
 {
+    // Discard former input (if any)
+    clearInput(srcDataset, pixelData);
+
     // Check input parameters
     if (!pixelData)
         return FG_EC_PixelDataMissing;
 
     m_srcDataset           = srcDataset;
-    delete m_srcPixelData;
-    m_srcPixelData  = NULL;
     m_srcPixelData         = new DcmIODTypes::Frame<Uint16>(pixelData, pixelDataLength);
     m_srcPixelData->setReleaseMemory(transferOwnership);
     m_cfgTransferOwnership = transferOwnership;
@@ -235,15 +239,12 @@ OFCondition ConcatenationCreator::writeNextInstance(DcmItem& dstDataset)
         // Copy per-frame functional groups for the related frames
         for (size_t frameCount = 0; frameCount < numFramesThisInstance; frameCount++)
         {
-            if ((m_currentPerFrameItem == NULL) && (m_currentSrcFrame == m_dstNumInstances - 1))
+            // Should never happen since configureCommon() made sure that
+            // there is one item for each source frame
+            if (m_currentPerFrameItem == NULL)
             {
-                // Last instance might have less frames
-                break;
-            }
-            else if ((m_currentPerFrameItem == NULL) && (m_currentSrcFrame != m_dstNumInstances - 1))
-            {
-                DCMFG_ERROR("Not enough items in Per-frame Functional group while copying instance #"
-                            << m_currentSrcFrame + 1 << "/" << m_dstNumInstances);
+                DCMFG_ERROR("Not enough items in Per-Frame Functional Groups Sequence while copying frame #"
+                            << m_currentSrcFrame + 1 << "/" << m_srcNumFrames);
                 result = FG_EC_NotEnoughFrames;
                 break;
             }
@@ -310,6 +311,42 @@ size_t ConcatenationCreator::getNumInstances()
 }
 
 //  --------------------------------- Helpers ------------------------------
+
+void ConcatenationCreator::clearInput(const DcmItem* newDataset, const void* newPixelData)
+{
+    // Free former input if owned by this class, unless it is about to be set again
+    if (m_cfgTransferOwnership && (m_srcDataset != newDataset))
+    {
+        delete m_srcDataset;
+    }
+    m_srcDataset = OFnullptr;
+    if (m_srcPixelData)
+    {
+        if (newPixelData && (m_srcPixelData->getPixelData() == newPixelData))
+        {
+            m_srcPixelData->setReleaseMemory(OFFalse);
+        }
+        // knows whether to free pixel data or not
+        delete m_srcPixelData;
+        m_srcPixelData = OFnullptr;
+    }
+    m_cfgTransferOwnership = OFFalse;
+
+    // Everything derived from the former input in configureCommon() is void
+    m_configured               = OFFalse;
+    m_numBitsFrame             = 0;
+    m_srcSOPInstanceUID.clear();
+    m_VRPixelData              = EVR_UN;
+    m_srcPerFrameFG            = OFnullptr;
+    m_srcNumFrames             = 0;
+    m_dstNumInstances          = 0;
+    m_dstNumFramesPerInstance  = 0;
+    m_dstNumFramesLastInstance = 0;
+    m_dstConcatenationUID.clear();
+    m_currentSrcFrame          = 0;
+    m_currentPerFrameItem      = OFnullptr;
+    m_currentInstanceNum       = 0;
+}
 
 OFBool ConcatenationCreator::checkSOPClass(DcmItem& srcDataset)
 {
@@ -578,7 +615,7 @@ OFCondition ConcatenationCreator::configureCommon()
 }
 
 
-OFCondition ConcatenationCreator::initSrcPixelData(DcmItem* srcDataset, OFBool transferOwnership)
+OFCondition ConcatenationCreator::initSrcPixelData(DcmItem* srcDataset, OFBool /* transferOwnership */)
 {
     // Check pixel data exists and is in native format (i.e. uncompressed)
     DcmElement* elem = NULL;
@@ -612,8 +649,8 @@ OFCondition ConcatenationCreator::initSrcPixelData(DcmItem* srcDataset, OFBool t
             return FG_EC_PixelDataMissing;
         m_srcPixelData = new DcmIODTypes::Frame<Uint16>(pixelData, pixDataLength);
     }
-    m_srcPixelData->setReleaseMemory(transferOwnership);
+    // The pixel data is part of the source dataset and is freed together with
+    // it, i.e. it must never be freed separately
+    m_srcPixelData->setReleaseMemory(OFFalse);
     return EC_Normal;
-
-
 }

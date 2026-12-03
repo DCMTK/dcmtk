@@ -71,36 +71,49 @@ public:
     virtual ~ConcatenationCreator();
 
     /** Set input dataset that should be split into a number of
-     *  concatenation instances
+     *  concatenation instances. Input set by a former call to one of the
+     *  setCfgInput() methods is discarded (and freed if owned by this class).
      *  @param  srcDataset The dataset to read from (must not be NULL)
      *  @param  transferOwnership If OFTrue, the ConcatenationCreator class will
      *          free memory of the srcDataset after processing.
-     *  @return EC_Normal if input is considered valid (up to now), error otherwise
+     *  @return EC_Normal if input is considered valid (up to now), error otherwise.
+     *          In case of error no input is set and srcDataset is not freed
+     *          by this class.
      */
     virtual OFCondition setCfgInput(DcmItem* srcDataset, OFBool transferOwnership);
 
     /** Set input dataset with separate pixel data that should be split
-     *  into a number of concatenation instances.
+     *  into a number of concatenation instances. Input set by a former call to
+     *  one of the setCfgInput() methods is discarded (and freed if owned by
+     *  this class).
      *  @param  srcDataset The dataset to read from (must not be NULL and not contain
      *          the Pixel Data attribute (on main level)
      *  @param  pixelData Raw buffer of source pixel data
      *  @param  pixelDataLength Length of pixelData buffer in bytes
      *  @param  transferOwnership If OFTrue, the ConcatenationCreator class will
      *          free memory of the srcDataset and pixelData after processing.
-     *  @return EC_Normal if input is considered valid (up to now), error otherwise
+     *          In that case, pixelData must have been allocated with new[].
+     *  @return EC_Normal if input is considered valid (up to now), error otherwise.
+     *          In case of error no input is set and neither srcDataset nor
+     *          pixelData are freed by this class.
      */
     virtual OFCondition
     setCfgInput(DcmItem* srcDataset, Uint8* pixelData, size_t pixelDataLength, OFBool transferOwnership);
 
     /** Set input dataset with separate pixel data that should be split
-     *  into a number of concatenation instances.
+     *  into a number of concatenation instances. Input set by a former call to
+     *  one of the setCfgInput() methods is discarded (and freed if owned by
+     *  this class).
      *  @param  srcDataset The dataset to read from (must not be NULL and not contain
      *          the Pixel Data attribute (on main level)
      *  @param  pixelData Raw buffer of source pixel data
      *  @param  pixelDataLength Length of pixelData buffer in bytes
      *  @param  transferOwnership If OFTrue, the ConcatenationCreator class will
      *          free memory of the srcDataset and pixelData after processing.
-     *  @return EC_Normal if input is considered valid (up to now), error otherwise
+     *          In that case, pixelData must have been allocated with new[].
+     *  @return EC_Normal if input is considered valid (up to now), error otherwise.
+     *          In case of error no input is set and neither srcDataset nor
+     *          pixelData are freed by this class.
      */
     virtual OFCondition
     setCfgInput(DcmItem* srcDataset, Uint16* pixelData, size_t pixelDataLength, OFBool transferOwnership);
@@ -197,11 +210,20 @@ protected:
      */
     virtual OFCondition configureCommon();
 
+    /** Discard input set by one of the setCfgInput() methods and everything
+     *  derived from it, i.e. the class must be configured again afterwards.
+     *  The source dataset and the source pixel data are freed if they are
+     *  owned by this class, unless they are about to be set again.
+     *  @param  newDataset The dataset that is about to be set, if any
+     *  @param  newPixelData The pixel data that is about to be set, if any
+     */
+    void clearInput(const DcmItem* newDataset = OFnullptr, const void* newPixelData = OFnullptr);
+
     /** Prepare source pixel data (m_srcPixelData) according to the pixel data
-    *   existing in the source dataset.
+     *  existing in the source dataset. The pixel data stays owned by the
+     *  source dataset, i.e. it is never freed separately by this class.
      *  @param  srcDataset The source dataset to read from
-     *  @param  transferOwnership If OFTrue, this class (m_srcPixelData)
-     *    takes ownership of the pixel data, i.e. frees memory on destruction.
+     *  @param  transferOwnership Not used
      *  @return EC_Normal if successful, error otherwise
      */
     virtual OFCondition initSrcPixelData(DcmItem* srcDataset, OFBool transferOwnership);
@@ -282,7 +304,7 @@ private:
     OFString m_dstInstanceNumber;
 
     /// Source frame that is used next in conversion
-    Uint16 m_currentSrcFrame;
+    Uint32 m_currentSrcFrame;
 
     /// Per frame FG item that is used next in conversion
     DcmItem* m_currentPerFrameItem;
