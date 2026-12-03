@@ -653,6 +653,14 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
     void writeXMLItemEnd(STD_NAMESPACE ostream &stream,
                          const size_t flags) const;
 
+  // --- reading and writing of the SR Document Content Module and its macros ---
+
+    // Please note that the structure of the following methods is based on Supplement 23
+    // (Final Text, April 2000), which introduced SR to the DICOM standard.  Since then,
+    // the structure has changed in some details, e.g. the Content Template Sequence and
+    // the Continuity of Content Attribute are now part of the Container Macro, and the
+    // Document Content Macro is now included before the Document Relationship Macro.
+
     /** read SR document content module
      ** @param  dataset            DICOM dataset from which the data should be read
      *  @param  constraintChecker  checks relationship content constraints of the associated IOD
@@ -672,7 +680,10 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
     OFCondition writeSRDocumentContentModule(DcmItem &dataset,
                                              DcmStack *markedItems);
 
-    /** read document relationship macro
+    /** read document relationship macro.
+     *  Please note that the Content Sequence (i.e. the child nodes) is not read by this
+     *  method, since the content item itself should be read first (see
+     *  readContentSequence()).
      ** @param  dataset            DICOM dataset from which the data should be read
      *  @param  constraintChecker  checks relationship content constraints of the associated IOD
      *  @param  posString          location of the current content item (e.g. "1.2.3")
@@ -684,7 +695,10 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
                                               const OFString &posString,
                                               const size_t flags);
 
-    /** write document relationship macro
+    /** write document relationship macro.
+     *  Please note that the Content Sequence (i.e. the child nodes) is not written by
+     *  this method, since the content item itself should be written first (see
+     *  writeContentSequence()).
      ** @param  dataset      DICOM dataset to which the data should be written
      *  @param  markedItems  optional stack where pointers to all 'marked' content items
      *                       (DICOM datasets/items) are added to during the write process.

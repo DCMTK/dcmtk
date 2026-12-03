@@ -709,6 +709,9 @@ OFCondition DSRDocumentTreeNode::readSRDocumentContentModule(DcmItem &dataset,
     /* read Document Content Macro */
     if (result.good())
         result = readDocumentContentMacro(dataset, constraintChecker, "1" /*posString*/, flags);
+    /* read Content Sequence (i.e. the child nodes) */
+    if (result.good())
+        result = readContentSequence(dataset, constraintChecker, "1" /*posString*/, flags);
     return result;
 }
 
@@ -722,6 +725,9 @@ OFCondition DSRDocumentTreeNode::writeSRDocumentContentModule(DcmItem &dataset,
     /* write Document Content Macro */
     if (result.good())
         result = writeDocumentContentMacro(dataset);
+    /* write Content Sequence (i.e. the child nodes) */
+    if (result.good())
+        result = writeContentSequence(dataset, markedItems);
     return result;
 }
 
@@ -809,9 +815,6 @@ OFCondition DSRDocumentTreeNode::readDocumentRelationshipMacro(DcmItem &dataset,
         DCMSR_WARN("Content Template Sequence missing or empty, Template Identifier "
             << expectedTemplateIdentifier << " (" << expectedMappingResource << ") expected");
     }
-    /* read Content Sequence */
-    if (result.good())
-        result = readContentSequence(dataset, constraintChecker, posString, flags);
     return result;
 }
 
@@ -855,9 +858,6 @@ OFCondition DSRDocumentTreeNode::writeDocumentRelationshipMacro(DcmItem &dataset
             }
         }
     }
-    /* write Content Sequence */
-    if (result.good())
-        result = writeContentSequence(dataset, markedItems);
     return result;
 }
 
@@ -1093,6 +1093,9 @@ OFCondition DSRDocumentTreeNode::readContentSequence(DcmItem &dataset,
                                 /* read Document Content Macro */
                                 if (result.good())
                                     result = node->readDocumentContentMacro(*ditem, constraintChecker, location, flags);
+                                /* read Content Sequence (i.e. the child nodes) */
+                                if (result.good())
+                                    result = node->readContentSequence(*ditem, constraintChecker, location, flags);
                             } else if (result != SR_EC_CannotCreateUniqueNodeID) {
                                 /* create new node failed (an invalid node identifier is already reported) */
 
@@ -1168,6 +1171,9 @@ OFCondition DSRDocumentTreeNode::writeContentSequence(DcmItem &dataset,
                         /* write Document Content Macro */
                         if (result.good())
                             node->writeDocumentContentMacro(*ditem);
+                        /* write Content Sequence (i.e. the child nodes) */
+                        if (result.good())
+                            result = node->writeContentSequence(*ditem, markedItems);
                     }
                     /* check for any errors */
                     if (result.bad())

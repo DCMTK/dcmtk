@@ -66,6 +66,7 @@ OFTEST_REGISTER(dcmsr_includeTemplateAfterOverflow);
 OFTEST_REGISTER(dcmsr_readDocTreeAfterOverflow);
 OFTEST_REGISTER(dcmsr_childNodesAfterReading);
 OFTEST_REGISTER(dcmsr_readInvalidByReferenceRelationship);
+OFTEST_REGISTER(dcmsr_readContentItemBeforeChildNodes);
 OFTEST_REGISTER(dcmsr_copyContentItem);
 OFTEST_REGISTER(dcmsr_contentItemFlags);
 OFTEST_REGISTER(dcmsr_getCurrentNode);

@@ -484,6 +484,49 @@ OFTEST(dcmsr_readInvalidByReferenceRelationship)
 }
 
 
+OFTEST(dcmsr_readContentItemBeforeChildNodes)
+{
+    /* make sure data dictionary is loaded */
+    if (!dcmDataDict.isDictionaryLoaded())
+    {
+        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
+        return;
+    }
+
+    /* first, create an SR document with a nested content item:
+     *   1      CONTAINER (root)
+     *   1.1    contains TEXT (made invalid below)
+     *   1.1.1  inferred from TEXT (also made invalid below)
+     */
+    DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
+    DSRDocumentTree &tree = doc.getTree();
+    const DSRCodedEntryValue textCode("121071", "DCM", "Finding");
+    OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container, DSRCodedEntryValue("121070", "DCM", "Findings")).good());
+    OFCHECK(tree.addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, textCode).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("parent").good());
+    OFCHECK(tree.addChildContentItem(DSRTypes::RT_inferredFrom, DSRTypes::VT_Text, textCode).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("child").good());
+    /* write it to a dataset and make both content items invalid */
+    DcmDataset dataset;
+    DcmItem *ditem = NULL;
+    OFCHECK(doc.write(dataset).good());
+    OFCHECK(dataset.findAndGetSequenceItem(DCM_ContentSequence, ditem, 0 /*first item*/).good());
+    if (ditem != NULL)
+    {
+        OFCHECK(ditem->findAndDeleteElement(DCM_TextValue).good());
+        OFCHECK(ditem->findAndGetSequenceItem(DCM_ContentSequence, ditem, 0 /*first item*/).good());
+        if (ditem != NULL)
+            OFCHECK(ditem->putAndInsertString(DCM_ValueType, "UNKNOWN").good());
+        /* the content item itself is read before its child nodes, i.e. its error is reported */
+        DSRDocument newDoc;
+        OFCHECK(newDoc.read(dataset) == EC_TagNotFound);
+        /* the child nodes are only read if the content item is valid (or errors are ignored) */
+        OFCHECK(newDoc.read(dataset, DSRTypes::RF_ignoreContentItemErrors) == SR_EC_UnknownValueType);
+    } else
+        OFCHECK_FAIL("could not find first item of ContentSequence in dataset");
+}
+
+
 OFTEST(dcmsr_copyContentItem)
 {
     /* first, create a new SR document */
