@@ -40,6 +40,7 @@
 #include "dcmtk/dcmsr/dsrwavtn.h"
 #include "dcmtk/dcmsr/dsrcontn.h"
 #include "dcmtk/dcmsr/dsrreftn.h"
+#include "dcmtk/dcmsr/dsrunktn.h"
 #include "dcmtk/dcmsr/dsrbascc.h"
 #include "dcmtk/dcmsr/dsrenhcc.h"
 #include "dcmtk/dcmsr/dsrcomcc.h"
@@ -369,7 +370,8 @@ static const S_RelationshipTypeNameMap RelationshipTypeNameMap[] =
 
 static const S_ValueTypeNameMap ValueTypeNameMap[] =
 {
-    {DSRTypes::VT_invalid,          "",                "item",       "invalid/unknown value type"},
+    {DSRTypes::VT_invalid,          "",                "item",       "invalid value type"},
+    {DSRTypes::VT_unknown,          "(unknown)",       "unknown",    "unknown value type"},
     {DSRTypes::VT_Text,             "TEXT",            "text",       "Text"},
     {DSRTypes::VT_Code,             "CODE",            "code",       "Code"},
     {DSRTypes::VT_Num,              "NUM",             "num",        "Number"},
@@ -1664,6 +1666,9 @@ DSRDocumentTreeNode *DSRTypes::createDocumentTreeNode(const E_RelationshipType r
             break;
         case VT_byReference:
             node = new DSRByReferenceTreeNode(relationshipType);
+            break;
+        case VT_unknown:
+            node = new DSRUnknownTreeNode(relationshipType);
             break;
         default:
             break;

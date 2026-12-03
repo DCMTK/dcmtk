@@ -58,6 +58,7 @@ OFTEST_REGISTER(dcmsr_childNodesOfTreeNodes);
 OFTEST_REGISTER(dcmsr_addNodeWithoutLastChild);
 OFTEST_REGISTER(dcmsr_addContentItem_1);
 OFTEST_REGISTER(dcmsr_addContentItem_2);
+OFTEST_REGISTER(dcmsr_unknownValueType);
 OFTEST_REGISTER(dcmsr_addContentItem_3);
 OFTEST_REGISTER(dcmsr_addContentItem_4);
 OFTEST_REGISTER(dcmsr_includeTemplateAfterOverflow);

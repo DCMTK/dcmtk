@@ -599,6 +599,8 @@ class DCMTK_DCMSR_EXPORT DSRTypes
     {
         /// internal type used to indicate an error
         VT_invalid,
+        /// internal type used to indicate an unknown value type (e.g. defined term)
+        VT_unknown,
         /// DICOM Value Type: TEXT
         VT_Text,
         /// DICOM Value Type: CODE

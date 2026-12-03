@@ -34,11 +34,14 @@
 #include "dcmtk/dcmsr/dsrnumtn.h"
 #include "dcmtk/dcmsr/dsrtextn.h"
 #include "dcmtk/dcmsr/dsrstpl.h"
+#include "dcmtk/dcmsr/dsrunktn.h"
 
+#include "dcmtk/dcmdata/dcbytstr.h"
 #include "dcmtk/dcmdata/dcdatset.h"
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcdict.h"
 #include "dcmtk/ofstd/oflimits.h"
+#include "dcmtk/ofstd/ofstream.h"
 
 #include "tsrhelp.h"
 
@@ -83,6 +86,89 @@ OFTEST(dcmsr_addContentItem_2)
     /* then, try to add some invalid content items */
     OFCHECK(tree.addContentItem(DSRTypes::createDocumentTreeNode(DSRTypes::RT_hasProperties, DSRTypes::VT_byReference), DSRTypes::AM_afterCurrent, OFTrue /*deleteIfFail*/).bad());
     OFCHECK(tree.addContentItem(new DSRIncludedTemplateTreeNode(DSRSharedSubTemplate(NULL), DSRTypes::RT_contains), DSRTypes::AM_afterCurrent, OFTrue /*deleteIfFail*/).bad());
+}
+
+
+OFTEST(dcmsr_unknownValueType)
+{
+    /* make sure data dictionary is loaded */
+    if (!dcmDataDict.isDictionaryLoaded())
+    {
+        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
+        return;
+    }
+
+    /* the unknown value type has an internal defined term */
+    OFCHECK(DSRTypes::definedTermToValueType("") == DSRTypes::VT_invalid);
+    OFCHECK_EQUAL(OFString(DSRTypes::valueTypeToDefinedTerm(DSRTypes::VT_unknown)), "(unknown)");
+    OFCHECK_EQUAL(OFString(DSRTypes::valueTypeToReadableName(DSRTypes::VT_unknown)), "unknown value type");
+    /* create a content item with an unknown value type */
+    DSRDocumentTreeNode *node = DSRTypes::createDocumentTreeNode(DSRTypes::RT_contains, DSRTypes::VT_unknown);
+    if (node != NULL)
+    {
+        OFCHECK(node->getValueType() == DSRTypes::VT_unknown);
+        OFCHECK(node->getRelationshipType() == DSRTypes::RT_contains);
+        /* such a content item is never valid */
+        OFCHECK(!node->isValid());
+        OFCHECK(!node->hasValidValue());
+        /* it can be printed */
+        OFCHECK(node->setConceptName(DSRCodedEntryValue("121071", "DCM", "Finding")).good());
+        OFOStringStream printStream;
+        OFCHECK(node->print(printStream, 0 /*flags*/).good());
+        OFSTRINGSTREAM_GETOFSTRING(printStream, printString)
+        OFCHECK_EQUAL(printString, "contains (unknown):(,,\"Finding\")");
+        /* but it cannot be written in XML format */
+        OFOStringStream xmlStream;
+        OFCHECK(node->writeXML(xmlStream, 0 /*flags*/) == SR_EC_UnknownValueType);
+        OFSTRINGSTREAM_GETOFSTRING(xmlStream, xmlString)
+        OFCHECK(xmlString.empty());
+        /* but it can be cloned and compared */
+        DSRDocumentTreeNode *newNode = node->clone();
+        if (newNode != NULL)
+        {
+            OFCHECK(newNode->getValueType() == DSRTypes::VT_unknown);
+            OFCHECK(*node == *newNode);
+            delete newNode;
+        } else
+            OFCHECK_FAIL("could not clone content item with unknown value type");
+        delete node;
+    } else
+        OFCHECK_FAIL("could not create content item with unknown value type");
+    /* it cannot be added to a document tree with relationship content constraints */
+    DSRDocumentTree tree(DSRTypes::DT_ComprehensiveSR);
+    OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container) > 0);
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_unknown, DSRTypes::AM_belowCurrent) == 0);
+    OFCHECK_EQUAL(tree.countNodes(), 1);
+    /* but it can be added to a document subtree without constraint checker */
+    DSRDocumentSubTree subTree;
+    OFCHECK(subTree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container) > 0);
+    OFCHECK(subTree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_unknown, DSRTypes::AM_belowCurrent) > 0);
+    OFCHECK_EQUAL(subTree.countNodes(), 2);
+    /* however, this subtree cannot be written in XML format */
+    OFOStringStream xmlStream;
+    OFCHECK(subTree.writeXML(xmlStream, 0 /*flags*/) == SR_EC_UnknownValueType);
+    /* finally, the internal defined term is not accepted when reading a dataset */
+    DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
+    OFCHECK(doc.getTree().addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container, DSRCodedEntryValue("121070", "DCM", "Findings")).good());
+    OFCHECK(doc.getTree().addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRCodedEntryValue("121071", "DCM", "Finding")).good());
+    OFCHECK(doc.getTree().getCurrentContentItem().setStringValue("text").good());
+    DcmDataset dataset;
+    DcmItem *ditem = NULL;
+    OFCHECK(doc.write(dataset).good());
+    OFCHECK(dataset.findAndGetSequenceItem(DCM_ContentSequence, ditem, 0 /*first item*/).good());
+    if (ditem != NULL)
+    {
+        DSRDocument newDoc;
+        OFCHECK(ditem->putAndInsertString(DCM_ValueType, "(unknown)").good());
+        /* usually, the value is already rejected by the VR checker */
+        OFCHECK(newDoc.read(dataset) == SR_EC_InvalidValue);
+        /* but this check can be disabled */
+        dcmEnableVRCheckerForStringValues.set(OFFalse);
+        OFCHECK(newDoc.read(dataset) == SR_EC_UnknownValueType);
+        OFCHECK(newDoc.read(dataset, DSRTypes::RF_ignoreRelationshipConstraints) == SR_EC_UnknownValueType);
+        dcmEnableVRCheckerForStringValues.set(OFTrue);
+    } else
+        OFCHECK_FAIL("could not find first item of ContentSequence in dataset");
 }
 
 
