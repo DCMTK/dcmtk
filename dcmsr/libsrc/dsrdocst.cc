@@ -1162,18 +1162,23 @@ OFCondition DSRDocumentSubTree::checkByReferenceRelationships(const size_t mode,
             T_Cursor cursor(getRoot());
             if ((count > 0) && cursor.isValid())
             {
+                DCMSR_TRACE("DSRDocumentSubTree::checkByReferenceRelationships() Checking " << count << " by-reference "
+                    << ((count == 1) ? "relationship" : "relationships") << " based on the "
+                    << (searchByPosition ? "position strings" : "node IDs"));
                 /* then, check/update all by-reference relationships */
                 do {
-                    /* only check/update by-reference relationships */
-                    if (cursor.getNode()->getValueType() == VT_byReference)
+                    DSRDocumentTreeNode *currentNode = cursor.getNode();
+                    /* only check/update by-reference relationships (except for those that are skipped while reading) */
+                    if ((currentNode->getValueType() == VT_byReference) && !currentNode->isFlagSet(DSRDocumentTreeNode::NF_skipped))
                     {
                         NodeID refNodeID = 0;
                         DSRDocumentTreeNode *targetNode = NULL;
                         OFBool invalidPosition = OFFalse;
+                        OFBool skippedTarget = OFFalse;
                         OFString nodePosString;
                         cursor.getPosition(nodePosString);
                         /* type cast to access members of by-reference class */
-                        DSRByReferenceTreeNode *byRefNode = OFstatic_cast(DSRByReferenceTreeNode *, cursor.getNode());
+                        DSRByReferenceTreeNode *byRefNode = OFstatic_cast(DSRByReferenceTreeNode *, currentNode);
                         if (flags & RF_showCurrentlyProcessedItem)
                             DCMSR_INFO("Updating by-reference relationship in content item " << nodePosString);
                         if (searchByPosition)
@@ -1184,6 +1189,12 @@ OFCondition DSRDocumentSubTree::checkByReferenceRelationships(const size_t mode,
                                 targetNode = iter->second.Node;
                             else
                                 invalidPosition = !byRefNode->getReferencedContentItem().empty();
+                            /* target content items that are skipped while reading are removed afterwards */
+                            if ((targetNode != NULL) && targetNode->isFlagSet(DSRDocumentTreeNode::NF_skipped))
+                            {
+                                targetNode = NULL;
+                                skippedTarget = OFTrue;
+                            }
                             if (targetNode != NULL)
                                 refNodeID = targetNode->getNodeID();
                             const E_ValueType targetValueType = (targetNode != NULL) ? targetNode->getValueType() : VT_invalid;
@@ -1243,14 +1254,25 @@ OFCondition DSRDocumentSubTree::checkByReferenceRelationships(const size_t mode,
                                 }
                             } else
                                 DCMSR_WARN("Source and target content item of by-reference relationship are identical");
-                        } else if (invalidPosition) {
+                        }
+                        else if (skippedTarget)
+                        {
+                            DCMSR_WARN("Target content item \"" << refContentItem << "\" of by-reference relationship "
+                                << "at content item \"" << nodePosString << "\" is skipped (invalid)");
+                        }
+                        else if (invalidPosition)
+                        {
                             DCMSR_WARN("Invalid position \"" << refContentItem << "\" of target content item of by-reference relationship "
                                 << "at content item \"" << nodePosString << "\"");
                         } else {
                             if (refContentItem.empty())
-                                DCMSR_WARN("Target content item of by-reference relationship does not exist");
-                            else
-                                DCMSR_WARN("Target content item \"" << refContentItem << "\" of by-reference relationship does not exist");
+                            {
+                                DCMSR_WARN("Target content item of by-reference relationship "
+                                    << "at content item \"" << nodePosString << "\" does not exist");
+                            } else {
+                                DCMSR_WARN("Target content item \"" << refContentItem << "\" of by-reference relationship "
+                                    << "at content item \"" << nodePosString << "\" does not exist");
+                            }
                         }
                     }
                 } while (result.good() && cursor.iterate());
@@ -1338,6 +1360,51 @@ void DSRDocumentSubTree::resetReferenceTargetFlag()
             cursor.getNode()->setReferenceTarget(OFFalse);
         } while (cursor.iterate());
     }
+}
+
+
+void DSRDocumentSubTree::updateByReferencePositionStrings()
+{
+    ReferenceTargetsByPosition targetsByPosition;
+    ReferenceTargetsByNodeID targetsByNodeID;
+    /* first, collect the target content items of all by-reference relationships (incl. their positions) */
+    const size_t count = collectReferenceTargets<DSRDocumentTreeNodeCursor>(CM_updatePositionString, 0 /*flags*/, targetsByPosition, targetsByNodeID);
+    if (count > 0)
+    {
+        DCMSR_TRACE("DSRDocumentSubTree::updateByReferencePositionStrings() Updating the position strings of " << count << " by-reference "
+            << ((count == 1) ? "relationship" : "relationships"));
+        DSRDocumentTreeNodeCursor cursor(getRoot());
+        if (cursor.isValid())
+        {
+            /* then, update all by-reference relationships */
+            do {
+                if (cursor.getNode()->getValueType() == VT_byReference)
+                {
+                    /* type cast to access members of by-reference class */
+                    DSRByReferenceTreeNode *byRefNode = OFstatic_cast(DSRByReferenceTreeNode *, cursor.getNode());
+                    ReferenceTargetsByNodeID::const_iterator iter = targetsByNodeID.find(byRefNode->getReferencedNodeID());
+                    /* position string is empty if target not found (reference is invalid) */
+                    byRefNode->updateReference(((iter != targetsByNodeID.end()) && (iter->second.Node != NULL)) ? iter->second.Position : OFString());
+                }
+            } while (cursor.iterate());
+        }
+    }
+}
+
+
+size_t DSRDocumentSubTree::removeSkippedContentItems()
+{
+    size_t count = 0;
+    DSRDocumentTreeNode *node = getRoot();
+    /* start with the root node (if any) */
+    if (node != NULL)
+        count = node->removeSkippedChildNodes();
+    if (count > 0)
+    {
+        DCMSR_TRACE("DSRDocumentSubTree::removeSkippedContentItems() Removed " << count << " skipped content "
+            << ((count == 1) ? "item" : "items") << " from the document tree");
+    }
+    return count;
 }
 
 

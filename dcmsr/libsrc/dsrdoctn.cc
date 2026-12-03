@@ -40,6 +40,7 @@
 /* flags for the content item */
 const size_t DSRDocumentTreeNode::NF_marked          = 1 << 0;
 const size_t DSRDocumentTreeNode::NF_referenceTarget = 1 << 1;
+const size_t DSRDocumentTreeNode::NF_skipped         = 1 << 2;
 
 
 DSRDocumentTreeNode::DSRDocumentTreeNode(const E_RelationshipType relationshipType,
@@ -1121,18 +1122,105 @@ OFCondition DSRDocumentTreeNode::readContentSequence(DcmItem &dataset,
                 /* print current data set (item) that caused the error */
                 DCMSR_DEBUG(OFString(31, '-') << " DICOM DATA SET " << OFString(31, '-') << OFendl
                     << DcmObject::PrintHelper(*ditem, DCMTypes::PF_convertToOctalNumbers, 1) << OFString(78, '-'));
+                /* skip invalid content item (incl. sub-tree) if flag is set */
+                if (flags & RF_skipInvalidContentItems)
+                {
+                    DSRDocumentTreeNode *skippedNode = newNode;
+                    /* if no node could be created, add a placeholder (keeps the position of the following content items) */
+                    if ((skippedNode == NULL) && createAndAppendNewNode(node, RT_unknown, VT_unknown).good())
+                        skippedNode = node;
+                    /* the content item is removed after reading, i.e. after resolving the by-reference relationships */
+                    if (skippedNode != NULL)
+                    {
+                        printInvalidContentItemMessage("Skipping", newNode, location.c_str());
+                        /* child nodes that have already been read (if any) are deleted immediately */
+                        if (skippedNode->hasChildNodes())
+                        {
+                            DCMSR_TRACE("DSRDocumentTreeNode::readContentSequence() Deleting child nodes of content item \""
+                                << location << "\" that have already been read");
+                            skippedNode->deleteChildNodes();
+                        }
+                        skippedNode->setFlag(NF_skipped, OFTrue);
+                        result = EC_Normal;
+                    }
+                }
             }
             /* increment the counter (needed for generating the location string) */
             i++;
         }
-        /* skipping complete subtree if flag is set */
-        if (result.bad() && (flags & RF_skipInvalidContentItems))
-        {
-            printInvalidContentItemMessage("Skipping", node);
-            result = EC_Normal;
-        }
     }
     return result;
+}
+
+
+void DSRDocumentTreeNode::deleteChildNodes()
+{
+    /* iterate over all descendants of this node and delete them bottom-up */
+    DSRDocumentTreeNode *node = getDown();
+    while (node != NULL)
+    {
+        if (node->Down != NULL)
+            node = node->getDown();
+        else {
+            /* delete the node and continue with its next sibling or with its parent */
+            DSRDocumentTreeNode *parent = OFstatic_cast(DSRDocumentTreeNode *, node->getUp());
+            parent->Down = node->Next;
+            delete node;
+            if (parent->Down != NULL)
+                node = parent->getDown();
+            else if (parent != this)
+                node = parent;
+            else
+                node = NULL;
+        }
+    }
+    Last = NULL;
+    ChildCount = 0;
+}
+
+
+size_t DSRDocumentTreeNode::removeSkippedChildNodes()
+{
+    size_t count = 0;
+    /* iterate over all descendants of this node (pre-order) */
+    DSRDocumentTreeNode *node = getDown();
+    while (node != NULL)
+    {
+        DSRDocumentTreeNode *nextNode = NULL;
+        /* node from where to continue with the next sibling of an ancestor (if needed) */
+        DSRDocumentTreeNode *lastNode = node;
+        if (node->isFlagSet(NF_skipped))
+        {
+            DSRDocumentTreeNode *parent = OFstatic_cast(DSRDocumentTreeNode *, node->getUp());
+            DSRDocumentTreeNode *prevNode = node->getPrev();
+            nextNode = node->getNext();
+            /* remove the node from the list of child nodes of its parent */
+            if (prevNode != NULL)
+                prevNode->Next = nextNode;
+            else
+                parent->Down = nextNode;
+            if (nextNode != NULL)
+                nextNode->Prev = prevNode;
+            else
+                parent->Last = prevNode;
+            --(parent->ChildCount);
+            /* delete the node (it has no child nodes, see readContentSequence()) */
+            delete node;
+            lastNode = parent;
+            ++count;
+        } else
+            nextNode = node->getDown();
+        /* continue with the next sibling of the node or of one of its ancestors */
+        if (nextNode == NULL)
+        {
+            while ((lastNode != this) && (lastNode->Next == NULL))
+                lastNode = OFstatic_cast(DSRDocumentTreeNode *, lastNode->getUp());
+            if (lastNode != this)
+                nextNode = lastNode->getNext();
+        }
+        node = nextNode;
+    }
+    return count;
 }
 
 

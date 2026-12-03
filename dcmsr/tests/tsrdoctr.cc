@@ -473,12 +473,12 @@ OFTEST(dcmsr_readInvalidByReferenceRelationship)
         OFCHECK_EQUAL(newDoc.getTree().countNodes(), 4);
         DcmDataset newDataset;
         OFCHECK(newDoc.write(newDataset).bad());
-        /* reading can continue (but the by-reference relationship is still invalid) */
+        /* reading can continue (the invalid by-reference relationship is removed) */
         OFCHECK(newDoc.read(dataset, DSRTypes::RF_skipInvalidContentItems).good());
-        OFCHECK_EQUAL(newDoc.getTree().countNodes(), 4);
-        OFCHECK(newDoc.getTree().gotoNode("1.2.1") > 0);
+        OFCHECK_EQUAL(newDoc.getTree().countNodes(), 3);
+        OFCHECK(newDoc.getTree().gotoNode("1.2.1") == 0);
         newDataset.clear();
-        OFCHECK(newDoc.write(newDataset).bad());
+        OFCHECK(newDoc.write(newDataset).good());
     } else
         OFCHECK_FAIL("could not find ReferencedContentItemIdentifier in dataset");
 }
@@ -527,6 +527,187 @@ OFTEST(dcmsr_readContentItemBeforeChildNodes)
 }
 
 
+OFTEST(dcmsr_readAndSkipInvalidContentItems)
+{
+    /* make sure data dictionary is loaded */
+    if (!dcmDataDict.isDictionaryLoaded())
+    {
+        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
+        return;
+    }
+
+    /* first, create an SR document with by-reference relationships:
+     *   1      CONTAINER (root)
+     *   1.1    contains TEXT
+     *   1.1.1  inferred from: by-reference to 1.3
+     *   1.1.2  inferred from: by-reference to 1.2.1
+     *   1.1.3  inferred from: by-reference to 1.2
+     *   1.2    contains TEXT (made invalid below)
+     *   1.2.1  inferred from TEXT
+     *   1.3    contains TEXT
+     */
+    DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
+    DSRDocumentTree &tree = doc.getTree();
+    const DSRCodedEntryValue containerCode("121070", "DCM", "Findings");
+    const DSRCodedEntryValue textCode("121071", "DCM", "Finding");
+    OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container, containerCode).good());
+    OFCHECK(tree.addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, textCode).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("text 1").good());
+    const DSRTypes::NodeID sourceID = tree.getNodeID();
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, textCode).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("text 2").good());
+    const DSRTypes::NodeID invalidID = tree.getNodeID();
+    OFCHECK(tree.addChildContentItem(DSRTypes::RT_inferredFrom, DSRTypes::VT_Text, textCode).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("text 2.1").good());
+    const DSRTypes::NodeID removedID = tree.getNodeID();
+    OFCHECK(tree.goUp() > 0);
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, textCode).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("text 3").good());
+    const DSRTypes::NodeID targetID = tree.getNodeID();
+    OFCHECK(tree.gotoNode(sourceID) > 0);
+    OFCHECK(tree.addByReferenceRelationship(DSRTypes::RT_inferredFrom, targetID) > 0);
+    OFCHECK(tree.gotoNode(sourceID) > 0);
+    OFCHECK(tree.addByReferenceRelationship(DSRTypes::RT_inferredFrom, removedID) > 0);
+    OFCHECK(tree.gotoNode(sourceID) > 0);
+    OFCHECK(tree.addByReferenceRelationship(DSRTypes::RT_inferredFrom, invalidID) > 0);
+    OFCHECK_EQUAL(tree.countNodes(), 8);
+    /* write it to a dataset and make the content item "1.2" invalid */
+    DcmDataset dataset;
+    DcmItem *ditem = NULL;
+    OFCHECK(doc.write(dataset).good());
+    OFCHECK(dataset.findAndGetSequenceItem(DCM_ContentSequence, ditem, 1 /*second item*/).good());
+    if (ditem != NULL)
+    {
+        DSRDocument newDoc;
+        const DSRDocumentTreeNode *node = NULL;
+        /* first, with an unknown value type, i.e. no content item can be created */
+        OFCHECK(ditem->putAndInsertString(DCM_ValueType, "UNKNOWN").good());
+        OFCHECK(newDoc.read(dataset) == SR_EC_UnknownValueType);
+        OFCHECK(newDoc.read(dataset, DSRTypes::RF_skipInvalidContentItems).good());
+        OFCHECK_EQUAL(newDoc.getTree().countNodes(), 6);
+        OFCHECK(checkParentNodes(newDoc.getTree()));
+        OFCHECK(checkChildNodes(newDoc.getTree()));
+        OFCHECK(newDoc.getTree().gotoNode("1.2") > 0);
+        OFCHECK_EQUAL(newDoc.getTree().getCurrentContentItem().getStringValue(), "text 3");
+        OFCHECK(newDoc.getTree().gotoNode("1.3") == 0);
+        /* the reference to the former content item "1.3" is updated */
+        OFCHECK(newDoc.getTree().gotoNode("1.1.1") > 0);
+        node = newDoc.getTree().getCurrentNode();
+        if ((node != NULL) && (node->getValueType() == DSRTypes::VT_byReference))
+            OFCHECK_EQUAL(OFstatic_cast(const DSRByReferenceTreeNode *, node)->getReferencedContentItem(), "1.2");
+        else
+            OFCHECK_FAIL("content item \"1.1.1\" is not a by-reference relationship");
+        /* the references to the removed content items "1.2.1" and "1.2" are invalid */
+        OFCHECK(newDoc.getTree().gotoNode("1.1.2") > 0);
+        OFCHECK(!newDoc.getTree().getCurrentContentItem().isValid());
+        OFCHECK(newDoc.getTree().gotoNode("1.1.3") > 0);
+        OFCHECK(!newDoc.getTree().getCurrentContentItem().isValid());
+        /* the former content item "1.3" is still a reference target */
+        OFCHECK(newDoc.getTree().gotoNode("1.2") > 0);
+        OFCHECK(newDoc.getTree().getCurrentNode()->isReferenceTarget());
+        DcmDataset newDataset;
+        OFCHECK(newDoc.write(newDataset).bad());
+        /* then, with a missing text value, i.e. the content item is created but invalid
+         * (its child content items are not read at all) */
+        OFCHECK(ditem->putAndInsertString(DCM_ValueType, "TEXT").good());
+        OFCHECK(ditem->findAndDeleteElement(DCM_TextValue).good());
+        OFCHECK(newDoc.read(dataset).bad());
+        OFCHECK(newDoc.read(dataset, DSRTypes::RF_skipInvalidContentItems).good());
+        OFCHECK_EQUAL(newDoc.getTree().countNodes(), 6);
+        OFCHECK(checkParentNodes(newDoc.getTree()));
+        OFCHECK(checkChildNodes(newDoc.getTree()));
+        OFCHECK(newDoc.getTree().gotoNode("1.1.2") > 0);
+        OFCHECK(!newDoc.getTree().getCurrentContentItem().isValid());
+        OFCHECK(newDoc.getTree().gotoNode("1.1.3") > 0);
+        OFCHECK(!newDoc.getTree().getCurrentContentItem().isValid());
+        OFCHECK(newDoc.getTree().gotoNode("1.2") > 0);
+        OFCHECK(newDoc.getTree().getCurrentNode()->isReferenceTarget());
+        /* finally, without the references to the removed content items */
+        OFCHECK(dataset.findAndGetSequenceItem(DCM_ContentSequence, ditem, 0 /*first item*/).good());
+        if (ditem != NULL)
+        {
+            OFCHECK(ditem->findAndDeleteSequenceItem(DCM_ContentSequence, 2 /*third item*/).good());
+            OFCHECK(ditem->findAndDeleteSequenceItem(DCM_ContentSequence, 1 /*second item*/).good());
+        }
+        OFCHECK(newDoc.read(dataset, DSRTypes::RF_skipInvalidContentItems).good());
+        OFCHECK_EQUAL(newDoc.getTree().countNodes(), 4);
+        OFCHECK(checkParentNodes(newDoc.getTree()));
+        OFCHECK(checkChildNodes(newDoc.getTree()));
+        newDataset.clear();
+        OFCHECK(newDoc.write(newDataset).good());
+        /* check the encoded reference to the former content item "1.3" */
+        DcmElement *delem = NULL;
+        OFString value;
+        OFCHECK(newDataset.findAndGetElement(DCM_ReferencedContentItemIdentifier, delem, OFTrue /*searchIntoSub*/).good());
+        if (delem != NULL)
+        {
+            OFCHECK(delem->getOFStringArray(value).good());
+            OFCHECK_EQUAL(value, "1\\2");
+        }
+    } else
+        OFCHECK_FAIL("could not find second item of ContentSequence in dataset");
+}
+
+
+OFTEST(dcmsr_skipContentItemAfterOverflow)
+{
+    /* make sure data dictionary is loaded */
+    if (!dcmDataDict.isDictionaryLoaded())
+    {
+        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
+        return;
+    }
+
+    /* first, create an SR document with a by-reference relationship:
+     *   1        CONTAINER (root)
+     *   1.1      contains TEXT
+     *   1.2      contains TEXT
+     *   1.2.1    inferred from: by-reference to 1.1
+     *   1.2.2    inferred from TEXT
+     *   1.2.2.1  inferred from TEXT
+     *   1.2.3    inferred from TEXT
+     */
+    DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
+    DSRDocumentTree &tree = doc.getTree();
+    const DSRCodedEntryValue textCode("121071", "DCM", "Finding");
+    OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container, DSRCodedEntryValue("121070", "DCM", "Findings")).good());
+    OFCHECK(tree.addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, textCode).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("text 1").good());
+    const DSRTypes::NodeID targetID = tree.getNodeID();
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, textCode).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("text 2").good());
+    const DSRTypes::NodeID sourceID = tree.getNodeID();
+    OFCHECK(tree.addByReferenceRelationship(DSRTypes::RT_inferredFrom, targetID) > 0);
+    OFCHECK(tree.gotoNode(sourceID) > 0);
+    OFCHECK(tree.addChildContentItem(DSRTypes::RT_inferredFrom, DSRTypes::VT_Text, textCode).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("text 2.2").good());
+    OFCHECK(tree.addChildContentItem(DSRTypes::RT_inferredFrom, DSRTypes::VT_Text, textCode).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("text 2.2.1").good());
+    OFCHECK(tree.goUp() > 0);
+    OFCHECK(tree.addContentItem(DSRTypes::RT_inferredFrom, DSRTypes::VT_Text, textCode).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("text 2.3").good());
+    OFCHECK_EQUAL(tree.countNodes(), 7);
+    /* and write it to a dataset */
+    DcmDataset dataset;
+    OFCHECK(doc.write(dataset).good());
+    DSRDocument newDoc;
+    const DSRTypes::NodeID nodeID = tree.getNextNodeID();
+    /* only six more identifiers can be created, so reading the last content item fails, and also
+     * adding a placeholder for it, i.e. the content item "1.2" is skipped after some of its child
+     * nodes (incl. a grandchild) have been read */
+    OFCHECK(DocumentTreeNodeCounter::setNextNodeID(OFnumeric_limits<DSRTypes::NodeID>::max() - 6));
+    OFCHECK(newDoc.read(dataset, DSRTypes::RF_skipInvalidContentItems).good());
+    /* restore the tree node counter */
+    OFCHECK(DocumentTreeNodeCounter::setNextNodeID(nodeID));
+    OFCHECK_EQUAL(newDoc.getTree().countNodes(), 2);
+    OFCHECK(checkParentNodes(newDoc.getTree()));
+    OFCHECK(checkChildNodes(newDoc.getTree()));
+    /* the content item "1.1" is no longer the target of a by-reference relationship */
+    OFCHECK(newDoc.getTree().gotoNode("1.1") > 0);
+    OFCHECK(!newDoc.getTree().getCurrentNode()->isReferenceTarget());
+}
+
+
 OFTEST(dcmsr_copyContentItem)
 {
     /* first, create a new SR document */
@@ -569,6 +750,13 @@ OFTEST(dcmsr_copyContentItem)
 
 OFTEST(dcmsr_contentItemFlags)
 {
+    /* make sure data dictionary is loaded */
+    if (!dcmDataDict.isDictionaryLoaded())
+    {
+        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
+        return;
+    }
+
     /* first, check the flags of a single content item */
     DSRTextTreeNode node(DSRTypes::RT_contains);
     OFCHECK(!node.isMarked());
@@ -597,11 +785,6 @@ OFTEST(dcmsr_contentItemFlags)
      *   1.2    contains TEXT (marked)
      *   1.2.1  inferred from 1.1
      */
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
     DSRDocumentTree &tree = doc.getTree();
     OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container) > 0);

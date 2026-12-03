@@ -66,6 +66,8 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
 
     // allow access to getConceptNamePtr()
     friend class DSRContentItem;
+    // allow access to the flags of the content item and to removeSkippedChildNodes()
+    friend class DSRDocumentSubTree;
 
   public:
 
@@ -737,6 +739,27 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
                                     const OFString &posString,
                                     const size_t flags);
 
+    /** delete all child nodes of this node (incl.\ their sub-trees).
+     *  This method is used when a content item is skipped while reading.  Usually, a
+     *  skipped content item has no child nodes, since they are only read if the content
+     *  item itself is valid.  However, if reading a child node fails in a way that cannot
+     *  be skipped (e.g. no more node identifiers available), some child nodes might have
+     *  already been read.  These are deleted immediately, so a skipped content item never
+     *  has any child nodes.
+     */
+    void deleteChildNodes();
+
+    /** remove all child nodes that were skipped while reading.
+     *  When reading a document with DSRTypes::RF_skipInvalidContentItems, invalid
+     *  content items are not removed immediately but only marked as skipped, since the
+     *  positions of the following content items are needed for resolving by-reference
+     *  relationships.  This method removes these marked content items in a single pass
+     *  through the tree.  Please note that a skipped content item never has any child
+     *  nodes (see deleteChildNodes()).
+     ** @return number of removed content items
+     */
+    size_t removeSkippedChildNodes();
+
     /** write content sequence
      ** @param  dataset      DICOM dataset to which the data should be written
      *  @param  markedItems  optional stack where pointers to all 'marked' content items
@@ -808,6 +831,9 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
 
     /// content item is target of a by-reference relationship
     static const size_t NF_referenceTarget;
+
+    /// content item is skipped while reading, i.e. removed afterwards (e.g. if invalid)
+    static const size_t NF_skipped;
 
     /** check whether the given flag is set for the content item
      ** @param  flag  flag to be checked (see NF_xxx)

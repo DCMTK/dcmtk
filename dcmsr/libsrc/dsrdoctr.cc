@@ -133,6 +133,9 @@ OFCondition DSRDocumentTree::read(DcmItem &dataset,
                         result = node->read(dataset, ConstraintChecker, flags);
                         /* check and update by-reference relationships (if applicable) */
                         checkByReferenceRelationships<DSRDocumentTreeNodeCursor>(CM_updateNodeID, flags & CB_maskReadFlags);
+                        /* remove invalid content items that were skipped (if any), and update the references */
+                        if ((flags & RF_skipInvalidContentItems) && (removeSkippedContentItems() > 0))
+                            updateByReferencePositionStrings();
                     } else {
                         /* check whether the node has a valid identifier */
                         if (node->hasValidNodeID())

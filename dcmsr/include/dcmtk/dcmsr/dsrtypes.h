@@ -277,7 +277,9 @@ class DCMTK_DCMSR_EXPORT DSRTypes
     /// do not abort on content item errors (e.g. missing value type specific attributes)
     static const size_t RF_ignoreContentItemErrors;
 
-    /// do not abort when detecting an invalid content item, skip invalid sub-tree instead
+    /// do not abort when detecting an invalid content item, skip it and its sub-tree.
+    /// By-reference relationships to a skipped content item become invalid, and the
+    /// references to the following content items are updated accordingly.
     static const size_t RF_skipInvalidContentItems;
 
     /// show the currently processed content item (e.g. "1.2.3")

@@ -825,6 +825,22 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
      */
     virtual void resetReferenceTargetFlag();
 
+    /** update the position strings of all by-reference relationships using the node IDs.
+     *  In contrast to checkByReferenceRelationships() with
+     *  DSRTypes::CM_updatePositionString, no checks are performed and no warnings are
+     *  reported.  This is e.g. used after the content items that were skipped while
+     *  reading have been removed from the tree, i.e. after the by-reference relationships
+     *  have already been checked.
+     */
+    void updateByReferencePositionStrings();
+
+    /** remove all content items below the root node that were skipped while reading.
+     *  Internally, DSRDocumentTreeNode::removeSkippedChildNodes() is called for the root
+     *  node.
+     ** @return number of removed content items
+     */
+    size_t removeSkippedContentItems();
+
     /** update the tree for subsequent output, e.g.\ for being printed or added to an SR
      *  document.  By default, this virtual function does nothing but is called automatically
      *  by the affected output methods and should be overwritten in derived classes.
