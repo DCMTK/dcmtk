@@ -172,6 +172,53 @@ OFTEST(dcmsr_unknownValueType)
 }
 
 
+OFTEST(dcmsr_readInternalValueTypes)
+{
+    /* make sure data dictionary is loaded */
+    if (!dcmDataDict.isDictionaryLoaded())
+    {
+        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
+        return;
+    }
+
+    /* check which value types are internal ones */
+    OFCHECK(DSRTypes::isInternalValueType(DSRTypes::VT_invalid));
+    OFCHECK(DSRTypes::isInternalValueType(DSRTypes::VT_unknown));
+    OFCHECK(DSRTypes::isInternalValueType(DSRTypes::VT_byReference));
+    OFCHECK(DSRTypes::isInternalValueType(DSRTypes::VT_includedTemplate));
+    OFCHECK(!DSRTypes::isInternalValueType(DSRTypes::VT_Text));
+    OFCHECK(!DSRTypes::isInternalValueType(DSRTypes::VT_Container));
+    /* first, create a simple SR document and write it to a dataset */
+    DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
+    OFCHECK(doc.getTree().addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container, DSRCodedEntryValue("121070", "DCM", "Findings")).good());
+    OFCHECK(doc.getTree().addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRCodedEntryValue("121071", "DCM", "Finding")).good());
+    OFCHECK(doc.getTree().getCurrentContentItem().setStringValue("text").good());
+    DcmDataset dataset;
+    DcmItem *ditem = NULL;
+    OFCHECK(doc.write(dataset).good());
+    OFCHECK(dataset.findAndGetSequenceItem(DCM_ContentSequence, ditem, 0 /*first item*/).good());
+    if (ditem != NULL)
+    {
+        DSRDocument newDoc;
+        /* the defined terms of the internal value types are not accepted when reading a dataset
+         * (see dcmsr_unknownValueType for the internal type for unknown value types) */
+        const char *definedTerms[] = { "(by-reference)", "(incl-template)" };
+        for (size_t i = 0; i < 2; ++i)
+        {
+            OFCHECK(ditem->putAndInsertString(DCM_ValueType, definedTerms[i]).good());
+            /* usually, the value is already rejected by the VR checker */
+            OFCHECK(newDoc.read(dataset) == SR_EC_InvalidValue);
+            /* but this check can be disabled */
+            dcmEnableVRCheckerForStringValues.set(OFFalse);
+            OFCHECK(newDoc.read(dataset) == SR_EC_UnknownValueType);
+            OFCHECK(newDoc.read(dataset, DSRTypes::RF_ignoreRelationshipConstraints) == SR_EC_UnknownValueType);
+            dcmEnableVRCheckerForStringValues.set(OFTrue);
+        }
+    } else
+        OFCHECK_FAIL("could not find first item of ContentSequence in dataset");
+}
+
+
 OFTEST(dcmsr_addContentItem_3)
 {
     /* first, create an empty document subtree */

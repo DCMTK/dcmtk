@@ -294,8 +294,8 @@ OFCondition DSRDocumentTreeNode::readXML(const DSRXMLDocument &doc,
             }
             /* get SR value type from current XML node, also supports "by-reference" detection */
             E_ValueType valueType = doc.getValueTypeFromNode(cursor);
-            /* unknown value types are reported, invalid types are silently ignored */
-            if (valueType == VT_unknown)
+            /* unknown value types and included templates are reported, invalid types are silently ignored */
+            if ((valueType == VT_unknown) || (valueType == VT_includedTemplate))
                 doc.printUnexpectedNodeWarning(cursor);
             else if (valueType != VT_invalid)
             {
@@ -1081,7 +1081,7 @@ OFCondition DSRDocumentTreeNode::readContentSequence(DcmItem &dataset,
                         /* read by-value relationship */
                         valueType = definedTermToValueType(tmpString);
                         /* check value type (invalid and internal types are not allowed) */
-                        if ((valueType != VT_invalid) && (valueType != VT_unknown))
+                        if (!isInternalValueType(valueType))
                         {
                             /* create new node (by-value) */
                             result = createAndAppendNewNode(node, relationshipType, valueType, (flags & RF_ignoreRelationshipConstraints) ? NULL : constraintChecker);

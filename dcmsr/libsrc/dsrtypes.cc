@@ -198,6 +198,7 @@ struct S_ValueTypeNameMap
     const char *DefinedTerm;
     const char *XMLTagName;
     const char *ReadableName;
+    OFBool InternalType;
 };
 
 
@@ -370,25 +371,25 @@ static const S_RelationshipTypeNameMap RelationshipTypeNameMap[] =
 
 static const S_ValueTypeNameMap ValueTypeNameMap[] =
 {
-    {DSRTypes::VT_invalid,          "",                "item",       "invalid value type"},
-    {DSRTypes::VT_unknown,          "(unknown)",       "unknown",    "unknown value type"},
-    {DSRTypes::VT_Text,             "TEXT",            "text",       "Text"},
-    {DSRTypes::VT_Code,             "CODE",            "code",       "Code"},
-    {DSRTypes::VT_Num,              "NUM",             "num",        "Number"},
-    {DSRTypes::VT_DateTime,         "DATETIME",        "datetime",   "Date/Time"},
-    {DSRTypes::VT_Date,             "DATE",            "date",       "Date"},
-    {DSRTypes::VT_Time,             "TIME",            "time",       "Time"},
-    {DSRTypes::VT_UIDRef,           "UIDREF",          "uidref",     "UID Reference"},
-    {DSRTypes::VT_PName,            "PNAME",           "pname",      "Person Name"},
-    {DSRTypes::VT_SCoord,           "SCOORD",          "scoord",     "Spatial Coordinates"},
-    {DSRTypes::VT_SCoord3D,         "SCOORD3D",        "scoord3d",   "Spatial Coordinates (3D)"},
-    {DSRTypes::VT_TCoord,           "TCOORD",          "tcoord",     "Temporal Coordinates"},
-    {DSRTypes::VT_Composite,        "COMPOSITE",       "composite",  "Composite Object"},
-    {DSRTypes::VT_Image,            "IMAGE",           "image",      "Image"},
-    {DSRTypes::VT_Waveform,         "WAVEFORM",        "waveform",   "Waveform"},
-    {DSRTypes::VT_Container,        "CONTAINER",       "container",  "Container"},
-    {DSRTypes::VT_byReference,      "(by-reference)",  "reference",  "(by-reference)"},
-    {DSRTypes::VT_includedTemplate, "(incl-template)", "INCL-TEMPL", "(included template)"}     // the XML name should never be used!
+    {DSRTypes::VT_invalid,          "",                "item",       "invalid value type",       OFTrue},
+    {DSRTypes::VT_unknown,          "(unknown)",       "unknown",    "unknown value type",       OFTrue},
+    {DSRTypes::VT_Text,             "TEXT",            "text",       "Text",                     OFFalse},
+    {DSRTypes::VT_Code,             "CODE",            "code",       "Code",                     OFFalse},
+    {DSRTypes::VT_Num,              "NUM",             "num",        "Number",                   OFFalse},
+    {DSRTypes::VT_DateTime,         "DATETIME",        "datetime",   "Date/Time",                OFFalse},
+    {DSRTypes::VT_Date,             "DATE",            "date",       "Date",                     OFFalse},
+    {DSRTypes::VT_Time,             "TIME",            "time",       "Time",                     OFFalse},
+    {DSRTypes::VT_UIDRef,           "UIDREF",          "uidref",     "UID Reference",            OFFalse},
+    {DSRTypes::VT_PName,            "PNAME",           "pname",      "Person Name",              OFFalse},
+    {DSRTypes::VT_SCoord,           "SCOORD",          "scoord",     "Spatial Coordinates",      OFFalse},
+    {DSRTypes::VT_SCoord3D,         "SCOORD3D",        "scoord3d",   "Spatial Coordinates (3D)", OFFalse},
+    {DSRTypes::VT_TCoord,           "TCOORD",          "tcoord",     "Temporal Coordinates",     OFFalse},
+    {DSRTypes::VT_Composite,        "COMPOSITE",       "composite",  "Composite Object",         OFFalse},
+    {DSRTypes::VT_Image,            "IMAGE",           "image",      "Image",                    OFFalse},
+    {DSRTypes::VT_Waveform,         "WAVEFORM",        "waveform",   "Waveform",                 OFFalse},
+    {DSRTypes::VT_Container,        "CONTAINER",       "container",  "Container",                OFFalse},
+    {DSRTypes::VT_byReference,      "(by-reference)",  "reference",  "(by-reference)",           OFTrue},
+    {DSRTypes::VT_includedTemplate, "(incl-template)", "INCL-TEMPL", "(included template)",      OFTrue}     // the XML name should never be used!
 };
 
 
@@ -966,6 +967,16 @@ OFBool DSRTypes::isDocumentTypeSupported(const E_DocumentType documentType)
 {
     return (documentType != DT_invalid) && (documentType != DT_ExtensibleSR) &&
         (documentType != DT_EnhancedXRayRadiationDoseSR);
+}
+
+
+OFBool DSRTypes::isInternalValueType(const E_ValueType valueType)
+{
+    const S_ValueTypeNameMap *iterator = ValueTypeNameMap;
+    while ((iterator->Type != VT_last) && (iterator->Type != valueType))
+        iterator++;
+    /* value types that are not listed are also regarded as internal */
+    return (iterator->Type != valueType) || iterator->InternalType;
 }
 
 

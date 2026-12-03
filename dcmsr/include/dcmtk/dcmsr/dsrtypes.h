@@ -1183,6 +1183,14 @@ class DCMTK_DCMSR_EXPORT DSRTypes
      */
     static OFBool isDocumentTypeSupported(const E_DocumentType documentType);
 
+    /** check whether specified value type is an internal type, i.e.\ no DICOM value type.
+     *  The internal types are DSRTypes::VT_invalid, DSRTypes::VT_unknown,
+     *  DSRTypes::VT_byReference and DSRTypes::VT_includedTemplate.
+     ** @param  valueType  value type to be checked
+     ** @return OFTrue if value type is an internal type, OFFalse otherwise
+     */
+    static OFBool isInternalValueType(const E_ValueType valueType);
+
     /** get current date in DICOM "DA" format. (YYYYMMDD)
      ** @param  dateString  string used to store the current date.
      *                      ("19000101" if current date could not be retrieved)
