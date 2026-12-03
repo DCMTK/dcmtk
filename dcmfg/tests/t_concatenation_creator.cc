@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2019-2024, OFFIS e.V.
+ *  Copyright (C) 2019-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -27,7 +27,13 @@
 #include "dcmtk/ofstd/ofstring.h"
 #include "dcmtk/ofstd/oftempf.h"
 #include "dcmtk/ofstd/oftest.h"
+#include "dcmtk/ofstd/ofvector.h"
+#include "dcmtk/dcmdata/dcdeftag.h"
+#include "dcmtk/dcmdata/dcdict.h"
 #include "dcmtk/dcmdata/dcfilefo.h"
+#include "dcmtk/dcmdata/dcitem.h"
+#include "dcmtk/dcmdata/dcsequen.h"
+#include "dcmtk/dcmdata/dcuid.h"
 
 // NEMA CT Test files are available at:
 // ftp://medical.nema.org/medical/dicom/Multiframe/CT/nemamfct.images.tar.bz2
@@ -75,4 +81,177 @@ OFTEST(dcmfg_concatenation_creator_fail)
     OFTempFile tf(O_RDWR, "", "", ".dcm");
     result = cc.writeNextInstance(tf.getFilename());
     OFCHECK(result == FG_EC_NotEnoughFrames);
+}
+
+// Fill dataset with the minimum of attributes ConcatenationCreator requires
+// for its input, i.e. everything but the Pixel Data attribute. The Per-Frame
+// Functional Groups Sequence gets numPerFrameItems (empty) items.
+static void fillSourceDataset(DcmItem& dset,
+                              const Uint16 rows,
+                              const Uint16 cols,
+                              const Uint16 bitsAlloc,
+                              const Uint32 numFrames,
+                              const Uint32 numPerFrameItems)
+{
+    char buf[32];
+    OFStandard::snprintf(buf, sizeof(buf), "%lu", OFstatic_cast(unsigned long, numFrames));
+    OFCHECK(dset.putAndInsertString(DCM_SOPClassUID, UID_SegmentationStorage).good());
+    OFCHECK(dset.putAndInsertString(DCM_SOPInstanceUID, "1.2.3.4.5.6.7.8.9").good());
+    OFCHECK(dset.putAndInsertString(DCM_NumberOfFrames, buf).good());
+    OFCHECK(dset.putAndInsertUint16(DCM_Rows, rows).good());
+    OFCHECK(dset.putAndInsertUint16(DCM_Columns, cols).good());
+    OFCHECK(dset.putAndInsertUint16(DCM_BitsAllocated, bitsAlloc).good());
+    OFCHECK(dset.putAndInsertUint16(DCM_SamplesPerPixel, 1).good());
+    OFCHECK(dset.putAndInsertString(DCM_PhotometricInterpretation, "MONOCHROME2").good());
+    DcmItem* item = NULL;
+    OFCHECK(dset.findOrCreateSequenceItem(DCM_SharedFunctionalGroupsSequence, item, 0).good());
+    DcmSequenceOfItems* perFrame = new DcmSequenceOfItems(DCM_PerFrameFunctionalGroupsSequence);
+    for (Uint32 n = 0; n < numPerFrameItems; n++)
+    {
+        OFCHECK(perFrame->insert(new DcmItem()).good());
+    }
+    OFCHECK(dset.insert(perFrame).good());
+}
+
+// Write all concatenation instances and collect the pixel data of all of them
+// (in the order written) in dstPixelData. Returns EC_Normal if all instances
+// could be written, the error returned by ConcatenationCreator otherwise.
+static OFCondition writeAllInstances(ConcatenationCreator& cc, OFVector<Uint8>& dstPixelData)
+{
+    OFCondition result;
+    while (result.good())
+    {
+        DcmItem dst;
+        result = cc.writeNextInstance(dst);
+        if (result.good())
+        {
+            const Uint8* data   = NULL;
+            unsigned long count = 0;
+            result              = dst.findAndGetUint8Array(DCM_PixelData, data, &count);
+            for (unsigned long n = 0; result.good() && (n < count); n++)
+            {
+                dstPixelData.push_back(data[n]);
+            }
+        }
+    }
+    return (result == FG_EC_ConcatenationComplete) ? EC_Normal : result;
+}
+
+// Run ConcatenationCreator on the given number of frames with the given
+// dimensions, using the first pixelDataLength bytes of a buffer filled with a
+// test pattern as source pixel data (8 bit buffer for Bits Allocated 1 and 8,
+// 16 bit buffer for Bits Allocated 16). Returns the result of writing all
+// instances. If successful, the pixel data written must equal the first
+// numBytesExpected bytes of the source pixel data.
+static OFCondition splitBuffer(const Uint16 rows,
+                               const Uint16 cols,
+                               const Uint16 bitsAlloc,
+                               const Uint32 numFrames,
+                               const Uint32 numFramesPerInstance,
+                               const size_t pixelDataLength,
+                               const size_t numBytesExpected = 0)
+{
+    DcmItem dset;
+    fillSourceDataset(dset, rows, cols, bitsAlloc, numFrames, numFrames);
+    // Allocate one extra word so that there is always something to point to
+    OFVector<Uint16> src(pixelDataLength / 2 + 1);
+    Uint8* src8 = OFreinterpret_cast(Uint8*, &src[0]);
+    for (size_t n = 0; n < pixelDataLength; n++)
+    {
+        src8[n] = OFstatic_cast(Uint8, n % 251);
+    }
+    ConcatenationCreator cc;
+    OFCHECK(cc.setCfgFramesPerInstance(numFramesPerInstance).good());
+    OFCondition result;
+    if (bitsAlloc == 16)
+        result = cc.setCfgInput(&dset, &src[0], pixelDataLength, OFFalse /* do not take ownership */);
+    else
+        result = cc.setCfgInput(&dset, src8, pixelDataLength, OFFalse /* do not take ownership */);
+    OFCHECK(result.good());
+    OFVector<Uint8> dst;
+    if (result.good())
+        result = writeAllInstances(cc, dst);
+    if (result.good())
+    {
+        OFCHECK(dst.size() >= numBytesExpected);
+        if (dst.size() >= numBytesExpected)
+        {
+            OFCHECK((numBytesExpected == 0) || (memcmp(&dst[0], src8, numBytesExpected) == 0));
+        }
+    }
+    return result;
+}
+
+// Regression test for a heap over-read in ConcatenationCreator: source pixel
+// data that is shorter than announced by Rows, Columns, Bits Allocated and
+// Number of Frames must be rejected instead of copying memory from behind the
+// end of the source buffer into the concatenation instances. Pixel data of
+// exactly the required length must still be accepted, also for 1 bit data
+// where frames are stored without padding between them.
+OFTEST(dcmfg_concatenation_creator_short_pixdata)
+{
+    if (!dcmDataDict.isDictionaryLoaded())
+    {
+        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
+        return;
+    }
+
+    // Dataset with Pixel Data attribute announcing 25 frames with 64 bytes
+    // each (8 bit) but providing only 2 bytes
+    {
+        DcmItem dset;
+        fillSourceDataset(dset, 8, 8, 8, 25, 25);
+        const Uint8 pixData[2] = { 0x41, 0x42 };
+        OFCHECK(dset.putAndInsertUint8Array(DCM_PixelData, pixData, 2).good());
+        ConcatenationCreator cc;
+        OFCHECK(cc.setCfgInput(&dset, OFFalse /* do not take ownership */).good());
+        OFCHECK(cc.getNumInstances() == 0);
+        DcmItem dst;
+        OFCHECK(cc.writeNextInstance(dst) == FG_EC_PixelDataDimensionsInvalid);
+    }
+
+    // Same for 16 bit: 25 frames with 128 bytes each but only 2 bytes provided
+    {
+        DcmItem dset;
+        fillSourceDataset(dset, 8, 8, 16, 25, 25);
+        const Uint16 pixData[1] = { 0x4142 };
+        OFCHECK(dset.putAndInsertUint16Array(DCM_PixelData, pixData, 1).good());
+        ConcatenationCreator cc;
+        OFCHECK(cc.setCfgInput(&dset, OFFalse /* do not take ownership */).good());
+        OFCHECK(cc.getNumInstances() == 0);
+        DcmItem dst;
+        OFCHECK(cc.writeNextInstance(dst) == FG_EC_PixelDataDimensionsInvalid);
+    }
+
+    // 8 bit: 25 frames with 64 bytes each require 1600 bytes
+    OFCHECK(splitBuffer(8, 8, 8, 25, 10, 1599) == FG_EC_PixelDataDimensionsInvalid);
+    OFCHECK(splitBuffer(8, 8, 8, 25, 10, 1600, 1600).good());
+
+    // 16 bit: 25 frames with 128 bytes each require 3200 bytes
+    OFCHECK(splitBuffer(8, 8, 16, 25, 10, 3198) == FG_EC_PixelDataDimensionsInvalid);
+    OFCHECK(splitBuffer(8, 8, 16, 25, 10, 3200).good());
+
+    // 1 bit: 16 frames with 9 bits each require 144 bits, i.e. 18 bytes
+    OFCHECK(splitBuffer(3, 3, 1, 16, 16, 17) == FG_EC_PixelDataDimensionsInvalid);
+    OFCHECK(splitBuffer(3, 3, 1, 16, 16, 18, 18).good());
+
+    // 1 bit: 20 frames with 9 bits each require 180 bits, i.e. 23 bytes
+    OFCHECK(splitBuffer(3, 3, 1, 20, 16, 22) == FG_EC_PixelDataDimensionsInvalid);
+    OFCHECK(splitBuffer(3, 3, 1, 20, 16, 23).good());
+
+    // Maximum frame size: the number of bits per frame exceeds 32 bits
+    OFCHECK(splitBuffer(65535, 65535, 16, 2, 2, 16) == FG_EC_PixelDataDimensionsInvalid);
+
+    // Maximum frame size and Number of Frames: the total number of bits
+    // exceeds 64 bits. The Per-Frame Functional Groups Sequence is left empty
+    // since the pixel data size is checked first.
+    {
+        DcmItem dset;
+        fillSourceDataset(dset, 65535, 65535, 16, 2147483647, 0);
+        Uint16 pixData[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+        ConcatenationCreator cc;
+        OFCHECK(cc.setCfgInput(&dset, pixData, sizeof(pixData), OFFalse /* do not take ownership */).good());
+        DcmItem dst;
+        OFCHECK(cc.writeNextInstance(dst) == FG_EC_PixelDataDimensionsInvalid);
+    }
 }

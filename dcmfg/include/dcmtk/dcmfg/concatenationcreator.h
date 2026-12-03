@@ -228,7 +228,7 @@ private:
     Uint32 m_cfgNumFramesPerInstance;
 
     /// Number of bits used for each frame (same in source instance and concatenation instances).
-    size_t m_numBitsFrame;
+    Uint64 m_numBitsFrame;
 
     /// Pointer to source dataset; will be modified during conversion (but content is restored
     /// before the call to this class returns).

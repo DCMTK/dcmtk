@@ -25,6 +25,7 @@
 
 OFTEST_REGISTER(dcmfg_concatenation_creator);
 OFTEST_REGISTER(dcmfg_concatenation_creator_fail);
+OFTEST_REGISTER(dcmfg_concatenation_creator_short_pixdata);
 OFTEST_REGISTER(dcmfg_concatenation_loader);
 OFTEST_REGISTER(dcmfg_concatenation_loader_short_pixdata);
 

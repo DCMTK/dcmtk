@@ -29,6 +29,7 @@
 #include "dcmtk/dcmdata/dcfilefo.h"
 #include "dcmtk/dcmfg/concatenationcreator.h"
 #include "dcmtk/dcmfg/fgtypes.h"
+#include "dcmtk/ofstd/ofstd.h"
 
 // Maximum number of instances that make up a Concatenation
 const Uint16 ConcatenationCreator::m_MAX_INSTANCES_PER_CONCATENATION = 65535;
@@ -162,6 +163,25 @@ OFCondition ConcatenationCreator::writeNextInstance(DcmItem& dstDataset)
         return FG_EC_ConcatenationComplete;
     }
 
+    // Compute position and number of bytes to be copied from source pixel data.
+    // The products cannot overflow since configureCommon() made sure that the
+    // number of bits of all source frames fits into 64 bits.
+    const Uint64 srcPos64                = (m_numBitsFrame * m_currentSrcFrame) / 8;
+    const Uint64 numTotalBytesInstance64 = (m_numBitsFrame * numFramesThisInstance) / 8;
+    // Never read beyond the end of the source pixel data. This is already
+    // checked in configureCommon() but the source pixel data could have been
+    // replaced since then.
+    const size_t srcLength = m_srcPixelData->getLengthInBytes();
+    if ((srcPos64 > srcLength) || (numTotalBytesInstance64 > srcLength - srcPos64))
+    {
+        DCMFG_ERROR("Pixel Data too short: " << srcLength << " bytes present but " << numTotalBytesInstance64
+                                             << " bytes required at position " << srcPos64);
+        return FG_EC_PixelDataDimensionsInvalid;
+    }
+    // Casts are safe since both values are not larger than the source buffer
+    const size_t srcPos                = OFstatic_cast(size_t, srcPos64);
+    const size_t numTotalBytesInstance = OFstatic_cast(size_t, numTotalBytesInstance64);
+
     // Clone destination dataset from source dataset,
     // Remove pixel data and per-frame functional groups before cloning, and re-insert
     // it again in order to leave the original dataset in unmodified state
@@ -180,7 +200,6 @@ OFCondition ConcatenationCreator::writeNextInstance(DcmItem& dstDataset)
     }
 
     void* dstData = NULL;
-    size_t numTotalBytesInstance = (m_numBitsFrame * numFramesThisInstance) / 8;
     // Cast is safe, checked in configureCommon()
     if (m_VRPixelData == EVR_OW)
     {
@@ -201,7 +220,6 @@ OFCondition ConcatenationCreator::writeNextInstance(DcmItem& dstDataset)
     {
         return EC_MemoryExhausted;
     }
-    size_t srcPos = (m_numBitsFrame * m_currentSrcFrame) / 8;
     memcpy(dstData, &(OFstatic_cast(Uint8*, m_srcPixelData->getPixelData())[srcPos]), numTotalBytesInstance);
     result = dstDataset.insert(dstPixelData.release());
     if (result.good())
@@ -429,7 +447,7 @@ OFCondition ConcatenationCreator::configureCommon()
     if (m_srcNumFrames < m_dstNumFramesPerInstance)
         return FG_EC_NotEnoughFrames;
 
-    // Check pixel data length correct, i.e. whether there is a sufficient amount of data available
+    // Check pixel data dimensions
     Uint16 bitsAlloc, rows, cols;
     bitsAlloc = rows = cols = 0;
     m_srcDataset->findAndGetUint16(DCM_BitsAllocated, bitsAlloc);
@@ -441,8 +459,29 @@ OFCondition ConcatenationCreator::configureCommon()
     if ((bitsAlloc != 16) && (bitsAlloc != 8) && (bitsAlloc != 1))
         return FG_EC_PixelDataDimensionsInvalid;
 
-    // Compute number of bits per frame
-    m_numBitsFrame = rows * cols * bitsAlloc;
+    // Compute number of bits per frame. Use 64 bit arithmetic since the product
+    // can exceed the range of int (and of a 32 bit size_t).
+    m_numBitsFrame = OFstatic_cast(Uint64, rows) * cols * bitsAlloc;
+
+    // Check whether the source pixel data is large enough for the number of
+    // frames announced, otherwise writeNextInstance() would read beyond the
+    // end of the buffer. Frames are stored without padding between them, i.e.
+    // for Bits Allocated = 1 only the very last byte may be partly occupied.
+    Uint64 numBitsTotal = 0;
+    if (!OFStandard::safeMult(m_numBitsFrame, OFstatic_cast(Uint64, m_srcNumFrames), numBitsTotal))
+    {
+        DCMFG_ERROR("Pixel Data dimensions too large: " << m_srcNumFrames << " frames of " << m_numBitsFrame
+                                                        << " bits");
+        return FG_EC_PixelDataDimensionsInvalid;
+    }
+    const Uint64 numBytesTotal = numBitsTotal / 8 + ((numBitsTotal % 8 != 0) ? 1 : 0);
+    if (numBytesTotal > m_srcPixelData->getLengthInBytes())
+    {
+        DCMFG_ERROR("Pixel Data too short: " << m_srcPixelData->getLengthInBytes() << " bytes present but "
+                                             << m_srcNumFrames << " frames with a total of " << numBytesTotal
+                                             << " bytes announced");
+        return FG_EC_PixelDataDimensionsInvalid;
+    }
 
     // If Bits Allocated is 1 (i.e. not 8 or 16), the last byte of the frame can only be
     // partly occupied with bits. Since we work with bytewise memcpy later, make sure that
@@ -485,7 +524,7 @@ OFCondition ConcatenationCreator::configureCommon()
 
 
     // Check whether pixel data for one instance stays below 4 GB
-    size_t numTotalBytesInstance = (m_numBitsFrame * m_dstNumFramesPerInstance) / 8;
+    const Uint64 numTotalBytesInstance = (m_numBitsFrame * m_dstNumFramesPerInstance) / 8;
     if (numTotalBytesInstance > m_MAX_PIXEL_DATA_LENGTH)
     {
         DCMFG_ERROR("Uncompressed pixel data must not exceed " << m_MAX_PIXEL_DATA_LENGTH << "bytes per concatenation instance");
