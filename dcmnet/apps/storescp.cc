@@ -1060,7 +1060,10 @@ int main(int argc, char *argv[])
   // register signal handler
   struct sigaction sa;
   sigemptyset(&sa.sa_mask);
-  sa.sa_flags = SA_NOCLDSTOP | SA_RESTART;
+  sa.sa_flags = SA_NOCLDSTOP;
+#ifdef SA_RESTART
+  sa.sa_flags |= SA_RESTART;
+#endif
   sa.sa_handler = sigChildHandler;
   sigaction(SIGCHLD, &sa, NULL);
 #endif
