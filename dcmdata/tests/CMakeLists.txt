@@ -1,3 +1,12 @@
+# Declare test which shall be conditionally registered (i.e. declared).
+# NOTE: Check for these tests that NO definition is given.
+set(cond_registers "")
+if(WITH_ZLIB_HR)
+  string(APPEND cond_registers \n "OFTEST_REGISTER(dcmdata_parser_deflatedBufferStreamRead);")
+endif()
+configure_file(tests.cc.in "${CMAKE_CURRENT_SOURCE_DIR}/tests.cc")
+unset(cond_registers)
+
 # declare executables
 DCMTK_ADD_TEST_EXECUTABLE(dcmdata_tests
   tbytestr.cc
