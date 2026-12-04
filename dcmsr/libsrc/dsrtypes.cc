@@ -63,6 +63,7 @@
 #include "dcmtk/dcmsr/dsrrsdcc.h"
 #include "dcmtk/dcmsr/dsrwancc.h"
 
+#include "dcmtk/dcmdata/dctagnam.h"
 #include "dcmtk/dcmdata/dcuid.h"
 #include "dcmtk/dcmdata/dcvrda.h"
 #include "dcmtk/dcmdata/dcvrdt.h"
@@ -1131,12 +1132,12 @@ OFBool DSRTypes::checkElementValue(DcmElement *delem,
                                    const OFBool acceptViolation)
 {
     OFBool result = OFTrue;
-    const OFString tagName = DcmTag(tagKey).getTagName();
+    const DcmTagWithName tagWithName(tagKey);
     const OFString module = (moduleName == NULL) ? "SR document" : moduleName;
     /* NB: type 1C and 2C cannot be checked, assuming to be optional */
     if (((type == "1") || (type == "2")) && searchCond.bad())
     {
-        DCMSR_WARN(tagName << " " << tagKey << " absent in " << module << " (type " << type << ")");
+        DCMSR_WARN(tagWithName << " absent in " << module << " (type " << type << ")");
         result = OFFalse;
     }
     else if ((delem == NULL) || delem->isEmpty(OFTrue /*normalize*/))
@@ -1144,35 +1145,35 @@ OFBool DSRTypes::checkElementValue(DcmElement *delem,
         /* however, type 1C should never be present with empty value */
         if (((type == "1") || (type == "1C")) && searchCond.good())
         {
-            DCMSR_WARN(tagName << " " << tagKey << " empty in " << module << " (type " << type << ")");
+            DCMSR_WARN(tagWithName << " empty in " << module << " (type " << type << ")");
             result = OFFalse;
         }
     } else {
         const OFCondition checkResult = delem->checkValue(vm, OFTrue /*oldFormat*/);
         if (checkResult == EC_InvalidCharacter)
         {
-            DCMSR_WARN(tagName << " " << tagKey << " contains invalid character(s) in " << module);
+            DCMSR_WARN(tagWithName << " contains invalid character(s) in " << module);
             result = acceptViolation;
         }
         else if (checkResult == EC_ValueRepresentationViolated)
         {
-            DCMSR_WARN(tagName << " " << tagKey << " violates VR definition in " << module);
+            DCMSR_WARN(tagWithName << " violates VR definition in " << module);
             result = acceptViolation;
         }
         else if (checkResult == EC_ValueMultiplicityViolated)
         {
             const OFString vmText = (delem->getVR() == EVR_SQ) ? " #items" : " VM";
-            DCMSR_WARN(tagName << " " << tagKey << vmText << " != " << vm << " in " << module);
+            DCMSR_WARN(tagWithName << vmText << " != " << vm << " in " << module);
             result = acceptViolation;
         }
         else if (checkResult == EC_MaximumLengthViolated)
         {
-            DCMSR_WARN(tagName << " " << tagKey << " violates maximum VR length in " << module);
+            DCMSR_WARN(tagWithName << " violates maximum VR length in " << module);
             result = acceptViolation;
         }
         else if (checkResult.bad())
         {
-            DCMSR_DEBUG("INTERNAL ERROR while checking value of " << tagName << " " << tagKey << " in " << module);
+            DCMSR_DEBUG("INTERNAL ERROR while checking value of " << tagWithName << " in " << module);
         }
     }
     return result;
@@ -1244,9 +1245,8 @@ OFCondition DSRTypes::getAndCheckStringValueFromDataset(DcmItem &dataset,
     } else {
         if ((type == "1") || (type == "2"))
         {
-            const OFString tagName = DcmTag(tagKey).getTagName();
             const OFString module = (moduleName == NULL) ? "SR document" : moduleName;
-            DCMSR_WARN(tagName << " " << tagKey << " absent in " << module << " (type " << type << ")");
+            DCMSR_WARN(DcmTagWithName(tagKey) << " absent in " << module << " (type " << type << ")");
         }
     }
     /* clear return parameter if an error occurred, but not in case of invalid value */

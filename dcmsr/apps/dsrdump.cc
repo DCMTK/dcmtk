@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2025, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -26,6 +26,7 @@
 #include "dcmtk/dcmsr/dsrdoc.h"       /* for main interface class DSRDocument */
 
 #include "dcmtk/dcmdata/dctk.h"       /* for typical set of "dcmdata" headers */
+#include "dcmtk/dcmdata/dctagnam.h"   /* for DcmTagWithName */
 
 #include "dcmtk/ofstd/ofstream.h"
 #include "dcmtk/ofstd/ofconapp.h"
@@ -68,7 +69,7 @@ static OFCondition dumpFile(STD_NAMESPACE ostream &out,
         {
             if (convertToUTF8)
             {
-                OFLOG_INFO(dsrdumpLogger, "converting all element values that are affected by Specific Character Set (0008,0005) to UTF-8");
+                OFLOG_INFO(dsrdumpLogger, "converting all element values that are affected by " << DcmTagWithName(DCM_SpecificCharacterSet) << " to UTF-8");
                 result = dfile.convertToUTF8();
                 if (result.bad())
                     OFLOG_ERROR(dsrdumpLogger, OFFIS_CONSOLE_APPLICATION << ": error (" << result.text() << ") converting file to UTF-8: " << ifname);

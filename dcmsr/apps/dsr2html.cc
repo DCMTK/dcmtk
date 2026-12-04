@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2025, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -26,6 +26,7 @@
 #include "dcmtk/dcmsr/dsrdoc.h"       /* for main interface class DSRDocument */
 
 #include "dcmtk/dcmdata/dctk.h"       /* for typical set of "dcmdata" headers */
+#include "dcmtk/dcmdata/dctagnam.h"   /* for DcmTagWithName */
 
 #include "dcmtk/ofstd/ofstream.h"
 #include "dcmtk/ofstd/ofconapp.h"
@@ -66,8 +67,8 @@ static OFCondition checkCharacterSet(const char *ifname,
             {
                 if (!csetString.empty())
                 {
-                    OFLOG_WARN(dsr2htmlLogger, OFFIS_CONSOLE_APPLICATION << ": SpecificCharacterSet (0008,0005) "
-                        << "value '" << csetString << "' not supported ... quoting non-ASCII characters");
+                    OFLOG_WARN(dsr2htmlLogger, OFFIS_CONSOLE_APPLICATION << ": " << DcmTagWithName(DCM_SpecificCharacterSet)
+                        << " value '" << csetString << "' not supported ... quoting non-ASCII characters");
 #ifdef DCMTK_ENABLE_CHARSET_CONVERSION
                     OFLOG_DEBUG(dsr2htmlLogger, "using option --convert-to-utf8 to convert the DICOM file to "
                         "UTF-8 encoding might also help to solve this problem more appropriately");
@@ -83,8 +84,8 @@ static OFCondition checkCharacterSet(const char *ifname,
                 if (defaultCharset == NULL)
                 {
                     /* the dataset contains non-ASCII characters that really should not be there */
-                    OFLOG_ERROR(dsr2htmlLogger, OFFIS_CONSOLE_APPLICATION << ": SpecificCharacterSet (0008,0005) "
-                        << "element absent (on the main data set level) but extended characters used in file: " << ifname);
+                    OFLOG_ERROR(dsr2htmlLogger, OFFIS_CONSOLE_APPLICATION << ": " << DcmTagWithName(DCM_SpecificCharacterSet)
+                        << " element absent (on the main data set level) but extended characters used in file: " << ifname);
                     OFLOG_DEBUG(dsr2htmlLogger, "use option --charset-assume to manually specify an appropriate character set");
                     result = makeOFCondition(OFM_dcmdata, EC_CODE_CannotSelectCharacterSet, OF_error, "Missing Specific Character Set");
                 } else {
@@ -118,7 +119,7 @@ static OFCondition checkCharacterSet(const char *ifname,
                             << defaultCharset << "' specified with option --charset-assume not supported");
                         result = makeOFCondition(OFM_dcmdata, EC_CODE_CannotSelectCharacterSet, OF_error, "Cannot select character set");
                     } else {
-                        OFLOG_INFO(dsr2htmlLogger, "inserting SpecificCharacterSet (0008,0005) element with value '" << csetString << "'");
+                        OFLOG_INFO(dsr2htmlLogger, "inserting " << DcmTagWithName(DCM_SpecificCharacterSet) << " element with value '" << csetString << "'");
                         /* insert the SpecificCharacterSet (0008,0005) element with new value */
                         result = dset->putAndInsertOFStringArray(DCM_SpecificCharacterSet, csetString);
                     }
@@ -150,7 +151,7 @@ static OFCondition convertCharacterSet(const char *ifname,
         /* convert all DICOM strings to UTF-8 (if requested) */
         if (convertToUTF8)
         {
-            OFLOG_INFO(dsr2htmlLogger, "converting all element values that are affected by SpecificCharacterSet (0008,0005) to UTF-8");
+            OFLOG_INFO(dsr2htmlLogger, "converting all element values that are affected by " << DcmTagWithName(DCM_SpecificCharacterSet) << " to UTF-8");
             /* expect that SpecificCharacterSet contains the correct value (defined term) */
             result = dfile.convertToUTF8();
             if (result.bad())

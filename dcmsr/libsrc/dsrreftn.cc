@@ -28,6 +28,7 @@
 #include "dcmtk/dcmsr/dsrxmld.h"
 
 #include "dcmtk/dcmdata/dcdeftag.h"
+#include "dcmtk/dcmdata/dctagnam.h"
 #include "dcmtk/dcmdata/dcvrul.h"
 
 
@@ -234,14 +235,12 @@ OFCondition DSRByReferenceTreeNode::readContentItem(DcmItem &dataset,
         /* the ordinal positions start from 1, and the first value denotes the root */
         if (zeroValue)
         {
-            DCMSR_WARN(DcmTag(DCM_ReferencedContentItemIdentifier).getTagName() << " " << DCM_ReferencedContentItemIdentifier
-                << " contains value 0 in by-reference relationship");
+            DCMSR_WARN(DcmTagWithName(DCM_ReferencedContentItemIdentifier) << " contains value 0 in by-reference relationship");
             result = SR_EC_InvalidValue;
         }
         else if ((count > 0) && (firstValue != 1))
         {
-            DCMSR_WARN(DcmTag(DCM_ReferencedContentItemIdentifier).getTagName() << " " << DCM_ReferencedContentItemIdentifier
-                << " does not start with value 1 in by-reference relationship");
+            DCMSR_WARN(DcmTagWithName(DCM_ReferencedContentItemIdentifier) << " does not start with value 1 in by-reference relationship");
             result = SR_EC_InvalidValue;
         }
         /* ignore invalid value if flag is set (the reference remains invalid) */
