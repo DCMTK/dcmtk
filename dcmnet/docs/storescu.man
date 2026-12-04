@@ -560,7 +560,7 @@ The format and semantics of this configuration file are documented in
 \subsection storescu_userid User Identity Negotiation
 
 When specifying user name and/or password using options \e --user and
-\-e --password, the value has to be provided in UTF-8 encoding.
+\e --password, the value has to be provided in UTF-8 encoding.
 
 If the option \e --pos-response is used, the SCP is asked to explicitly
 respond, i.e. acknowledge, the user credentials provided in the \b storescu

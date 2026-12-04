@@ -72,8 +72,9 @@ public:
 
     /** Set up the User Identity Negotiation sub-item of the association
      *  request based on the evaluated command line arguments. For Kerberos,
-     *  SAML and JWT, the related file is read. Does nothing if User Identity
-     *  Negotiation was not requested. Errors are reported to the logger.
+     *  SAML and JWT, the related file is read, which must not be larger than
+     *  65535 bytes. Does nothing if User Identity Negotiation was not
+     *  requested. Errors are reported to the logger.
      *  @param params the association parameters to be filled
      *  @return EC_Normal if successful, an error code otherwise
      */

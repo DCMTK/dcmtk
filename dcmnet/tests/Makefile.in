@@ -26,7 +26,7 @@ LOCALLIBS = -ldcmnet -ldcmdata -loflog -lofstd -loficonv $(ZLIBLIBS) \
 	$(TCPWRAPPERLIBS) $(CHARCONVLIBS) $(MATHLIBS)
 
 objs = tests.o tdump.o tdimse.o tassocleak.o tparseassoc.o tpool.o tscuscp.o \
-	tscusession.o tasccfg.o
+	tscusession.o tasccfg.o tuseridopt.o
 progs = tests
 
 

@@ -27,6 +27,7 @@
 #include "dcmtk/dcmnet/diutil.h"
 #include "dcmtk/ofstd/ofconapp.h"
 #include "dcmtk/ofstd/offile.h"
+#include "dcmtk/ofstd/ofvector.h"
 
 
 DcmUserIdentityOptions::DcmUserIdentityOptions()
@@ -140,36 +141,34 @@ OFCondition DcmUserIdentityOptions::configureUserIdentityRequest(T_ASC_Parameter
                 DCMNET_ERROR("Unable to open Kerberos, SAML or JWT file: " << openerror);
                 return EC_IllegalCall;
             }
-            // determine file size
-            offile_off_t result = identFile.fseek(0, SEEK_END);
-            if (result != 0)
-                return EC_IllegalParameter;
-            offile_off_t filesize = identFile.ftell();
-            identFile.rewind();
-            if (filesize > 65535)
+            // read the file without determining its size first, so that pipes
+            // can also be used. One byte more than the maximum length of the
+            // user identity value (65535 bytes) is read to detect larger files.
+            OFVector<char> buf(65536);
+            const size_t bytesRead = identFile.fread(&buf[0], 1, buf.size());
+            if (identFile.error())
             {
-                DCMNET_INFO("Kerberos, SAML or JWT file is larger than 65535 bytes, bytes after that position are ignored");
-                filesize = 65535;
-            }
-
-            char *buf = new char[OFstatic_cast(unsigned int, filesize)];
-            size_t bytesRead = identFile.fread(buf, 1, OFstatic_cast(size_t, filesize));
-            identFile.fclose();
-            if (bytesRead == 0)
-            {
-                DCMNET_ERROR("Unable to read Kerberos, SAML or JWT info from file: File empty?");
-                delete[] buf;
+                DCMNET_ERROR("Unable to read Kerberos, SAML or JWT file: "
+                    << OFStandard::getLastSystemErrorCode().message());
                 return EC_IllegalCall;
             }
-            // Casting to Uint16 should be safe since it is checked above that file
-            // size does not exceed 65535 bytes.
+            if (bytesRead == 0)
+            {
+                DCMNET_ERROR("Unable to read Kerberos, SAML or JWT file: File is empty");
+                return EC_IllegalCall;
+            }
+            if (bytesRead > 65535)
+            {
+                DCMNET_ERROR("Kerberos, SAML or JWT file is larger than 65535 bytes");
+                return EC_IllegalCall;
+            }
+            // casting to Uint16 is safe since the length has been checked above
             if (opt_identMode == ASC_USER_IDENTITY_KERBEROS)
-                cond = ASC_setIdentRQKerberos(params, buf, OFstatic_cast(Uint16, bytesRead), opt_identResponse);
+                cond = ASC_setIdentRQKerberos(params, &buf[0], OFstatic_cast(Uint16, bytesRead), opt_identResponse);
             else if (opt_identMode == ASC_USER_IDENTITY_SAML)
-                cond = ASC_setIdentRQSaml(params, buf, OFstatic_cast(Uint16, bytesRead), opt_identResponse);
+                cond = ASC_setIdentRQSaml(params, &buf[0], OFstatic_cast(Uint16, bytesRead), opt_identResponse);
             else // JWT
-                cond = ASC_setIdentRQJwt(params, buf, OFstatic_cast(Uint16, bytesRead), opt_identResponse);
-            delete[] buf;
+                cond = ASC_setIdentRQJwt(params, &buf[0], OFstatic_cast(Uint16, bytesRead), opt_identResponse);
             break;
         }
         default:
@@ -198,15 +197,13 @@ OFCondition DcmUserIdentityOptions::checkUserIdentityResponse(T_ASC_Parameters *
         return EC_Normal;
 
     // If positive response was requested, we expect a corresponding response
-    if ((opt_identMode == ASC_USER_IDENTITY_USER) || (opt_identMode == ASC_USER_IDENTITY_USER_PASSWORD))
+    // (for all user identity types)
+    UserIdentityNegotiationSubItemAC *rsp = NULL;
+    ASC_getUserIdentAC(params, &rsp);
+    if (rsp == NULL)
     {
-        UserIdentityNegotiationSubItemAC *rsp = NULL;
-        ASC_getUserIdentAC(params, &rsp);
-        if (rsp == NULL)
-        {
-            DCMNET_ERROR("User Identity Negotiation failed: Positive response requested but none received");
-            return ASC_USERIDENTIFICATIONFAILED;
-        }
+        DCMNET_ERROR("User Identity Negotiation failed: Positive response requested but none received");
+        return ASC_USERIDENTIFICATIONFAILED;
     }
     return EC_Normal;
 }

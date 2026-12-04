@@ -765,6 +765,10 @@ int main(int argc, char *argv[])
     if (cond.bad())
     {
       OFLOG_FATAL(storescuLogger, DimseCondition::dump(temp_str, cond));
+      OFLOG_INFO(storescuLogger, "Aborting Association");
+      ASC_abortAssociation(assoc);
+      ASC_destroyAssociation(&assoc);
+      ASC_dropNetwork(&net);
       return 1;
     }
     /* dump general information concerning the establishment of the network connection if required */

@@ -465,6 +465,10 @@ main(int argc, char *argv[])
     cond = userIdentOptions.checkUserIdentityResponse(params);
     if (cond.bad()) {
         OFLOG_FATAL(echoscuLogger, DimseCondition::dump(temp_str, cond));
+        OFLOG_INFO(echoscuLogger, "Aborting Association");
+        ASC_abortAssociation(assoc);
+        ASC_destroyAssociation(&assoc);
+        ASC_dropNetwork(&net);
         exit(1);
     }
 

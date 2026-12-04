@@ -9,6 +9,7 @@ DCMTK_ADD_TEST_EXECUTABLE(dcmnet_tests
   tpool.cc
   tscuscp.cc
   tscusession.cc
+  tuseridopt.cc
 )
 
 # make sure executables are linked to the corresponding libraries

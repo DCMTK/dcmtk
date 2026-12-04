@@ -920,6 +920,10 @@ main(int argc, char *argv[])
     cond = userIdentOptions.checkUserIdentityResponse(params);
     if (cond.bad()) {
         OFLOG_FATAL(movescuLogger, DimseCondition::dump(temp_str, cond));
+        OFLOG_INFO(movescuLogger, "Aborting Association");
+        ASC_abortAssociation(assoc);
+        ASC_destroyAssociation(&assoc);
+        ASC_dropNetwork(&net);
         exit(EXITCODE_CANNOT_NEGOTIATE_ASSOCIATION);
     }
 
