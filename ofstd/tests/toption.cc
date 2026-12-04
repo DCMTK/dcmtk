@@ -80,6 +80,15 @@ OFTEST(ofstd_optional)
     const OFoptional<OFString> o5;
     OFCHECK( o5.value_or( "default" ) == "default" );
 
+    // assign nullopt (to an engaged and a disengaged object)
+    OFoptional<OFString> o6( "a value that is long enough to be allocated on the heap" );
+    OFCHECK( !( o6 = OFnullopt ) );
+    OFCHECK( !o6 );
+    o6 = OFnullopt;
+    OFCHECK( !o6 );
+    o6 = "another value";
+    OFCHECK( o6 && *o6 == "another value" );
+
 #if defined(HAVE_DEFAULT_CONSTRUCTOR_DETECTION_VIA_SFINAE) || defined(_MSC_VER)
     OFStringStream s( "42" );
     o1 = OFnullopt;

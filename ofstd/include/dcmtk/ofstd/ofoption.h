@@ -743,6 +743,14 @@ public:
         OFoptional_traits<T>::construct( std::forward<Args>( args )... );
     }
 
+    // Assign OFnullopt, i.e. destroy the contents if engaged.
+    OFoptional& operator=( OFnullopt_t )
+    {
+        if( OFoptional_traits<T>::state() )
+            OFoptional_traits<T>::destroy();
+        return *this;
+    }
+
     // Move assignment
     OFoptional& operator=( OFoptional&& rhs )
     {
