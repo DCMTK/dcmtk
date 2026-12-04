@@ -671,6 +671,9 @@ static void checkPalette(DcmDataset* dset, const Uint8 bitsAllocated)
                 OFCHECK(blueData[i] == i);
             }
         }
+        delete[] redData;
+        delete[] greenData;
+        delete[] blueData;
     }
 }
 
