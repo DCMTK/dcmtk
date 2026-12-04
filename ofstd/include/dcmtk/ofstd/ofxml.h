@@ -11,7 +11,26 @@
  *    D-26121 Oldenburg, Germany
  *
  *  For the original copyright, see the following paragraphs.
- *  All modifications in the code are marked with a "DCMTK:" comment.
+ *
+ *  Modifications of the original header file (XMLParser, version 2.44):
+ *  - included "osconfig.h" and "ofdefine.h", used <cstdlib> (instead of
+ *    <stdlib.h>), and renamed the include guard
+ *  - wide character mode only if WIDE_CHAR_XML_PARSER is defined (instead
+ *    of UNICODE/_UNICODE) and only on Windows systems
+ *  - defined XMLDLLENTRY as DCMTK_OFSTD_EXPORT and kept _XMLWINDOWS defined
+ *  - disabled the function openFileHelper() (only declared)
+ *  - changed the return type of xmltol() to "long" and added the function
+ *    xmltoll() for "long long" (if supported)
+ *  - added constructors to XMLNodeContents, and declared (undefined) copy
+ *    constructors and assignment operators as private to avoid compiler
+ *    warnings, renamed parameter "isDeclaration" (to avoid a warning)
+ *  - XMLParserBase64Tool::encode() accepts a const input buffer
+ *  - added a recursion depth counter to XMLNode::ParseXMLElement() and
+ *    XMLNode::emptyTheNode() (new error code eXMLErrorRecursionDepthExceeded,
+ *    limit XMLMaxRecursionDepth)
+ *  - changed Doxygen "mainpage" to "page" and used unique section labels
+ *  - fixed some typos in comments
+ *  Most of these modifications are marked with a "DCMTK:" comment.
  *
  *  Module:  ofstd
  *

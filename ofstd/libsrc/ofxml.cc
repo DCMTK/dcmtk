@@ -11,7 +11,30 @@
  *    D-26121 Oldenburg, Germany
  *
  *  For the original copyright, see the following paragraphs.
- *  All modifications in the code are marked with a "DCMTK:" comment.
+ *
+ *  Modifications of the original source code (XMLParser, version 2.44):
+ *  - included "osconfig.h" and the C++ standard header files (e.g. <cstdio>
+ *    instead of <stdio.h>), and used the header file "ofxml.h" (instead of
+ *    "xmlParser.h")
+ *  - disabled the function openFileHelper()
+ *  - changed the return type of xmltol() to "long" and added the function
+ *    xmltoll() for "long long" (if supported)
+ *  - added member initialization to the constructors of XMLNode
+ *  - replaced C-style casts by DCMTK's cast macros (e.g. OFstatic_cast)
+ *  - fixed various compiler warnings and portability issues (e.g. unused
+ *    parameters, explicit comparisons in loop conditions, renamed parameter
+ *    "isDeclaration", re-entrant use of wcsrtombs(), workarounds for MinGW,
+ *    Solaris and Borland compilers)
+ *  - XMLParserBase64Tool::encode() accepts a const input buffer, decode()
+ *    returns a static empty buffer instead of a string literal
+ *  - XMLNode::parseFile() handles ftell() returning an error (-1)
+ *  - limited the recursion depth in XMLNode::ParseXMLElement() and
+ *    XMLNode::emptyTheNode() (new error code eXMLErrorRecursionDepthExceeded)
+ *  - replaced the helper function xstrcpy() by xmemcpy(), which does not
+ *    use strcpy() but memcpy() with the length known by the caller
+ *  - fixed some typos in comments
+ *  Most of these modifications are marked with a "DCMTK:" comment in the
+ *  code, but not all of them (e.g. not the cast macros).
  *
  *  Module:  ofstd
  *
