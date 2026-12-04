@@ -30,6 +30,7 @@
 #include "dcmtk/dcmsr/dsriodcc.h"
 
 #include "dcmtk/dcmdata/dcdeftag.h"
+#include "dcmtk/dcmdata/dctagnam.h"
 #include "dcmtk/dcmdata/dcuid.h"
 
 
@@ -149,7 +150,7 @@ OFCondition DSRDocumentTree::read(DcmItem &dataset,
                     result = EC_MemoryExhausted;
             }
         } else {
-            DCMSR_ERROR("ValueType attribute for root content item is missing");
+            DCMSR_ERROR(DcmTagWithName(DCM_ValueType) << " for root content item is missing or invalid");
             result = SR_EC_MandatoryAttributeMissing;
         }
     }
@@ -393,23 +394,23 @@ OFCondition DSRDocumentTree::checkDocumentTreeConstraints(DSRIODConstraintChecke
                             /* check whether the correct Mapping Resource UID is used (if present) */
                             if (!mappingResourceUID.empty() && (mappingResourceUID != UID_DICOMContentMappingResource))
                             {
-                                DCMSR_WARN("Incorrect value for Mapping Resource UID (" << mappingResourceUID << "), "
-                                    << UID_DICOMContentMappingResource << " expected");
+                                DCMSR_WARN("Incorrect value \"" << mappingResourceUID << "\" for MappingResourceUID, '"
+                                    << UID_DICOMContentMappingResource << "' expected");
                             }
                         }
                         /* compare with expected mapping resource */
                         if (mappingResource != expectedMappingResource)
                         {
-                            DCMSR_WARN("Incorrect value for Mapping Resource ("
-                                << ((mappingResource.empty()) ? "<empty>" : mappingResource) << "), "
-                                << expectedMappingResource << " expected");
+                            DCMSR_WARN("Incorrect "
+                                << ((mappingResource.empty()) ? OFString("empty value") : "value \"" + mappingResource + "\"")
+                                << " for MappingResource, '" << expectedMappingResource << "' expected");
                         }
                         /* compare with expected template identifier */
                         if (templateIdentifier != expectedTemplateIdentifier)
                         {
-                            DCMSR_WARN("Incorrect value for Template Identifier ("
-                                << ((templateIdentifier.empty()) ? "<empty>" : templateIdentifier) << "), "
-                                << expectedTemplateIdentifier << " expected");
+                            DCMSR_WARN("Incorrect "
+                                << ((templateIdentifier.empty()) ? OFString("empty value") : "value \"" + templateIdentifier + "\"")
+                                << " for TemplateIdentifier, '" << expectedTemplateIdentifier << "' expected");
                         }
                     }
                 }

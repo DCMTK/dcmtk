@@ -356,21 +356,21 @@ OFCondition DSRTemporalCoordinatesValue::checkData(const DSRTypes::E_TemporalRan
 {
     OFCondition result = EC_Normal;
     if (temporalRangeType == DSRTypes::TRT_invalid)
-        REPORT_WARNING("Invalid Temporal Range Type for TCOORD content item")
+        REPORT_WARNING("Invalid TemporalRangeType for TCOORD content item")
     const OFBool list1 = !samplePositionList.isEmpty();
     const OFBool list2 = !timeOffsetList.isEmpty();
     const OFBool list3 = !dateTimeList.isEmpty();
     if (list1 && list2 && list3)
-        REPORT_WARNING("Referenced Sample Positions/Time Offsets/DateTime present in TCOORD content item")
+        REPORT_WARNING("ReferencedSamplePositions/ReferencedTimeOffsets/ReferencedDateTime present in TCOORD content item")
     else if (list1 && list2)
-        REPORT_WARNING("Referenced Sample Positions/Time Offsets present in TCOORD content item")
+        REPORT_WARNING("ReferencedSamplePositions/ReferencedTimeOffsets present in TCOORD content item")
     else if (list1 && list3)
-        REPORT_WARNING("Referenced Sample Positions/DateTime present in TCOORD content item")
+        REPORT_WARNING("ReferencedSamplePositions/ReferencedDateTime present in TCOORD content item")
     else if (list2 && list3)
-        REPORT_WARNING("Referenced Time Offsets/DateTime present in TCOORD content item")
+        REPORT_WARNING("ReferencedTimeOffsets/ReferencedDateTime present in TCOORD content item")
     else if (!list1 && !list2 && !list3)
     {
-        REPORT_WARNING("Referenced Sample Positions/Time Offsets/DateTime empty in TCOORD content item")
+        REPORT_WARNING("ReferencedSamplePositions/ReferencedTimeOffsets/ReferencedDateTime empty in TCOORD content item")
         /* invalid: all lists are empty (type 1C condition violated) */
         result = SR_EC_InvalidValue;
     }

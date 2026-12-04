@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2025, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -766,12 +766,12 @@ OFCondition DSRImageReferenceValue::checkListData(const OFString &sopClassUID,
     if (!frameList.isEmpty() && !segmentList.isEmpty())
     {
         /* this is just a warning since only one list will ever be written */
-        REPORT_WARNING("Both Referenced Frame Number and Referenced Segment Number present in IMAGE content item")
+        REPORT_WARNING("Both ReferencedFrameNumber and ReferencedSegmentNumber present in IMAGE content item")
     }
     /* check whether referenced image is a segmentation object (see "type 1C" condition) */
     if (!segmentList.isEmpty() && !isSegmentationObject(sopClassUID))
     {
-        REPORT_WARNING("Referenced Segment Number present in IMAGE content item for non-segmentation object")
+        REPORT_WARNING("ReferencedSegmentNumber present in IMAGE content item for non-segmentation object")
         result = SR_EC_InvalidValue;
     }
     /* tbd: check whether referenced image is a multi-frame image? (see "type 1C" condition) */

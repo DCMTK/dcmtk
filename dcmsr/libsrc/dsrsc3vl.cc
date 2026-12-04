@@ -347,9 +347,9 @@ OFCondition DSRSpatialCoordinates3DValue::checkGraphicData(const DSRTypes::E_Gra
     OFCondition result = SR_EC_InvalidValue;
     // check graphic type and data
     if (graphicType == DSRTypes::GT3_invalid)
-        REPORT_WARNING("Invalid Graphic Type for SCOORD3D content item")
+        REPORT_WARNING("Invalid GraphicType for SCOORD3D content item")
     else if (graphicDataList.isEmpty())
-        REPORT_WARNING("No Graphic Data for SCOORD3D content item")
+        REPORT_WARNING("No GraphicData for SCOORD3D content item")
     else
     {
         const size_t count = graphicDataList.getNumberOfItems();
@@ -357,46 +357,46 @@ OFCondition DSRSpatialCoordinates3DValue::checkGraphicData(const DSRTypes::E_Gra
         {
             case DSRTypes::GT3_Point:
                 if (count > 1)
-                    REPORT_WARNING("Graphic Data has too many entries, only a single entry expected")
+                    REPORT_WARNING("GraphicData has too many entries, only a single entry expected")
                 result = EC_Normal;
                 break;
             case DSRTypes::GT3_Multipoint:
                 if (count < 1)
-                    REPORT_WARNING("Graphic Data has too few entries, at least one entry expected")
+                    REPORT_WARNING("GraphicData has too few entries, at least one entry expected")
                 result = EC_Normal;
                 break;
             case DSRTypes::GT3_Polyline:
                 if (count < 1)
-                    REPORT_WARNING("Graphic Data has too few entries, at least one entry expected")
+                    REPORT_WARNING("GraphicData has too few entries, at least one entry expected")
                 result = EC_Normal;
                 break;
             case DSRTypes::GT3_Polygon:
                 if (count < 1)
-                    REPORT_WARNING("Graphic Data has too few entries, at least one entry expected")
+                    REPORT_WARNING("GraphicData has too few entries, at least one entry expected")
                 else
                 {
                     if (graphicDataList.getItem(1) != graphicDataList.getItem(count))
-                        REPORT_WARNING("First and last entry in Graphic Data are not equal (POLYGON)")
+                        REPORT_WARNING("First and last entry in GraphicData are not equal (POLYGON)")
                     result = EC_Normal;
                 }
                 break;
             case DSRTypes::GT3_Ellipse:
                 if (count < 4)
-                    REPORT_WARNING("Graphic Data has too few entries, exactly four entries expected")
+                    REPORT_WARNING("GraphicData has too few entries, exactly four entries expected")
                 else
                 {
                     if (count > 4)
-                        REPORT_WARNING("Graphic Data has too many entries, exactly four entries expected")
+                        REPORT_WARNING("GraphicData has too many entries, exactly four entries expected")
                     result = EC_Normal;
                 }
                 break;
             case DSRTypes::GT3_Ellipsoid:
                 if (count < 6)
-                    REPORT_WARNING("Graphic Data has too few entries, exactly six entries expected")
+                    REPORT_WARNING("GraphicData has too few entries, exactly six entries expected")
                 else
                 {
                     if (count > 6)
-                        REPORT_WARNING("Graphic Data has too many entries, exactly six entries expected")
+                        REPORT_WARNING("GraphicData has too many entries, exactly six entries expected")
                     result = EC_Normal;
                 }
                 break;

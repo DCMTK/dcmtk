@@ -159,8 +159,9 @@ OFCondition DSRCodingSchemeIdentificationList::write(DcmItem &dataset) const
                     putStringValueToDataset(*ditem, DCM_CodingSchemeExternalID, item->CodingSchemeExternalID, OFFalse /*allowEmpty*/);
                 else if (!item->CodingSchemeExternalID.empty())
                 {
-                    DCMSR_WARN("Both Coding Scheme UID and Coding Scheme External ID present for \""
-                        << item->CodingSchemeDesignator << "\", the latter will be ignored");
+                    DCMSR_WARN("Both " << DcmTagWithName(DCM_CodingSchemeUID) << " and "
+                        << DcmTagWithName(DCM_CodingSchemeExternalID) << " present for \"" << item->CodingSchemeDesignator
+                        << "\", the latter will be ignored");
                 }
                 putStringValueToDataset(*ditem, DCM_CodingSchemeName, item->CodingSchemeName, OFFalse /*allowEmpty*/);
                 putStringValueToDataset(*ditem, DCM_CodingSchemeVersion, item->CodingSchemeVersion, OFFalse /*allowEmpty*/);
@@ -287,8 +288,8 @@ OFCondition DSRCodingSchemeIdentificationList::addItem(const OFString &codingSch
                 result = EC_MemoryExhausted;
             }
         } else {
-            DCMSR_WARN("Coding Scheme Designator \"" << codingSchemeDesignator
-                << "\" already exists in Coding Scheme Identification Sequence ... overwriting");
+            DCMSR_WARN("CodingSchemeDesignator \"" << codingSchemeDesignator
+                << "\" already exists in CodingSchemeIdentificationSequence ... overwriting");
             /* gotoItem() was successful, set item pointer */
             item = *Iterator;
         }

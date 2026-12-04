@@ -538,7 +538,7 @@ OFCondition TID1600_ImageLibrary::addImageEntryDescriptors(DSRDocumentSubTree &t
                 CHECK_RESULT(tree.getCurrentContentItem().setAnnotationText("TID 1602 - Row 1"));
             } else {
                 /* do not treat this as an error, just report a warning */
-                DCMSR_CMR_WARN("Cannot map Modality '" << modality << "' to a coded entry (not in CID 29)");
+                DCMSR_CMR_WARN("Cannot map Modality \"" << modality << "\" to a coded entry (not in CID 29)");
             }
         }
     }
@@ -556,7 +556,7 @@ OFCondition TID1600_ImageLibrary::addImageEntryDescriptors(DSRDocumentSubTree &t
                 if (CID4031e_CommonAnatomicRegion::mapBodyPartExamined(bodyPartExamined, regionCode).bad())
                 {
                     /* report this as a debug message (avoid too many warnings) */
-                    DCMSR_CMR_DEBUG("Cannot map Body Part Examined '" << bodyPartExamined << "' to a coded entry (no mapping to CID 4031 defined)");
+                    DCMSR_CMR_DEBUG("Cannot map BodyPartExamined \"" << bodyPartExamined << "\" to a coded entry (no mapping to CID 4031 defined)");
                 }
             }
         }
@@ -582,7 +582,7 @@ OFCondition TID1600_ImageLibrary::addImageEntryDescriptors(DSRDocumentSubTree &t
                 CHECK_RESULT(tree.getCurrentContentItem().setAnnotationText("TID 1602 - Row 3"));
             } else {
                 /* do not treat this as an error, just report a warning */
-                DCMSR_CMR_WARN("Cannot map Image Laterality '" << imageLaterality << "' to a coded entry (not in CID 244)");
+                DCMSR_CMR_WARN("Cannot map ImageLaterality \"" << imageLaterality << "\" to a coded entry (not in CID 244)");
             }
         }
     }
@@ -793,7 +793,7 @@ OFCondition TID1600_ImageLibrary::addComputedTomographyDescriptors(DSRDocumentSu
                         CHECK_RESULT(tree.getCurrentContentItem().setAnnotationText("TID 1605 - Row 1"));
                     } else {
                         /* do not treat this as an error, just report a warning */
-                        DCMSR_CMR_WARN("Cannot map Acquisition Type '" << acquisitionType << "' to a coded entry (not in CID 10013)");
+                        DCMSR_CMR_WARN("Cannot map AcquisitionType \"" << acquisitionType << "\" to a coded entry (not in CID 10013)");
                     }
                 }
             }
@@ -821,7 +821,7 @@ OFCondition TID1600_ImageLibrary::addComputedTomographyDescriptors(DSRDocumentSu
                         CHECK_RESULT(tree.getCurrentContentItem().setAnnotationText("TID 1605 - Row 2"));
                     } else {
                         /* do not treat this as an error, just report a warning */
-                        DCMSR_CMR_WARN("Cannot map Reconstruction Algorithm '" << reconstructionAlgorithm << "' to a coded entry (not in CID 10033)");
+                        DCMSR_CMR_WARN("Cannot map ReconstructionAlgorithm \"" << reconstructionAlgorithm << "\" to a coded entry (not in CID 10033)");
                     }
                 }
             }

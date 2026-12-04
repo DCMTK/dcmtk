@@ -363,7 +363,7 @@ OFCondition TID1501_MeasurementGroup<T1, T2, T3, T4, T5>::setRealWorldValueMap(c
         if (valueMap.getSOPClassUID() != UID_RealWorldValueMappingStorage)
         {
             DCMSR_CMR_WARN("Cannot set value of '" << conceptName.CodeMeaning << "' content item (" << annotationText << ") ... wrong SOP Class");
-            DCMSR_CMR_DEBUG("SOP Class UID \"" << valueMap.getSOPClassUID() << "\" does not match the one of the Real World Value Mapping object");
+            DCMSR_CMR_DEBUG("SOPClassUID \"" << valueMap.getSOPClassUID() << "\" does not match the one of the Real World Value Mapping object");
             result = CMR_EC_InvalidRealWorldValueMappingObject;
         } else {
             /* check whether measurement group already exists */

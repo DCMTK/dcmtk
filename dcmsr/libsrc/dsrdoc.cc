@@ -31,6 +31,7 @@
 #include "dcmtk/dcmsr/dsrtimtn.h"
 
 #include "dcmtk/dcmdata/dcdeftag.h"
+#include "dcmtk/dcmdata/dctagnam.h"
 #include "dcmtk/dcmdata/dcuid.h"
 #include "dcmtk/dcmdata/dcvrdt.h"
 
@@ -411,18 +412,18 @@ OFCondition DSRDocument::checkDatasetForReading(DcmItem &dataset,
     if (result.good())
     {
         documentType = sopClassUIDToDocumentType(getStringValueFromElement(sopClassUID, tmpString));
-        DCMSR_DEBUG("Value of SOP Class UID: " << tmpString);
+        DCMSR_DEBUG("Value of " << DcmTagWithName(DCM_SOPClassUID) << " is \"" << tmpString << "\"");
         if (documentType == DT_invalid)
         {
-            DCMSR_ERROR("SOP Class UID does not match one of the known SR document classes");
+            DCMSR_ERROR(DcmTagWithName(DCM_SOPClassUID) << " does not match one of the known SR document classes");
             result = SR_EC_UnknownDocumentType;
         }
         else if (!isDocumentTypeSupported(documentType))
         {
-            DCMSR_ERROR("Unsupported SOP Class UID (not yet implemented)");
+            DCMSR_ERROR("Unsupported " << DcmTagWithName(DCM_SOPClassUID) << " (not yet implemented)");
             result = SR_EC_UnsupportedValue;
         } else
-            DCMSR_DEBUG("Type of SR document: " << documentTypeToReadableName(documentType));
+            DCMSR_DEBUG("Type of SR document is " << documentTypeToReadableName(documentType));
     } else {
         /* no SOP Class UID means no document type */
         documentType = DT_invalid;
@@ -438,8 +439,8 @@ OFCondition DSRDocument::checkDatasetForReading(DcmItem &dataset,
         {
             if (getStringValueFromElement(modality, tmpString) != documentTypeToModality(documentType))
             {
-                DCMSR_ERROR("Modality does not match '" << documentTypeToModality(documentType) << "' for "
-                    << documentTypeToReadableName(documentType));
+                DCMSR_ERROR(DcmTagWithName(DCM_Modality) << " does not match '" << documentTypeToModality(documentType)
+                    << "' for " << documentTypeToReadableName(documentType));
             }
         }
     }
@@ -473,7 +474,7 @@ OFCondition DSRDocument::read(DcmItem &dataset,
         getStringValueFromElement(SpecificCharacterSet, tmpString, -1 /* all components */);
         /* currently, the VR checker in 'dcmdata' only supports ASCII and Latin-1 */
         if (!tmpString.empty() && (tmpString != "ISO_IR 6") && (tmpString != "ISO_IR 100"))
-            DCMSR_WARN("The VR checker does not support this Specific Character Set: " << tmpString);
+            DCMSR_WARN("The VR checker does not support the value \"" << tmpString << "\" of " << DcmTagWithName(DCM_SpecificCharacterSet));
         getAndCheckElementFromDataset(dataset, InstanceCreationDate, "1", "3", "SOPCommonModule");
         getAndCheckElementFromDataset(dataset, InstanceCreationTime, "1", "3", "SOPCommonModule");
         getAndCheckElementFromDataset(dataset, InstanceCreatorUID, "1", "3", "SOPCommonModule");
@@ -590,13 +591,14 @@ OFCondition DSRDocument::read(DcmItem &dataset,
             if (CompletionFlagEnum == CF_invalid)
                 printUnknownValueWarningMessage(DCM_CompletionFlag, tmpString.c_str());
             else if ((documentType == DT_XRayRadiationDoseSR) && (CompletionFlagEnum != CF_Complete))
-                DCMSR_WARN("Invalid value for Completion Flag, should be 'COMPLETE' for X-Ray Radiation Dose SR");
+                DCMSR_WARN("Invalid value for " << DcmTagWithName(DCM_CompletionFlag) << ", should be 'COMPLETE' for X-Ray Radiation Dose SR");
             /* get and check VerificationFlag / VerifyingObserverSequence */
             VerificationFlagEnum = enumeratedValueToVerificationFlag(getStringValueFromElement(VerificationFlag, tmpString));
             if (VerificationFlagEnum == VF_invalid)
                 printUnknownValueWarningMessage(DCM_VerificationFlag, tmpString.c_str());
             else if ((VerificationFlagEnum == VF_Unverified) && !VerifyingObserver.isEmpty())
-                DCMSR_WARN("Verifying Observer(s) should not be present when Verification Flag is 'UNVERIFIED'");
+                DCMSR_WARN(DcmTagWithName(DCM_VerifyingObserverSequence) << " contains items although "
+                    << DcmTagWithName(DCM_VerificationFlag) << " is 'UNVERIFIED'");
             else if (VerificationFlagEnum == VF_Verified)
                 checkElementValue(VerifyingObserver, "1-n", "1", obsSearchCond, "SRDocumentGeneralModule");
         }
@@ -661,7 +663,7 @@ OFCondition DSRDocument::write(DcmItem &dataset,
 
         /* checking particular values */
         if ((getDocumentType() == DT_XRayRadiationDoseSR) && (CompletionFlagEnum != CF_Complete))
-            DCMSR_WARN("Invalid value for Completion Flag, should be 'COMPLETE' for X-Ray Radiation Dose SR");
+            DCMSR_WARN("Invalid value for " << DcmTagWithName(DCM_CompletionFlag) << ", should be 'COMPLETE' for X-Ray Radiation Dose SR");
 
         /* write general document attributes */
 
@@ -830,7 +832,7 @@ OFCondition DSRDocument::readXML(const OFString &filename,
                         /* proceed with document header */
                         result = readXMLDocumentHeader(doc, cursor.gotoNext(), flags);
                     } else
-                        DCMSR_ERROR("Unknown/Unsupported SOP Class UID");
+                        DCMSR_ERROR("Unknown/Unsupported SOPClassUID");
                 }
             }
         }
@@ -1195,7 +1197,7 @@ OFCondition DSRDocument::readXMLDocumentData(const DSRXMLDocument &doc,
                     if (VerificationFlagEnum == VF_Unverified)
                     {
                         if (!VerifyingObserver.isEmpty())
-                            DCMSR_WARN("Verifying Observer(s) should not be present when Verification Flag is 'UNVERIFIED'");
+                            DCMSR_WARN("Verifying Observer(s) should not be present when VerificationFlag is 'UNVERIFIED'");
                         result = EC_Normal;
                     }
                 } else
@@ -1320,7 +1322,7 @@ OFCondition DSRDocument::writeXML(STD_NAMESPACE ostream &stream,
         if (!tmpString.empty() && (tmpString != "?"))
             stream << " encoding=\"" << tmpString << "\"";
         else if (!SpecificCharacterSet.isEmpty())
-            DCMSR_WARN("Cannot map Specific Character Set to equivalent XML encoding");
+            DCMSR_WARN("Cannot map SpecificCharacterSet to equivalent XML encoding");
         stream << "?>" << OFendl;
 
         stream << "<report";
@@ -1704,7 +1706,7 @@ OFCondition DSRDocument::renderHTML(STD_NAMESPACE ostream &stream,
                 if (tmpString != "?")
                     stream << " encoding=\"" << tmpString << "\"";
                 else
-                    DCMSR_WARN("Cannot map Specific Character Set to equivalent XML encoding");
+                    DCMSR_WARN("Cannot map SpecificCharacterSet to equivalent XML encoding");
             }
             stream << "?>" << OFendl;
         }
@@ -1774,7 +1776,7 @@ OFCondition DSRDocument::renderHTML(STD_NAMESPACE ostream &stream,
                         stream << " /";
                     stream << ">" << OFendl;
                 } else
-                    DCMSR_WARN("Cannot map Specific Character Set to equivalent HTML charset");
+                    DCMSR_WARN("Cannot map SpecificCharacterSet to equivalent HTML charset");
             }
         }
         /* generator meta element referring to the DCMTK */
@@ -2528,7 +2530,7 @@ OFCondition DSRDocument::setSpecificCharacterSet(const OFString &value,
         /* try to map the given string to an enum value */
         SpecificCharacterSetEnum = definedTermToCharacterSet(value);
         if (SpecificCharacterSetEnum == CS_unknown)
-            DCMSR_WARN("Setting unknown/unsupported value for Specific Character Set: " << value);
+            DCMSR_WARN("Setting unknown/unsupported value \"" << value << "\" for SpecificCharacterSet");
         /* in any case, store the passed string value */
         result = SpecificCharacterSet.putOFStringArray(value);
     }
@@ -3139,7 +3141,7 @@ void DSRDocument::updateAttributes(const OFBool updateAll,
         /* determine local timezone (if required) */
         if (requiresTimezoneModule(documentType) && TimezoneOffsetFromUTC.isEmpty())
         {
-            DCMSR_DEBUG("  Determining local timezone for Timezone Offset From UTC");
+            DCMSR_DEBUG("  Determining local timezone for TimezoneOffsetFromUTC");
             TimezoneOffsetFromUTC.putOFStringArray(localTimezone(tmpString));
         }
 
@@ -3155,7 +3157,7 @@ void DSRDocument::updateAttributes(const OFBool updateAll,
         if (SOPInstanceUID.isEmpty())
         {
             if (verboseMode)
-                DCMSR_DEBUG("  Generating new value for SOP Instance UID");
+                DCMSR_DEBUG("  Generating new value for SOPInstanceUID");
             SOPInstanceUID.putString(dcmGenerateUniqueIdentifier(uid, SITE_INSTANCE_UID_ROOT));
             /* set instance creation date to current date (YYYYMMDD) */
             InstanceCreationDate.putOFStringArray(currentDate(tmpString));
@@ -3166,14 +3168,14 @@ void DSRDocument::updateAttributes(const OFBool updateAll,
         if (StudyInstanceUID.isEmpty())
         {
             if (verboseMode)
-                DCMSR_DEBUG("  Generating new value for Study Instance UID");
+                DCMSR_DEBUG("  Generating new value for StudyInstanceUID");
             StudyInstanceUID.putString(dcmGenerateUniqueIdentifier(uid, SITE_STUDY_UID_ROOT));
         }
         /* create new series instance UID if required */
         if (SeriesInstanceUID.isEmpty())
         {
             if (verboseMode)
-                DCMSR_DEBUG("  Generating new value for Series Instance UID");
+                DCMSR_DEBUG("  Generating new value for SeriesInstanceUID");
             SeriesInstanceUID.putString(dcmGenerateUniqueIdentifier(uid, SITE_SERIES_UID_ROOT));
         }
 

@@ -293,7 +293,7 @@ OFCondition TID1411_VolumetricROIMeasurements<T1, T2, T3, T4>::setReferencedSegm
         if (!segment.isSegmentation())
         {
             DCMSR_CMR_WARN("Cannot set value of '" << conceptName.CodeMeaning << "' content item (" << annotationText << ") ... wrong SOP Class");
-            DCMSR_CMR_DEBUG("SOP Class UID \"" << segment.getSOPClassUID() << "\" does not match one of the known Segmentation objects");
+            DCMSR_CMR_DEBUG("SOPClassUID \"" << segment.getSOPClassUID() << "\" does not match one of the known segmentation objects");
             result = CMR_EC_InvalidSegmentationObject;
         }
         /*  ... and number of referenced segments */
@@ -360,7 +360,7 @@ OFCondition TID1411_VolumetricROIMeasurements<T1, T2, T3, T4>::setReferencedSegm
                         else if (trackingID.empty() != trackingUID.empty())
                         {
                             /* report a violation of the type 1C conditions */
-                            DCMSR_CMR_WARN("Either Tracking ID or Tracking UID is absent/empty in referenced segmentation object");
+                            DCMSR_CMR_WARN("Either TrackingID or TrackingUID is absent/empty in referenced segmentation object");
                         }
                         /* given segment number found */
                         segmentFound = OFTrue;
@@ -371,7 +371,7 @@ OFCondition TID1411_VolumetricROIMeasurements<T1, T2, T3, T4>::setReferencedSegm
             if (!segmentFound)
             {
                 DCMSR_CMR_WARN("Cannot copy tracking information for '" << CODE_DCM_ReferencedSegment.CodeMeaning << "' content item (TID 1411 - Row 7) ... segment not found");
-                DCMSR_CMR_DEBUG("Cannot find given Segment Number (" << segmentNumber << ") in Segment Sequence of referenced segmentation object");
+                DCMSR_CMR_DEBUG("Cannot find given SegmentNumber (" << segmentNumber << ") in SegmentSequence of referenced segmentation object");
             }
         } else {
             /* report a warning if referenced segment could not be found */
@@ -417,7 +417,7 @@ OFCondition TID1411_VolumetricROIMeasurements<T1, T2, T3, T4>::setRealWorldValue
         if (valueMap.getSOPClassUID() != UID_RealWorldValueMappingStorage)
         {
             DCMSR_CMR_WARN("Cannot set value of '" << conceptName.CodeMeaning << "' content item (" << annotationText << ") ... wrong SOP Class");
-            DCMSR_CMR_DEBUG("SOP Class UID \"" << valueMap.getSOPClassUID() << "\" does not match the one of the Real World Value Mapping object");
+            DCMSR_CMR_DEBUG("SOPClassUID \"" << valueMap.getSOPClassUID() << "\" does not match the one of the Real World Value Mapping object");
             result = CMR_EC_InvalidRealWorldValueMappingObject;
         } else {
             /* check whether measurement group already exists */
