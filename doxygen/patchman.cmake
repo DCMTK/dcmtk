@@ -1,5 +1,5 @@
 #
-#  Copyright (C) 2019, Jan Schlamelcher, OFFIS e.V.
+#  Copyright (C) 2019-2026, Jan Schlamelcher, OFFIS e.V.
 #  All rights reserved.  See COPYRIGHT file for details.
 #
 #  Purpose: Fix some details in Doxygen generated manpages that can not be
@@ -16,6 +16,9 @@ foreach(MANPAGE ${MANPAGES})
     # at the beginning that messes with text justification.
     file(READ "${MANPAGE}" CONTENT)
     string(REGEX REPLACE "(\r|\n|\r\n)[.]ad l" "" CONTENT "${CONTENT}")
+    # Newer Doxygen versions also add trailing whitespace to some lines.
+    string(REGEX REPLACE "[ \t]+(\r?\n)" "\\1" CONTENT "${CONTENT}")
+    string(REGEX REPLACE "[ \t]+$" "" CONTENT "${CONTENT}")
     file(WRITE "${MANPAGE}" "${CONTENT}")
   endif()
 endforeach()
