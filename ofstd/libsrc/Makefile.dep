@@ -89,15 +89,11 @@ ofdatime.o: ofdatime.cc ../../config/include/dcmtk/config/osconfig.h \
  ../include/dcmtk/ofstd/oftypes.h ../include/dcmtk/ofstd/ofdefine.h \
  ../include/dcmtk/ofstd/ofcast.h ../include/dcmtk/ofstd/ofexport.h \
  ../include/dcmtk/ofstd/ofstdinc.h ../include/dcmtk/ofstd/ofdate.h \
-<<<<<<< HEAD
  ../include/dcmtk/ofstd/ofstream.h ../include/dcmtk/ofstd/ofdtfmt.h \
  ../include/dcmtk/ofstd/oftime.h ../include/dcmtk/ofstd/ofoption.h \
  ../include/dcmtk/ofstd/ofutil.h ../include/dcmtk/ofstd/oftraits.h \
  ../include/dcmtk/ofstd/ofalign.h
 oferror.o: oferror.cc ../../config/include/dcmtk/config/osconfig.h
-=======
- ../include/dcmtk/ofstd/ofstream.h ../include/dcmtk/ofstd/oftime.h
->>>>>>> 58c70a7ea (Removed historic implementations of STL classes.)
 offile.o: offile.cc ../../config/include/dcmtk/config/osconfig.h \
  ../include/dcmtk/ofstd/offile.h ../include/dcmtk/ofstd/oftypes.h \
  ../include/dcmtk/ofstd/ofdefine.h ../include/dcmtk/ofstd/ofcast.h \
