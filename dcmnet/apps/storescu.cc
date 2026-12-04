@@ -37,6 +37,7 @@ END_EXTERN_C
 #include "dcmtk/dcmnet/dcmtrans.h"   /* for dcmSocketSend/ReceiveTimeout */
 #include "dcmtk/dcmnet/dcasccfg.h"   /* for class DcmAssociationConfiguration */
 #include "dcmtk/dcmnet/dcasccff.h"   /* for class DcmAssociationConfigurationFile */
+#include "dcmtk/dcmnet/useridopt.h"  /* for class DcmUserIdentityOptions */
 #include "dcmtk/dcmdata/dcdatset.h"
 #include "dcmtk/dcmdata/dcmetinf.h"
 #include "dcmtk/dcmdata/dcfilefo.h"
@@ -120,16 +121,6 @@ OFCmdSignedInt opt_socket_timeout = 60;
 static OFCmdUnsignedInt opt_compressionLevel = 0;
 #endif
 
-// User Identity Negotiation
-static T_ASC_UserIdentityNegotiationMode opt_identMode = ASC_USER_IDENTITY_NONE;
-static OFString opt_user;
-static OFString opt_password;
-static OFString opt_identFile;
-// Denotes whether we ask for an explicit server response for
-// our identity negotiation request and only continue if this
-// positive response is provided by the SCP.
-static OFBool opt_identResponse = OFFalse;
-
 static OFCondition
 addStoragePresentationContexts(T_ASC_Parameters *params, OFList<OFString> &sopClasses);
 
@@ -143,12 +134,6 @@ findSOPClassAndInstanceInFile(
   size_t sopClassSize,
   char *sopInstance,
   size_t sopInstanceSize);
-
-static OFCondition
-configureUserIdentityRequest(T_ASC_Parameters *params);
-
-static OFCondition
-checkUserIdentityResponse(T_ASC_Parameters *params);
 
 /* helper macro for converting stream output to a string */
 #define CONVERT_TO_STRING(output, string) \
@@ -179,6 +164,7 @@ int main(int argc, char *argv[])
   T_ASC_Association *assoc;
   DcmAssociationConfiguration asccfg;  // handler for association configuration profiles
   DcmTLSOptions tlsOptions(NET_REQUESTOR);
+  DcmUserIdentityOptions userIdentOptions;
 
   OFStandard::initializeNetwork();
 #ifdef WITH_OPENSSL
@@ -262,19 +248,8 @@ int main(int argc, char *argv[])
       cmd.addOption("--compression-level",    "+cl",  1, "[l]evel: integer (default: 6)",
                                                          "0=uncompressed, 1=fastest, 9=best compression");
 #endif
-    cmd.addSubGroup("user identity negotiation:");
-      cmd.addOption("--user",                 "-usr", 1, "[u]ser name: string",
-                                                         "authenticate using user name u");
-      cmd.addOption("--password",             "-pwd", 1, "[p]assword: string (only with --user)",
-                                                         "authenticate using password p");
-      cmd.addOption("--empty-password",       "-epw",    "send empty password (only with --user)");
-      cmd.addOption("--kerberos",             "-kt",  1, "[f]ilename: string",
-                                                         "read kerberos ticket from file f");
-      cmd.addOption("--saml",                         1, "[f]ilename: string",
-                                                         "read SAML request from file f");
-      cmd.addOption("--jwt",                          1, "[f]ilename: string",
-                                                         "read JWT data from file f");
-      cmd.addOption("--pos-response",         "-rsp",    "expect positive response");
+    // add user identity negotiation command line options
+    userIdentOptions.addUserIdentityCommandlineOptions(cmd);
     cmd.addSubGroup("other network options:");
       cmd.addOption("--timeout",              "-to",  1, "[s]econds: integer (default: unlimited)", "timeout for connection requests");
       CONVERT_TO_STRING("[s]econds: integer (default: " << opt_socket_timeout << ")", optString1);
@@ -537,48 +512,8 @@ int main(int argc, char *argv[])
       // evaluate (most of) the TLS command line options (if we are compiling with OpenSSL)
       tlsOptions.parseArguments(app, cmd);
 
-      // User Identity Negotiation
-      cmd.beginOptionBlock();
-      if (cmd.findOption("--user"))
-      {
-        app.checkValue(cmd.getValue(opt_user));
-        opt_identMode = ASC_USER_IDENTITY_USER;
-      }
-      if (cmd.findOption("--kerberos"))
-      {
-        app.checkValue(cmd.getValue(opt_identFile));
-        opt_identMode = ASC_USER_IDENTITY_KERBEROS;
-      }
-      if (cmd.findOption("--saml"))
-      {
-        app.checkValue(cmd.getValue(opt_identFile));
-        opt_identMode = ASC_USER_IDENTITY_SAML;
-      }
-      if (cmd.findOption("--jwt"))
-      {
-        app.checkValue(cmd.getValue(opt_identFile));
-        opt_identMode = ASC_USER_IDENTITY_JWT;
-      }
-      cmd.endOptionBlock();
-      cmd.beginOptionBlock();
-      if (cmd.findOption("--password"))
-      {
-        app.checkDependence("--password", "--user", opt_identMode == ASC_USER_IDENTITY_USER);
-        app.checkValue(cmd.getValue(opt_password));
-        opt_identMode = ASC_USER_IDENTITY_USER_PASSWORD;
-      }
-      if (cmd.findOption("--empty-password"))
-      {
-        app.checkDependence("--empty-password", "--user", opt_identMode == ASC_USER_IDENTITY_USER);
-        opt_password = "";
-        opt_identMode = ASC_USER_IDENTITY_USER_PASSWORD;
-      }
-      cmd.endOptionBlock();
-      if (cmd.findOption("--pos-response"))
-      {
-         app.checkDependence("--pos-response", "--user, --kerberos, --saml or --jwt", opt_identMode != ASC_USER_IDENTITY_NONE);
-         opt_identResponse = OFTrue;
-      }
+      // evaluate the user identity negotiation command line options
+      userIdentOptions.parseArguments(app, cmd);
    }
 
     /* print resource identifier */
@@ -758,13 +693,10 @@ int main(int argc, char *argv[])
     OFStandard::snprintf(peerHost, sizeof(peerHost), "%s:%d", opt_peer, OFstatic_cast(int, opt_port));
     ASC_setPresentationAddresses(params, OFStandard::getHostName().c_str(), peerHost);
 
-    /* Configure User Identity Negotiation*/
-    if (opt_identMode != ASC_USER_IDENTITY_NONE)
-    {
-      cond = configureUserIdentityRequest(params);
-      if (cond.bad())
-        return 1;
-    }
+    /* configure user identity negotiation (if requested) */
+    cond = userIdentOptions.configureUserIdentityRequest(params);
+    if (cond.bad())
+      return 1;
 
     if (opt_profileName)
     {
@@ -829,7 +761,7 @@ int main(int argc, char *argv[])
     }
 
     /* check user authentication response (if applicable) */
-    cond = checkUserIdentityResponse(params);
+    cond = userIdentOptions.checkUserIdentityResponse(params);
     if (cond.bad())
     {
       OFLOG_FATAL(storescuLogger, DimseCondition::dump(temp_str, cond));
@@ -1527,104 +1459,4 @@ findSOPClassAndInstanceInFile(
       found = DU_findSOPClassAndInstanceInDataSet(ff.getDataset(), sopClass, sopClassSize, sopInstance, sopInstanceSize, opt_correctUIDPadding);
 
     return found;
-}
-
-
-static OFCondition
-configureUserIdentityRequest(T_ASC_Parameters *params)
-{
-  OFCondition cond = EC_Normal;
-  switch (opt_identMode)
-  {
-    case ASC_USER_IDENTITY_USER:
-    {
-      cond = ASC_setIdentRQUserOnly(params, opt_user, opt_identResponse);
-      return cond;
-    }
-    case ASC_USER_IDENTITY_USER_PASSWORD:
-    {
-      cond = ASC_setIdentRQUserPassword(params, opt_user, opt_password, opt_identResponse);
-      return cond;
-    }
-    case ASC_USER_IDENTITY_KERBEROS:
-    case ASC_USER_IDENTITY_SAML:
-    case ASC_USER_IDENTITY_JWT:
-    {
-      OFFile identFile;
-      if (!identFile.fopen(opt_identFile.c_str(), "rb"))
-      {
-        OFString openerror;
-        identFile.getLastErrorString(openerror);
-        OFLOG_ERROR(storescuLogger, "Unable to open Kerberos, SAML or JWT file: " << openerror);
-        return EC_IllegalCall;
-      }
-      // determine file size
-      offile_off_t result = identFile.fseek(0, SEEK_END);
-      if (result != 0)
-        return EC_IllegalParameter;
-      offile_off_t filesize = identFile.ftell();
-      identFile.rewind();
-      if (filesize > 65535)
-      {
-        OFLOG_INFO(storescuLogger, "Kerberos, SAML or JWT file is larger than 65535 bytes, bytes after that position are ignored");
-        filesize = 65535;
-      }
-
-      char *buf = new char[OFstatic_cast(unsigned int, filesize)];
-      size_t bytesRead = identFile.fread(buf, 1, OFstatic_cast(size_t, filesize));
-      identFile.fclose();
-      if (bytesRead == 0)
-      {
-        OFLOG_ERROR(storescuLogger, "Unable to read Kerberos, SAML or JWT info from file: File empty?");
-        delete[] buf;
-        return EC_IllegalCall;
-      }
-      // Casting to Uint16 should be safe since it is checked above that file
-      // size does not exceed 65535 bytes.
-      if (opt_identMode == ASC_USER_IDENTITY_KERBEROS)
-        cond = ASC_setIdentRQKerberos(params, buf, OFstatic_cast(Uint16,bytesRead), opt_identResponse);
-      else if (opt_identMode == ASC_USER_IDENTITY_SAML)
-        cond = ASC_setIdentRQSaml(params, buf, OFstatic_cast(Uint16,bytesRead), opt_identResponse);
-      else // JWT
-        cond = ASC_setIdentRQJwt(params, buf, OFstatic_cast(Uint16,bytesRead), opt_identResponse);
-      delete[] buf;
-      break;
-    }
-    default:
-    {
-      cond = EC_IllegalCall;
-    }
-  }
-  if (cond.bad())
-  {
-    OFString temp_str;
-    OFLOG_FATAL(storescuLogger, DimseCondition::dump(temp_str, cond));
-  }
-  return cond;
-}
-
-static OFCondition
-checkUserIdentityResponse(T_ASC_Parameters *params)
-{
-  if (params == NULL)
-    return ASC_NULLKEY;
-
-  /* So far it is only checked whether a requested, positive response was
-     actually received */
-
-  // In case we sent no user identity request, there are no checks at all
-  if ((opt_identMode == ASC_USER_IDENTITY_NONE) || (!opt_identResponse))
-    return EC_Normal;
-
-  // If positive response was requested, we expect a corresponding response
-  if ((opt_identMode == ASC_USER_IDENTITY_USER) || (opt_identMode == ASC_USER_IDENTITY_USER_PASSWORD))
-  {
-    UserIdentityNegotiationSubItemAC *rsp = params->DULparams.ackUserIdentNeg;
-    if (rsp == NULL)
-    {
-      OFLOG_ERROR(storescuLogger, "User Identity Negotiation failed: Positive response requested but none received");
-      return ASC_USERIDENTIFICATIONFAILED;
-    }
-  }
-  return EC_Normal;
 }

@@ -37,6 +37,7 @@
 #include "dcmtk/dcmdata/dcostrmz.h"   /* for dcmZlibCompressionLevel */
 #include "dcmtk/ofstd/ofstd.h"
 #include "dcmtk/dcmtls/tlsopt.h"      /* for DcmTLSOptions */
+#include "dcmtk/dcmnet/useridopt.h"   /* for DcmUserIdentityOptions */
 
 #ifdef WITH_ZLIB
 #include <zlib.h>     /* for zlibVersion() */
@@ -228,6 +229,7 @@ main(int argc, char *argv[])
   const char *opt_ourTitle = APPLICATIONTITLE;
   OFList<OFString> fileNameList;
   DcmTLSOptions tlsOptions(NET_ACCEPTORREQUESTOR);
+  DcmUserIdentityOptions userIdentOptions;
 
   OFStandard::initializeNetwork();
 
@@ -318,6 +320,8 @@ main(int argc, char *argv[])
     cmd.addSubGroup("handling of illegal datasets following 'pending' move responses:");
       cmd.addOption("--pending-ignore",      "-pi",     "assume no dataset present (default)");
       cmd.addOption("--pending-read",        "-pr",     "read and ignore dataset");
+    // add user identity negotiation command line options
+    userIdentOptions.addUserIdentityCommandlineOptions(cmd);
 
     cmd.addSubGroup("other network options:");
       cmd.addOption("--timeout",             "-to",  1, "[s]econds: integer (default: unlimited)", "timeout for connection requests");
@@ -577,6 +581,9 @@ main(int argc, char *argv[])
 
       // evaluate (most of) the TLS command line options (if we are compiling with OpenSSL)
       tlsOptions.parseArguments(app, cmd);
+
+      // evaluate the user identity negotiation command line options
+      userIdentOptions.parseArguments(app, cmd);
 
       if (cmd.findOption("--output-directory"))
       {
@@ -863,6 +870,11 @@ main(int argc, char *argv[])
       return EXITCODE_CANNOT_CREATE_TLS_LAYER;
     }
 
+    /* configure user identity negotiation (if requested) */
+    cond = userIdentOptions.configureUserIdentityRequest(params);
+    if (cond.bad())
+        return EXITCODE_CANNOT_CREATE_ASSOC_PARAMETERS;
+
     /*
      * We also add a presentation context for the corresponding
      * find sop class.
@@ -902,6 +914,13 @@ main(int argc, char *argv[])
     if (ASC_countAcceptedPresentationContexts(params) == 0) {
         OFLOG_FATAL(movescuLogger, "No Acceptable Presentation Contexts");
         exit(EXITCODE_NO_PRESENTATION_CONTEXT);
+    }
+
+    /* check user identity response (if applicable) */
+    cond = userIdentOptions.checkUserIdentityResponse(params);
+    if (cond.bad()) {
+        OFLOG_FATAL(movescuLogger, DimseCondition::dump(temp_str, cond));
+        exit(EXITCODE_CANNOT_NEGOTIATE_ASSOCIATION);
     }
 
     OFLOG_INFO(movescuLogger, "Association Accepted (Max Send PDV: " << assoc->sendPDVLength << ")");

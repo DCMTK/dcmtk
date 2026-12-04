@@ -42,6 +42,7 @@ DCMTK_ADD_LIBRARY(dcmnet
   scppool.cc
   scpthrd.cc
   scu.cc
+  useridopt.cc
 )
 
 DCMTK_TARGET_LINK_MODULES(dcmnet ofstd oflog dcmdata)
