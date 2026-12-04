@@ -885,9 +885,12 @@ OFCondition DSRDocumentTreeNode::readDocumentContentMacro(DcmItem &dataset,
                 {
                     OFString templateIdentifier;
                     OFString mappingResource;
-                    if (constraintChecker->getRootTemplateIdentification(templateIdentifier, mappingResource).good())
-                        DCMSR_DEBUG("Checking root concept name for TID " << templateIdentifier << " (" << mappingResource << ")");
-                    else
+                    /* the IOD might not prescribe a root template (see SR_EC_NoRootTemplate) */
+                    if (constraintChecker->getRootTemplateIdentification(templateIdentifier, mappingResource) == EC_Normal)
+                    {
+                        DCMSR_DEBUG("Checking root concept name for TID " << templateIdentifier << " ("
+                            << (mappingResource.empty() ? OFString("unknown mapping resource") : mappingResource) << ")");
+                    } else
                         DCMSR_DEBUG("Checking root concept name for " << documentTypeToReadableName(constraintChecker->getDocumentType()));
                 }
                 /* perform the actual check */

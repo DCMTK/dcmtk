@@ -26,6 +26,7 @@
 #include "dcmtk/ofstd/oftest.h"
 
 #include "dcmtk/dcmsr/dsrdoc.h"
+#include "dcmtk/dcmsr/dsriodcc.h"
 #include "dcmtk/dcmdata/dcdatset.h"
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcdict.h"
@@ -204,4 +205,50 @@ OFTEST(dcmsr_readCodingSchemeIdentificationWithWrongTag)
         OFCHECK(newDataset.findAndGetOFString(DCM_ResponsibleOrganization, value, 0 /*pos*/, OFTrue /*searchIntoSub*/).bad());
     } else
         OFCHECK_FAIL("could not find first item of CodingSchemeIdentificationSequence in dataset");
+}
+
+
+OFTEST(dcmsr_getRootTemplateIdentification)
+{
+    /* check all document types for which a constraint checker exists */
+    for (int i = OFstatic_cast(int, DSRTypes::DT_BasicTextSR); i <= OFstatic_cast(int, DSRTypes::DT_last); i++)
+    {
+        DSRIODConstraintChecker *checker = DSRTypes::createIODConstraintChecker(OFstatic_cast(DSRTypes::E_DocumentType, i));
+        if (checker != NULL)
+        {
+            OFString templateIdentifier;
+            OFString mappingResource;
+            const OFCondition status = checker->getRootTemplateIdentification(templateIdentifier, mappingResource);
+            OFCHECK(status.good());
+            /* template identifier and mapping resource are either both empty or both non-empty */
+            if (status == SR_EC_NoRootTemplate)
+            {
+                OFCHECK(templateIdentifier.empty());
+                OFCHECK(mappingResource.empty());
+            } else {
+                OFCHECK(status == EC_Normal);
+                OFCHECK(!templateIdentifier.empty());
+                OFCHECK(!mappingResource.empty());
+            }
+            delete checker;
+        }
+    }
+    /* check two particular document types */
+    OFString templateIdentifier;
+    OFString mappingResource;
+    DSRIODConstraintChecker *checker = DSRTypes::createIODConstraintChecker(DSRTypes::DT_ComprehensiveSR);
+    if (checker != NULL)
+        OFCHECK(checker->getRootTemplateIdentification(templateIdentifier, mappingResource) == SR_EC_NoRootTemplate);
+    else
+        OFCHECK_FAIL("could not create constraint checker for Comprehensive SR");
+    delete checker;
+    checker = DSRTypes::createIODConstraintChecker(DSRTypes::DT_KeyObjectSelectionDocument);
+    if (checker != NULL)
+    {
+        OFCHECK(checker->getRootTemplateIdentification(templateIdentifier, mappingResource) == EC_Normal);
+        OFCHECK_EQUAL(templateIdentifier, "2010");
+        OFCHECK_EQUAL(mappingResource, "DCMR");
+    } else
+        OFCHECK_FAIL("could not create constraint checker for Key Object Selection Document");
+    delete checker;
 }

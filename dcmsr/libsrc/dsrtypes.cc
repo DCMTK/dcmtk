@@ -314,6 +314,7 @@ makeOFConditionConst(SR_EC_InvalidTemplateStructure,            OFM_dcmsr, 35, O
 makeOFConditionConst(SR_EC_CannotProcessIncludedTemplates,      OFM_dcmsr, 36, OF_error, "Cannot process Document Tree with included Templates");
 makeOFConditionConst(SR_EC_MaximumNestingLevelExceeded,         OFM_dcmsr, 37, OF_error, "Maximum nesting level exceeded");
 makeOFConditionConst(SR_EC_CannotCreateUniqueNodeID,            OFM_dcmsr, 38, OF_error, "Cannot create unique Node ID");
+makeOFConditionConst(SR_EC_NoRootTemplate,                      OFM_dcmsr, 39, OF_ok,    "No particular Root Template prescribed");
 
 // NOTE:
 // error codes 1000 and above are reserved for the submodule "cmr"

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2003-2024, OFFIS e.V.
+ *  Copyright (C) 2003-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -54,7 +54,7 @@ OFCondition DSRComprehensiveSRConstraintChecker::getRootTemplateIdentification(O
 {
     templateIdentifier.clear();
     mappingResource.clear();
-    return EC_Normal;
+    return SR_EC_NoRootTemplate;
 }
 
 

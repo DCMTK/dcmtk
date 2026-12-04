@@ -61,10 +61,13 @@ class DCMTK_DCMSR_EXPORT DSRIODConstraintChecker
     virtual OFBool isTemplateSupportRequired() const = 0;
 
     /** get identifier and mapping resource of the root template (if any)
-     ** @param  templateIdentifier  identifier of the root template (might be empty)
+     ** @param  templateIdentifier  identifier of the root template (empty if none)
      *  @param  mappingResource     mapping resource that defines the root template
-     *                              (might be empty)
-     ** @return status, EC_Normal if successful, an error code otherwise
+     *                              (empty if none, but not if 'templateIdentifier'
+     *                              is non-empty)
+     ** @return status, EC_Normal if successful, SR_EC_NoRootTemplate if the IOD does
+     *          not prescribe a particular root template (i.e. none, or one of several
+     *          templates may be used), an error code otherwise
      */
     virtual OFCondition getRootTemplateIdentification(OFString &templateIdentifier,
                                                       OFString &mappingResource) const = 0;

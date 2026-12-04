@@ -237,6 +237,9 @@ extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_MaximumNestingLevelExceed
 /// error: cannot create unique node ID, i.e. the maximum number of nodes has been reached
 extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_CannotCreateUniqueNodeID;
 
+/// normal: the SR IOD does not prescribe a particular root template
+extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_NoRootTemplate;
+
 ///@}
 
 

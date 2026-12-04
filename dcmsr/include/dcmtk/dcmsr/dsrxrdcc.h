@@ -66,10 +66,11 @@ class DCMTK_DCMSR_EXPORT DSRXRayRadiationDoseSRConstraintChecker
     virtual OFBool isTemplateSupportRequired() const;
 
     /** get identifier and mapping resource of the root template (if any)
-     ** @param  templateIdentifier  identifier of the root template (might be empty)
+     ** @param  templateIdentifier  identifier of the root template (always empty)
      *  @param  mappingResource     mapping resource that defines the root template
-     *                              (might be empty)
-     ** @return status, EC_Normal if successful, an error code otherwise
+     *                              (always empty)
+     ** @return status, always SR_EC_NoRootTemplate since this IOD does not prescribe
+     *          a particular root template (see class description)
      */
     virtual OFCondition getRootTemplateIdentification(OFString &templateIdentifier,
                                                       OFString &mappingResource) const;
