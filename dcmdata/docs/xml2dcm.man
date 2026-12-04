@@ -250,9 +250,9 @@ See \b dcm2xml documentation for more details on the XML structure.
 \subsection xml2dcm_binary_data Binary Data
 
 Binary data (*) can be encoded either as a sequence of hex numbers separated by
-a backslash "\" or in Base64 format (binary="base64").  In addition, binary data
-can also be read from file (binary="file").  In this case, the filename has to
-be specified as the element value, e.g.
+a backslash (\\) or in Base64 format (binary="base64").  In addition, binary
+data can also be read from file (binary="file").  In this case, the filename has
+to be specified as the element value, e.g.
 
 \verbatim
 <element tag="7fe0,0010" vr="OW" ... binary="file">subdir/pixeldata.raw</element>

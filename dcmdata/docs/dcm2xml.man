@@ -248,7 +248,7 @@ might be printed to the output.  Please note that in this context element values
 with a VR of OD, OF, OL and OV are not regarded as "binary data".
 
 Multiple values (i.e. where the DICOM value multiplicity is greater than 1)
-are separated by a backslash "\" (except for Base64 encoded data).  The "len"
+are separated by a backslash (\\), except for Base64 encoded data.  The "len"
 attribute indicates the number of bytes for the particular value field as
 stored in the DICOM data set, i.e. it might deviate from the XML encoded value
 length e.g. because of non-significant padding that has been removed.  If this

@@ -385,7 +385,7 @@ worklist root.  To prevent this, \b wlmscpfs rejects any A-ASSOCIATE-RQ
 whose called AE title is not safe to use as a single filesystem path
 component.  The set of accepted characters is letters, digits, space and
 the characters "-", ":", "@" and "_"; any other byte (path separators
-"/" and "\\", NUL, control bytes, bytes outside the printable ASCII range,
+'/' and '\\', NUL, control bytes, bytes outside the printable ASCII range,
 shell metacharacters as well as the dot character) causes the association
 to be rejected.  Dots are rejected outright (rather than only the
 standalone components "." and "..") because real-world AE titles never
@@ -452,7 +452,7 @@ Patient ID is used as such, i.e. the \#p will be replaced with an empty string.
 
 For security reasons, the values substituted for the placeholders \#a, \#c and
 \#p are sanitized before they are inserted into the resulting file name: path
-separators ("/", "\\") and other characters that are not safe in a file name
+separators ('/', '\\') and other characters that are not safe in a file name
 component are replaced with the underscore character ("_").  This prevents
 attacker-controlled values transmitted over the network (called/calling AE
 title, Patient ID) from escaping the configured request file directory.
