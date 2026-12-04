@@ -37,7 +37,7 @@ privatedic = $(top_srcdir)/data/private.dic
 dict_tools_objs = dctagkey.o dcdicent.o dcdict.o dcvr.o dchashdi.o
 
 objs = dcpixseq.o dcpxitem.o dcuid.o dcerror.o dcencdoc.o\
-	dcstack.o dclist.o dcswap.o dctag.o dcxfer.o \
+	dcstack.o dclist.o dcswap.o dctag.o dctagnam.o dcxfer.o \
 	dcobject.o dcelem.o dcitem.o dcmetinf.o dcdatset.o dcdatutl.o dcspchrs.o \
 	dcsequen.o dcfilefo.o dcbytstr.o dcpixel.o dcvrae.o dcvras.o dcvrcs.o \
 	dccodec.o dcvrda.o dcvrds.o dcvrdt.o dcvris.o dcvrtm.o dcvrui.o \

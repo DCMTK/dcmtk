@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2023, OFFIS e.V.
+ *  Copyright (C) 2023-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -24,6 +24,19 @@
 
 #include "dcmtk/ofstd/oftest.h"
 #include "dcmtk/dcmdata/dctag.h"
+#include "dcmtk/dcmdata/dctagnam.h"
+#include "dcmtk/dcmdata/dcdeftag.h"
+#include "dcmtk/dcmdata/dcdict.h"
+#include "dcmtk/ofstd/ofstream.h"
+
+
+static OFString printTagWithName(const DcmTag &tag)
+{
+  OFOStringStream stream;
+  stream << DcmTagWithName(tag) << OFStringStream_ends;
+  OFSTRINGSTREAM_GETOFSTRING(stream, result)
+  return result;
+}
 
 
 OFTEST(dcmdata_compareTag)
@@ -65,4 +78,44 @@ OFTEST(dcmdata_compareTagKey)
   OFCHECK(!(tag2 == tag5));
   OFCHECK(tag4 != tag5);
   OFCHECK(!(tag4 == tag5));
+}
+
+
+OFTEST(dcmdata_printTagWithName)
+{
+  /* make sure data dictionary is loaded */
+  if (!dcmDataDict.isDictionaryLoaded())
+  {
+    OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
+    return;
+  }
+  /* public tag, passed as a tag key */
+  OFCHECK_EQUAL(printTagWithName(DCM_PatientName), "PatientName (0010,0010)");
+  /* public tag, passed as a const tag (with cached attribute name) */
+  DcmTag tag(DCM_CodingSchemeResponsibleOrganization);
+  OFCHECK_EQUAL(OFString(tag.getTagName()), "CodingSchemeResponsibleOrganization");
+  const DcmTag &constTag = tag;
+  OFCHECK_EQUAL(printTagWithName(constTag), "CodingSchemeResponsibleOrganization (0008,0116)");
+  /* unknown private tag (passed as a tag and as a tag key with private creator) */
+  OFCHECK_EQUAL(printTagWithName(DcmTag(0x0011, 0x1000, "Private Creator")), DcmTag_ERROR_TagName " (0011,1000)");
+  OFCHECK_EQUAL(DcmTagWithName(DcmTagKey(0x0011, 0x1000), "Private Creator").toString(), DcmTag_ERROR_TagName " (0011,1000)");
+  /* the helper class can also be used directly, e.g. in log messages */
+  OFOStringStream stream;
+  stream << "Using " << DcmTagWithName(DCM_ResponsibleOrganization) << " as "
+    << DcmTagWithName(DCM_CodingSchemeResponsibleOrganization) << OFStringStream_ends;
+  OFSTRINGSTREAM_GETOFSTRING(stream, result)
+  OFCHECK_EQUAL(result, "Using ResponsibleOrganization (0010,2299) as CodingSchemeResponsibleOrganization (0008,0116)");
+  /* or as a string (without a stream) */
+  OFCHECK_EQUAL(DcmTagWithName(DCM_PatientName).toString(), "PatientName (0010,0010)");
+  /* or appended to a string */
+  OFString message = "Missing ";
+  message += DcmTagWithName(DCM_PatientName);
+  OFCHECK_EQUAL(message, "Missing PatientName (0010,0010)");
+  /* the same object can be used more than once (attribute name is only looked up once) */
+  const DcmTagWithName tagWithName(DCM_PatientID);
+  OFCHECK_EQUAL(tagWithName.toString(), "PatientID (0010,0020)");
+  OFCHECK_EQUAL(tagWithName.toString(), "PatientID (0010,0020)");
+  /* and both parts are also available separately */
+  OFCHECK_EQUAL(tagWithName.getTagName(), "PatientID");
+  OFCHECK(tagWithName.getTagKey() == DCM_PatientID);
 }

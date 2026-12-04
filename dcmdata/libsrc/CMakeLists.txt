@@ -57,6 +57,7 @@ DCMTK_ADD_LIBRARY(dcmdata
   dcswap.cc
   dctag.cc
   dctagkey.cc
+  dctagnam.cc
   dctypes.cc
   dcuid.cc
   dcvr.cc
