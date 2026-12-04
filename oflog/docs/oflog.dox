@@ -84,13 +84,13 @@ a line break.
 
 /*!
     \page file_logger logger.cfg file
-    \verbinclude ../etc/logger.cfg
+    \verbinclude logger.cfg
 */
 /*!
     \page file_filelog filelog.cfg file
-    \verbinclude ../etc/filelog.cfg
+    \verbinclude filelog.cfg
 */
 /*!
     \page file_consolog consolog.cfg file
-    \verbinclude ../etc/consolog.cfg
+    \verbinclude consolog.cfg
 */
