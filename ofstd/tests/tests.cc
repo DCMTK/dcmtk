@@ -118,6 +118,7 @@ OFTEST_REGISTER(ofstd_thread);
 #endif // WITH_THREADS
 #ifndef _XMLWIDECHAR
 OFTEST_REGISTER(ofstd_xmlParser);
+OFTEST_REGISTER(ofstd_xmlWriter);
 #endif
 OFTEST_REGISTER(ofstd_memory);
 OFTEST_REGISTER(ofstd_optional);

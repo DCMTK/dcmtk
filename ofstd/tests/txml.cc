@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2011-2020, OFFIS e.V.
+ *  Copyright (C) 2011-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -35,6 +35,15 @@
         "<child>no text</child>"                                        \
         "<child />"                                                     \
       "</parent>"                                                       \
+    "</root>"
+
+#define XML_WRITER_TEST_DATA "<?xml version=\"1.0\"?>"                      \
+    "<root a=\"x &amp; y\" b=\"&lt;q&gt; &quot;z&quot;\">"                  \
+      "<!-- comment -->"                                                    \
+      "<item id=\"1\">text &amp; more &lt;tags&gt; 'quoted'</item>"         \
+      "<empty/>"                                                            \
+      "<item id=\"2\"><![CDATA[raw <data> & stuff]]></item>"                \
+      "<parent><child>nested</child></parent>"                              \
     "</root>"
 
 // we cannot run this test if the XML parser is configured for wide characters
@@ -81,6 +90,35 @@ OFTEST(ofstd_xmlParser)
     OFCHECK(!rootNode.getChildNode("parent").getChildNode("child", 1).isEmpty());
     OFCHECK(rootNode.getChildNode("parent").getChildNode("child" ,2).isEmpty());
     OFCHECK(rootNode.getChildNode("element").isAttributeSet("attribute"));
+}
+
+
+OFTEST(ofstd_xmlWriter)
+{
+    XMLResults result;
+    XMLSTR xmlString = NULL;
+
+    /* parse XML data with attributes, character entities, a comment, CDATA and nested elements */
+    XMLNode topNode = XMLNode::parseString(XML_WRITER_TEST_DATA, NULL, &result);
+    OFCHECK_EQUAL(result.error, eXMLErrorNone);
+
+    /* create XML string without formatting */
+    xmlString = topNode.createXMLString(0);
+    OFCHECK_EQUAL(OFString(OFSTRING_GUARD(xmlString)), "<?xml version=\"1.0\"?><root a=\"x &amp; y\" b=\"&lt;q&gt; &quot;z&quot;\"><!-- comment --><item id=\"1\">text &amp; more &lt;tags&gt; &apos;quoted&apos;</item><empty/><item id=\"2\"><![CDATA[raw <data> & stuff]]></item><parent><child>nested</child></parent></root>");
+    freeXMLString(xmlString);
+
+    /* create XML string with formatting */
+    xmlString = topNode.createXMLString(1);
+    OFCHECK_EQUAL(OFString(OFSTRING_GUARD(xmlString)), "<?xml version=\"1.0\"?>\n<root a=\"x &amp; y\" b=\"&lt;q&gt; &quot;z&quot;\">\n\t<!-- comment -->\n\t<item id=\"1\">text &amp; more &lt;tags&gt; &apos;quoted&apos;</item>\n\t<empty/>\n\t<item id=\"2\">\n\t\t<![CDATA[raw <data> & stuff]]>\n\t</item>\n\t<parent>\n\t\t<child>nested</child>\n\t</parent>\n</root>\n");
+    freeXMLString(xmlString);
+
+    /* convert special characters to character entities */
+    ToXMLStringTool tool;
+    OFCHECK_EQUAL(OFString(OFSTRING_GUARD(tool.toXML("a<b>&\"c\"'d'"))), "a&lt;b&gt;&amp;&quot;c&quot;&apos;d&apos;");
+    const char *source = "x & y < z";
+    char *buffer = new char[ToXMLStringTool::lengthXMLString(source) + 1];
+    OFCHECK_EQUAL(OFString(OFSTRING_GUARD(ToXMLStringTool::toXMLUnSafe(buffer, source))), "x &amp; y &lt; z");
+    delete[] buffer;
 }
 
 #else
