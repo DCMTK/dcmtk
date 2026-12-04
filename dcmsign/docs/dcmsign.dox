@@ -15,12 +15,12 @@ The main interface classes are:
 \li \b SiPrivateKey
 \li \b SiMAC
 
-\section Tools
+\section dcmsign_tools Tools
 
 This module contains the following command line tool:
 \li \ref dcmsign
 
-\section Examples
+\section dcmsign_examples Examples
 
 The following example shows how to verify all signatures in a DICOM file:
 

@@ -5,7 +5,7 @@
 This module contains command line tools that either depend on (almost) all other
 DCMTK modules or do not fit into any other module.
 
-\section Tools
+\section dcmapps_tools Tools
 
 This module contains the following command line tools:
 \li \ref dcmtk

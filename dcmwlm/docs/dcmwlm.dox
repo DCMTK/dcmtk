@@ -14,17 +14,17 @@ The main interface classes are:
 \li \b WlmDataSourceFileSystem
 \li \b WlmFileSystemInteractionManager
 
-\section Tools
+\section dcmwlm_tools Tools
 
 This module contains the following command line tool:
 \li \ref wlmscpfs
 
-\section Files
+\section dcmwlm_files Files
 
 The following file provides further documentation:
 \li \ref file_wlmsetup
 
-\section Examples
+\section dcmwlm_examples Examples
 
 For an example of how to use the main interface classes of this module, see
 file 'wlmscpfs.cc' (containing the main function of the corresponding tool) and

@@ -22,7 +22,7 @@ Module.
 The main class of this module is:
 \li \b TrcTractographyResults
 
-\section Examples
+\section dcmtract_examples Examples
 
 The following (complete) example shows how to load a DICOM Tractography Results
 object and dump an overview of the contained data:

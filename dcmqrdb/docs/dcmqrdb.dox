@@ -7,14 +7,14 @@ areas and allows images to be stored in these storage areas using the DICOM
 Storage Service Class.  It also allows image attributes to be queried and
 images to be retrieved using the DICOM Query/Retrieve Service Class.
 
-\section Tools
+\section dcmqrdb_tools Tools
 
 This module contains the following command line tools:
 \li \ref dcmqridx
 \li \ref dcmqrscp
 \li \ref dcmqrti
 
-\section Files
+\section dcmqrdb_files Files
 
 The following files provide further documentation:
 \li \ref file_dcmqrcnf

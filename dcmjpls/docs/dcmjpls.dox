@@ -15,14 +15,14 @@ The main interface classes are:
 \li \b DJLSEncoderBase
 \li \b DJLSDecoderBase
 
-\section Tools
+\section dcmjpls_tools Tools
 
 This module contains the following command line tools:
 \li \ref dcmcjpls
 \li \ref dcmdjpls
 \li \ref dcml2pnm
 
-\section Examples
+\section dcmjpls_examples Examples
 
 The following example shows how to compress a DICOM image file with lossless JPEG-LS:
 

@@ -16,7 +16,7 @@ Here are some further classes that are of interest:
 \li \b DcmTagKey
 \li \b DicomDirInterface
 
-\section Tools
+\section dcmdata_tools Tools
 
 This module contains the following command line tools:
 \li \ref cda2dcm
@@ -40,12 +40,12 @@ This module contains the following command line tools:
 \li \ref stl2dcm
 \li \ref xml2dcm
 
-\section Files
+\section dcmdata_files Files
 
 The following file provides further documentation:
 \li \ref file_datadict
 
-\section Examples
+\section dcmdata_examples Examples
 
 The following example shows how to load a DICOM file and output the patient's name:
 

@@ -12,14 +12,14 @@ The main classes are (in alphabetical order):
 \li \b dcmtk::log4cplus::FileAppender
 \li \b dcmtk::log4cplus::PatternLayout
 
-\section Files
+\section oflog_files Files
 
 The following files provide sample configurations and further documentation:
 \li \ref file_logger
 \li \ref file_filelog
 \li \ref file_consolog
 
-\section Examples
+\section oflog_examples Examples
 
 The following example shows how to use oflog in a console application.
 

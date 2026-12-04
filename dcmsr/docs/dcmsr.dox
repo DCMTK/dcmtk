@@ -31,7 +31,7 @@ Currently, the following SR templates are implemented (see notes for details):
 \li \b TID1600_ImageLibrary
 \li \b TID4019_AlgorithmIdentification
 
-\section Tools
+\section dcmsr_tools Tools
 
 This module contains the following command line tools:
 \li \ref dsr2html
@@ -39,7 +39,7 @@ This module contains the following command line tools:
 \li \ref dsrdump
 \li \ref xml2dsr
 
-\section Examples
+\section dcmsr_examples Examples
 
 The following example shows how to load a DICOM Structured Report and render
 its content in HTML format:

@@ -24,12 +24,12 @@ These classes are:
 \li \b DRTPlan
 \li \b DRTStructureSet
 
-\section Tools
+\section dcmrt_tools Tools
 
 This module contains the following command line tools:
 \li \ref drtdump
 
-\section Examples
+\section dcmrt_examples Examples
 
 The following example shows how to load an RT Dose file and output the
 patient's name:

@@ -11,14 +11,14 @@ The main interface classes are:
 \li \b DcmTLSTransportLayer
 \li \b DcmTLSConnection
 
-\section Files
+\section dcmtls_files Files
 
 The following files provide further documentation:
 \li \ref dcmtls_certstore
 \li \ref file_ciphers
 \li \ref file_randseed
 
-\section Examples
+\section dcmtls_examples Examples
 
 The following example shows a code fragment that enables TLS for an association
 requestor application. The complete network initialization code is not shown

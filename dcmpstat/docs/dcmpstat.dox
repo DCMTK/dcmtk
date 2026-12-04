@@ -13,7 +13,7 @@ The main interface classes are:
 \li \b DVInterface
 \li \b DVPSStoredPrint
 
-\section Tools
+\section dcmpstat_tools Tools
 
 This module contains the following command line tools:
 \li \ref dcmmkcrv
@@ -27,7 +27,7 @@ This module contains the following command line tools:
 \li \ref dcmpsrcv
 \li \ref dcmpssnd
 
-\section Examples
+\section dcmpstat_examples Examples
 
 The following example shows how to create a default presentation state for a DICOM image:
 

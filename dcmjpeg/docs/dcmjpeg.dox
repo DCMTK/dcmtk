@@ -14,7 +14,7 @@ The main interface classes are:
 \li \b DJCodecEncoder
 \li \b DJCodecDecoder
 
-\section Tools
+\section dcmjpeg_tools Tools
 
 This module contains the following command line tools:
 \li \ref dcmcjpeg
@@ -22,7 +22,7 @@ This module contains the following command line tools:
 \li \ref dcmj2pnm
 \li \ref dcmmkdir
 
-\section Examples
+\section dcmjpeg_examples Examples
 
 The following example shows how to compress a DICOM image file with lossless JPEG:
 

@@ -5,7 +5,7 @@
 This module contains configuration files for the OFFIS "dcmtk" (DICOM Toolkit).
 The configuration mechanism uses GNU Autoconf / configure facilities.
 
-\section Files
+\section config_files Files
 
 The following files provide further documentation:
 \li \ref file_config

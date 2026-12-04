@@ -10,14 +10,14 @@ Support for JPEG compressed images is provide by the module
 The main interface class is:
 \li \b DicomImage (from module \ref mod_dcmimgle "dcmimgle")
 
-\section Tools
+\section dcmimage_tools Tools
 
 This module contains the following command line tools:
 \li \ref dcm2pnm
 \li \ref dcmquant
 \li \ref dcmscale
 
-\section Examples
+\section dcmimage_examples Examples
 
 The following example shows how to load a DICOM single-frame image (monochrome
 or color) and render its pixel data:

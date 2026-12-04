@@ -11,14 +11,14 @@ The main interface classes are:
 \li \b DicomImage
 \li \b DiDisplayFunction
 
-\section Tools
+\section dcmimgle_tools Tools
 
 This module contains the following command line tools:
 \li \ref dcmdspfn
 \li \ref dcod2lum
 \li \ref dconvlum
 
-\section Examples
+\section dcmimgle_examples Examples
 
 The following example shows how to load a DICOM single-frame monochrome image
 and render its pixel data:
