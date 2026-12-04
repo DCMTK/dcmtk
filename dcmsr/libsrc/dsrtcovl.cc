@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2024, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -208,7 +208,7 @@ OFCondition DSRTemporalCoordinatesValue::read(DcmItem &dataset,
         TemporalRangeType = DSRTypes::enumeratedValueToTemporalRangeType(tmpString);
         /* check TemporalRangeType */
         if (TemporalRangeType == DSRTypes::TRT_invalid)
-            DSRTypes::printUnknownValueWarningMessage("TemporalRangeType", tmpString.c_str());
+            DSRTypes::printUnknownValueWarningMessage(DCM_TemporalRangeType, tmpString.c_str());
         /* first read data (all three lists) */
         SamplePositionList.read(dataset, flags);
         TimeOffsetList.read(dataset, flags);

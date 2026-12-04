@@ -1610,6 +1610,17 @@ class DCMTK_DCMSR_EXPORT DSRTypes
                                                 const char *readValue = NULL,
                                                 const char *action = "Reading");
 
+    /** print a warning message that an unknown/unsupported value of a DICOM attribute has
+     *  been determined.  The name of the attribute is looked up in the data dictionary and
+     *  printed together with its tag, followed by the value in quotation marks (if any).
+     ** @param  tagKey     DICOM tag of the attribute with the unknown/unsupported value
+     *  @param  readValue  value that has been read (optional)
+     *  @param  action     text describing the current action (default: "Reading"), "Processing" if NULL
+     */
+    static void printUnknownValueWarningMessage(const DcmTagKey &tagKey,
+                                                const char *readValue = NULL,
+                                                const char *action = "Reading");
+
     /** write string value to XML output stream.
      *  The output looks like this: "<" tagName ">" stringValue "</" tagName ">"
      ** @param  stream           output stream to which the XML document is written

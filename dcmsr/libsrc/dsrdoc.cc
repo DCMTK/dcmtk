@@ -583,18 +583,18 @@ OFCondition DSRDocument::read(DcmItem &dataset,
             {
                 PreliminaryFlagEnum = enumeratedValueToPreliminaryFlag(getStringValueFromElement(PreliminaryFlag, tmpString));
                 if (PreliminaryFlagEnum == PF_invalid)
-                    printUnknownValueWarningMessage("PreliminaryFlag", tmpString.c_str());
+                    printUnknownValueWarningMessage(DCM_PreliminaryFlag, tmpString.c_str());
             }
             /* get and check CompletionFlag */
             CompletionFlagEnum = enumeratedValueToCompletionFlag(getStringValueFromElement(CompletionFlag, tmpString));
             if (CompletionFlagEnum == CF_invalid)
-                printUnknownValueWarningMessage("CompletionFlag", tmpString.c_str());
+                printUnknownValueWarningMessage(DCM_CompletionFlag, tmpString.c_str());
             else if ((documentType == DT_XRayRadiationDoseSR) && (CompletionFlagEnum != CF_Complete))
                 DCMSR_WARN("Invalid value for Completion Flag, should be 'COMPLETE' for X-Ray Radiation Dose SR");
             /* get and check VerificationFlag / VerifyingObserverSequence */
             VerificationFlagEnum = enumeratedValueToVerificationFlag(getStringValueFromElement(VerificationFlag, tmpString));
             if (VerificationFlagEnum == VF_invalid)
-                printUnknownValueWarningMessage("VerificationFlag", tmpString.c_str());
+                printUnknownValueWarningMessage(DCM_VerificationFlag, tmpString.c_str());
             else if ((VerificationFlagEnum == VF_Unverified) && !VerifyingObserver.isEmpty())
                 DCMSR_WARN("Verifying Observer(s) should not be present when Verification Flag is 'UNVERIFIED'");
             else if (VerificationFlagEnum == VF_Verified)
@@ -604,7 +604,7 @@ OFCondition DSRDocument::read(DcmItem &dataset,
         SpecificCharacterSetEnum = definedTermToCharacterSet(tmpString);
         /* check SpecificCharacterSet */
         if ((SpecificCharacterSetEnum == CS_invalid) && !tmpString.empty())
-            printUnknownValueWarningMessage("SpecificCharacterSet", tmpString.c_str());
+            printUnknownValueWarningMessage(DCM_SpecificCharacterSet, tmpString.c_str());
 
         /* read SR document tree */
         if (result.good())

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2024, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -172,7 +172,7 @@ OFCondition DSRSpatialCoordinatesValue::read(DcmItem &dataset,
         GraphicType = DSRTypes::enumeratedValueToGraphicType(tmpString);
         /* check GraphicType */
         if (GraphicType == DSRTypes::GT_invalid)
-            DSRTypes::printUnknownValueWarningMessage("GraphicType", tmpString.c_str());
+            DSRTypes::printUnknownValueWarningMessage(DCM_GraphicType, tmpString.c_str());
         /* read GraphicData */
         result = GraphicDataList.read(dataset, flags);
         /* read optional attributes */

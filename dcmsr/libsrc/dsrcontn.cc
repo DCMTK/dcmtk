@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2024, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -135,7 +135,7 @@ OFCondition DSRContainerTreeNode::readContentItem(DcmItem &dataset,
         /* check ContinuityOfContent value */
         if (ContinuityOfContent == COC_invalid)
         {
-            printUnknownValueWarningMessage("ContinuityOfContent value", tmpString.c_str());
+            printUnknownValueWarningMessage(DCM_ContinuityOfContent, tmpString.c_str());
             result = SR_EC_InvalidValue;
         }
     }

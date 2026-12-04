@@ -1061,7 +1061,7 @@ OFCondition DSRDocumentTreeNode::readContentSequence(DcmItem &dataset,
                 /* check relationship type */
                 if (relationshipType == RT_invalid)
                 {
-                    printUnknownValueWarningMessage("RelationshipType", tmpString.c_str());
+                    printUnknownValueWarningMessage(DCM_RelationshipType, tmpString.c_str());
                     if (flags & RF_acceptUnknownRelationshipType)
                         relationshipType = RT_unknown;
                 }
@@ -1112,7 +1112,7 @@ OFCondition DSRDocumentTreeNode::readContentSequence(DcmItem &dataset,
                             }
                         } else {
                             /* unknown/unsupported value type */
-                            printUnknownValueWarningMessage("ValueType", tmpString.c_str());
+                            printUnknownValueWarningMessage(DCM_ValueType, tmpString.c_str());
                             result = SR_EC_UnknownValueType;
                         }
                     }

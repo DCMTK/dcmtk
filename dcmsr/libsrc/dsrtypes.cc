@@ -1770,6 +1770,27 @@ void DSRTypes::printUnknownValueWarningMessage(const char *valueName,
 }
 
 
+void DSRTypes::printUnknownValueWarningMessage(const DcmTagKey &tagKey,
+                                               const char *readValue,
+                                               const char *action)
+{
+    OFString message;
+    if (action != NULL)
+        message += action;
+    else
+        message += "Processing";
+    message += " unknown/unsupported ";
+    message += DcmTagWithName(tagKey);
+    if ((readValue != NULL) && (strlen(readValue) > 0))
+    {
+        message += " value \"";
+        message += readValue;
+        message += "\"";
+    }
+    DCMSR_WARN(message);
+}
+
+
 OFBool DSRTypes::writeStringValueToXML(STD_NAMESPACE ostream &stream,
                                        const OFString &stringValue,
                                        const OFString &tagName,
