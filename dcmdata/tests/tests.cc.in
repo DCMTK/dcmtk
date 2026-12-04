@@ -47,6 +47,7 @@ OFTEST_REGISTER(dcmdata_unsigned64bitVeryLong);
 OFTEST_REGISTER(dcmdata_VRCompare);
 OFTEST_REGISTER(dcmdata_compareTag);
 OFTEST_REGISTER(dcmdata_compareTagKey);
+OFTEST_REGISTER(dcmdata_printTagWithName);
 OFTEST_REGISTER(dcmdata_elementLength_EVR_AE);
 OFTEST_REGISTER(dcmdata_elementLength_EVR_AS);
 OFTEST_REGISTER(dcmdata_elementLength_EVR_AT);
