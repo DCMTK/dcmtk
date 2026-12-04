@@ -86,6 +86,29 @@ association negotiation debugging:
   -ppc  --propose-pc  [n]umber: integer (1..128)
           propose n presentation contexts
 
+user identity negotiation:
+
+  -usr  --user  [u]ser name: string
+          authenticate using user name u
+
+  -pwd  --password  [p]assword: string (only with --user)
+          authenticate using password p
+
+  -epw  --empty-password
+          send empty password (only with --user)
+
+  -kt   --kerberos  [f]ilename: string
+          read kerberos ticket from file f
+
+        --saml  [f]ilename: string
+          read SAML request from file f
+
+        --jwt  [f]ilename: string
+          read JWT data from file f
+
+  -rsp  --pos-response
+          expect positive response
+
 other network options:
 
   -to   --timeout  [s]econds: integer (default: unlimited)
@@ -246,6 +269,21 @@ offline certificate verification:
 \endverbatim
 
 \section echoscu_notes NOTES
+
+\subsection echoscu_userid User Identity Negotiation
+
+When specifying user name and/or password using options \e --user and
+\e --password, the value has to be provided in UTF-8 encoding.
+
+If the option \e --pos-response is used, the SCP is asked to explicitly
+respond, i.e. acknowledge, the user credentials provided in the \b echoscu
+request.  Otherwise, if no such response is sent, \b echoscu will not
+continue but instead abort the connection.  Since User Identity Negotiation
+is an optional feature that has been introduced later into the standard,
+many SCPs will not check the user identity provided and therefore will not
+provide a user identity response at all.  Please note that user name and
+password are transmitted in plain text unless a secure TLS connection is
+used.
 
 \subsection echoscu_dicom_conformance DICOM Conformance
 

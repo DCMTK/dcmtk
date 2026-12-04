@@ -31,6 +31,7 @@
 #include "dcmtk/ofstd/ofconapp.h"
 #include "dcmtk/dcmdata/dcuid.h"      /* for dcmtk version name */
 #include "dcmtk/dcmtls/tlsopt.h"      /* for DcmTLSOptions */
+#include "dcmtk/dcmnet/useridopt.h"   /* for DcmUserIdentityOptions */
 #include "dcmtk/ofstd/ofstd.h"
 
 #ifdef WITH_ZLIB
@@ -151,6 +152,7 @@ main(int argc, char *argv[])
   int              opt_acse_timeout        = 30;
   OFCmdSignedInt   opt_socket_timeout      = 60;
   DcmTLSOptions    tlsOptions(NET_REQUESTOR);
+  DcmUserIdentityOptions userIdentOptions;
   T_ASC_Network *net;
   T_ASC_Parameters *params;
   DIC_NODENAME peerHost;
@@ -191,6 +193,8 @@ main(int argc, char *argv[])
       opt5 += ")";
       cmd.addOption("--propose-ts",     "-pts", 1, opt5.c_str(), "propose n transfer syntaxes");
       cmd.addOption("--propose-pc",     "-ppc", 1, "[n]umber: integer (1..128)", "propose n presentation contexts");
+    // add user identity negotiation command line options
+    userIdentOptions.addUserIdentityCommandlineOptions(cmd);
 
     cmd.addSubGroup("other network options:");
       cmd.addOption("--timeout",        "-to",  1, "[s]econds: integer (default: unlimited)", "timeout for connection requests");
@@ -312,6 +316,8 @@ main(int argc, char *argv[])
       // evaluate (most of) the TLS command line options (if we are compiling with OpenSSL)
       tlsOptions.parseArguments(app, cmd);
 
+      // evaluate the user identity negotiation command line options
+      userIdentOptions.parseArguments(app, cmd);
     }
 
     /* print resource identifier */
@@ -404,6 +410,11 @@ main(int argc, char *argv[])
     OFStandard::snprintf(peerHost, sizeof(peerHost), "%s:%d", opt_peer, OFstatic_cast(int, opt_port));
     ASC_setPresentationAddresses(params, OFStandard::getHostName().c_str(), peerHost);
 
+    /* configure user identity negotiation (if requested) */
+    cond = userIdentOptions.configureUserIdentityRequest(params);
+    if (cond.bad())
+        exit(1);
+
     /* Set the presentation contexts which will be negotiated */
     /* when the network connection will be established */
     int presentationContextID = 1; /* odd byte value 1, 3, 5, .. 255 */
@@ -447,6 +458,13 @@ main(int argc, char *argv[])
     /* If there are none, finish the execution */
     if (ASC_countAcceptedPresentationContexts(params) == 0) {
         OFLOG_FATAL(echoscuLogger, "No Acceptable Presentation Contexts");
+        exit(1);
+    }
+
+    /* check user identity response (if applicable) */
+    cond = userIdentOptions.checkUserIdentityResponse(params);
+    if (cond.bad()) {
+        OFLOG_FATAL(echoscuLogger, DimseCondition::dump(temp_str, cond));
         exit(1);
     }
 
