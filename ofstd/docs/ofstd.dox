@@ -9,11 +9,11 @@ The main classes are (in alphabetical order):
 \li \b OFCommandLine
 \li \b OFCondition
 \li \b OFFile
-\li \b OFList
-\li \b OFStack
+\li \b OFList (alias for <a href="https://en.cppreference.com/w/cpp/container/list"><tt>std::list</tt></a>)
+\li \b OFStack (alias for <a href="https://en.cppreference.com/w/cpp/container/stack"><tt>std::stack</tt></a>)
 \li \b OFStandard
-\li \b OFString
-\li \b OFVector
+\li \b OFString (alias for <a href="https://en.cppreference.com/w/cpp/string/basic_string"><tt>std::string</tt></a>)
+\li \b OFVector (alias for <a href="https://en.cppreference.com/w/cpp/container/vector"><tt>std::vector</tt></a>)
 
 Here are some further utilities that may be of interest:
 \li \b OFCharacterEncoding
@@ -21,11 +21,11 @@ Here are some further utilities that may be of interest:
 \li \b OFConsoleApplication
 \li \b OFDate
 \li \b OFDateTime
-\li \b OFMap
-\li \b OFshared_ptr
+\li \b OFMap (alias for <a href="https://en.cppreference.com/w/cpp/container/map"><tt>std::map</tt></a>)
+\li \b OFshared_ptr (alias for <a href="https://en.cppreference.com/w/cpp/memory/shared_ptr"><tt>std::shared_ptr</tt></a>)
 \li \b OFThread
 \li \b OFTime
-\li \b OFunique_ptr
+\li \b OFunique_ptr (alias for <a href="https://en.cppreference.com/w/cpp/memory/unique_ptr"><tt>std::unique_ptr</tt></a>)
 \li \b OFUUID
 
 \section Testing
