@@ -99,6 +99,12 @@
 #include "dcmtk/dcmnet/lst.h"
 #include "dcmtk/dcmnet/dul.h"
 
+// include this file in doxygen documentation
+
+/** @file assoc.h
+ *  @brief type definitions and functions for association management
+ */
+
 /*
 ** Constant Definitions
 */

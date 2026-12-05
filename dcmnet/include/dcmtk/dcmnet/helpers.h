@@ -28,6 +28,12 @@
 struct T_ASC_Parameters;
 class LST_HEAD;
 
+// include this file in doxygen documentation
+
+/** @file helpers.h
+ *  @brief helper functions for the dcmnet/dul module
+ */
+
 /** Deep-frees a single presentation context item, including its
  *  transferSyntaxList and all enqueued transfer syntax sub-items, and finally
  *  the context itself. Tolerates a NULL transferSyntaxList (e.g. when parsing

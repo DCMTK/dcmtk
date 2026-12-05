@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2011, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were partly developed by
@@ -85,6 +85,11 @@
 #include "dcmtk/dcmnet/dimse.h"
 #include "dcmtk/oflog/oflog.h"
 
+// include this file in doxygen documentation
+
+/** @file diutil.h
+ *  @brief general utility functions for the dcmnet module
+ */
 
 extern DCMTK_DCMNET_EXPORT OFLogger DCM_dcmnetLogger;
 

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2011, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -27,6 +27,11 @@
 #include "dcmtk/ofstd/oflist.h"
 #include "dcmtk/dcmnet/dndefine.h"
 
+// include this file in doxygen documentation
+
+/** @file lst.h
+ *  @brief list type with procedural API compatible to MIR CTN
+ */
 
 /** general purpose list class for use with dcmnet module.
  */
