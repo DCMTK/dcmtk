@@ -332,7 +332,8 @@ always work.
 
 If you wish to insert a private tag (not a reservation with gggg,00xx), be
 sure, that you've listed it in your dictionary (see
-<em>\<docdir\>/datadict.txt</em> for details).  If it's not listed, \b dcmodify
+<em>\<docdir\>/</em>\fileref{file_datadict,datadict.txt} for details).
+If it's not listed, \b dcmodify
 will insert it with VR=UN. Also, for some cases insertion may even fail for
 some values.
 
@@ -653,7 +654,8 @@ rotation), to syslog (Unix) or the event log (Windows) option \e --log-config
 can be used.  This configuration file also allows for directing only certain
 messages to a particular output stream and for filtering certain messages
 based on the module or application where they are generated.  An example
-configuration file is provided in <em>\<etcdir\>/logger.cfg</em>.
+configuration file is provided in
+<em>\<etcdir\>/</em>\fileref{file_logger,logger.cfg}.
 
 \section dcmodify_command_line COMMAND LINE
 
