@@ -32,6 +32,12 @@
 #include "dcmtk/ofstd/ofconapp.h"
 #include "dcmtk/dcmnet/dimse.h"
 
+// include this file in doxygen documentation
+
+/** @file dcmqropt.h
+ *  @brief definitions for class DcmQueryRetrieveOptions
+ */
+
 /// invalid peer for move operation
 extern DCMTK_DCMQRDB_EXPORT const OFConditionConst QR_EC_InvalidPeer;
 extern DCMTK_DCMQRDB_EXPORT const OFConditionConst QR_EC_IndexDatabaseError;

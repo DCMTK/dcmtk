@@ -35,6 +35,12 @@ class DcmQueryRetrieveDatabaseHandle;
 class DcmQueryRetrieveDatabaseHandleFactory;
 class DcmTLSOptions;
 
+// include this file in doxygen documentation
+
+/** @file dcmqrsrv.h
+ *  @brief definitions for class DcmQueryRetrieveSCP
+ */
+
 /// enumeration describing reasons for refusing an association request
 enum CTN_RefuseReason
 {

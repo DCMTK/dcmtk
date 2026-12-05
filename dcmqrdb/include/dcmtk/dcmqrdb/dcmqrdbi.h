@@ -36,6 +36,12 @@ struct IdxRecord;
 struct DB_ElementList;
 class DcmQueryRetrieveConfig;
 
+// include this file in doxygen documentation
+
+/** @file dcmqrdbi.h
+ *  @brief definitions for class DcmQueryRetrieveIndexDatabaseHandle
+ */
+
 /* ENSURE THAT DBVERSION IS INCREMENTED WHENEVER ONE OF THE INDEX FILE STRUCTS IS MODIFIED */
 
 #define DBINDEXFILE  "index.dat"
