@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2002-2025, OFFIS e.V.
+ *  Copyright (C) 2002-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -34,6 +34,12 @@ BEGIN_EXTERN_C
 /* needed e.g. on Solaris for definition of size_t */
 #include <sys/types.h>
 END_EXTERN_C
+
+// include this file in doxygen documentation
+
+/** @file diqtpbox.h
+ *  @brief definitions for class DcmQuantPixelBoxArray
+ */
 
 /** helper structure for class DcmQuantPixelBoxArray.
  *  Each object of this class represents a pixel box used in the

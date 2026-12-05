@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2002-2014, OFFIS e.V.
+ *  Copyright (C) 2002-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -28,6 +28,11 @@
 #include "dcmtk/ofstd/oftypes.h"      /* for OFBool */
 #include "dcmtk/dcmimage/diqtpix.h"   /* for DcmQuantPixel */
 
+// include this file in doxygen documentation
+
+/** @file diqthitm.h
+ *  @brief definitions for class DcmQuantHistogramItem
+ */
 
 /** this class extends DcmQuantPixel by an integer value
  *  which is used for various purposes.

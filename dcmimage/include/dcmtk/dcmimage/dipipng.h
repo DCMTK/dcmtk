@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2003-2022, OFFIS e.V.
+ *  Copyright (C) 2003-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -31,6 +31,11 @@
 #include "dcmtk/dcmimgle/diplugin.h"
 #include "dcmtk/dcmimage/dicdefin.h"
 
+// include this file in doxygen documentation
+
+/** @file dipipng.h
+ *  @brief definitions for class DiPNGPlugin
+ */
 
 /*------------------------*
  *  forward declarations  *

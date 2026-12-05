@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2001-2022, OFFIS e.V.
+ *  Copyright (C) 2001-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -33,6 +33,11 @@
 
 #include "dcmtk/dcmimage/dicdefin.h"
 
+// include this file in doxygen documentation
+
+/** @file dipitiff.h
+ *  @brief definitions for class DiTIFFPlugin
+ */
 
 /*------------------------*
  *  forward declarations  *

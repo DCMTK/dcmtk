@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2002-2014, OFFIS e.V.
+ *  Copyright (C) 2002-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -28,6 +28,11 @@
 #include "dcmtk/ofstd/oflist.h"       /* for OFList */
 #include "dcmtk/dcmimage/diqthitm.h"  /* for DcmQuantHistogramItem */
 
+// include this file in doxygen documentation
+
+/** @file diqthitl.h
+ *  @brief definitions for class DcmQuantHistogramItemList
+ */
 
 /** this is a helper class used by class DcmQuantColorHashTable.
  *  It maintains a list of DcmQuantHistogramItem objects.
