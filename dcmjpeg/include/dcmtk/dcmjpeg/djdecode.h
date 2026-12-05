@@ -26,6 +26,13 @@
 #include "dcmtk/ofstd/oftypes.h"  /* for OFBool */
 #include "dcmtk/dcmjpeg/djutils.h"
 
+// include this file in doxygen documentation
+
+/** @file djdecode.h
+ *  @brief definitions for class DJDecoderRegistration
+ */
+
+
 class DJCodecParameter;
 class DJDecoderBaseline;
 class DJDecoderExtended;

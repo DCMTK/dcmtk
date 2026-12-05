@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2019, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -23,6 +23,12 @@
 #define DCTK_H
 
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
+
+// include this file in doxygen documentation
+
+/** @file dctk.h
+ *  @brief includes the dcmdata header files that are usually required
+ */
 
 // various headers
 #include "dcmtk/dcmdata/dctypes.h"

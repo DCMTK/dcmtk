@@ -40,6 +40,13 @@
 #include "dcmtk/dcmdata/dcvrds.h"
 #include "dcmtk/dcmdata/dcvrfd.h"
 
+// include this file in doxygen documentation
+
+/** @file enhanced_ct.h
+ *  @brief definitions for class EctEnhancedCT
+ */
+
+
 class IODGeneralEquipmentModule;
 class FGBase;
 class ConcatenationLoader;

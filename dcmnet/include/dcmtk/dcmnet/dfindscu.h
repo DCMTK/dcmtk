@@ -40,7 +40,7 @@ struct T_DIMSE_C_FindRSP;
 // include this file in doxygen documentation
 
 /** @file dfindscu.h
- *  @brief Service Class User (SCU) for C-FIND.
+ *  @brief Service Class User (SCU) for C-FIND
  */
 
 

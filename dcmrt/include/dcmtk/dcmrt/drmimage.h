@@ -27,6 +27,13 @@
 #include "dcmtk/dcmimgle/dcmimage.h"
 
 
+// include this file in doxygen documentation
+
+/** @file drmimage.h
+ *  @brief definitions for class DRTImage
+ */
+
+
 /**
  * Helper class for working with radio therapy image objects. This class provides
  * a binding between DicomImage and DRTImageIOD. The information from the

@@ -32,6 +32,13 @@
 #include "dcmtk/dcmtract/trcmodtractresults.h"  // for Tractography Results Module
 #include "dcmtk/dcmtract/trcdef.h"
 
+// include this file in doxygen documentation
+
+/** @file trctractographyresults.h
+ *  @brief definitions for class TrcTractographyResults
+ */
+
+
 // Forward declaration
 class IODReferences;
 

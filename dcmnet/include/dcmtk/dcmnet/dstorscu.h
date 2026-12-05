@@ -27,6 +27,13 @@
 #include "dcmtk/dcmnet/scu.h"       /* for base class DcmSCU */
 
 
+// include this file in doxygen documentation
+
+/** @file dstorscu.h
+ *  @brief definitions for class DcmStorageSCU
+ */
+
+
 /*---------------------*
  *  class declaration  *
  *---------------------*/

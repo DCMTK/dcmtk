@@ -29,6 +29,13 @@
 #include "dcmtk/dcmnet/dimse.h"    /* for T_DIMSE_BlockingMode */
 #include "dcmtk/dcmwlm/wltypdef.h" /* for WlmRefuseReasonType */
 
+// include this file in doxygen documentation
+
+/** @file wlmactmg.h
+ *  @brief definitions for class WlmActivityManager
+ */
+
+
 class WlmDataSource;
 class OFCondition;
 

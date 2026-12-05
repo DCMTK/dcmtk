@@ -29,6 +29,13 @@
 #include "dcmtk/dcmfg/fgtypes.h"
 #include "dcmtk/ofstd/ofvector.h"
 
+// include this file in doxygen documentation
+
+/** @file fginterface.h
+ *  @brief definitions for class FGInterface
+ */
+
+
 // Forward declaration
 class IODMultiframeDimensionModule;
 

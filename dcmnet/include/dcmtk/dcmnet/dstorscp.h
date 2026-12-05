@@ -28,6 +28,13 @@
 #include "dcmtk/dcmnet/scp.h"       /* for base class DcmSCP */
 
 
+// include this file in doxygen documentation
+
+/** @file dstorscp.h
+ *  @brief definitions for class DcmStorageSCP
+ */
+
+
 /*---------------------*
  *  class declaration  *
  *---------------------*/

@@ -27,6 +27,13 @@
 #include "dcmtk/dcmpmap/dpmtypes.h"
 
 
+// include this file in doxygen documentation
+
+/** @file dpmparametricmapiod.h
+ *  @brief definitions for class DPMParametricMapIOD
+ */
+
+
 /** Class for managing the Parametric Map IOD attributes.
  */
 class DCMTK_DCMPMAP_EXPORT DPMParametricMapIOD : public DPMParametricMapBase

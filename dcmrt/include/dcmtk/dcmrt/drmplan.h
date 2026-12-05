@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2012-2021, OFFIS e.V.
+ *  Copyright (C) 2012-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -24,6 +24,13 @@
 
 #include "dcmtk/config/osconfig.h"     /* make sure OS specific configuration is included first */
 #include "dcmtk/dcmrt/drtplan.h"
+
+
+// include this file in doxygen documentation
+
+/** @file drmplan.h
+ *  @brief definitions for class DRTPlan
+ */
 
 
 /**

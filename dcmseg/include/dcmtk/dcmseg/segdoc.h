@@ -46,6 +46,13 @@
 #include "dcmtk/ofstd/ofvector.h"  // for OFVector class
 #include "dcmtk/ofstd/ofdiag.h"    // for DCMTK_DIAGNOSTIC_PUSH etc.
 
+// include this file in doxygen documentation
+
+/** @file segdoc.h
+ *  @brief definitions for class DcmSegmentation
+ */
+
+
 class FGSegmentation;
 class FGDerivationImage;
 class DcmFileFormat;

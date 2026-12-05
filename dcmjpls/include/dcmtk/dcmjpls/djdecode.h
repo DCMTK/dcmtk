@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1997-2019, OFFIS e.V.
+ *  Copyright (C) 1997-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -25,6 +25,13 @@
 #include "dcmtk/config/osconfig.h"
 #include "dcmtk/ofstd/oftypes.h"      /* for OFBool */
 #include "dcmtk/dcmjpls/djlsutil.h"  /* for enums */
+
+// include this file in doxygen documentation
+
+/** @file djdecode.h
+ *  @brief definitions for class DJLSDecoderRegistration
+ */
+
 
 class DJLSCodecParameter;
 class DJLSLosslessDecoder;

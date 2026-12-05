@@ -33,6 +33,13 @@
 #include "dcmtk/dcmiod/modpatientstudy.h"
 #include "dcmtk/dcmiod/modsopcommon.h"
 
+// include this file in doxygen documentation
+
+/** @file iodcommn.h
+ *  @brief definitions for class DcmIODCommon
+ */
+
+
 /** Interface class to those modules and data attributes  are common for many
  *  DICOM IODs. The class offers a dedicated API for getting and settings those
  *  attributes. Modules included: Patient Module, General Study Module, General

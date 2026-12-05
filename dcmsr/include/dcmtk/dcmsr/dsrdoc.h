@@ -46,6 +46,13 @@
 #include "dcmtk/ofstd/ofstream.h"
 
 
+// include this file in doxygen documentation
+
+/** @file dsrdoc.h
+ *  @brief definitions for class DSRDocument
+ */
+
+
 /*---------------------*
  *  class declaration  *
  *---------------------*/

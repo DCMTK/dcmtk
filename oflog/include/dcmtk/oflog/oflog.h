@@ -28,6 +28,13 @@
 #include "dcmtk/oflog/logger.h"
 #include "dcmtk/oflog/logmacro.h"
 
+// include this file in doxygen documentation
+
+/** @file oflog.h
+ *  @brief definitions for classes OFLogger and OFLog, and the logging macros
+ */
+
+
 #define OFLOG_TRACE(logger, msg) DCMTK_LOG4CPLUS_TRACE(logger, msg)
 #define OFLOG_DEBUG(logger, msg) DCMTK_LOG4CPLUS_DEBUG(logger, msg)
 #define OFLOG_INFO(logger, msg)  DCMTK_LOG4CPLUS_INFO(logger, msg)

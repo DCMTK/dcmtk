@@ -26,6 +26,13 @@
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 #include "dcmtk/dcmpstat/dcmpstat.h"
 
+// include this file in doxygen documentation
+
+/** @file dvpstat.h
+ *  @brief definitions for class DVPresentationState
+ */
+
+
 class DicomImage;
 class DiDisplayFunction;
 

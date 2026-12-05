@@ -27,6 +27,13 @@
 #include "dcmtk/dcmdata/dcsequen.h"
 #include "dcmtk/dcmdata/dcdatset.h"
 
+// include this file in doxygen documentation
+
+/** @file dcfilefo.h
+ *  @brief definitions for class DcmFileFormat
+ */
+
+
 // forward declarations
 class DcmMetaInfo;
 class DcmJsonFormat;

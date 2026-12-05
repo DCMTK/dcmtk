@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1997-2018, OFFIS e.V.
+ *  Copyright (C) 1997-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -26,6 +26,13 @@
 #include "dcmtk/ofstd/oftypes.h"  /* for OFBool */
 #include "dcmtk/dcmjpeg/djutils.h"
 #include "dcmtk/dcmdata/dctypes.h"  /* for Uint32 */
+
+// include this file in doxygen documentation
+
+/** @file djencode.h
+ *  @brief definitions for class DJEncoderRegistration
+ */
+
 
 class DJCodecParameter;
 class DJEncoderBaseline;

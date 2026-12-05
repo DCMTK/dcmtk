@@ -30,6 +30,13 @@
 #include "dcmtk/dcmimgle/diutils.h"
 
 
+// include this file in doxygen documentation
+
+/** @file dcmimage.h
+ *  @brief definitions for class DicomImage (main interface of dcmimgle/dcmimage)
+ */
+
+
 /*------------------------*
  *  forward declarations  *
  *------------------------*/

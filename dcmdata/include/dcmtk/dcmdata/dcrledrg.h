@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2002-2011, OFFIS e.V.
+ *  Copyright (C) 2002-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -25,6 +25,13 @@
 #include "dcmtk/config/osconfig.h"
 #include "dcmtk/ofstd/oftypes.h"    /* for OFBool */
 #include "dcmtk/dcmdata/dcdefine.h"
+
+// include this file in doxygen documentation
+
+/** @file dcrledrg.h
+ *  @brief definitions for class DcmRLEDecoderRegistration
+ */
+
 
 class DcmRLECodecParameter;
 class DcmRLECodecDecoder;

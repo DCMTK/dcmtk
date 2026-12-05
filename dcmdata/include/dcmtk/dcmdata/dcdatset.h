@@ -28,6 +28,13 @@
 #include "dcmtk/dcmdata/dcitem.h"
 
 
+// include this file in doxygen documentation
+
+/** @file dcdatset.h
+ *  @brief definitions for class DcmDataset
+ */
+
+
 // forward declarations
 class DcmJsonFormat;
 class DcmInputStream;

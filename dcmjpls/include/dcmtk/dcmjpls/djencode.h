@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1997-2019, OFFIS e.V.
+ *  Copyright (C) 1997-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -27,6 +27,13 @@
 #include "dcmtk/dcmjpls/djlsutil.h"
 #include "dcmtk/dcmdata/dctypes.h"  /* for Uint32 */
 #include "dcmtk/dcmjpls/djcparam.h" /* for class DJLSCodecParameter */
+
+// include this file in doxygen documentation
+
+/** @file djencode.h
+ *  @brief definitions for class DJLSEncoderRegistration
+ */
+
 
 class DJLSCodecParameter;
 class DJLSLosslessEncoder;
