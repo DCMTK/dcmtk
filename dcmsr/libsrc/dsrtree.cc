@@ -22,7 +22,9 @@
 
 
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
+
 #include "dcmtk/dcmsr/dsrtree.h"
+
 #include "dcmtk/ofstd/oflimits.h"
 
 #ifdef WITH_THREADS
@@ -54,7 +56,6 @@ DSRTypes::NodeID DSRTreeNode::getNextNodeID()
 {
     /* get current value of the counter (atomic operation if available) */
     const NodeID counter = IdentCounter;
-
     /* return 0 if no more IDs can be created */
     return (counter < MaxIdentCounter) ? counter : 0;
 }

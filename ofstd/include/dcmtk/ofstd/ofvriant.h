@@ -444,8 +444,8 @@ public:
      *  @remark There must be at least one alternative that can be constructed from
      *    the given parameter `t` and there must be exactly one such alternative that
      *    takes precedence over the others.
-     *  @attention t will be perfectly forwarded, i.e. the
-     *    alternative may be move constructed from `t` if possible.
+     *  @attention `t` will be perfectly forwarded, i.e. the alternative may be move
+     *    constructed from `t` if possible.
      *  @details
      *  <h3>Usage Example:</h3>
      *  @code{.cpp}
