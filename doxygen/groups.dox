@@ -145,6 +145,31 @@
 //! \ingroup ImagePlugins
 
 /*!
+    \defgroup IODClasses IOD Classes
+    \brief Classes for creating and reading DICOM objects of a particular
+    IOD type.
+
+    The common base classes DcmIODCommon and DcmIODImage are provided by
+    the module \ref mod_dcmiod "dcmiod". The classes for the individual
+    IODs are implemented in further modules.
+*/
+
+//! \class DcmIODCommon
+//! \ingroup IODClasses
+//! \class DcmIODImage
+//! \ingroup IODClasses
+//! \class EctEnhancedCT
+//! \ingroup IODClasses
+//! \class DPMParametricMapBase
+//! \ingroup IODClasses
+//! \class DPMParametricMapIOD
+//! \ingroup IODClasses
+//! \class DcmSegmentation
+//! \ingroup IODClasses
+//! \class TrcTractographyResults
+//! \ingroup IODClasses
+
+/*!
     \defgroup NetworkServices Network Service Classes
     \brief Classes for implementing DICOM network services.
 
