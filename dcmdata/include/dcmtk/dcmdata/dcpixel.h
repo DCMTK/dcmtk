@@ -417,7 +417,7 @@ public:
      *  @param outStream the output stream
      *  @param oxfer the transfer syntax that should be used
      *  @param enctype encoding types (undefined or explicit length)
-     *  @param pointer to write cache object, may be NULL
+     *  @param wcache pointer to write cache object, may be NULL
      *  @return EC_Normal on success, the error otherwise
      */
     virtual OFCondition write(
@@ -485,9 +485,9 @@ public:
      *  @deprecated The direct call of this method by user code is deprecated.
      *    Use DcmDataset::chooseRepresentation() instead.
      *
-     *  @repType the representation type
-     *  @repParam the representation parameters
-     *  @stack the object stack
+     *  @param repType the representation type
+     *  @param repParam the representation parameters
+     *  @param stack the object stack
      */
     OFCondition chooseRepresentation(
         const E_TransferSyntax repType,
@@ -579,7 +579,7 @@ public:
     /** returns the representation identification (key) consisting of
      *  representation type and parameter of the original representation
      *  @param repType the transfer syntax
-     *  @param the representations parameters
+     *  @param repParam the representations parameters
      */
     void getOriginalRepresentationKey(
         E_TransferSyntax & repType,

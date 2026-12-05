@@ -117,10 +117,10 @@ public:
   virtual ~OFIPCMessageQueueServer();
 
   /** create a new message queue
-   *  @param a name for the queue that is known both to the client and the server.
+   *  @param name name for the queue that is known both to the client and the server.
    *    Typically the name of the tool using the queue. Must not contain characters
    *    that are not permitted in a filename. Should not be longer than 128 bytes.
-   *  @param a number that is known both to the client and the server.
+   *  @param port number that is known both to the client and the server.
    *    Usually this will be the port number under which the server process
    *    accepts incoming TCP/IP network connection. When used in other contexts,
    *    a number larger than 65535 should be used.
@@ -228,10 +228,10 @@ public:
   virtual ~OFIPCMessageQueueClient();
 
   /** open (access) an existing message queue
-   *  @param a name for the queue that is known both to the client and the server.
+   *  @param name name for the queue that is known both to the client and the server.
    *    Typically the name of the tool using the queue. Must not contain characters
    *    that are not permitted in a filename.  Should not be longer than 128 bytes.
-   *  @param a number that is known both to the client and the server.
+   *  @param port number that is known both to the client and the server.
    *    Usually this will be the port number under which the server process
    *    accepts incoming TCP/IP network connection. When used in other contexts,
    *    a number larger than 65535 should be used.

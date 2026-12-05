@@ -1763,7 +1763,7 @@ private:
 
     /** modifies the review flag for one instance in the database (see method with three UID
      *  parameters)
-     *  @param idx index
+     *  @param pos index
      *  @return EC_Normal upon success, an error code otherwise
      */
     OFCondition instanceReviewed(int pos);

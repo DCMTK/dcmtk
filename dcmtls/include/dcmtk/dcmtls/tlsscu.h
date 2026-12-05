@@ -153,7 +153,7 @@ public:
 
   /** Set Diffie-Hellman parameters from file. This method should be
    *  called after calls to initNetwork() and setTLSProfile().
-   *  @param filename of dhParam Diffie-Hellman parameter file to be used.
+   *  @param dhParam filename of Diffie-Hellman parameter file to be used.
    */
   virtual void setDHParam(const OFString& dhParam);
 

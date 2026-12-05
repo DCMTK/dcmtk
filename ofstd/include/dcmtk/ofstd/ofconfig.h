@@ -451,7 +451,7 @@ public:
    *  for more level then present in the tree are specified.
    *  @param key1 level 1 section key, i.e. [KEY]
    *  @param key2 level 2 section key, i.e. [[KEY]]. If omitted, section 2 remains unchanged.
-   *  @param key2 level 3 section key, i.e. [[[KEY]]]. If omitted, section 3 remains unchanged.
+   *  @param key3 level 3 section key, i.e. [[[KEY]]]. If omitted, section 3 remains unchanged.
    */
   void select_section(
     const char *key1,

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2019, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -123,7 +123,7 @@ public:
 
   /** checks whether all attributes that are required unconditionally
    *  to be signed in this profile are included in the given tagList.
-   *  @param taglist attribute tag list
+   *  @param tagList attribute tag list
    *  @return true if requirements for profile are fulfilled, false otherwise.
    */
   virtual OFBool checkRequiredAttributeList(DcmAttributeTag& tagList) const = 0;

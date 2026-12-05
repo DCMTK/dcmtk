@@ -31,7 +31,7 @@
 /** @file offilsys.h
  *  Implementing the currently used subset of C++17' std::filesystem,
  *  i.e. various classes, free standing functions and global definitions as
- *  can be found in <filesystem>.
+ *  can be found in \<filesystem\>.
  */
 
 // forward declarations

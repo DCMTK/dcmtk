@@ -570,7 +570,7 @@ DCMTK_DCMNET_EXPORT void ASC_getUserIdentAC(T_ASC_Parameters* params, UserIdenti
  *  request.
  *  @param params - [in/out] The association parameters to be filled
  *  @param userName - [in]  The username to send (in UTF-8)
- *  @password - [in] Password in UTF-8
+ *  @param password - [in] Password in UTF-8
  *  @return EC_Normal if user identity could be set, error otherwise
  */
 DCMTK_DCMNET_EXPORT OFCondition
@@ -651,9 +651,8 @@ DCMTK_DCMNET_EXPORT OFCondition ASC_setIdentAC(
  *                        function, so the returned buffer memory must be freed
  *                        by the caller. If there is no response or there was
  *                        was a problem, NULL is returned here.
- *  @param length - [out] Length of returned buffer. If there is a problem or no
+ *  @param bufferLen - [out] Length of returned buffer. If there is a problem or no
  *                        response at all, this is set to 0.
- *  @return none
  */
 DCMTK_DCMNET_EXPORT void
 ASC_getCopyOfIdentResponse(T_ASC_Parameters * params,

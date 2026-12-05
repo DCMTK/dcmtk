@@ -121,7 +121,7 @@ public:
     NotationCanonical,
 
     /**
-     *  The OFUUID is represented in integer notation with the prefix <em>2.25.</em>
+     *  The OFUUID is represented in integer notation with the prefix "2.25."
      */
     NotationOID,
 

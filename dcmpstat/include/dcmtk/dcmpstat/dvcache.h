@@ -873,8 +873,6 @@ class DCMTK_DCMPSTAT_EXPORT DVStudyCache
     }
 
     /** updates hierarchical/review status for all list items.
-     *
-     ** @return resulting review status (summary of all items)
      */
     inline void updateStatus()
     {

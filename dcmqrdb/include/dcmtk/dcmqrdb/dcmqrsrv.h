@@ -68,7 +68,8 @@ public:
    *  @param config SCP configuration facility
    *  @param options SCP configuration options
    *  @param factory factory object used to create database handles
-   *  @param object managing the TLS options for network connections
+   *  @param associationConfiguration configuration for the association negotiation
+   *  @param tlsOptions object managing the TLS options for network connections
    */
   DcmQueryRetrieveSCP(
     const DcmQueryRetrieveConfig& config,

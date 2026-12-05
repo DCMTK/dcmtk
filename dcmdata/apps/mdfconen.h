@@ -313,7 +313,7 @@ private:
      *  @param rhs right-hand side of assignment
      *  @return reference to this
      */
-    MdfConsoleEngine& operator=(const MdfConsoleEngine&);
+    MdfConsoleEngine& operator=(const MdfConsoleEngine& rhs);
 
     /** private undefined copy constructor
      */

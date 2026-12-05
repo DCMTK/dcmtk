@@ -29,7 +29,7 @@
 
 /** @file ofutil.h
  *  Implement fallback support for modern techniques defined
- *  in the STL's <utility> header (e.g. move semantics)
+ *  in the STL's \<utility\> header (e.g. move semantics)
  *  for older compilers.
  */
 

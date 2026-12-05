@@ -114,7 +114,6 @@ public:
 
     /** Removes last path node from path. Also frees memory of path node
      *  but does _not_ free memory of the underlying DICOM item or element.
-     *  @return none
      */
     void deleteBackNode();
 

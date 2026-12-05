@@ -45,7 +45,7 @@ public:
   DcmFileConsumer(FILE *file);
 
   /** constructor
-   *  @param OFFile instance, file must already be open for writing,
+   *  @param file OFFile instance, file must already be open for writing,
    *   and the OFFile object must remain valid as long as this instance
    *   exists.
    */
@@ -138,7 +138,7 @@ public:
   DcmOutputFileStream(FILE *file);
 
   /** constructor
-   *  @param OFFile instance, file must already be open for writing,
+   *  @param file OFFile instance, file must already be open for writing,
    *   and the OFFile object must remain valid as long as this instance
    *   exists.
    */

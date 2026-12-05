@@ -259,7 +259,7 @@ class DCMTK_DCMWLM_EXPORT WlmActivityManager
        *                \#i: process id of the worklist SCP application process handling the request<br>
        *                \#p: patient ID if present, otherwise empty string<br>
        *                \#t: timestamp in the format YYYYMMDDhhmmssffffff<br>
-       *                Default is #t.dump.
+       *                Default is \#t.dump.
        *  @return       OFTrue if path is accepted, OFFalse otherwise
        */
     OFBool setRequestFilePath(const OFString& path="", const OFString& format="#t.dump");

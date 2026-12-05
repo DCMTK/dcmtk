@@ -50,7 +50,7 @@ public:
    *  section 6.9 for details.
    *
    *  @return A OFshared_ptr encapsulating a newly created OFUUID instance.
-   *  @warning The returned object may contain a null pointer (@ref
+   *  @warning The returned object may contain a null pointer (see
    *  OFnullptr_t).
    */
   static OFshared_ptr<OFUUID> create(rnd8 const & rnd = getRND8);
@@ -76,7 +76,7 @@ private:
      *  Inequality operator. Interpret Uint32_32 as Uint64.
      *  @param rhs The object to compare with.
      *
-     *  @return @ref OFTrue iff \p this and \p rhs are unequal.
+     *  @return OFTrue iff \p this and \p rhs are unequal.
      */
     OFBool operator!=(Uint32_32 const & rhs) const;
 

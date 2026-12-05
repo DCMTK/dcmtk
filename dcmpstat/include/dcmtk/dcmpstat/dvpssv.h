@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2012, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -113,7 +113,6 @@ public:
    *  @param instanceUID SOP instance UID of the current image
    *  @param frame number of the current frame
    *  @param numberOfFrames the number of frames of the current image
-   *  @param applicability applicability of the new displayed area selection
    *  @param applicability the applicability of the image reference to be removed
    *    (DVPSB_currentFrame or DVPSB_currentImage)
    */

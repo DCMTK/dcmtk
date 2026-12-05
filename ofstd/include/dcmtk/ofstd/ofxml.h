@@ -577,8 +577,7 @@ typedef struct XMLDLLENTRY XMLNode
      *     XMLNode::parseFile and XMLNode::openFileHelper functions will test if the file contains ASCII
      *     characters. If this is the case, then the file will be loaded and converted in memory to
      *     WideChar before being parsed. If 0, no conversion will be performed.
-     *
-     * @param guessWideCharChars If "guessWideCharChars"=1 and if this library is compiled in ASCII/UTF8/char* mode, then the
+     *     If "guessWideCharChars"=1 and if this library is compiled in ASCII/UTF8/char* mode, then the
      *     XMLNode::parseFile and XMLNode::openFileHelper functions will test if the file contains WideChar
      *     characters. If this is the case, then the file will be loaded and converted in memory to
      *     ASCII/UTF8/char* before being parsed. If 0, no conversion will be performed.

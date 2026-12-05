@@ -272,7 +272,7 @@ public:
            const OFBool convert = OFFalse);
 
   /** replace currently stored filename by given value
-   *  @param OFpath  OFpath instance storing a filename in native format
+   *  @param path    OFpath instance storing a filename in native format
    *    (currently, identical to an 8-bit character string)
    *  @param convert convert given filename to wide character encoding as an
    *    alternative representation).  Only works on Windows systems.
@@ -581,8 +581,6 @@ public:
    *  (as stdout normally does) it is line buffered. The standard error  stream
    *  stderr is always unbuffered by default. this function allows to set the
    *  mode of the stream to line buffered.
-   *  @return 0 upon success, nonzero otherwise, in which case the error code may be set
-   *
    */
   void setlinebuf()
   {
@@ -668,7 +666,6 @@ public:
    *  stderr is always unbuffered by default. This function allows to set the
    *  mode of the stream to unbuffered (if buf is NULL) or block buffered.
    *  @param buf pointer to buffer of size BUFSIZ as declared in cstdio, or NULL
-   *  @return 0 upon success, nonzero otherwise, in which case the error code may be set
    */
   void setbuf(char *buf) { :: setbuf(file_, buf); }
 
@@ -706,7 +703,6 @@ public:
    *  mode of the stream to unbuffered (if buf is NULL) or block buffered.
    *  @param buf pointer to buffer
    *  @param size size of buffer, in bytes
-   *  @return 0 upon success, nonzero otherwise, in which case the error code may be set
    */
   void setbuffer(char *buf, size_t size)
   {

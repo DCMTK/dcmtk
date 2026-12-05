@@ -827,8 +827,6 @@ class DCMTK_DCMIMGLE_EXPORT DiMonoImage
      *  @param  red    coefficient by which the red component is weighted
      *  @param  green  coefficient by which the green component is weighted
      *  @param  blue   coefficient by which the blue component is weighted
-     *
-     ** @return pointer to new DiImage object (NULL if an error occurred)
      */
     DiMonoImage(const DiColorImage *image,
                 const double red,

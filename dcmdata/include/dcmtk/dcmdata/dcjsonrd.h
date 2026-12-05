@@ -108,8 +108,8 @@ public:
    */
   virtual void setTransferSyntax(E_TransferSyntax value) { xferSyntax_ = value; }
 
-  /** set the transfer syntax for the dataset
-   *  @param value transfer syntax
+  /** get the transfer syntax for the dataset
+   *  @return transfer syntax
    */
   virtual E_TransferSyntax getTransferSyntax() const { return xferSyntax_; }
 

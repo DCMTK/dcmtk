@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2024, OFFIS e.V.
+ *  Copyright (C) 2024-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -63,12 +63,12 @@ public:
                       const unsigned long frame = 0) const;
 
     /** enable or disable true lossless compression mode
-     *  @param mode, OFTrue for true lossless, OFFalse for rendered lossless
+     *  @param mode OFTrue for true lossless, OFFalse for rendered lossless
      */
     void setTrueLosslessMode(OFBool mode);
 
     /** enable or disable forcing the output image bit depth to 8 bits in rendered lossless mode
-     *  @param mode, OFTrue for force to 8 bits
+     *  @param mode OFTrue for force to 8 bits
      */
     void setForce8BitMode(OFBool mode);
 

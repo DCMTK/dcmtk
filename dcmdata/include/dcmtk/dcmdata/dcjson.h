@@ -265,7 +265,7 @@ public:
     virtual void getBulkDataDirectory(OFString& directory) const;
 
     /** return the current bulk data URI prefix
-     *  @return prefix current bulk data URI prefix returned in this parameter
+     *  @param prefix current bulk data URI prefix returned in this parameter
      */
     virtual void getBulkDataURIPrefix(OFString& prefix) const;
 

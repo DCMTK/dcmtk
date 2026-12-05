@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2019, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -105,7 +105,7 @@ public:
 
   /** sets the message authentication code to be used for creating
    *  the hash value in the timestamp query. Default is SHA256.
-   *  @param creq OFTrue if certificate should be requested, OFFalse otherwise
+   *  @param mac message authentication code to be used
    */
   virtual void setMAC(E_MACType mac);
 

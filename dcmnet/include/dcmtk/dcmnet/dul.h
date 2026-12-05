@@ -584,7 +584,7 @@ DCMTK_DCMNET_EXPORT OFCondition DUL_readSocketHandleAsForkedChild();
  *     The content of this parameter is ignored on Posix platforms but required
  *     on Win32, where the child process is created with CreateProcess and the
  *     command line parameters have to be passed from parent to child.
- *  @param pointer to a callback function that will be called on Windows
+ *  @param cb pointer to a callback function that will be called on Windows
  *     when a child process has been created using CreateProcessA().
  */
 DCMTK_DCMNET_EXPORT void DUL_requestForkOnTransportConnectionReceipt(int argc, char *argv[], DUL_CREATEPROCESS_CALLBACK cb = NULL);

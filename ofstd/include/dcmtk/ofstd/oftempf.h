@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2011-2025, OFFIS e.V.
+ *  Copyright (C) 2011-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -46,7 +46,6 @@ public:
      *         The default is a directory suitable for temporary files.
      *  @param prefix this string is prepended to the name of the temporary file.
      *  @param postfix this string is appended to the name of the temporary file.
-     *  @return EC_Normal if a file could be created.
      *  @see getStatus() to know if a file was successfully created
      */
     OFTempFile(unsigned int flags = O_RDWR, const OFString& dir = "",

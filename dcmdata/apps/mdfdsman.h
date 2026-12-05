@@ -356,7 +356,7 @@ private:
      *  @param obj the object to be assigned
      *  @return reference to assigned object
      */
-    MdfDatasetManager &operator=(const MdfDatasetManager &);
+    MdfDatasetManager &operator=(const MdfDatasetManager &obj);
 
     /** private undefined copy constructor
      */

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1996-2024, OFFIS e.V.
+ *  Copyright (C) 1996-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -177,8 +177,6 @@ class DiCurveFitting
      *
      ** @param  input   input value to be converted
      *  @param  output  output value (range: 0..255)
-     *
-     ** @return output value
      */
     static void convertValue(const T3 input, Uint8 &output)
     {
@@ -189,8 +187,6 @@ class DiCurveFitting
      *
      ** @param  input   input value to be converted
      *  @param  output  output value (range: -128..127)
-     *
-     ** @return output value
      */
     static void convertValue(const T3 input, Sint8 &output)
     {
@@ -201,8 +197,6 @@ class DiCurveFitting
      *
      ** @param  input   input value to be converted
      *  @param  output  output value (range: 0..65535)
-     *
-     ** @return output value
      */
     static void convertValue(const T3 input, Uint16 &output)
     {
@@ -213,8 +207,6 @@ class DiCurveFitting
      *
      ** @param  input   input value to be converted
      *  @param  output  output value (range: -32768..32767)
-     *
-     ** @return output value
      */
     static void convertValue(const T3 input, Sint16 &output)
     {
@@ -225,8 +217,6 @@ class DiCurveFitting
      *
      ** @param  input   input value to be converted
      *  @param  output  output value (double)
-     *
-     ** @return output value
      */
     static inline void convertValue(const T3 input, double &output)
     {

@@ -99,8 +99,8 @@ DCMTK_OFICONV_EXPORT iconv_t OFiconv_open(const char *dstname, const char *srcna
  *   @param cd conversion descriptor returned by OFiconv_open()
  *   @param src address of pointer to first byte in source buffer
  *   @param srcleft address of variable containing the number of bytes left in the source buffer
- *   @param src address of pointer to first byte in destination buffer
- *   @param srcleft address of variable containing the number of bytes left in the destination buffer
+ *   @param dst address of pointer to first byte in destination buffer
+ *   @param dstleft address of variable containing the number of bytes left in the destination buffer
  *   @return number of characters converted to "invalid character" upon success,
  *     or (size_t)(-1) in case of error, in which case errno is set
  */
@@ -141,8 +141,8 @@ DCMTK_OFICONV_EXPORT void OF__iconv_free_list(char **names, size_t  count);
  *   @param cd conversion descriptor returned by OFiconv_open()
  *   @param src address of pointer to first byte in source buffer
  *   @param srcleft address of variable containing the number of bytes left in the source buffer
- *   @param src address of pointer to first byte in destination buffer
- *   @param srcleft address of variable containing the number of bytes left in the destination buffer
+ *   @param dst address of pointer to first byte in destination buffer
+ *   @param dstleft address of variable containing the number of bytes left in the destination buffer
  *   @param flags conversion flags. Currently only zero (default) or __ICONV_F_HIDE_INVALID can be passed.
  *     If __ICONV_F_HIDE_INVALID is passed, invalid characters are skipped instead of returning with an error.
  *   @param invalids address of variable in which the number of conversions to "invalid character" is returned upon success or failure
@@ -311,7 +311,7 @@ DCMTK_OFICONV_EXPORT int OFiconvctl(iconv_t cd, int request, void *argument);
 
 /** This function define a runtime path where to look for the oficonv db files.
  * This path is used only after the env variable DCMICONVPATH.
- * @param path to the location of esdb folder
+ * @param iconv_path path to the location of esdb folder
  */
 DCMTK_OFICONV_EXPORT void OFiconv_setpath(const char *iconv_path);
 

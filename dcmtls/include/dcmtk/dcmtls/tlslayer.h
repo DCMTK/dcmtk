@@ -181,14 +181,14 @@ public:
 
   /** loads the private key used for authentication of this application from a file.
    *  @param fileName path to the private key file
-   *  @param fileType, must be SSL_FILETYPE_PEM or SSL_FILETYPE_ASN1
+   *  @param fileType file format, must be SSL_FILETYPE_PEM or SSL_FILETYPE_ASN1
    *  @return EC_Normal if successful, an error code otherwise
    */
   OFCondition setPrivateKeyFile(const char *fileName, DcmKeyFileFormat fileType);
 
   /** loads the certificate (public key) used for authentication of this application from a file.
    *  @param fileName path to the certificate file
-   *  @param fileType, must be SSL_FILETYPE_PEM or SSL_FILETYPE_ASN1
+   *  @param fileType file format, must be SSL_FILETYPE_PEM or SSL_FILETYPE_ASN1
    *  @param profile the currently active TLS profile
    *  @return EC_Normal if successful, an error code otherwise
    */
@@ -205,15 +205,15 @@ public:
 
   /** loads a certificate from a file and adds it to the pool of trusted certificates.
    *  @param fileName path to the certificate file
-   *  @param fileType, must be SSL_FILETYPE_PEM or SSL_FILETYPE_ASN1
+   *  @param fileType file format, must be SSL_FILETYPE_PEM or SSL_FILETYPE_ASN1
    *  @return EC_Normal if successful, an error code otherwise
    */
   OFCondition addTrustedCertificateFile(const char *fileName, DcmKeyFileFormat fileType);
 
   /** loads all files as certificates from the specified directory and adds them
    *  to the pool of trusted certificates.
-   *  @param fileName path to the directory containing certificate files
-   *  @param fileType, must be SSL_FILETYPE_PEM or SSL_FILETYPE_ASN1
+   *  @param pathName path to the directory containing certificate files
+   *  @param fileType file format, must be SSL_FILETYPE_PEM or SSL_FILETYPE_ASN1
    *  @return EC_Normal if successful, an error code otherwise
    */
   OFCondition addTrustedCertificateDir(const char *pathName, DcmKeyFileFormat fileType);
@@ -221,7 +221,7 @@ public:
   /** loads a certificate revocation list (CRL) in X.509 format from a file and
    *  adds it to the pool of trusted certificates and CRLs.
    *  @param fileName path to the CRL file
-   *  @param filetype file format: X509_FILETYPE_PEM or X509_FILETYPE_ASN1
+   *  @param fileType file format: X509_FILETYPE_PEM or X509_FILETYPE_ASN1
    *  @return EC_Normal if successful, an error code otherwise
    */
   OFCondition addCertificateRevocationList(const char *fileName, DcmKeyFileFormat fileType);
@@ -254,7 +254,7 @@ public:
   /** loads a certificate or certificate chain from a file and checks whether
    *  it can be verified against the current settings of the trust store.
    *  @param fileName path to the certificate file
-   *  @param fileType, must be SSL_FILETYPE_PEM or SSL_FILETYPE_ASN1
+   *  @param fileType file format, must be SSL_FILETYPE_PEM or SSL_FILETYPE_ASN1
    *  @return EC_Normal if verification succeeded, an error code otherwise
    */
   OFCondition verifyClientCertificate(const char *fileName, DcmKeyFileFormat fileType);
@@ -263,7 +263,7 @@ public:
    *  valid (e.g.\ non-expired), self-signed root certificate that
    *  can be verified against itself
    *  @param fileName path to the certificate file
-   *  @param fileType, must be SSL_FILETYPE_PEM or SSL_FILETYPE_ASN1
+   *  @param fileType file format, must be SSL_FILETYPE_PEM or SSL_FILETYPE_ASN1
    *  @return EC_Normal if certificate is a root certificate, an error code otherwise
    */
   static OFCondition isRootCertificate(const char *fileName, DcmKeyFileFormat fileType);

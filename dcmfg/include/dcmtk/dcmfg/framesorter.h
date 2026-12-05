@@ -398,7 +398,7 @@ private:
 
 };
 
-/** Compare function to compare OrderedFrameItem by their key.
+/* Compare function to compare OrderedFrameItem by their key.
  *  @param a Pointer to first OrderedFrameItem
  *  @param b Pointer to second OrderedFrameItem
  *  @return Returns 1 for a > b, -1 otherwise
