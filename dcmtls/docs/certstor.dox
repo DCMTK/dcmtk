@@ -1,6 +1,6 @@
 /*!
 
-\page dcmtls_certstore certificate and certification authority management in dcmtls
+\page dcmtls_certstore Certificate and CA Management in dcmtls
 
 \section dcmtls_certstore_system_cert System certificate and private key
 

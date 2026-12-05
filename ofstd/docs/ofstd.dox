@@ -31,6 +31,8 @@ Here are some further utilities that may be of interest:
 \li \b OFunique_ptr (alias for <a href="https://en.cppreference.com/w/cpp/memory/unique_ptr"><tt>std::unique_ptr</tt></a>)
 \li \b OFUUID
 
+In addition, this module contains a simple XML parser (see \subpage xmlparser).
+
 \section ofstd_testing Testing
 
 This module also contains a simple test framework.
