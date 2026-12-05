@@ -749,10 +749,10 @@ OFCondition DSRDocumentTreeNode::readDocumentRelationshipMacro(DcmItem &dataset,
     getAndCheckStringValueFromDataset(dataset, DCM_ObservationDateTime, ObservationDateTime, "1", "1C");
     /* read Observation UID (optional) */
     getAndCheckStringValueFromDataset(dataset, DCM_ObservationUID, ObservationUID, "1", "3");
-    /* determine template identifier expected for this document */
+    /* determine template identifier expected for this document (only for the root container) */
     OFString expectedTemplateIdentifier;
     OFString expectedMappingResource;
-    if (constraintChecker != NULL)
+    if ((RelationshipType == RT_isRoot) && (constraintChecker != NULL))
         constraintChecker->getRootTemplateIdentification(expectedTemplateIdentifier, expectedMappingResource);
     /* read Content Template Sequence (conditional) */
     DcmItem *ditem = NULL;
@@ -810,8 +810,8 @@ OFCondition DSRDocumentTreeNode::readDocumentRelationshipMacro(DcmItem &dataset,
             }
         }
     }
-    /* only check template identifier on dataset level (root node) */
-    else if ((dataset.ident() == EVR_dataset) && !expectedTemplateIdentifier.empty())
+    /* only check for missing template identifier on the root container */
+    else if (!expectedTemplateIdentifier.empty())
     {
         DCMSR_WARN("Content Template Sequence missing or empty, Template Identifier "
             << expectedTemplateIdentifier << " (" << expectedMappingResource << ") expected");
