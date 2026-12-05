@@ -35,7 +35,7 @@ is intended for use in shell script programming.
 
 \section dcmftest_see_also SEE ALSO
 
-<b>dcmgpdir</b>(1), <b>dcmmkdir</b>(1)
+\ref dcmgpdir "dcmgpdir"(1), \ref dcmmkdir "dcmmkdir"(1)
 
 \section dcmftest_copyright COPYRIGHT
 

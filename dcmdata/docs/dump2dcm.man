@@ -310,7 +310,7 @@ It is an error if no data dictionary can be loaded.
 
 \section dump2dcm_see_also SEE ALSO
 
-<b>dcmdump</b>(1)
+\ref dcmdump "dcmdump"(1)
 
 \section dump2dcm_copyright COPYRIGHT
 

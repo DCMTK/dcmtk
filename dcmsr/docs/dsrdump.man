@@ -301,7 +301,7 @@ replace any built-in tables.
 
 \section dsrdump_see_also SEE ALSO
 
-<b>dcmconv</b>(1)
+\ref dcmconv "dcmconv"(1)
 
 \section dsrdump_copyright COPYRIGHT
 

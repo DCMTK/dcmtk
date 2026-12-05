@@ -391,7 +391,7 @@ It is an error if no data dictionary can be loaded.
 
 \section dcmcjpls_see_also SEE ALSO
 
-<b>dcmdjpls</b>(1)
+\ref dcmdjpls "dcmdjpls"(1)
 
 \section dcmcjpls_copyright COPYRIGHT
 

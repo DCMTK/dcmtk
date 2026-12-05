@@ -711,7 +711,7 @@ It is an error if no data dictionary can be loaded.
 
 \section dcmcjpeg_see_also SEE ALSO
 
-<b>dcmdjpeg</b>(1)
+\ref dcmdjpeg "dcmdjpeg"(1)
 
 \section dcmcjpeg_copyright COPYRIGHT
 

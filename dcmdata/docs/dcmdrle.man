@@ -243,7 +243,7 @@ It is an error if no data dictionary can be loaded.
 
 \section dcmdrle_see_also SEE ALSO
 
-<b>dcmcrle</b>(1)
+\ref dcmcrle "dcmcrle"(1)
 
 \section dcmdrle_copyright COPYRIGHT
 

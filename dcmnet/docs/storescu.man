@@ -634,7 +634,7 @@ It is an error if no data dictionary can be loaded.
 
 \section storescu_see_also SEE ALSO
 
-<b>storescp</b>(1)
+\ref storescp "storescp"(1)
 
 \section storescu_copyright COPYRIGHT
 

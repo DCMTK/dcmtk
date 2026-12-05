@@ -52,7 +52,7 @@ sample characteristics file monitors, cameras, printers and scanners.
 
 \section dcod2lum_see_also SEE ALSO
 
-<b>dcmdspfn</b>(1)
+\ref dcmdspfn "dcmdspfn"(1)
 
 \section dcod2lum_copyright COPYRIGHT
 

@@ -50,7 +50,7 @@ Barten's model (including GSDF).
 
 \section dconvlum_see_also SEE ALSO
 
-<b>dcmdspfn</b>(1), <b>dcm2pnm</b>(1)
+\ref dcmdspfn "dcmdspfn"(1), \ref dcm2pnm "dcm2pnm"(1)
 
 \section dconvlum_copyright COPYRIGHT
 

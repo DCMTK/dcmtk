@@ -404,7 +404,7 @@ replace any built-in tables.
 
 \section dcm2xml_see_also SEE ALSO
 
-<b>xml2dcm</b>(1), <b>dcmconv</b>(1)
+\ref xml2dcm "xml2dcm"(1), \ref dcmconv "dcmconv"(1)
 
 \section dcm2xml_copyright COPYRIGHT
 

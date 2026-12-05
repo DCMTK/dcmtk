@@ -610,7 +610,7 @@ It is an error if no data dictionary can be loaded.
 
 \section dcm2img_see_also SEE ALSO
 
-<b>img2dcm</b>(1)
+\ref img2dcm "img2dcm"(1)
 
 \section dcm2img_copyright COPYRIGHT
 

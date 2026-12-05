@@ -370,7 +370,7 @@ It is an error if no data dictionary can be loaded.
 
 \section dcmdjpeg_see_also SEE ALSO
 
-<b>dcmcjpeg</b>(1)
+\ref dcmcjpeg "dcmcjpeg"(1)
 
 \section dcmdjpeg_copyright COPYRIGHT
 

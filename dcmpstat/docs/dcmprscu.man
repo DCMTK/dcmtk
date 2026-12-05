@@ -198,7 +198,7 @@ configuration files
 
 \section dcmprscu_see_also SEE ALSO
 
-<b>dcmprscp</b>(1)
+\ref dcmprscp "dcmprscp"(1)
 
 \section dcmprscu_copyright COPYRIGHT
 

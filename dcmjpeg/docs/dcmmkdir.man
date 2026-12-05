@@ -504,7 +504,7 @@ It is an error if no data dictionary can be loaded.
 
 \section dcmmkdir_see_also SEE ALSO
 
-<b>dcmgpdir</b>(1)
+\ref dcmgpdir "dcmgpdir"(1)
 
 \section dcmmkdir_copyright COPYRIGHT
 

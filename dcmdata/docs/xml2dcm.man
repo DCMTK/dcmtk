@@ -348,7 +348,7 @@ It is an error if no data dictionary can be loaded.
 
 \section xml2dcm_see_also SEE ALSO
 
-<b>dcm2xml</b>(1)
+\ref dcm2xml "dcm2xml"(1)
 
 \section xml2dcm_copyright COPYRIGHT
 

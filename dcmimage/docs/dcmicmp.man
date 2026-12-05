@@ -368,7 +368,7 @@ It is an error if no data dictionary can be loaded.
 
 \section dcmicmp_see_also SEE ALSO
 
-<b>dcm2pnm</b>(1)
+\ref dcm2pnm "dcm2pnm"(1)
 
 \section dcmicmp_copyright COPYRIGHT
 

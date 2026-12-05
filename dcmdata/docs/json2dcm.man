@@ -486,7 +486,7 @@ It is an error if no data dictionary can be loaded.
 
 \section json2dcm_see_also SEE ALSO
 
-<b>dcm2json</b>(1)
+\ref dcm2json "dcm2json"(1)
 
 \section json2dcm_copyright COPYRIGHT
 

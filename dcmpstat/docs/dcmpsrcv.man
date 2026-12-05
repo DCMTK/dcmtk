@@ -126,7 +126,7 @@ It is an error if no data dictionary can be loaded.
 
 \section dcmpsrcv_see_also SEE ALSO
 
-<b>dcmpssnd</b>(1), <b>storescp</b>(1)
+\ref dcmpssnd "dcmpssnd"(1), \ref storescp "storescp"(1)
 
 \section dcmpsrcv_copyright COPYRIGHT
 

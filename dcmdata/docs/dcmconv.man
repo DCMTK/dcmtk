@@ -393,7 +393,7 @@ replace any built-in tables.
 
 \section dcmconv_see_also SEE ALSO
 
-<b>dcmdump</b>(1)
+\ref dcmdump "dcmdump"(1)
 
 \section dcmconv_copyright COPYRIGHT
 

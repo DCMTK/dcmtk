@@ -177,7 +177,7 @@ It is an error if no data dictionary can be loaded.
 
 \section drtdump_see_also SEE ALSO
 
-<b>dcmconv</b>(1), <b>dcmdump</b>(1)
+\ref dcmconv "dcmconv"(1), \ref dcmdump "dcmdump"(1)
 
 \section drtdump_copyright COPYRIGHT
 

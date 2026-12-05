@@ -19,7 +19,7 @@ the same command line parameters, and more.
 
 \section dcm2pnm_see_also SEE ALSO
 
-<b>dcm2img</b>(1)
+\ref dcm2img "dcm2img"(1)
 
 \section dcm2pnm_copyright COPYRIGHT
 

@@ -499,7 +499,8 @@ It is an error if no data dictionary can be loaded.
 
 \section dcmrecv_see_also SEE ALSO
 
-<b>dcmsend</b>(1), <b>storescu</b>(1), <b>storescp</b>(1)
+\ref dcmsend "dcmsend"(1), \ref storescu "storescu"(1),
+\ref storescp "storescp"(1)
 
 \section dcmrecv_copyright COPYRIGHT
 

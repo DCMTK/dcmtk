@@ -127,7 +127,7 @@ It is an error if no data dictionary can be loaded.
 
 \section dcmqridx_see_also SEE ALSO
 
-<b>dcmqrscp</b>(1), <b>dcmqrti</b>(1)
+\ref dcmqrscp "dcmqrscp"(1), \ref dcmqrti "dcmqrti"(1)
 
 \section dcmqridx_copyright COPYRIGHT
 

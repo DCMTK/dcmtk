@@ -416,7 +416,8 @@ It is an error if no data dictionary can be loaded.
 
 \section dcmsend_see_also SEE ALSO
 
-<b>dcmrecv</b>(1), <b>storescu</b>(1), <b>storescp</b>(1)
+\ref dcmrecv "dcmrecv"(1), \ref storescu "storescu"(1),
+\ref storescp "storescp"(1)
 
 \section dcmsend_copyright COPYRIGHT
 

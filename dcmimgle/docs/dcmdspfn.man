@@ -192,7 +192,7 @@ longish and confusing command lines (an example is provided in file
 
 \section dcmdspfn_see_also SEE ALSO
 
-<b>dconvlum</b>(1), <b>dcod2lum</b>(1)
+\ref dconvlum "dconvlum"(1), \ref dcod2lum "dcod2lum"(1)
 
 \section dcmdspfn_copyright COPYRIGHT
 

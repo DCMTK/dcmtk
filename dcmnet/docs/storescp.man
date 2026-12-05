@@ -1052,7 +1052,7 @@ It is an error if no data dictionary can be loaded.
 
 \section storescp_see_also SEE ALSO
 
-<b>storescu</b>(1)
+\ref storescu "storescu"(1)
 
 \section storescp_copyright COPYRIGHT
 

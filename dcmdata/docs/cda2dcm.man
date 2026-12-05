@@ -19,7 +19,7 @@ the same command line parameters, and more.
 
 \section cda2dcm_see_also SEE ALSO
 
-<b>dcmencap</b>(1)
+\ref dcmencap "dcmencap"(1)
 
 \section cda2dcm_copyright COPYRIGHT
 

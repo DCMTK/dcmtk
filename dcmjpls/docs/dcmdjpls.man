@@ -276,7 +276,7 @@ It is an error if no data dictionary can be loaded.
 
 \section dcmdjpls_see_also SEE ALSO
 
-<b>dcmcjpls</b>(1)
+\ref dcmcjpls "dcmcjpls"(1)
 
 \section dcmdjpls_copyright COPYRIGHT
 

@@ -1273,7 +1273,7 @@ profiles
 
 \section dcmqrscp_see_also SEE ALSO
 
-<b>dcmqridx</b>(1), <b>dcmqrti</b>(1)
+\ref dcmqridx "dcmqridx"(1), \ref dcmqrti "dcmqrti"(1)
 
 \section dcmqrscp_copyright COPYRIGHT
 

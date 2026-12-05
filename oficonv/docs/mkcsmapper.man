@@ -47,7 +47,7 @@ The \b mkcsmapper utility exits 0 on success, and >0 if an error occurs.
 
 \section mkcsmapper_see_also SEE ALSO
 
-<b>mkesdb</b>(1)
+\ref mkesdb "mkesdb"(1)
 
 \section mkcsmapper_copyright COPYRIGHT
 

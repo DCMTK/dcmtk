@@ -312,7 +312,7 @@ It is an error if no data dictionary can be loaded.
 
 \section xml2dsr_see_also SEE ALSO
 
-<b>dsr2xml</b>(1)
+\ref dsr2xml "dsr2xml"(1)
 
 \section xml2dsr_copyright COPYRIGHT
 

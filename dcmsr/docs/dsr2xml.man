@@ -359,7 +359,7 @@ replace any built-in tables.
 
 \section dsr2xml_see_also SEE ALSO
 
-<b>xml2dsr</b>(1), <b>dcmconv</b>(1)
+\ref xml2dsr "xml2dsr"(1), \ref dcmconv "dcmconv"(1)
 
 \section dsr2xml_copyright COPYRIGHT
 

@@ -439,7 +439,7 @@ It is an error if no data dictionary can be loaded.
 
 \section dcmqrti_see_also SEE ALSO
 
-<b>dcmqrscp</b>(1)
+\ref dcmqrscp "dcmqrscp"(1)
 
 \section dcmqrti_copyright COPYRIGHT
 

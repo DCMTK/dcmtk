@@ -382,7 +382,7 @@ replace any built-in tables.
 
 \section dsr2html_see_also SEE ALSO
 
-<b>dcmconv</b>(1)
+\ref dcmconv "dcmconv"(1)
 
 \section dsr2html_copyright COPYRIGHT
 

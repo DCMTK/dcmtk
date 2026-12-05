@@ -508,7 +508,7 @@ replace any built-in tables.
 
 \section dcm2json_see_also SEE ALSO
 
-<b>json2dcm</b>(1)
+\ref json2dcm "json2dcm"(1)
 
 \section dcm2json_copyright COPYRIGHT
 
