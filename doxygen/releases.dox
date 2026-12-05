@@ -1,0 +1,137 @@
+/*!
+    \page release_announcements Release Announcements
+
+    This page lists the announcements of all DCMTK releases, starting with the most
+    recent one.
+
+    \li \subpage file_announce_371
+    \li \subpage file_announce_370
+    \li \subpage file_announce_369
+    \li \subpage file_announce_368
+    \li \subpage file_announce_367
+    \li \subpage file_announce_366
+    \li \subpage file_announce_365
+    \li \subpage file_announce_364
+    \li \subpage file_announce_363
+    \li \subpage file_announce_362
+    \li \subpage file_announce_360
+    \li \subpage file_announce_354
+    \li \subpage file_announce_353
+    \li \subpage file_announce_352
+    \li \subpage file_announce_351
+    \li \subpage file_announce_350
+    \li \subpage file_announce_342
+    \li \subpage file_announce_341
+    \li \subpage file_announce_340
+    \li \subpage file_announce_331
+    \li \subpage file_announce_330
+    \li \subpage file_announce_321
+    \li \subpage file_announce_320
+    \li \subpage file_announce_312
+    \li \subpage file_announce_311
+    \li \subpage file_announce_310
+*/
+/*!
+    \page file_announce_371 DCMTK 3.7.1 release announcement
+    \verbinclude docs/ANNOUNCE.371
+*/
+/*!
+    \page file_announce_370 DCMTK 3.7.0 release announcement
+    \verbinclude docs/ANNOUNCE.370
+*/
+/*!
+    \page file_announce_369 DCMTK 3.6.9 release announcement
+    \verbinclude docs/ANNOUNCE.369
+*/
+/*!
+    \page file_announce_368 DCMTK 3.6.8 release announcement
+    \verbinclude docs/ANNOUNCE.368
+*/
+/*!
+    \page file_announce_367 DCMTK 3.6.7 release announcement
+    \verbinclude docs/ANNOUNCE.367
+*/
+/*!
+    \page file_announce_366 DCMTK 3.6.6 release announcement
+    \verbinclude docs/ANNOUNCE.366
+*/
+/*!
+    \page file_announce_365 DCMTK 3.6.5 release announcement
+    \verbinclude docs/ANNOUNCE.365
+*/
+/*!
+    \page file_announce_364 DCMTK 3.6.4 release announcement
+    \verbinclude docs/ANNOUNCE.364
+*/
+/*!
+    \page file_announce_363 DCMTK 3.6.3 release announcement
+    \verbinclude docs/ANNOUNCE.363
+*/
+/*!
+    \page file_announce_362 DCMTK 3.6.2 release announcement
+    \verbinclude docs/ANNOUNCE.362
+*/
+/*!
+    \page file_announce_360 DCMTK 3.6.0 release announcement
+    \verbinclude docs/ANNOUNCE.360
+*/
+/*!
+    \page file_announce_354 DCMTK 3.5.4 release announcement
+    \verbinclude docs/ANNOUNCE.354
+*/
+/*!
+    \page file_announce_353 DCMTK 3.5.3 release announcement
+    \verbinclude docs/ANNOUNCE.353
+*/
+/*!
+    \page file_announce_352 DCMTK 3.5.2 release announcement
+    \verbinclude docs/ANNOUNCE.352
+*/
+/*!
+    \page file_announce_351 DCMTK 3.5.1 release announcement
+    \verbinclude docs/ANNOUNCE.351
+*/
+/*!
+    \page file_announce_350 DCMTK 3.5.0 release announcement
+    \verbinclude docs/ANNOUNCE.350
+*/
+/*!
+    \page file_announce_342 DCMTK 3.4.2 release announcement
+    \verbinclude docs/ANNOUNCE.342
+*/
+/*!
+    \page file_announce_341 DCMTK 3.4.1 release announcement
+    \verbinclude docs/ANNOUNCE.341
+*/
+/*!
+    \page file_announce_340 DCMTK 3.4.0 release announcement
+    \verbinclude docs/ANNOUNCE.340
+*/
+/*!
+    \page file_announce_331 DCMTK 3.3.1 release announcement
+    \verbinclude docs/ANNOUNCE.331
+*/
+/*!
+    \page file_announce_330 DCMTK 3.3.0 release announcement
+    \verbinclude docs/ANNOUNCE.330
+*/
+/*!
+    \page file_announce_321 DCMTK 3.2.1 release announcement
+    \verbinclude docs/ANNOUNCE.321
+*/
+/*!
+    \page file_announce_320 DCMTK 3.2.0 release announcement
+    \verbinclude docs/ANNOUNCE.320
+*/
+/*!
+    \page file_announce_312 DCMTK 3.1.2 release announcement
+    \verbinclude docs/ANNOUNCE.312
+*/
+/*!
+    \page file_announce_311 DCMTK 3.1.1 release announcement
+    \verbinclude docs/ANNOUNCE.311
+*/
+/*!
+    \page file_announce_310 DCMTK 3.1.0 release announcement
+    \verbinclude docs/ANNOUNCE.310
+*/

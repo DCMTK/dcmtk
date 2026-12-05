@@ -8,6 +8,22 @@
   <navindex>
     <tab type="mainpage" visible="yes" title=""/>
     <tab type="pages" visible="yes" title="" intro=""/>
+    <tab type="usergroup" visible="yes" url="[none]" title="Developer Info">
+      <tab type="user" visible="yes" url="@ref file_install" title="Installation"/>
+      <tab type="user" visible="yes" url="@ref modern_cxx_support" title="Modern C++ Support"/>
+      <tab type="user" visible="yes" url="@ref deprecated" title="Deprecated List"/>
+      <tab type="user" visible="yes" url="@ref release_announcements" title="Release Announcements"/>
+      <tab type="user" visible="yes" url="@ref md_CONTRIBUTING" title="Contributing"/>
+      <tab type="usergroup" visible="yes" url="[none]" title="Useful Links">
+        <tab type="user" visible="yes" url="https://www.dcmtk.org/" title="DCMTK Website"/>
+        <tab type="user" visible="yes" url="https://forum.dcmtk.org/faq/" title="FAQ"/>
+        <tab type="user" visible="yes" url="https://support.dcmtk.org/wiki/" title="Wiki"/>
+        <tab type="user" visible="yes" url="https://forum.dcmtk.org/" title="Forum"/>
+        <tab type="user" visible="yes" url="https://support.dcmtk.org/redmine/projects/dcmtk/issues" title="Issue Tracker"/>
+        <tab type="user" visible="yes" url="https://github.com/DCMTK/dcmtk" title="GitHub Mirror"/>
+        <tab type="user" visible="yes" url="https://www.dicomstandard.org/current" title="DICOM Standard"/>
+      </tab>
+    </tab>
     <tab type="topics" visible="yes" title="" intro=""/>
     <tab type="modules" visible="yes" title="" intro="">
       <tab type="modulelist" visible="yes" title="" intro=""/>
