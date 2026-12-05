@@ -1,0 +1,137 @@
+/*!
+    \page command_line_tools Command Line Tools
+
+    This page lists the documentation of all command line tools of the DCMTK in
+    alphabetical order.
+
+    \li \subpage cda2dcm
+    \li \subpage dcm2cda
+    \li \subpage dcm2img
+    \li \subpage dcm2json
+    \li \subpage dcm2pdf
+    \li \subpage dcm2pnm
+    \li \subpage dcm2xml
+    \li \subpage dcmcjpeg
+    \li \subpage dcmcjpls
+    \li \subpage dcmconv
+    \li \subpage dcmcrle
+    \li \subpage dcmdecap
+    \li \subpage dcmdjpeg
+    \li \subpage dcmdjpls
+    \li \subpage dcmdrle
+    \li \subpage dcmdspfn
+    \li \subpage dcmdump
+    \li \subpage dcmencap
+    \li \subpage dcmftest
+    \li \subpage dcmgpdir
+    \li \subpage dcmicmp
+    \li \subpage dcmj2pnm
+    \li \subpage dcml2pnm
+    \li \subpage dcmmkcrv
+    \li \subpage dcmmkdir
+    \li \subpage dcmmklut
+    \li \subpage dcmodify
+    \li \subpage dcmp2pgm
+    \li \subpage dcmprscp
+    \li \subpage dcmprscu
+    \li \subpage dcmpschk
+    \li \subpage dcmpsmk
+    \li \subpage dcmpsprt
+    \li \subpage dcmpsrcv
+    \li \subpage dcmpssnd
+    \li \subpage dcmqridx
+    \li \subpage dcmqrscp
+    \li \subpage dcmqrti
+    \li \subpage dcmquant
+    \li \subpage dcmrecv
+    \li \subpage dcmscale
+    \li \subpage dcmsend
+    \li \subpage dcmsign
+    \li \subpage dcmtk
+    \li \subpage dcod2lum
+    \li \subpage dconvlum
+    \li \subpage drtdump
+    \li \subpage dsr2html
+    \li \subpage dsr2xml
+    \li \subpage dsrdump
+    \li \subpage dump2dcm
+    \li \subpage echoscu
+    \li \subpage findscu
+    \li \subpage getscu
+    \li \subpage img2dcm
+    \li \subpage json2dcm
+    \li \subpage mkcsmapper
+    \li \subpage mkesdb
+    \li \subpage movescu
+    \li \subpage pdf2dcm
+    \li \subpage stl2dcm
+    \li \subpage storescp
+    \li \subpage storescu
+    \li \subpage termscu
+    \li \subpage wlmscpfs
+    \li \subpage xml2dcm
+    \li \subpage xml2dsr
+*/
+
+/*!
+    \page doc_files Documentation Files
+
+    This page lists further documentation files of the DCMTK in alphabetical order.
+
+    \li \subpage file_asconfig
+    \li \subpage file_ciphers
+    \li \subpage file_config
+    \li \subpage file_datadict
+    \li \subpage file_dcmqrcnf
+    \li \subpage file_dcmqrset
+    \li \subpage file_dirstruc
+    \li \subpage file_envvars
+    \li \subpage file_macros
+    \li \subpage file_memalloc
+    \li \subpage file_modules
+    \li \subpage file_randseed
+    \li \subpage file_testing
+    \li \subpage file_wlmsetup
+*/
+
+/*!
+    \page cfg_files Configuration Files
+
+    This page lists the configuration files of the DCMTK in alphabetical order.
+
+    \li \subpage file_consolog
+    \li \subpage file_dcmpstat_cfg
+    \li \subpage file_dcmqrprf_cfg
+    \li \subpage file_dcmqrscp_cfg
+    \li \subpage file_filelog
+    \li \subpage file_logger
+    \li \subpage file_printers_cfg
+    \li \subpage file_storescp_cfg
+    \li \subpage file_storescu_cfg
+*/
+
+/*!
+    \page schema_files Schema Files
+
+    This page lists the schema files of the DCMTK that are used for validating XML
+    documents in alphabetical order.
+
+    \li \subpage file_dcm2xml_dtd
+    \li \subpage file_dsr2xml_xsd
+*/
+
+/*!
+    \page sample_files Sample Files
+
+    This page lists further sample files of the DCMTK (e.g. look-up tables and CSS
+    files) in alphabetical order.
+
+    \li \subpage file_camera_lut
+    \li \subpage file_monitor_lut
+    \li \subpage file_philips_lut
+    \li \subpage file_printer_lut
+    \li \subpage file_report_css
+    \li \subpage file_reportx_css
+    \li \subpage file_scanner_lut
+    \li \subpage src_mkreport
+*/
