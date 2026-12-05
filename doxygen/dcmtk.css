@@ -1,0 +1,54 @@
+/*
+ *  Additional style sheet for the DCMTK HTML documentation.
+ *  It is used in addition to (and overrules) the default doxygen.css.
+ */
+
+/* background color of code fragments and code in running text as well as
+   color of comments in dark mode (overrules the corresponding variables in
+   doxygen.css, which uses the class "dark-mode" for the dark color style) */
+html {
+  --fragment-background-color: #EEF1F7;
+}
+
+html.dark-mode {
+  --fragment-background-color: #2A2E37;
+  --code-comment-color: #9AA0B8;
+}
+
+/* headings in the page content should be smaller than the page title */
+div.contents h1 {
+  font-size: 130%;
+}
+
+div.contents h2 {
+  font-size: 115%;
+}
+
+div.contents h3 {
+  font-size: 105%;
+}
+
+/* avoid ligatures (e.g. for "==" or "!=") in code */
+code, tt, kbd, samp, pre, div.fragment, div.line {
+  font-variant-ligatures: none;
+}
+
+/* highlight code in running text (same colors as for code fragments) */
+div.contents p code, div.contents li code,
+div.contents p tt, div.contents li tt {
+  background-color: var(--fragment-background-color);
+  padding: 0px 3px;
+  border-radius: 3px;
+}
+
+/* larger inner and outer spacing of code fragments (left border aligned
+   with the running text) */
+div.fragment {
+  padding: 8px;
+  margin: 10px 8px 12px 0px;
+}
+
+pre.fragment {
+  padding: 8px;
+  margin: 10px 8px 12px 0px;
+}
