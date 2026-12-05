@@ -214,6 +214,13 @@ class DCMTK_OFSTD_EXPORT OFDate
      */
     unsigned int getDay() const;
 
+    /** get the day of the year of the currently stored date value.
+     *  The days are counted from January 1 (day 1) to December 31 (day 365, or day 366 in a
+     *  leap year).
+     *  @return day of the year (1..366), or 0 if the stored date value is invalid
+     */
+    unsigned int getDayOfYear() const;
+
     /** get the currently stored date value in ISO format.
      *  The two ISO date formats supported by this function are "YYYY-MM-DD" (with delimiters)
      *  and "YYYYMMDD" (without delimiters, useful for DICOM date type).

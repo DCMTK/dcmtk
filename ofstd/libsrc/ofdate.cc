@@ -267,6 +267,20 @@ unsigned int OFDate::getDay() const
 }
 
 
+unsigned int OFDate::getDayOfYear() const
+{
+    unsigned int result = 0;
+    if (isValid())
+    {
+        /* add the number of days of all previous months */
+        result = Day;
+        for (unsigned int month = 1; month < Month; ++month)
+            result += getDaysInMonth(Year, month);
+    }
+    return result;
+}
+
+
 OFBool OFDate::getISOFormattedDate(OFString &formattedDate,
                                    const OFBool showDelimiter) const
 {

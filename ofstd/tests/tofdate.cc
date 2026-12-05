@@ -96,6 +96,22 @@ OFTEST(ofstd_OFDate_getDaysInMonth)
 }
 
 
+OFTEST(ofstd_OFDate_getDayOfYear)
+{
+    /* check the first and last day of the year (incl. leap years) */
+    OFCHECK_EQUAL(OFDate(2001, 1, 1).getDayOfYear(), 1);
+    OFCHECK_EQUAL(OFDate(2001, 12, 31).getDayOfYear(), 365);
+    OFCHECK_EQUAL(OFDate(2000, 12, 31).getDayOfYear(), 366);
+    /* check days after February (with and without leap day) */
+    OFCHECK_EQUAL(OFDate(2000, 2, 29).getDayOfYear(), 60);
+    OFCHECK_EQUAL(OFDate(2100, 3, 1).getDayOfYear(), 60);
+    OFCHECK_EQUAL(OFDate(2026, 12, 5).getDayOfYear(), 339);
+    /* an invalid date results in 0 */
+    OFCHECK_EQUAL(OFDate(2001, 2, 29).getDayOfYear(), 0);
+    OFCHECK_EQUAL(OFDate().getDayOfYear(), 0);
+}
+
+
 OFTEST(ofstd_OFDate_isDateValid)
 {
     OFDate date;
