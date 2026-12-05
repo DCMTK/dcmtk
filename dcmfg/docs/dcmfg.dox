@@ -1,6 +1,6 @@
 /*!
 
-\page mod_dcmfg dcmfg: a library for working with functional groups
+\page mod_dcmfg dcmfg: a library for working with Functional Groups
 
 This module contains classes to deal with DICOM Functional Groups as they are
 used in objects of the "Enhanced" family in DICOM. Some but not all functional

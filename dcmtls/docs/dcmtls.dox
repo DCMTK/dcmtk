@@ -1,6 +1,6 @@
 /*!
 
-\page mod_dcmtls dcmtls: security extensions for the network library
+\page mod_dcmtls dcmtls: a TLS security library for the network module
 
 This module contains classes that implement DICOM network communication tunneled
 through a Transport Layer Security (TLS) connection, conforming to the DICOM

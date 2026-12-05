@@ -1,6 +1,6 @@
 /*!
 
-\page mod_dcmwlm dcmwlm: a modality worklist database server
+\page mod_dcmwlm dcmwlm: a Modality Worklist database server
 
 This module contains classes which provide support for applications that
 implement the DICOM Modality Worklist Management Service as an SCP. SCPs

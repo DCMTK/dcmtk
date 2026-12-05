@@ -1,6 +1,6 @@
 /*!
 
-\page mod_dcmimage dcmimage: adds support for color images to dcmimgle
+\page mod_dcmimage dcmimage: a color image processing library and utility apps
 
 This module contains classes to access and render DICOM color images.  Support
 for monochrome images is provided by the module \ref mod_dcmimgle "dcmimgle".

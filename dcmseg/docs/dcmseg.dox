@@ -1,6 +1,6 @@
 /*!
 
-\page mod_dcmseg dcmseg: a library for working with segmentation objects
+\page mod_dcmseg dcmseg: a library for working with Segmentation objects
 
 This module contains classes to deal with DICOM Segmentation objects. It can
 handle shared and fractional segmentations and is able to create, load, modify

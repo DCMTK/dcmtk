@@ -1,6 +1,6 @@
 /*!
 
-\page mod_dcmpmap dcmpmap: a library for working with parametric map objects
+\page mod_dcmpmap dcmpmap: a library for working with Parametric Map objects
 
 This module contains classes to create, load, access and store DICOM Parametric
 Map objects, which have originally been introduced to the DICOM standard with

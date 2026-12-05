@@ -1,6 +1,6 @@
 /*!
 
-\page mod_config config: configuration utilities for dcmtk
+\page mod_config config: configuration utilities and general documentation
 
 This module contains configuration files for the OFFIS "dcmtk" (DICOM Toolkit).
 The configuration mechanism uses GNU Autoconf / configure facilities.

@@ -1,6 +1,6 @@
 /*!
 
-\page mod_dcmsr dcmsr: a structured reporting library and utility apps
+\page mod_dcmsr dcmsr: a Structured Reporting library and utility apps
 
 This module contains classes to read, write, create, modify, access, print and
 render DICOM Structured Reporting (SR) documents. The list of supported SOP
