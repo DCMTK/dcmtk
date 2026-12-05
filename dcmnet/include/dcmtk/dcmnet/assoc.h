@@ -323,10 +323,13 @@ ASC_createAssociationParameters(
     Sint32 tcpConnectTimeout,
     const T_ASC_ImplementationIdentification& implIdentification = T_ASC_ImplementationIdentification());
 
-/*
- * same as before, but uses value of the global dcmConnectionTimeout variable.
- * Please note that this function is deprecated and will be removed in a future
- * release.  Use the previous function with the timeout parameter instead.
+/** create association parameters and initialize with default values.
+ *  Uses the value of the global dcmConnectionTimeout variable as TCP connect timeout.
+ *  @param params pointer to the association parameters to be created
+ *  @param maxReceivePDUSize maximum receive PDU size
+ *  @return EC_Normal if successful, an error code otherwise
+ *  @deprecated This function will be removed in a future release. Please use the
+ *    variant with the parameter 'tcpConnectTimeout' instead.
  */
 OFdeprecated DCMTK_DCMNET_EXPORT OFCondition
 ASC_createAssociationParameters(
