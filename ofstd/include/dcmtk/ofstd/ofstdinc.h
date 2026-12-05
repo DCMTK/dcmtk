@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2002-2025, OFFIS e.V.
+ *  Copyright (C) 2002-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -66,7 +66,7 @@ using namespace std;
 #endif
 
 #ifdef INCLUDE_CINTTYPES
-#error "Macro INCLUDE_CINTTYPES not supported anymore. Include <inttypes.h> (C99) or <cinttypes> (C++11) directly."
+#error "Macro INCLUDE_CINTTYPES not supported anymore. Include <cinttypes> directly."
 #endif
 
 #ifdef INCLUDE_CISO646

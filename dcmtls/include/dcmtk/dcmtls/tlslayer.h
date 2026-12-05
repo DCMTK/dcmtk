@@ -157,11 +157,6 @@ public:
    *  i.e.\ whether it owns a successfully created OpenSSL context.
    *  @return OFTrue if *this owns refers to a valid OpenSSL context,
    *    OFFalse otherwise.
-   *  @note If C++11 support is available, the conversion operator is marked as
-   *    <tt>explicit</tt>, which prevents <i>*this</i> to be interpreted as a
-   *    boolean value in an inappropriate context. You should use this operator
-   *    with caution when C++11 support is unavailable, as <i>*this</i> might
-   *    be converted to a boolean value automatically where it shouldn't.
    */
   explicit operator OFBool() const;
 

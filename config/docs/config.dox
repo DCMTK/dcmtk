@@ -16,7 +16,7 @@ The following files provide further documentation:
 \li \ref file_modules
 
 \section sec_modern_cxx_support Modern C++ Support
-DCMTK supports features only available when compiling using C++11 or later.
+DCMTK requires compilation with C++11 or newer.
 See \ref modern_cxx_support for details.
 */
 

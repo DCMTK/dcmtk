@@ -849,18 +849,11 @@ public:
         return **this;
     }
 
-#ifdef HAVE_CXX11
     template<typename U>
     T value_or( U&& t ) const
     {
         return OFoptional_traits<T>::state() ? **this : OFstatic_cast( T, std::forward<U>( t ) );
     }
-#else // C++11
-    T value_or( const T& t ) const
-    {
-        return OFoptional_traits<T>::state() ? **this : t;
-    }
-#endif // NOT C++11
 
     // Swap the contents with another OFoptional object.
     void swap( OFoptional& rhs )
@@ -951,7 +944,6 @@ public:
         return *this;
     }
 
-    // Move semantics if C++11 is supported
     OFoptional( OFoptional&& rhs )
     : m_pT( rhs.m_pT )
     {
@@ -1020,7 +1012,6 @@ private:
     T* m_pT;
 };
 
-// Move semantics and std::swap overload if C++11 is supported
 template<typename T>
 OFoptional<typename OFdecay<T>::type> OFmake_optional( T&& t )
 {

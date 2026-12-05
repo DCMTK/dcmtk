@@ -444,11 +444,8 @@ public:
      *  @remark There must be at least one alternative that can be constructed from
      *    the given parameter `t` and there must be exactly one such alternative that
      *    takes precedence over the others.
-     *  @attention t will be perfectly forwarded if C++11 support is available, i.e. the
-     *    alternative may be move constructed from `t` if possible. Support for perfect
-     *    forwarding is NOT available without C++11 support, therefore the alternative
-     *    will be copy constructed in this case, this means: <b>the selected alternative
-     *    must be copy constructible if pre C++11 compilers shall be supported</b>.
+     *  @attention t will be perfectly forwarded, i.e. the
+     *    alternative may be move constructed from `t` if possible.
      *  @details
      *  <h3>Usage Example:</h3>
      *  @code{.cpp}
@@ -496,11 +493,7 @@ public:
      *  @pre There must be at least one alternative that can be constructed from
      *    the given parameter `t` and there must be exactly one such alternative that
      *    takes precedence over the others.
-     *  @attention `t` will be perfectly forwarded if C++11 support is available, i.e. the
-     *    alternative may be move constructed from t if possible. Support for perfect
-     *    forwarding is NOT available without C++11 support, therefore the alternative
-     *    will be copy constructed in this case, this means: <b>the selected alternative
-     *    must be copy constructible if pre C++11 compilers shall be supported</b>.
+     *  @attention `t` will be perfectly forwarded.
      *  @details
      *  <h3>Usage Example:</h3>
      *  @code{.cpp}
@@ -574,9 +567,7 @@ const Alternative* OFget( const OFvariant<Alternatives...>* v );
  *  @ingroup ofvisit_variant
  *  @relates OFvariant
  *  @details@anchor ofget_alternative_const_variant
- *  @tparam Result the type of the returned value. Pre C++11 compiles do not allow determining the
- *    result type automatically in a portable way, therefore, it must be explicitly given by
- *    the caller.
+ *  @tparam Result the type of the returned value.
  *  @tparam Visitor the type of the visitor, will be deduced automatically.
  *  @tparam Alternatives the alternatives the given variant could hold, will be deduced
  *    automatically.
@@ -588,9 +579,7 @@ const Alternative* OFget( const OFvariant<Alternatives...>* v );
  *    returned.
  *  @pre all possible results must be convertible to `Result`.
  *  @pre `visitor` must be able to take all possible alternatives.
- *  @note If C++11 support is available, the visitor will be forwarded using perfect forwarding.
- *    If not, the visitor may be copy constructed at least once, therefore, the visitor needs
- *    to be copy constructible when pre C++11 compilers are targeted.
+ *  @note The visitor will be forwarded using perfect forwarding.
  *  @details
  *  <h3>Usage Example:</h3>
  *  @code{.cpp}
@@ -648,9 +637,7 @@ Result OFvisit( Visitor visitor, OFvariant<Alternatives...>& v );
 /** Applies the given visitor to the given OFvariant object.
  *  @ingroup ofvisit_variant
  *  @relates OFvariant
- *  @tparam Result the type of the returned value. Pre C++11 compiles do not allow determining the
- *    result type automatically in a portable way, therefore, it must be explicitly given by
- *    the caller.
+ *  @tparam Result the type of the returned value.
  *  @tparam Visitor the type of the visitor, will be deduced automatically.
  *  @tparam Alternatives the alternatives the given variant could hold, will be deduced
  *    automatically.
@@ -662,9 +649,7 @@ Result OFvisit( Visitor visitor, OFvariant<Alternatives...>& v );
  *    returned.
  *  @pre all possible results must be convertible to `Result`.
  *  @pre `visitor` must be able to take all possible alternatives.
- *  @note If C++11 support is available, the visitor will be forwarded using perfect forwarding.
- *    If not, the visitor may be copy constructed at least once, therefore, the visitor needs
- *    to be copy constructible when pre C++11 compilers are targeted.
+ *  @note The visitor will be forwarded using perfect forwarding.
  *  @details
  *  <h3>Usage Example:</h3>
  *  @code{.cpp}
