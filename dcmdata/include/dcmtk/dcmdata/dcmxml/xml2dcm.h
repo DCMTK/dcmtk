@@ -32,6 +32,12 @@
 #include "dcmtk/ofstd/ofdiag.h"
 #include "dcmtk/dcmdata/dcxfer.h"
 
+// include this file in doxygen documentation
+
+/** @file xml2dcm.h
+ *  @brief definitions for class DcmXMLParseHelper
+ */
+
 #ifdef __ibmxl__
 // IBM xlC defines __GNUC__ but does not support the GNUC extension
 // __attribute__ ((format (printf, 2, 3))).

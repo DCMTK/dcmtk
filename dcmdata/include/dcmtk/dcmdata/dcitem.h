@@ -38,6 +38,11 @@ class DcmJsonFormat;
 class DcmSequenceOfItems;
 class DcmSpecificCharacterSet;
 
+// include this file in doxygen documentation
+
+/** @file dcitem.h
+ *  @brief definitions for class DcmItem
+ */
 
 /** a class representing a list of DICOM elements in which each
  *  element has a different tag and elements are maintained in

@@ -28,6 +28,11 @@
 #include "dcmtk/ofstd/ofstring.h"
 #include "dcmtk/dcmdata/dctag.h"
 
+// include this file in doxygen documentation
+
+/** @file dctagnam.h
+ *  @brief definitions for class DcmTagWithName
+ */
 
 /** helper class to print the attribute name and tag of a DcmTag.
  *  The output is either written to an ostream using operator<<, appended to a

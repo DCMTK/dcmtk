@@ -27,6 +27,12 @@
 #include "dcmtk/ofstd/offile.h"
 #include "dcmtk/ofstd/oflist.h"
 
+// include this file in doxygen documentation
+
+/** @file i2djpgs.h
+ *  @brief definitions for class I2DJpegSource
+ */
+
 /**
  * JPEG markers consist of one or more 0xFF bytes, followed by a marker code byte
  * (which is not an FF). This enum lists the second byte of all these markers.

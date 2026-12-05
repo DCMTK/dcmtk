@@ -35,6 +35,12 @@
 
 class DcmPixelItem;
 
+// include this file in doxygen documentation
+
+/** @file dcpixseq.h
+ *  @brief definitions for class DcmPixelSequence
+ */
+
 /*
 ** Defines
 */

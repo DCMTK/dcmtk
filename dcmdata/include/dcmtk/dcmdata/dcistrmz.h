@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2018, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -31,6 +31,12 @@
 BEGIN_EXTERN_C
 #include <zlib.h>
 END_EXTERN_C
+
+// include this file in doxygen documentation
+
+/** @file dcistrmz.h
+ *  @brief zlib compression filter for input streams
+ */
 
 /** global flag defining the behaviour of the zlib decompressor.
  *  When true, the input stream is expected to be in deflated ZLIB format 

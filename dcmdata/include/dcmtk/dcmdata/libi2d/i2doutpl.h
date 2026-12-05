@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2001-2025, OFFIS e.V.
+ *  Copyright (C) 2001-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -28,6 +28,12 @@
 #include "dcmtk/ofstd/ofcond.h"
 #include "dcmtk/dcmdata/dcxfer.h"
 #include "dcmtk/dcmdata/libi2d/i2define.h"
+
+// include this file in doxygen documentation
+
+/** @file i2doutpl.h
+ *  @brief definitions for class I2DOutputPlug
+ */
 
 extern DCMTK_I2D_EXPORT OFLogger DCM_dcmdataLibi2dLogger;
 

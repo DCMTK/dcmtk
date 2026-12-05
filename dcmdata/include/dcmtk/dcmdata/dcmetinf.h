@@ -30,6 +30,11 @@
 // forward declarations
 class DcmJsonFormat;
 
+// include this file in doxygen documentation
+
+/** @file dcmetinf.h
+ *  @brief definitions for class DcmMetaInfo
+ */
 
 /// magic string identifying DICOM files
 #define DCM_Magic "DICM"

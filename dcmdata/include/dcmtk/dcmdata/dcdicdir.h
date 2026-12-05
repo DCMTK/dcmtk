@@ -28,6 +28,11 @@
 #include "dcmtk/dcmdata/dcdirrec.h"
 #include "dcmtk/dcmdata/dcvrulup.h"
 
+// include this file in doxygen documentation
+
+/** @file dcdicdir.h
+ *  @brief definitions for class DcmDicomDir
+ */
 
 #define DEFAULT_DICOMDIR_NAME   "DICOMDIR"
 #define DICOMDIR_BACKUP_SUFFIX  ".$$$"

@@ -29,6 +29,12 @@
 
 #include "dcmtk/dcmdata/dcobject.h"
 
+// include this file in doxygen documentation
+
+/** @file dclist.h
+ *  @brief definitions for class DcmList
+ */
+
 /// index indicating "end of list"
 const unsigned long DCM_EndOfListIndex = OFstatic_cast(unsigned long, -1L);
 

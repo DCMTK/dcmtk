@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2024, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -26,6 +26,12 @@
 #include "dcmtk/dcmdata/dctagkey.h"
 #include "dcmtk/dcmdata/dcvr.h"
 #include <cstring>
+
+// include this file in doxygen documentation
+
+/** @file dcdicent.h
+ *  @brief definitions for class DcmDictEntry
+ */
 
 /// constant describing an unlimited VM
 #define DcmVariableVM   -1

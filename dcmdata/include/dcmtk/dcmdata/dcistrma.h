@@ -30,6 +30,12 @@
 
 class DcmInputStream;
 
+// include this file in doxygen documentation
+
+/** @file dcistrma.h
+ *  @brief base classes for input streams
+ */
+
 /** pure virtual abstract base class for producers, i.e.\ the initial node
  *  of a filter chain in an input stream.
  */

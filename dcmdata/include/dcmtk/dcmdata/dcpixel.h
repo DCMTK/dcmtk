@@ -34,6 +34,12 @@ class DcmPixelSequence;
 class DcmRepresentationEntry;
 class DcmStack;
 
+// include this file in doxygen documentation
+
+/** @file dcpixel.h
+ *  @brief definitions for class DcmPixelData
+ */
+
 /** abstract base class for codec representation parameter sets.
  *  A codec parameter set subclass is implemented for each codec and passed to the codec
  *  by the encode() and decode() routines. It is supposed to contain data that may vary

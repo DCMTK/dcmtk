@@ -33,6 +33,12 @@ class OFCondition;
 #define JSMN_HEADER
 #include "dcmtk/ofstd/ofjsmn.h"         /* for JSMN declarations  */
 
+// include this file in doxygen documentation
+
+/** @file dcjsonrd.h
+ *  @brief definitions for class DcmJSONReader
+ */
+
 /// maximum sequence nesting level supported
 #ifndef DCMJSON_MAX_SEQUENCE_NESTING
 #define DCMJSON_MAX_SEQUENCE_NESTING 128

@@ -30,6 +30,12 @@
 #include "dcmtk/ofstd/ofdiag.h"
 #include "dcmtk/dcmdata/dcdefine.h"
 
+// include this file in doxygen documentation
+
+/** @file dctagkey.h
+ *  @brief definitions for class DcmTagKey
+ */
+
 /*
 ** Defines
 */

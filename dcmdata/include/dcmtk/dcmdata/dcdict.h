@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2024, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -27,6 +27,12 @@
 
 #include "dcmtk/ofstd/ofthread.h"
 #include "dcmtk/dcmdata/dchashdi.h"
+
+// include this file in doxygen documentation
+
+/** @file dcdict.h
+ *  @brief definitions for the loadable DICOM data dictionary
+ */
 
 /// maximum length of a line in the loadable DICOM dictionary
 #define DCM_MAXDICTLINESIZE     2048

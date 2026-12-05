@@ -42,6 +42,11 @@
 #include "dcmtk/ofstd/ofthread.h"
 #endif
 
+// include this file in doxygen documentation
+
+/** @file dcistrmh.h
+ *  @brief definitions for class DcmInputFileHandleStream and related classes
+ */
 
 /// Controls locking a DcmFileHandle in a threaded environment
 enum EDFH_ThreadMode

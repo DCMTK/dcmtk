@@ -32,6 +32,12 @@ BEGIN_EXTERN_C
 #include <zlib.h>
 END_EXTERN_C
 
+// include this file in doxygen documentation
+
+/** @file dcostrmz.h
+ *  @brief zlib compression filter for output streams
+ */
+
 /** global flag defining the compression level for zlib (deflate) compression.
  *  Legal values are 0..9. Default is Z_DEFAULT_COMPRESSION which is defined
  *  to be 6 for the current zlib implementation.

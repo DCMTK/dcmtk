@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2010, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -24,6 +24,12 @@
 
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 #include "dcmtk/ofstd/oflist.h"      /* for class OFList<T> */
+
+// include this file in doxygen documentation
+
+/** @file dcofsetl.h
+ *  @brief definition of type DcmOffsetList
+ */
 
 /** list of Uint32 values which are interpreted as the offsets
  *  in a Pixel Data offset table

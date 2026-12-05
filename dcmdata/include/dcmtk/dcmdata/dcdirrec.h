@@ -28,6 +28,11 @@
 #include "dcmtk/dcmdata/dcsequen.h"
 #include "dcmtk/dcmdata/dcfilefo.h"
 
+// include this file in doxygen documentation
+
+/** @file dcdirrec.h
+ *  @brief definitions for class DcmDirectoryRecord
+ */
 
 /// types of directory records in a DICOMDIR
 typedef enum {

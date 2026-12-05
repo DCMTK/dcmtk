@@ -35,6 +35,12 @@ class DcmJsonFormat;
 class DcmFileCache;
 class DcmItem;
 
+// include this file in doxygen documentation
+
+/** @file dcelem.h
+ *  @brief definitions for class DcmElement
+ */
+
 /** abstract base class for all DICOM elements
  */
 class DCMTK_DCMDATA_EXPORT DcmElement
