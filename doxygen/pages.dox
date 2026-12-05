@@ -154,15 +154,20 @@
 /*!
     \page sample_files Sample Files
 
-    This page lists further sample files of the DCMTK (e.g. look-up tables and CSS
-    files) in alphabetical order.
+    This page lists further sample files of the DCMTK (e.g. look-up tables, CSS files,
+    data set templates and worklist examples) in alphabetical order.
 
     \li \subpage file_camera_lut
     \li \subpage file_monitor_lut
+    \li \subpage file_op_template_xml
     \li \subpage file_philips_lut
     \li \subpage file_printer_lut
     \li \subpage file_report_css
     \li \subpage file_reportx_css
+    \li \subpage file_sc_dump
     \li \subpage file_scanner_lut
+    \li \subpage file_vlp_dump
+    \li \subpage file_wlistdb_readme
+    \li \subpage file_wlistqry_readme
     \li \subpage src_mkreport
 */

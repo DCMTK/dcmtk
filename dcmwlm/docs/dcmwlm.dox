@@ -24,6 +24,10 @@ This module contains the following command line tool:
 The following file provides further documentation:
 \li \ref file_wlmsetup
 
+The following sample files are also available:
+\li \ref file_wlistdb_readme
+\li \ref file_wlistqry_readme
+
 \section dcmwlm_examples Examples
 
 For an example of how to use the main interface classes of this module, see
@@ -37,3 +41,9 @@ activities a corresponding SCP has to manage).
     \page file_wlmsetup wlmsetup.txt file
     \verbinclude wlmsetup.txt
 */
+
+//! \page file_wlistdb_readme wlistdb/*/*.dump files (see README)
+//! \details \verbinclude dcmwlm/data/wlistdb/README
+
+//! \page file_wlistqry_readme wlistqry/*.dump files (see README)
+//! \details \verbinclude dcmwlm/data/wlistqry/README

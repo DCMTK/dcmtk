@@ -46,6 +46,11 @@ The following files provide further documentation:
 \li \ref file_datadict
 \li \ref file_dcm2xml_dtd
 
+The following sample files are also available:
+\li \ref file_sc_dump
+\li \ref file_vlp_dump
+\li \ref file_op_template_xml
+
 \section dcmdata_examples Examples
 
 The following example shows how to load a DICOM file and output the patient's name:
@@ -107,4 +112,20 @@ if (status.good())
 /*!
     \page file_dcm2xml_dtd dcm2xml.dtd file
     \include dcm2xml.dtd
+*/
+
+/*!
+    \page file_sc_dump SC.dump file
+    \verbinclude SC.dump
+*/
+
+/*!
+    \page file_vlp_dump VLP.dump file
+    \verbinclude VLP.dump
+*/
+
+/*!
+    \page file_op_template_xml OP_template_utf_8.xml file
+    This template is also available in ISO 8859-1 encoding (OP_template_latin_1.xml).
+    \include OP_template_utf_8.xml
 */
