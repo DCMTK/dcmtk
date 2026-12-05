@@ -13,7 +13,7 @@ Segmentation objects.
 The main class of this module is:
 \li \b DcmSegmentation
 
-\section dcmseg_Labelmap_background Label Map Background / Pixel Padding Value
+\section dcmseg_labelmap_background Label Map Background / Pixel Padding Value
 
 For Label Map Segmentations every pixel value occurring in the Pixel Data must be
 described by an Item of the Segment Sequence. A single value (typically 0) may be

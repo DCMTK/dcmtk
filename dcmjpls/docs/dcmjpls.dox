@@ -69,7 +69,7 @@ if (fileformat.loadFile("test_jpls.dcm").good())
 DJLSDecoderRegistration::cleanup(); // deregister JPEG-LS codecs
 \endcode
 
-\section Legal Legal Remark
+\section dcmjpls_legal Legal Remark
 
 Please note that Hewlett Packard claims to own patents that apply to
 JPEG-LS. Hewlett Packard grants free licenses for conformant

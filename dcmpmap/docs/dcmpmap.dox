@@ -31,7 +31,7 @@ The following two examples show:
 Parametric Map object
 \li and how to use the API to create such an object yourself.
 
-\subsection example_dump Dumping information from Parametric Map
+\subsection dcmpmap_example_dump Dumping information from Parametric Map
 
 The Parametric Map class uses a template in order to instantiate the correct
 pixel data type internally, and to offer a dedicated API for that type. Allowed
@@ -247,7 +247,7 @@ int main (int argc, char* argv[])
 \endcode
 
 
-\subsection example_create Creation of Parametric Maps
+\subsection dcmpmap_example_create Creation of Parametric Maps
 
 The Parametric Map class uses a template in order to instantiate the correct
 pixel data type internally, and to offer a dedicated API for that type. Allowed

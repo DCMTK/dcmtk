@@ -31,14 +31,14 @@ Here are some further utilities that may be of interest:
 \li \b OFunique_ptr (alias for <a href="https://en.cppreference.com/w/cpp/memory/unique_ptr"><tt>std::unique_ptr</tt></a>)
 \li \b OFUUID
 
-\section Testing
+\section ofstd_testing Testing
 
 This module also contains a simple test framework.
 
-New tests can be written with the OF_TEST macro and checks can be implemented
-with the OF_CHECK, OF_CHECK_EQUAL and OF_FAIL macros. Each test then has to be
-registered with OF_TEST_REGISTER() in a source file calling
-OF_TEST_MAIN("name_of_module")
+New tests can be written with the \c OF_TEST macro and checks can be implemented
+with the \c OF_CHECK, \c OF_CHECK_EQUAL and \c OF_FAIL macros. Each test then
+has to be registered with <tt>OF_TEST_REGISTER()</tt> in a source file calling
+<tt>OF_TEST_MAIN("name_of_module")</tt>.
 
 Here is an example which uses all these macros:
 

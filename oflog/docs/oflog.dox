@@ -23,7 +23,7 @@ The following files provide sample configurations and further documentation:
 
 The following example shows how to use oflog in a console application.
 
-\subsection actual_logging The actual logging
+\subsection oflog_actual_logging The actual logging
 
 First we need the necessary headers and definitions:
 
@@ -49,7 +49,7 @@ OFLOG_TRACE(my_log, "hex numbers? 0x" << STD_NAMESPACE hex << 0x1234 << " and de
                  << STD_NAMESPACE dec << 0x1234 << " are no problem at all");
 \endcode
 
-\subsection configure_logging Configuring the logging
+\subsection oflog_configure_logging Configuring the logging
 
 While the above code works by itself, the result is not nice and flexible. To
 configure oflog with the help of OFCommandLine, you can do something like this:
