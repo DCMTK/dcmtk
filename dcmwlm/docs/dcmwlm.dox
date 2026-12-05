@@ -27,8 +27,8 @@ The following file provides further documentation:
 \section dcmwlm_examples Examples
 
 For an example of how to use the main interface classes of this module, see
-file 'wlmscpfs.cc' (containing the main function of the corresponding tool) and
-file 'wlcefs.cc' (making use of the WlmActivityManager class that manages all
+file \c wlmscpfs.cc (containing the main function of the corresponding tool) and
+file \c wlcefs.cc (making use of the WlmActivityManager class that manages all
 activities a corresponding SCP has to manage).
 
 */

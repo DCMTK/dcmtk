@@ -257,35 +257,35 @@ that the API use is generally the same for all types.
 The procedure in the example (and most of it applies for the general case) is as
 follows:
 
-\li The main() routine calls test_pmap() four times, each time using a different
+\li The \c main() routine calls \c test_pmap() four times, each time using a different
 Image Pixel Module as template parameter which makes sure that the right pixel
 data type is used within the created Parametric Map.
-\li test_pmap() demonstrates the overall steps to create the map:
+\li \c test_pmap() demonstrates the overall steps to create the map:
 \li Create a new Parametric Map by calling DPMParametricMapIOD::create()
-(via create_pmap()), and then
+(via \c create_pmap()), and then
 \li add shared functional groups,
 \li add dimensions,
 \li and add frames with the related per-frame functional groups to the object.
 \li Finally, general data regarding Patient and Study is set.
-\li Note that the order of these steps in test_pmap() does not matter.
+\li Note that the order of these steps in \c test_pmap() does not matter.
 
 
 Per default, DPMParametricMapIOD::create() creates a new DICOM instance, within
 a brand-new DICOM Series that belongs to a brand-new DICOM Study. All minimal
 information for Patient, Study and Series will be set (e.g. Study, Series and
 SOP Instance UID as well as other information that is handed over to the
-create() call, like Series Number). Patient Name and ID are left empty per
+\c create() call, like Series Number). Patient Name and ID are left empty per
 default.
 
 Of course, often you might want to put the new instance into an existing Series
 instead, or place the brand-new Series into an existing Study or at least assign
-it to an existing Patient. The easiest way to to do that is to use the call
-import() that imports Patient or even Study, Series and Frame of Reference
+it to an existing Patient. The easiest way to do that is to use the call
+\c import() that imports Patient or even Study, Series and Frame of Reference
 information from an existing file, i.e. place it under an existing Patient,
 Study and/or Series.
 
 When adding information to the Parametric Map using the public API, some basic
-checks are usually performed on the data. Finally, when calling saveFile(), some
+checks are usually performed on the data. Finally, when calling \c saveFile(), some
 further checks take place, e.g. validating the structure of the functional
 groups or making sure that all required element values are set.
 

@@ -29,17 +29,17 @@ the Enhanced CT object.
 \subsection dcmect_creation Creation
 
 In order to create a new Enhanced CT object from scratch, a factory method
-EctEnhancedCT::create() must be used (regular constructor is protected)).
-create() asks for some required information that is needed in any case to
+EctEnhancedCT::create() must be used (regular constructor is protected).
+\c create() asks for some required information that is needed in any case to
 create valid Enhanced CT objects.
 
 Afterwards, the various attributes in the supported modules can be set.
-There is a get() method for each Module that returns a reference, e.g.
+There is a \c get() method for each Module that returns a reference, e.g.
 EctEnhancedCT::getIODPatientModule() to retrieve the Patient Module in
-order to set the attribute Patient's Name (IODPatientModule::setPatientName())
+order to set the attribute Patient's Name (IODPatientModule::setPatientName()).
 
 An exception are the attributes of the Enhanced CT Image Module which can be
-set directly using set() methods on the \b EctEnhancedCT class,
+set directly using \c set() methods on the \b EctEnhancedCT class,
 e.g. EctEnhancedCT::setISOCenterPosition().
 
 Functional Groups are added in two ways:
@@ -79,8 +79,8 @@ objects with the \ref mod_dcmect "dcmect" module.
 
 \subsection dcmect_code_example Code Example
 
-The dcmect/tests directory contains a file called t_roundtrip.cc which contains
-code that creates, writes and reads a Enhanced CT object so it is a quite
+The \c dcmect/tests directory contains a file called \c t_roundtrip.cc which contains
+code that creates, writes and reads an Enhanced CT object so it is a quite
 complete demo case that shows how to use \ref mod_dcmect "dcmect" module.
 
 \subsection dcmect_compression Compression
@@ -99,7 +99,7 @@ decompress the compressed dataset.
 See for example the \ref mod_dcmjpeg "dcmjpeg module" to see how registering
 (and later deregistering) codecs work.
 
-When sving, EctEnhancedCT::saveFile() writes the file in Little Endian Explicit
+When saving, EctEnhancedCT::saveFile() writes the file in Little Endian Explicit
 transfer syntax. By setting its parameter \em writeXfer to a compressed transfer
 syntax, \ref mod_dcmect "dcmect" tries to compress the file before writing. As when
 reading a dataset or file, this only works if the user registered the related

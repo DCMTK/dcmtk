@@ -6,7 +6,7 @@ This module contains a collection of functions that implement DICOM network
 communication, i.e. the DICOM Upper Layer Finite State Machine, the Association
 Control Service Element (ACSE) and the DICOM Message Service Element (DIMSE).
 
-The main interfaces are the structs and functions declared in file assoc.h and
+The main interfaces are the structs and functions declared in file \c assoc.h and
 dimse.h.
 
 There are also two experimental classes for implementing a DICOM Service Class

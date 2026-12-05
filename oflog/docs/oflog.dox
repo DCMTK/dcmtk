@@ -76,7 +76,7 @@ This is all that is necessary to configure the logger and have options like
 Alternatively you can use OFLog::configure(), but this approach doesn't offer
 the flexibility of <code>--log-level</code> and <code>--log-config</code>.
 
-The default pattern for the log messages is "%P: %m%n", i.e. first character of
+The default pattern for the log messages is <tt>\%P: \%m\%n</tt>, i.e. first character of
 the log level (e.g. "D" for debug or "E" for error), a colon, the message and
 a line break.
 
