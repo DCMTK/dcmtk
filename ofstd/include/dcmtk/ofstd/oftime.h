@@ -34,6 +34,11 @@ END_EXTERN_C
 #include "dcmtk/ofstd/ofoption.h"      /* for class OFoptional */
 #include "dcmtk/ofstd/oftypes.h"
 
+// include this file in doxygen documentation
+
+/** @file oftime.h
+ *  @brief definitions for class OFTime
+ */
 
 /*---------------------*
  *  class declaration  *

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1997-2024, OFFIS e.V.
+ *  Copyright (C) 1997-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -31,9 +31,16 @@
 #include "dcmtk/ofstd/oftypes.h"  /* for class OFBool */
 #include "dcmtk/ofstd/ofstring.h" /* for class OFString */
 
+// include this file in doxygen documentation
+
+/** @file ofthread.h
+ *  @brief classes for basic multi-thread concepts
+ */
+
 /** Stub function with extern "C" linkage that is passed as a function pointer
  *  to the system function that creates the thread.
  *  @param arg pointer to the OFThread instance to be started, passed as void pointer.
+ *  @return always NULL (or 0 on Windows), i.e. the thread terminates normally.
  */
 extern "C"
 {

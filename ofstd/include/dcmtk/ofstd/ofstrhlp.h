@@ -26,6 +26,12 @@
 #include "dcmtk/ofstd/ofstring.h"      /* for class OFString */
 #include "dcmtk/ofstd/oftypes.h"
 
+// include this file in doxygen documentation
+
+/** @file ofstrhlp.h
+ *  @brief helper functions for converting between std::string and OFString
+ */
+
 /** convert OFString to std::string.
  *  This helper function converts an OFString object into an equivalent std::string.
  *  @param arg string to convert

@@ -34,6 +34,12 @@
 #include "dcmtk/config/osconfig.h"   /* make sure OS specific configuration is included first */
 #include "dcmtk/ofstd/ofdefine.h"    /* for DCMTK_OFSTD_EXPORT */
 
+// include this file in doxygen documentation
+
+/** @file ofwhere.h
+ *  @brief function for determining the path of the executable
+ */
+
 BEGIN_EXTERN_C
 
 /**

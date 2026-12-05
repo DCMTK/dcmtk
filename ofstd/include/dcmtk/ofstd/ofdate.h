@@ -34,6 +34,11 @@ END_EXTERN_C
 #include "dcmtk/ofstd/ofdtfmt.h"       /* for E_ISOFormatCheck */
 #include "dcmtk/ofstd/oftypes.h"
 
+// include this file in doxygen documentation
+
+/** @file ofdate.h
+ *  @brief definitions for class OFDate
+ */
 
 /*---------------------*
  *  class declaration  *

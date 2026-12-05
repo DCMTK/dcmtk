@@ -28,6 +28,12 @@
 #include "dcmtk/ofstd/ofdefine.h"    /* for DCMTK_OFSTD_EXPORT */
 #include "dcmtk/ofstd/oftypes.h"    /* for class OFBool */
 
+// include this file in doxygen documentation
+
+/** @file ofstub.h
+ *  @brief main function for a proxy stub calling another command line tool
+ */
+
 /** main function to be called in a command line stub application that
  *  calls another command line tool located in the same directory
  *  and forwards all command line parameters, all environment variables,

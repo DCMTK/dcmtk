@@ -49,6 +49,12 @@ BEGIN_EXTERN_C
 #endif
 END_EXTERN_C
 
+// include this file in doxygen documentation
+
+/** @file ofstd.h
+ *  @brief definitions for class OFStandard
+ */
+
 /* Check if we are using glibc in a version where readdir() is known to be
  * thread-safe and where readdir_r() is deprecated.
  * Android uses a different libc implementation but also guarantees that

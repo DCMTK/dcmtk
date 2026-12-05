@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2022-2023, OFFIS e.V.
+ *  Copyright (C) 2022-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -29,6 +29,12 @@
 #include "dcmtk/ofstd/ofstring.h"     /* for OFString */
 #include "dcmtk/ofstd/ofthread.h"     /* for OFMutex */
 #include "dcmtk/ofstd/oflist.h"       /* for OFList */
+
+// include this file in doxygen documentation
+
+/** @file ofipc.h
+ *  @brief classes for message based inter-process communication (IPC)
+ */
 
 // in order to test or use the System V message queue implementation
 // on platforms such as Linux that support both Posix and System V,

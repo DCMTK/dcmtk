@@ -29,6 +29,12 @@
 #include "dcmtk/ofstd/ofstream.h"
 #include "dcmtk/ofstd/oftypes.h"
 
+// include this file in doxygen documentation
+
+/** @file ofconfig.h
+ *  @brief definitions for class OFConfigFile
+ */
+
 /*
  *  Short description of configuration file structure:
  *    - The data in a configuration file have a tree structure.

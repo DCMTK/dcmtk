@@ -31,6 +31,12 @@
 #include "dcmtk/ofstd/ofconsol.h"
 #include "dcmtk/ofstd/offile.h"
 
+// include this file in doxygen documentation
+
+/** @file ofcmdln.h
+ *  @brief definitions for class OFCommandLine
+ */
+
 /*--------------------*
  *  macro definition  *
  *--------------------*/

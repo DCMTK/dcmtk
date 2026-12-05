@@ -41,6 +41,12 @@ END_EXTERN_C
 #include <unix.h>           /* needed for setlinebuf() on QNX */
 #endif
 
+// include this file in doxygen documentation
+
+/** @file offile.h
+ *  @brief definitions for classes OFFilename and OFFile
+ */
+
 /* HP-UX has clearerr both as macro and as a function definition. We have to
  * undef the macro so that we can define a function called "clearerr".
  */

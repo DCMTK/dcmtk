@@ -30,6 +30,11 @@
 #include "dcmtk/ofstd/oftime.h"     /* for class OFTime */
 #include "dcmtk/ofstd/oftypes.h"    /* for Sint64 */
 
+// include this file in doxygen documentation
+
+/** @file ofdatime.h
+ *  @brief definitions for class OFDateTime
+ */
 
 /*---------------------*
  *  class declaration  *
