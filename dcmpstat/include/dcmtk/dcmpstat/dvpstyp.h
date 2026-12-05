@@ -27,6 +27,12 @@
 
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 
+// include this file in doxygen documentation
+
+/** @file dvpstyp.h
+ *  @brief type definitions for the dcmpstat module
+ */
+
 /** describes how to handle overlays when creating a default presentation state
  *  for an image.
  */

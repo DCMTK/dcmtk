@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2024, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -27,6 +27,12 @@
 #include "dcmtk/dcmpstat/dpdefine.h"
 #include "dcmtk/dcmdata/dcvrui.h"
 #include "dcmtk/dcmdata/dcvris.h"
+
+// include this file in doxygen documentation
+
+/** @file dvpsri.h
+ *  @brief definitions for class DVPSReferencedImage
+ */
 
 /** an item of the referenced image sequence in a presentation state (internal use only).
  *  This class manages the data structures comprising one item

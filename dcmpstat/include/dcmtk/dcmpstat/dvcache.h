@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2017, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -29,6 +29,11 @@
 #include "dcmtk/ofstd/ofstring.h"
 #include "dcmtk/dcmqrdb/dcmqrdbi.h"  /* for DVIFhierarchyStatus */
 
+// include this file in doxygen documentation
+
+/** @file dvcache.h
+ *  @brief classes for caching of the image database
+ */
 
 /*--------------------*
  *  type definitions  *
