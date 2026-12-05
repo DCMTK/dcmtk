@@ -587,8 +587,9 @@ It is an error if no data dictionary can be loaded.
 <em>\<datadir\>/SC.dump</em> - Sample dump file for Secondary Capture images
 \n<em>\<datadir\>/VLP.dump</em> - Sample dump file for Visible Light
 Photographic images
-\n<em>\<datadir\>/OP_template.xml</em> - Sample XML template for Ophthalmic
-Photography images
+\n<em>\<datadir\>/OP_template_utf_8.xml</em>,
+<em>\<datadir\>/OP_template_latin_1.xml</em> - Sample XML templates for
+Ophthalmic Photography images (UTF-8 and ISO 8859-1 encoded)
 
 \section img2dcm_see_also SEE ALSO
 
