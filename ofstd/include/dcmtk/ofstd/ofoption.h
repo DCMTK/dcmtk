@@ -350,15 +350,15 @@ struct OFoptional_traits
  *      <td><center><kbd>
  *        OFoptional<T> o<br>
  *        OFoptional<T> o(x)<br>
- *        OFoptional<T>&nbsp;o(x<sub><small>0</small></sub>,...,x<sub><small>n</small></sub>)<sup><small>C++11</small></sup><br>
+ *        OFoptional<T>&nbsp;o(x<sub><small>0</small></sub>,...,x<sub><small>n</small></sub>)<br>
  *        OFmake_optional(t)
  *      </kbd></center></td>
  *      <td>
  *        Construct an OFoptional object. The content type <tt>T</tt> must be specified explicitly unless <tt>OFmake_optional</tt>
  *        is used, which deduces an appropriate type for <tt>T</tt> from the given parameter <i>t</i>.<br>
- *        If C++11 support is available, OFoptional can be <i>move constructed</i> from <i>x</i>, allowing the content to be moved
- *        into <i>o</i> instead of being copied. C++11 support also enables <i>in-place construction</i> of <i>o</i>, copying or
- *        moving the given arguments as appropriate to construct <i>o</i>'s content in the most efficient way.
+ *        OFoptional can be <i>move constructed</i> from <i>x</i>, allowing the content to be moved into <i>o</i> instead of
+ *        being copied. <i>In-place construction</i> of <i>o</i> is also supported, copying or moving the given arguments as
+ *        appropriate to construct <i>o</i>'s content in the most efficient way.
  *      </td>
  *    </tr>
  *    <tr>
@@ -370,10 +370,8 @@ struct OFoptional_traits
  *      <td>
  *          When used in an appropriate context, <i>o</i> is evaluated to <kbd>OFTrue</kbd> if <i>o</i> is
  *          engaged and to <kbd>OFFalse</kbd> if <i>o</i> is disengaged.<br>
- *          If C++11 support is available, the conversion operator is marked as <tt>explicit</tt>, which prevents
- *          <i>o</i> to be interpreted as a boolean value in an inappropriate context. You should therefore use
- *          <i>o</i> with caution when C++11 support is unavailable, as <i>o</i> might be converted to a boolean value
- *          automatically where it shouldn't.
+ *          The conversion operator is marked as <tt>explicit</tt>, which prevents <i>o</i> from being interpreted as
+ *          a boolean value in an inappropriate context.
  *      </td>
  *    </tr>
  *    <tr>
@@ -388,7 +386,7 @@ struct OFoptional_traits
  *      <td>
  *        Access the content of <i>o</i>. The expression evaluates to a copy of <i>o</i>'s content if <i>o</i>
  *        is engaged. Otherwise a copy of <i>t</i> is returned.<br>
- *        If C++11 support is available, <i>t</i> may be <i>moved</i> instead of being copied, if possible.
+ *        The value <i>t</i> may be <i>moved</i> instead of being copied, if possible.
  *      </td>
  *    </tr>
  *    <tr>
@@ -401,15 +399,14 @@ struct OFoptional_traits
  *    <tr>
  *      <td><center><kbd>
  *        o = x<br>
- *        o.emplace(x<sub><small>0</small></sub>,...,x<sub><small>n</small></sub>)<sup><small>C++11</small></sup>
+ *        o.emplace(x<sub><small>0</small></sub>,...,x<sub><small>n</small></sub>)
  *      </kbd></center></td>
  *      <td>
  *        Assign <i>x</i> to <i>o</i>. If <i>x</i> is another OFoptional object, the state is copied from <i>x</i> and
  *        the content is only assigned if <i>x</i> is engaged. If <i>x</i> is <tt>OFnullopt</tt> <i>o</i> simply becomes disengaged.<br>
- *        If C++11 support is available, OFoptional can be <i>move assigned</i> from <i>x</i>, allowing the content to be moved
- *        into <i>o</i> instead of being copied. C++11 support also enables <i>in-place assignment</i> of <i>o</i> via the member
- *        method <i>emplace</i>, copying or moving the given arguments as appropriate to assign <i>o</i>'s content in the most
- *        efficient way.
+ *        OFoptional can be <i>move assigned</i> from <i>x</i>, allowing the content to be moved into <i>o</i> instead of being
+ *        copied. <i>In-place assignment</i> of <i>o</i> is also supported via the member method <i>emplace</i>, copying or moving
+ *        the given arguments as appropriate to assign <i>o</i>'s content in the most efficient way.
  *      </td>
  *    </tr>
  *    <tr>
@@ -419,9 +416,8 @@ struct OFoptional_traits
  *        - Does nothing if both objects are disengaged.
  *        - Calls <tt>OFswap(*o, *rhs)</tt> resp. <tt>OFswap(*lhs, *rhs)</tt> if both objects are engaged.
  *        - Swaps the states if both objects' states differ and assigns the content of the engaged object
- *          to the previously disengaged object. If C++11 support is available, the content is <i>moved</i>
- *          from one object to the other. Otherwise the content is copied and afterwards destroyed in the now
- *          disengaged object.
+ *          to the previously disengaged object. The content is <i>moved</i> from one object to the other and
+ *          afterwards destroyed in the now disengaged object.
  *      </td>
  *    </tr>
  *  </table>
