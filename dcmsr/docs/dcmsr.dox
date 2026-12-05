@@ -39,6 +39,13 @@ This module contains the following command line tools:
 \li \ref dsrdump
 \li \ref xml2dsr
 
+\section dcmsr_files Files
+
+The following sample files are provided:
+\li \ref file_dsr2xml_xsd
+\li \ref file_report_css
+\li \ref file_reportx_css
+
 \section dcmsr_examples Examples
 
 The following example shows how to load a DICOM Structured Report and render
@@ -175,4 +182,19 @@ else
 /*!
     \page src_mkreport mkreport source code
     \include mkreport.cc
+*/
+
+/*!
+    \page file_dsr2xml_xsd dsr2xml.xsd file
+    \include dsr2xml.xsd
+*/
+
+/*!
+    \page file_report_css report.css file
+    \verbinclude report.css
+*/
+
+/*!
+    \page file_reportx_css reportx.css file
+    \verbinclude reportx.css
 */

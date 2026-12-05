@@ -318,7 +318,8 @@ Syntax as used for the network transmission.
 Basically, the \b dcmrecv application supports all Storage SOP Classes as an
 SCP, including private ones.  This requires, however, that a corresponding
 association negotiation profile is loaded from a configuration file.  The format
-and semantics of this configuration file are documented in \e asconfig.txt.
+and semantics of this configuration file are documented in
+\fileref{file_asconfig,asconfig.txt}.
 
 By default, that means if no association negotiation profile is loaded,
 \b dcmrecv only supports the Verification SOP Class as an SCP (with default
@@ -494,8 +495,10 @@ It is an error if no data dictionary can be loaded.
 
 \section dcmrecv_files FILES
 
-<em>\<docdir\>/asconfig.txt</em> - configuration file documentation
-\n<em>\<etcdir\>/storescp.cfg</em> - example association negotiation profile
+<em>\<docdir\>/</em>\fileref{file_asconfig,asconfig.txt} -
+configuration file documentation
+\n<em>\<etcdir\>/</em>\fileref{file_storescp_cfg,storescp.cfg} - example
+association negotiation profile
 
 \section dcmrecv_see_also SEE ALSO
 

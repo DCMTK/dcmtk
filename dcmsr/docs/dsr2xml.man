@@ -16,10 +16,10 @@ dsr2xml [options] dsrfile-in [xmlfile-out]
 
 The \b dsr2xml utility converts the contents of a DICOM Structured Reporting
 (SR) document (file format or raw data set) to XML (Extensible Markup
-Language).  The XML Schema <em>dsr2xml.xsd</em> does not yet follow any
-standard format.  However, the \b dsr2xml application might be enhanced in
-this aspect in the future (e.g. by supporting HL7/CDA - Clinical Document
-Architecture).
+Language).  The XML Schema \fileref{file_dsr2xml_xsd,dsr2xml.xsd} does not
+yet follow any standard format.  However, the \b dsr2xml application might be
+enhanced in this aspect in the future (e.g. by supporting HL7/CDA - Clinical
+Document Architecture).
 
 If \b dsr2xml reads a raw data set (DICOM data without a file format
 meta-header) it will attempt to guess the transfer syntax by examining the
@@ -282,9 +282,9 @@ options, e.g. in order to read and process an incorrectly encoded SR document.
 
 \subsection dsr2xml_limitations Limitations
 
-The XML Schema <em>dsr2xml.xsd</em> does not support all variations of the
-\b dsr2xml output format.  However, the default output format (plus option
-\e --use-xml-namespace) should work.
+The XML Schema \fileref{file_dsr2xml_xsd,dsr2xml.xsd} does not support all
+variations of the \b dsr2xml output format.  However, the default output
+format (plus option \e --use-xml-namespace) should work.
 
 \section dsr2xml_logging LOGGING
 
@@ -355,7 +355,7 @@ replace any built-in tables.
 
 \section dsr2xml_files FILES
 
-<em>\<datadir\>/dsr2xml.xsd</em> - XML Schema file
+<em>\<datadir\>/</em>\fileref{file_dsr2xml_xsd,dsr2xml.xsd} - XML Schema file
 
 \section dsr2xml_see_also SEE ALSO
 

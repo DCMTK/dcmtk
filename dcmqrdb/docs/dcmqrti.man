@@ -371,8 +371,8 @@ The \b dcmqrti application does not support extended negotiation.
 
 The \b dcmqrti program uses the same configuration file as the \b dcmqrscp
 program.  See the documentation on configuration for more information
-(<em>dcmqrcnf.txt</em> and the example configuration file
-<em>dcmqrscp.cfg</em>).
+(\fileref{file_dcmqrcnf,dcmqrcnf.txt} and the example configuration file
+\fileref{file_dcmqrscp_cfg,dcmqrscp.cfg}).
 
 \section dcmqrti_logging LOGGING
 
@@ -433,9 +433,11 @@ It is an error if no data dictionary can be loaded.
 
 \section dcmqrti_files FILES
 
-<em>\<docdir\>/dcmqrcnf.txt</em> - configuration information
-\n<em>\<docdir\>/dcmqrset.txt</em> - setup information
-\n<em>\<etcdir\>/dcmqrscp.cfg</em> - example configuration file
+<em>\<docdir\>/</em>\fileref{file_dcmqrcnf,dcmqrcnf.txt} -
+configuration information
+\n<em>\<docdir\>/</em>\fileref{file_dcmqrset,dcmqrset.txt} - setup information
+\n<em>\<etcdir\>/</em>\fileref{file_dcmqrscp_cfg,dcmqrscp.cfg} - example
+configuration file
 
 \section dcmqrti_see_also SEE ALSO
 

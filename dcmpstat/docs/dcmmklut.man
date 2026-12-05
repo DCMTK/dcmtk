@@ -244,7 +244,8 @@ It is an error if no data dictionary can be loaded.
 
 \section dcmmklut_files FILES
 
-<em>\<datadir\>/philips.lut</em> - sample LUT in text format
+<em>\<datadir\>/</em>\fileref{file_philips_lut,philips.lut} - sample LUT in text
+format
 
 \section dcmmklut_copyright COPYRIGHT
 

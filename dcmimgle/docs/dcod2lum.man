@@ -45,10 +45,14 @@ sample characteristics file monitors, cameras, printers and scanners.
 
 \section dcod2lum_files FILES
 
-<em>\<datadir\>/camera.lut</em> - sample characteristics file of a camera
-\n<em>\<datadir\>/monitor.lut</em> - sample characteristics file of a monitor
-\n<em>\<datadir\>/printer.lut</em> - sample characteristics file of a printer
-\n<em>\<datadir\>/scanner.lut</em> - sample characteristics file of a scanner
+<em>\<datadir\>/</em>\fileref{file_camera_lut,camera.lut} - sample
+characteristics file of a camera
+\n<em>\<datadir\>/</em>\fileref{file_monitor_lut,monitor.lut} - sample
+characteristics file of a monitor
+\n<em>\<datadir\>/</em>\fileref{file_printer_lut,printer.lut} - sample
+characteristics file of a printer
+\n<em>\<datadir\>/</em>\fileref{file_scanner_lut,scanner.lut} - sample
+characteristics file of a scanner
 
 \section dcod2lum_see_also SEE ALSO
 

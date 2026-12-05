@@ -18,6 +18,14 @@ This module contains the following command line tools:
 \li \ref dcod2lum
 \li \ref dconvlum
 
+\section dcmimgle_files Files
+
+The following sample files are provided:
+\li \ref file_camera_lut
+\li \ref file_monitor_lut
+\li \ref file_printer_lut
+\li \ref file_scanner_lut
+
 \section dcmimgle_examples Examples
 
 The following example shows how to load a DICOM single-frame monochrome image
@@ -45,4 +53,24 @@ delete image;
 \endcode
 
 
+*/
+
+/*!
+    \page file_camera_lut camera.lut file
+    \verbinclude camera.lut
+*/
+
+/*!
+    \page file_monitor_lut monitor.lut file
+    \verbinclude monitor.lut
+*/
+
+/*!
+    \page file_printer_lut printer.lut file
+    \verbinclude printer.lut
+*/
+
+/*!
+    \page file_scanner_lut scanner.lut file
+    \verbinclude scanner.lut
 */

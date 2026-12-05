@@ -377,8 +377,10 @@ replace any built-in tables.
 
 \section dsr2html_files FILES
 
-<em>\<datadir\>/report.css</em> - Sample Cascading Stylesheet file for HTML
-\n<em>\<datadir\>/reportx.css</em> - Sample Cascading Stylesheet file for XHTML
+<em>\<datadir\>/</em>\fileref{file_report_css,report.css} - Sample Cascading
+Stylesheet file for HTML
+\n<em>\<datadir\>/</em>\fileref{file_reportx_css,reportx.css} - Sample Cascading
+Stylesheet file for XHTML
 
 \section dsr2html_see_also SEE ALSO
 

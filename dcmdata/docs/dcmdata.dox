@@ -42,8 +42,9 @@ This module contains the following command line tools:
 
 \section dcmdata_files Files
 
-The following file provides further documentation:
+The following files provide further documentation:
 \li \ref file_datadict
+\li \ref file_dcm2xml_dtd
 
 \section dcmdata_examples Examples
 
@@ -101,4 +102,9 @@ if (status.good())
 /*!
     \page file_datadict datadict.txt file
     \verbinclude datadict.txt
+*/
+
+/*!
+    \page file_dcm2xml_dtd dcm2xml.dtd file
+    \include dcm2xml.dtd
 */

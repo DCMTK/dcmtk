@@ -4,8 +4,8 @@
 
 Starting from release 3.7.1, DCMTK requires compilation with C++11 support enabled.
 Later C++ standards can be enabled using the <kbd>CMAKE_CXX_STANDARD</kbd>
-setting. DCMTK's INSTALL file describes the available C++ standard versions that
-are known to work for the given DCMTK version.
+setting. DCMTK's \ref file_install "INSTALL" file describes the available C++
+standard versions that are known to work for the given DCMTK version.
 
 <h1>GNU Autoconf</h1>
 

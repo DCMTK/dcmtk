@@ -1265,11 +1265,13 @@ replace any built-in tables.
 
 \section dcmqrscp_files FILES
 
-<em>\<docdir\>/dcmqrcnf.txt</em> - configuration information
-\n<em>\<docdir\>/dcmqrset.txt</em> - setup information
-\n<em>\<etcdir\>/dcmqrscp.cfg</em> - example configuration file
-\n<em>\<etcdir\>/dcmqrprf.cfg</em> - example configuration file for association
-profiles
+<em>\<docdir\>/</em>\fileref{file_dcmqrcnf,dcmqrcnf.txt} -
+configuration information
+\n<em>\<docdir\>/</em>\fileref{file_dcmqrset,dcmqrset.txt} - setup information
+\n<em>\<etcdir\>/</em>\fileref{file_dcmqrscp_cfg,dcmqrscp.cfg} - example
+configuration file
+\n<em>\<etcdir\>/</em>\fileref{file_dcmqrprf_cfg,dcmqrprf.cfg} - example
+configuration file for association profiles
 
 \section dcmqrscp_see_also SEE ALSO
 

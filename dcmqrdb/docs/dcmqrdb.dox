@@ -19,6 +19,8 @@ This module contains the following command line tools:
 The following files provide further documentation:
 \li \ref file_dcmqrcnf
 \li \ref file_dcmqrset
+\li \ref file_dcmqrscp_cfg
+\li \ref file_dcmqrprf_cfg
 
 */
 
@@ -29,4 +31,14 @@ The following files provide further documentation:
 /*!
     \page file_dcmqrset dcmqrset.txt file
     \verbinclude dcmqrset.txt
+*/
+
+/*!
+    \page file_dcmqrscp_cfg dcmqrscp.cfg file
+    \verbinclude dcmqrscp.cfg
+*/
+
+/*!
+    \page file_dcmqrprf_cfg dcmqrprf.cfg file
+    \verbinclude dcmqrprf.cfg
 */

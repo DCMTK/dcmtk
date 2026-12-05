@@ -130,7 +130,8 @@ It is an error if no data dictionary can be loaded.
 
 \section dcmpssnd_files FILES
 
-<em>\<etcdir\>/dcmpstat.cfg</em> - sample configuration file
+<em>\<etcdir\>/</em>\fileref{file_dcmpstat_cfg,dcmpstat.cfg} - sample
+configuration file
 
 \section dcmpssnd_see_also SEE ALSO
 

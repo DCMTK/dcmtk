@@ -37,6 +37,8 @@ This module contains the following command line tools:
 The following files provide further documentation:
 \li \ref file_asconfig
 \li \ref file_testing
+\li \ref file_storescp_cfg
+\li \ref file_storescu_cfg
 
 \section dcmnet_examples Examples
 
@@ -93,4 +95,14 @@ ASC_dropNetwork(&net); // delete net structure
 /*!
     \page file_testing testing.txt file
     \verbinclude testing.txt
+*/
+
+/*!
+    \page file_storescp_cfg storescp.cfg file
+    \verbinclude storescp.cfg
+*/
+
+/*!
+    \page file_storescu_cfg storescu.cfg file
+    \verbinclude storescu.cfg
 */

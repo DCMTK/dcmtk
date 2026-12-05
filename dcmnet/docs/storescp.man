@@ -986,7 +986,8 @@ privileges, which may be a security risk.
 \b storescp supports a flexible mechanism for specifying the DICOM network
 association negotiation behavior, based on so-called "association negotiation
 profiles" which may be read from a configuration file.  The format and
-semantics of this configuration file are documented in \e asconfig.txt.
+semantics of this configuration file are documented in
+\fileref{file_asconfig,asconfig.txt}.
 
 \section storescp_logging LOGGING
 
@@ -1047,8 +1048,10 @@ It is an error if no data dictionary can be loaded.
 
 \section storescp_files FILES
 
-<em>\<docdir\>/asconfig.txt</em> - configuration file documentation
-\n<em>\<etcdir\>/storescp.cfg</em> - example association negotiation profile
+<em>\<docdir\>/</em>\fileref{file_asconfig,asconfig.txt} -
+configuration file documentation
+\n<em>\<etcdir\>/</em>\fileref{file_storescp_cfg,storescp.cfg} - example
+association negotiation profile
 
 \section storescp_see_also SEE ALSO
 

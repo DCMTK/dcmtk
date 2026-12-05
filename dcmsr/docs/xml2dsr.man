@@ -16,10 +16,10 @@ xml2dsr [options] xmlfile-in dsrfile-out
 
 The \b xml2dsr utility converts the contents of an XML (Extensible Markup
 Language) document to DICOM Structured Reporting (SR) format (file format
-or raw data set).  The XML Schema <em>dsr2xml.xsd</em> does not yet follow
-any standard format.  However, the \b xml2dsr application might be enhanced
-in this aspect in the future (e. g. by supporting HL7/CDA - Clinical
-Document Architecture).
+or raw data set).  The XML Schema \fileref{file_dsr2xml_xsd,dsr2xml.xsd}
+does not yet follow any standard format.  However, the \b xml2dsr application
+might be enhanced in this aspect in the future (e. g. by supporting HL7/CDA -
+Clinical Document Architecture).
 
 An appropriate XML file can be created using the \b dsr2xml tool (option
 \e +Xn recommended to add XML namespace declaration to the root element).
@@ -240,9 +240,9 @@ available.
 
 \subsection xml2dsr_limitations Limitations
 
-The XML Schema <em>dsr2xml.xsd</em> does not support all variations of the
-\b dsr2xml output format.  However, the default output format (plus option
-\e --use-xml-namespace) should work.
+The XML Schema \fileref{file_dsr2xml_xsd,dsr2xml.xsd} does not support all
+variations of the \b dsr2xml output format.  However, the default output
+format (plus option \e --use-xml-namespace) should work.
 
 Different versions of libxml seem to have different limits for the maximum
 length of an XML element value.  Therefore, it should be avoided to use very
@@ -308,7 +308,7 @@ It is an error if no data dictionary can be loaded.
 
 \section xml2dsr_files FILES
 
-<em>\<datadir\>/dsr2xml.xsd</em> - XML Schema file
+<em>\<datadir\>/</em>\fileref{file_dsr2xml_xsd,dsr2xml.xsd} - XML Schema file
 
 \section xml2dsr_see_also SEE ALSO
 

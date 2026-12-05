@@ -27,6 +27,13 @@ This module contains the following command line tools:
 \li \ref dcmpsrcv
 \li \ref dcmpssnd
 
+\section dcmpstat_files Files
+
+The following sample files are provided:
+\li \ref file_dcmpstat_cfg
+\li \ref file_printers_cfg
+\li \ref file_philips_lut
+
 \section dcmpstat_examples Examples
 
 The following example shows how to create a default presentation state for a DICOM image:
@@ -77,4 +84,19 @@ if (imagefile.loadFile("image.dcm").good() &&
 }
 \endcode
 
+*/
+
+/*!
+    \page file_dcmpstat_cfg dcmpstat.cfg file
+    \verbinclude dcmpstat.cfg
+*/
+
+/*!
+    \page file_printers_cfg printers.cfg file
+    \verbinclude printers.cfg
+*/
+
+/*!
+    \page file_philips_lut philips.lut file
+    \verbinclude philips.lut
 */

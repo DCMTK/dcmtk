@@ -133,7 +133,8 @@ It is an error if no data dictionary can be loaded.
 
 \section dcmprscp_files FILES
 
-<em>\<etcdir\>/dcmpstat.cfg</em>, <em>\<etcdir\>/printers.cfg</em> - sample
+<em>\<etcdir\>/</em>\fileref{file_dcmpstat_cfg,dcmpstat.cfg},
+<em>\<etcdir\>/</em>\fileref{file_printers_cfg,printers.cfg} - sample
 configuration files
 
 \section dcmprscp_see_also SEE ALSO

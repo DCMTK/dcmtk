@@ -17,8 +17,9 @@ xml2dcm [options] xmlfile-in dcmfile-out
 The \b xml2dcm utility converts the contents of an XML (Extensible Markup
 Language) document to DICOM file or data set.  The XML document is expected to
 validate against the DTD (Document Type Definition) which is described in file
-<em>dcm2xml.dtd</em>.  An appropriate XML file can be created using the
-\b dcm2xml tool (option \e +Wb recommended to include binary data).
+\fileref{file_dcm2xml_dtd,dcm2xml.dtd}.  An appropriate XML file can be
+created using the \b dcm2xml tool (option \e +Wb recommended to include binary
+data).
 
 \section xml2dcm_parameters PARAMETERS
 
@@ -344,7 +345,8 @@ It is an error if no data dictionary can be loaded.
 
 \section xml2dcm_files FILES
 
-<em>\<datadir\>/dcm2xml.dtd</em> - Document Type Definition (DTD) file
+<em>\<datadir\>/</em>\fileref{file_dcm2xml_dtd,dcm2xml.dtd} - Document Type
+Definition (DTD) file
 
 \section xml2dcm_see_also SEE ALSO
 

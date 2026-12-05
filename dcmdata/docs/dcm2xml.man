@@ -17,9 +17,9 @@ dcm2xml [options] dcmfile-in [xmlfile-out]
 The \b dcm2xml utility converts the contents of a DICOM file (file format or
 raw data set) to XML (Extensible Markup Language).  There are two output
 formats.  The first one is specific to DCMTK with its DTD (Document Type
-Definition) described in the file <em>dcm2xml.dtd</em>.  The second one refers
-to the "Native DICOM Model" which is specified for the DICOM Application
-Hosting service found in DICOM part 19.
+Definition) described in the file \fileref{file_dcm2xml_dtd,dcm2xml.dtd}.
+The second one refers to the "Native DICOM Model" which is specified for the
+DICOM Application Hosting service found in DICOM part 19.
 
 If \b dcm2xml reads a raw data set (DICOM data without a file format
 meta-header) it will attempt to guess the transfer syntax by examining the
@@ -400,7 +400,8 @@ replace any built-in tables.
 
 \section dcm2xml_files FILES
 
-<em>\<datadir\>/dcm2xml.dtd</em> - Document Type Definition (DTD) file
+<em>\<datadir\>/</em>\fileref{file_dcm2xml_dtd,dcm2xml.dtd} - Document Type
+Definition (DTD) file
 
 \section dcm2xml_see_also SEE ALSO
 
