@@ -6,7 +6,7 @@
 
 This DICOM toolkit (DCMTK) package consists of source code, documentation and installation instructions for a set of software libraries and applications implementing part of the DICOM/MEDICOM Standard.
 
-DCMTK contains the following sub-packages, each in its own sub-directory:
+DCMTK consists of the following modules, each in its own sub-directory:
 
 - **config**   - configuration utilities and general documentation
 - **dcmapps**  - a collection of cross-module command line tools
@@ -33,7 +33,9 @@ DCMTK contains the following sub-packages, each in its own sub-directory:
 - **oflog**    - a logging library based on log4cplus
 - **ofstd**    - a library of general purpose classes
 
-Each sub-directory (except _config_) contains further sub-directories for application source code (_apps_), library source code (_libsrc_), library include files (_include_), configuration data (_etc_), documentation (_docs_), sample and support data (_data_) as well as test programs (_tests_).
+Most modules contain further sub-directories for application source code (_apps_), library source code (_libsrc_), library include files (_include_), configuration data (_etc_), documentation (_docs_), sample and support data (_data_) as well as test programs (_tests_).
+
+In addition, there are the directories _CMake_ (build system files), _docs_ (release announcements and change logs) and _doxygen_ (configuration for the API documentation and manual pages).
 
 To build and install the DCMTK package, see the [INSTALL](INSTALL) file.  For copyright information, see the [COPYRIGHT](COPYRIGHT) file.  For information about the history of this software, see the [HISTORY](HISTORY) file.  For answers to frequently asked questions, please consult the [FAQ](https://forum.dcmtk.org/faq/).
 
