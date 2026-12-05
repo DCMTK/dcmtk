@@ -1,4 +1,116 @@
 /*!
+    \defgroup Codecs Compression Codecs
+    \brief Classes for compressing and decompressing the pixel data of
+    DICOM images.
+
+    The codecs convert between the different transfer syntaxes. They are
+    implemented in different modules but share a common framework that is
+    provided by the module \ref mod_dcmdata "dcmdata". In order to use a
+    codec, it has to be registered first, e.g. by calling
+    DJDecoderRegistration::registerCodecs().
+*/
+
+/*!
+    \defgroup Codecs_RLE RLE Codec
+    \ingroup Codecs
+    \brief RLE codec, provided by the module \ref mod_dcmdata "dcmdata".
+*/
+
+/*!
+    \defgroup Codecs_JPEG JPEG Codec
+    \ingroup Codecs
+    \brief JPEG codec, provided by the module \ref mod_dcmjpeg "dcmjpeg".
+*/
+
+/*!
+    \defgroup Codecs_JPEGLS JPEG-LS Codec
+    \ingroup Codecs
+    \brief JPEG-LS codec, provided by the module \ref mod_dcmjpls "dcmjpls".
+*/
+
+//! \class DcmCodec
+//! \ingroup Codecs
+//! \class DcmCodecList
+//! \ingroup Codecs
+//! \class DcmCodecParameter
+//! \ingroup Codecs
+//! \class DcmRepresentationParameter
+//! \ingroup Codecs
+
+//! \class DcmRLEDecoderRegistration
+//! \ingroup Codecs_RLE
+//! \class DcmRLEEncoderRegistration
+//! \ingroup Codecs_RLE
+//! \class DcmRLECodecDecoder
+//! \ingroup Codecs_RLE
+//! \class DcmRLECodecEncoder
+//! \ingroup Codecs_RLE
+//! \class DcmRLECodecParameter
+//! \ingroup Codecs_RLE
+//! \class DcmRLERepresentationParameter
+//! \ingroup Codecs_RLE
+
+//! \class DJDecoderRegistration
+//! \ingroup Codecs_JPEG
+//! \class DJEncoderRegistration
+//! \ingroup Codecs_JPEG
+//! \class DJCodecDecoder
+//! \ingroup Codecs_JPEG
+//! \class DJDecoderBaseline
+//! \ingroup Codecs_JPEG
+//! \class DJDecoderExtended
+//! \ingroup Codecs_JPEG
+//! \class DJDecoderLossless
+//! \ingroup Codecs_JPEG
+//! \class DJDecoderP14SV1
+//! \ingroup Codecs_JPEG
+//! \class DJDecoderProgressive
+//! \ingroup Codecs_JPEG
+//! \class DJDecoderSpectralSelection
+//! \ingroup Codecs_JPEG
+//! \class DJCodecEncoder
+//! \ingroup Codecs_JPEG
+//! \class DJEncoderBaseline
+//! \ingroup Codecs_JPEG
+//! \class DJEncoderExtended
+//! \ingroup Codecs_JPEG
+//! \class DJEncoderLossless
+//! \ingroup Codecs_JPEG
+//! \class DJEncoderP14SV1
+//! \ingroup Codecs_JPEG
+//! \class DJEncoderProgressive
+//! \ingroup Codecs_JPEG
+//! \class DJEncoderSpectralSelection
+//! \ingroup Codecs_JPEG
+//! \class DJCodecParameter
+//! \ingroup Codecs_JPEG
+//! \class DJ_RPLossless
+//! \ingroup Codecs_JPEG
+//! \class DJ_RPLossy
+//! \ingroup Codecs_JPEG
+
+//! \class DJLSDecoderRegistration
+//! \ingroup Codecs_JPEGLS
+//! \class DJLSEncoderRegistration
+//! \ingroup Codecs_JPEGLS
+//! \class DJLSDecoderBase
+//! \ingroup Codecs_JPEGLS
+//! \class DJLSLosslessDecoder
+//! \ingroup Codecs_JPEGLS
+//! \class DJLSNearLosslessDecoder
+//! \ingroup Codecs_JPEGLS
+//! \class DJLSEncoderBase
+//! \ingroup Codecs_JPEGLS
+//! \class DJLSLosslessEncoder
+//! \ingroup Codecs_JPEGLS
+//! \class DJLSNearLosslessEncoder
+//! \ingroup Codecs_JPEGLS
+//! \class DJLSCodecParameter
+//! \ingroup Codecs_JPEGLS
+//! \class DJLSRepresentationParameter
+//! \ingroup Codecs_JPEGLS
+
+/*!
     \defgroup Concepts Concepts
     \brief Requirements for user-defined classes.
 
