@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2011, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -34,6 +34,8 @@
 /** this template class implements a simple key - value pair map
  *  that is used in template class DcmSimpleMap. Template type must be
  *  copy constructable.
+ *  @deprecated This class is deprecated and will be removed in the future.
+ *    Please use OFMap (i.e. std::map) instead.
  */
 template <class T> class DcmKeyValuePair
 {
@@ -117,6 +119,8 @@ private:
  *  No double keys are permitted, the second attempt to insert
  *  an element with a key already present will fail.
  *  Template type must be copy constructable.
+ *  @deprecated This class is deprecated and will be removed in the future.
+ *    Please use OFMap (i.e. std::map) instead.
  */
 template <class T> class DcmSimpleMap
 {
@@ -172,14 +176,16 @@ public:
     return NULL;
   }
 
-  /** return iterator to first element in list
+  /** get iterator to first element in list
+   *  @return iterator to the first element of the list
    */
   OFLIST_TYPENAME OFListIterator( DcmKeyValuePair<T> * ) begin()
   {
     return list_.begin();
   }
 
-  /** return iterator to end of list
+  /** get iterator to end of list
+   *  @return iterator to the position after the last element of the list
    */
   OFLIST_TYPENAME OFListIterator( DcmKeyValuePair<T> * ) end()
   {
