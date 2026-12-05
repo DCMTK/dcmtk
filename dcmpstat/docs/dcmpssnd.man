@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page dcmpssnd Network send for presentation state viewer
+\page dcmpssnd Network send for Presentation State viewer
 \else
-\page dcmpssnd dcmpssnd: Network send for presentation state viewer
+\page dcmpssnd dcmpssnd: Network send for Presentation State viewer
 \endif
 
 \section dcmpssnd_synopsis SYNOPSIS

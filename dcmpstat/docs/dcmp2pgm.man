@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page dcmp2pgm Read DICOM image and presentation state and render bitmap
+\page dcmp2pgm Read DICOM image and Presentation State and render bitmap
 \else
-\page dcmp2pgm dcmp2pgm: Read DICOM image and presentation state and render bitmap
+\page dcmp2pgm dcmp2pgm: Read DICOM image and Presentation State and render bitmap
 \endif
 
 \section dcmp2pgm_synopsis SYNOPSIS

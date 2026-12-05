@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page dcmsign Sign and Verify DICOM Files
+\page dcmsign Sign and verify DICOM files
 \else
-\page dcmsign dcmsign: Sign and Verify DICOM Files
+\page dcmsign dcmsign: Sign and verify DICOM files
 \endif
 
 \section dcmsign_synopsis SYNOPSIS

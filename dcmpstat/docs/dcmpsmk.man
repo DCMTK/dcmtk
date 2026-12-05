@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page dcmpsmk Create DICOM grayscale softcopy presentation state
+\page dcmpsmk Create DICOM Grayscale Softcopy Presentation State
 \else
-\page dcmpsmk dcmpsmk: Create DICOM grayscale softcopy presentation state
+\page dcmpsmk dcmpsmk: Create DICOM Grayscale Softcopy Presentation State
 \endif
 
 \section dcmpsmk_synopsis SYNOPSIS

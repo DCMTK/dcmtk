@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page dcmpsprt Read DICOM images and presentation states and render print job
+\page dcmpsprt Read DICOM images and Presentation States and render print job
 \else
-\page dcmpsprt dcmpsprt: Read DICOM images and presentation states and render print job
+\page dcmpsprt dcmpsprt: Read DICOM images and Presentation States and render print job
 \endif
 
 \section dcmpsprt_synopsis SYNOPSIS

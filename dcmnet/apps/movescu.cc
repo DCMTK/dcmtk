@@ -233,7 +233,7 @@ main(int argc, char *argv[])
 
   char tempstr[20];
   OFString temp_str;
-  OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "DICOM retrieve (C-MOVE) SCU", rcsid);
+  OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "DICOM Retrieve (C-MOVE) SCU", rcsid);
   OFCommandLine cmd;
 
   cmd.setParamColumn(LONGCOL + SHORTCOL + 4);

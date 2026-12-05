@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2007-2025, OFFIS e.V.
+ *  Copyright (C) 2007-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -239,7 +239,7 @@ static void parseCommandLineOptions(OFConsoleApplication& app, OFCommandLine& cm
 int main(int argc, char* argv[])
 {
     DcmDocumentDecapsulator docdec;
-    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION, "Extract file from DICOM encapsulated storage", rcsid);
+    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION, "Extract encapsulated document from DICOM file", rcsid);
     OFCommandLine cmd;
     addCommandLineOptions(cmd);
 

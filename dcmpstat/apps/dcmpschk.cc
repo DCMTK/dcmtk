@@ -929,7 +929,7 @@ int main(int argc, char *argv[])
     dcmTCPWrapperDaemonName.set(NULL);
 #endif
 
-    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "Checking tool for presentation states", rcsid);
+    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "Check DICOM Presentation State files", rcsid);
     OFCommandLine cmd;
     cmd.setOptionColumns(LONGCOL, SHORTCOL);
     cmd.setParamColumn(LONGCOL + SHORTCOL + 2);

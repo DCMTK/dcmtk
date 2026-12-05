@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page echoscu DICOM verification (C-ECHO) SCU
+\page echoscu DICOM Verification (C-ECHO) SCU
 \else
-\page echoscu echoscu: DICOM verification (C-ECHO) SCU
+\page echoscu echoscu: DICOM Verification (C-ECHO) SCU
 \endif
 
 \section echoscu_synopsis SYNOPSIS

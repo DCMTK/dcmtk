@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page dcmdjpls Decode JPEG-LS compressed DICOM file
+\page dcmdjpls Decode JPEG-LS-compressed DICOM file
 \else
-\page dcmdjpls dcmdjpls: Decode JPEG-LS compressed DICOM file
+\page dcmdjpls dcmdjpls: Decode JPEG-LS-compressed DICOM file
 \endif
 
 \section dcmdjpls_synopsis SYNOPSIS

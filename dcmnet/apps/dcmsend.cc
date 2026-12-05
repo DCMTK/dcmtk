@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2011-2024, OFFIS e.V.
+ *  Copyright (C) 2011-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -141,7 +141,7 @@ int main(int argc, char *argv[])
     T_ASC_ProtocolFamily opt_protocolVersion = ASC_AF_Default;
     int paramCount = 0;
 
-    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "Simple DICOM storage SCU (sender)", rcsid);
+    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "Simple DICOM Storage SCU (sender)", rcsid);
     OFCommandLine cmd;
 
     cmd.setParamColumn(LONGCOL + SHORTCOL + 4);

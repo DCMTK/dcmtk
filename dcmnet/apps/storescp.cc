@@ -270,7 +270,7 @@ int main(int argc, char *argv[])
   OFString temp_str;
   OFOStringStream optStream;
 
-  OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION, "DICOM storage (C-STORE) SCP", rcsid);
+  OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION, "DICOM Storage (C-STORE) SCP", rcsid);
   OFCommandLine cmd;
 
   cmd.setParamColumn(LONGCOL + SHORTCOL + 4);

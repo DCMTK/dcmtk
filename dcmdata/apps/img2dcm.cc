@@ -502,7 +502,7 @@ static OFCondition startConversion(
 int main(int argc, char *argv[])
 {
   // Parse command line and exclusive options
-  OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION, "Convert standard image formats into DICOM format", rcsid);
+  OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION, "Convert standard image formats into DICOM File Format", rcsid);
   OFCommandLine cmd;
 
   cmd.setOptionColumns(LONGCOL, SHORTCOL);

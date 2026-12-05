@@ -147,7 +147,7 @@ int main(int argc, char *argv[])
     OFCmdUnsignedInt          opt_illumination = OFstatic_cast(OFCmdUnsignedInt, -1);
     OFCmdUnsignedInt          opt_reflection = OFstatic_cast(OFCmdUnsignedInt, -1);
 
-    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "Read DICOM images and presentation states and render print job", rcsid);
+    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "Read DICOM images and Presentation States and render print job", rcsid);
     OFCommandLine cmd;
     cmd.setOptionColumns(LONGCOL, SHORTCOL + 2);
     cmd.setParamColumn(LONGCOL + SHORTCOL + 4);

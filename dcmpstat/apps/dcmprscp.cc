@@ -96,7 +96,7 @@ int main(int argc, char *argv[])
 
     dcmDisableGethostbyaddr.set(OFTrue);  // disable hostname lookup
 
-    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "DICOM basic grayscale print management SCP", rcsid);
+    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "DICOM Basic Grayscale Print Management SCP", rcsid);
     OFCommandLine cmd;
     cmd.setOptionColumns(LONGCOL, SHORTCOL);
     cmd.setParamColumn(LONGCOL + SHORTCOL + 2);

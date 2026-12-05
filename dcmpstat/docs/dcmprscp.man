@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page dcmprscp DICOM basic grayscale print management SCP
+\page dcmprscp DICOM Basic Grayscale Print Management SCP
 \else
-\page dcmprscp dcmprscp: DICOM basic grayscale print management SCP
+\page dcmprscp dcmprscp: DICOM Basic Grayscale Print Management SCP
 \endif
 
 \section dcmprscp_synopsis SYNOPSIS

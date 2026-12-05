@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page findscu DICOM query (C-FIND) SCU
+\page findscu DICOM Query (C-FIND) SCU
 \else
-\page findscu findscu: DICOM query (C-FIND) SCU
+\page findscu findscu: DICOM Query (C-FIND) SCU
 \endif
 
 \section findscu_synopsis SYNOPSIS

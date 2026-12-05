@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page dcmencap Encapsulate document into DICOM format
+\page dcmencap Encapsulate document into DICOM File Format
 \else
-\page dcmencap dcmencap: Encapsulate document into DICOM format
+\page dcmencap dcmencap: Encapsulate document into DICOM File Format
 \endif
 
 \section dcmencap_synopsis SYNOPSIS

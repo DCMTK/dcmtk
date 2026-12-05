@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page dcm2cda Extract CDA file from DICOM encapsulated CDA
+\page dcm2cda Extract CDA file from DICOM Encapsulated CDA
 \else
-\page dcm2cda dcm2cda: Extract CDA file from DICOM encapsulated CDA
+\page dcm2cda dcm2cda: Extract CDA file from DICOM Encapsulated CDA
 \endif
 
 \section dcm2cda_synopsis SYNOPSIS

@@ -330,7 +330,7 @@ int main(int argc, char *argv[])
     const char *opt_seriesUID   = NULL;                /* series instance UID */
     const char *opt_instanceUID = NULL;                /* instance instance UID */
 
-    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "Network send for presentation state viewer", rcsid);
+    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "Network send for Presentation State viewer", rcsid);
     OFCommandLine cmd;
     cmd.setOptionColumns(LONGCOL, SHORTCOL);
     cmd.setParamColumn(LONGCOL + SHORTCOL + 2);

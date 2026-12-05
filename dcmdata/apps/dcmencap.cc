@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2018-2025, OFFIS e.V.
+ *  Copyright (C) 2018-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -40,7 +40,7 @@ OFFIS_DCMTK_VERSION " " OFFIS_DCMTK_RELEASEDATE " $";
 
 int main(int argc, char *argv[])
 {
-    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION, "Encapsulate document into DICOM format", rcsid);
+    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION, "Encapsulate document into DICOM File Format", rcsid);
     OFCommandLine cmd;
     OFCondition result = EC_Normal;
     dcmEnableGenerationOfNewVRs();

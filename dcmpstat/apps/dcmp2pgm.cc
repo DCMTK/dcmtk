@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2024, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -428,7 +428,7 @@ int main(int argc, char *argv[])
     const char *opt_savName    = NULL;                    /* pstate save file name */
     const char *opt_cfgName    = NULL;                    /* config read file name */
 
-    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION, "Read DICOM image and presentation state and render bitmap", rcsid);
+    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION, "Read DICOM image and Presentation State and render bitmap", rcsid);
     OFCommandLine cmd;
     cmd.setOptionColumns(LONGCOL, SHORTCOL);
     cmd.setParamColumn(LONGCOL + SHORTCOL + 2);

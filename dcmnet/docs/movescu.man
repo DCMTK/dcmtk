@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page movescu DICOM retrieve (C-MOVE) SCU
+\page movescu DICOM Retrieve (C-MOVE) SCU
 \else
-\page movescu movescu: DICOM retrieve (C-MOVE) SCU
+\page movescu movescu: DICOM Retrieve (C-MOVE) SCU
 \endif
 
 \section movescu_synopsis SYNOPSIS

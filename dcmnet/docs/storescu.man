@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page storescu DICOM storage (C-STORE) SCU
+\page storescu DICOM Storage (C-STORE) SCU
 \else
-\page storescu storescu: DICOM storage (C-STORE) SCU
+\page storescu storescu: DICOM Storage (C-STORE) SCU
 \endif
 
 \section storescu_synopsis SYNOPSIS

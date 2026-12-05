@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page pdf2dcm Encapsulate PDF file into DICOM file format
+\page pdf2dcm Encapsulate PDF file into DICOM File Format
 \else
-\page pdf2dcm pdf2dcm: Encapsulate PDF file into DICOM file format
+\page pdf2dcm pdf2dcm: Encapsulate PDF file into DICOM File Format
 \endif
 
 \section pdf2dcm_synopsis SYNOPSIS

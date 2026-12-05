@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page dcmdecap Extract encapsulated file from DICOM encapsulated storage object
+\page dcmdecap Extract encapsulated document from DICOM file
 \else
-\page dcmdecap dcmdecap: Extract encapsulated file from DICOM encapsulated storage object
+\page dcmdecap dcmdecap: Extract encapsulated document from DICOM file
 \endif
 
 \section dcmdecap_synopsis SYNOPSIS

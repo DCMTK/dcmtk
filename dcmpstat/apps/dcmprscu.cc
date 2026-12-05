@@ -613,7 +613,7 @@ int main(int argc, char *argv[])
     DcmTLSTransportLayer::initializeOpenSSL();
 #endif
 
-    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "Print spooler for presentation state viewer", rcsid);
+    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "Print spooler for Presentation State viewer", rcsid);
     OFCommandLine cmd;
     cmd.setOptionColumns(LONGCOL, SHORTCOL);
     cmd.setParamColumn(LONGCOL + SHORTCOL + 2);

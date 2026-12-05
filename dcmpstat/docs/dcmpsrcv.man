@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page dcmpsrcv Network receive for presentation state viewer
+\page dcmpsrcv Network receive for Presentation State viewer
 \else
-\page dcmpsrcv dcmpsrcv: Network receive for presentation state viewer
+\page dcmpsrcv dcmpsrcv: Network receive for Presentation State viewer
 \endif
 
 \section dcmpsrcv_synopsis SYNOPSIS

@@ -96,7 +96,7 @@ int main(int argc, char *argv[])
     DcmStorageSCP::E_FilenameGenerationMode opt_filenameGeneration = DcmStorageSCP::FGM_SOPInstanceUID;
     DcmStorageSCP::E_DatasetStorageMode opt_datasetStorage = DcmStorageSCP::DGM_StoreToFile;
 
-    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "Simple DICOM storage SCP (receiver)", rcsid);
+    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "Simple DICOM Storage SCP (receiver)", rcsid);
     OFCommandLine cmd;
 
     cmd.setParamColumn(LONGCOL + SHORTCOL + 4);

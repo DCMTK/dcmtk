@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page dcmftest Test if file uses DICOM part 10 format
+\page dcmftest Test if file uses DICOM File Format
 \else
-\page dcmftest dcmftest: Test if file uses DICOM part 10 format
+\page dcmftest dcmftest: Test if file uses DICOM File Format
 \endif
 
 \section dcmftest_synopsis SYNOPSIS

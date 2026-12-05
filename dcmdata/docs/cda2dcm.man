@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page cda2dcm Encapsulate CDA file into DICOM file format
+\page cda2dcm Encapsulate CDA file into DICOM File Format
 \else
-\page cda2dcm cda2dcm: Encapsulate CDA file into DICOM file format
+\page cda2dcm cda2dcm: Encapsulate CDA file into DICOM File Format
 \endif
 
 \section cda2dcm_synopsis SYNOPSIS

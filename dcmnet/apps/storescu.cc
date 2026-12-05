@@ -186,7 +186,7 @@ int main(int argc, char *argv[])
 #endif
 
   OFString temp_str;
-  OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "DICOM storage (C-STORE) SCU", rcsid);
+  OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "DICOM Storage (C-STORE) SCU", rcsid);
   OFCommandLine cmd;
 
   cmd.setParamColumn(LONGCOL + SHORTCOL + 4);

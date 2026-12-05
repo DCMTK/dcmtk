@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page getscu DICOM retrieve (C-GET) SCU
+\page getscu DICOM Retrieve (C-GET) SCU
 \else
-\page getscu getscu: DICOM retrieve (C-GET) SCU
+\page getscu getscu: DICOM Retrieve (C-GET) SCU
 \endif
 
 \section getscu_synopsis SYNOPSIS

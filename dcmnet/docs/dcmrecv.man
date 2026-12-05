@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page dcmrecv Simple DICOM storage SCP (receiver)
+\page dcmrecv Simple DICOM Storage SCP (receiver)
 \else
-\page dcmrecv dcmrecv: Simple DICOM storage SCP (receiver)
+\page dcmrecv dcmrecv: Simple DICOM Storage SCP (receiver)
 \endif
 
 \section dcmrecv_synopsis SYNOPSIS

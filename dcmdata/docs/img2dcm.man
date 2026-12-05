@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page img2dcm Convert standard image formats into DICOM format
+\page img2dcm Convert standard image formats into DICOM File Format
 \else
-\page img2dcm img2dcm: Convert standard image formats into DICOM format
+\page img2dcm img2dcm: Convert standard image formats into DICOM File Format
 \endif
 
 \section img2dcm_synopsis SYNOPSIS

@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page dcmpschk Checking tool for presentation states
+\page dcmpschk Check DICOM Presentation State files
 \else
-\page dcmpschk dcmpschk: Checking tool for presentation states
+\page dcmpschk dcmpschk: Check DICOM Presentation State files
 \endif
 
 \section dcmpschk_synopsis SYNOPSIS

@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page dcm2pdf Extract PDF file from DICOM encapsulated PDF
+\page dcm2pdf Extract PDF file from DICOM Encapsulated PDF
 \else
-\page dcm2pdf dcm2pdf: Extract PDF file from DICOM encapsulated PDF
+\page dcm2pdf dcm2pdf: Extract PDF file from DICOM Encapsulated PDF
 \endif
 
 \section dcm2pdf_synopsis SYNOPSIS

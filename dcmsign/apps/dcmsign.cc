@@ -36,7 +36,7 @@
 static char rcsid[] = "$dcmtk: " OFFIS_CONSOLE_APPLICATION " v"
   OFFIS_DCMTK_VERSION " " OFFIS_DCMTK_RELEASEDATE " $";
 
-#define APPLICATION_ABSTRACT "Sign and Verify DICOM Files"
+#define APPLICATION_ABSTRACT "Sign and verify DICOM files"
 
 #ifdef WITH_OPENSSL
 

@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page dcmprscu Print spooler for presentation state viewer
+\page dcmprscu Print spooler for Presentation State viewer
 \else
-\page dcmprscu dcmprscu: Print spooler for presentation state viewer
+\page dcmprscu dcmprscu: Print spooler for Presentation State viewer
 \endif
 
 \section dcmprscu_synopsis SYNOPSIS

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2025, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -163,7 +163,7 @@ main(int argc, char *argv[])
 #endif
 
   char tempstr[20];
-  OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "DICOM verification (C-ECHO) SCU", rcsid);
+  OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "DICOM Verification (C-ECHO) SCU", rcsid);
   OFCommandLine cmd;
 
   cmd.setParamColumn(LONGCOL + SHORTCOL + 4);

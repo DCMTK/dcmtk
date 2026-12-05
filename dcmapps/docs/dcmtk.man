@@ -49,17 +49,17 @@ tool  the DCMTK command line tool to call (see list below)
   dcm2json  - Convert DICOM file and data set to JSON
   dcm2xml   - Convert DICOM file and data set to XML
   dcmconv   - Convert DICOM file encoding
-  dcmdecap  - Extract file from DICOM encapsulated storage
+  dcmdecap  - Extract encapsulated document from DICOM file
   dcmdump   - Dump DICOM file and data set
-  dcmencap  - Encapsulate document into DICOM format
+  dcmencap  - Encapsulate document into DICOM File Format
   dcmodify  - Modify DICOM files
-  dcmp2pgm  - Read DICOM image and presentation state and render bitmap
+  dcmp2pgm  - Read DICOM image and Presentation State and render bitmap
   drtdump   - Dump DICOM RT file and data set
   dsr2html  - Render DICOM SR file and data set to HTML/XHTML
   dsr2xml   - Convert DICOM SR file and data set to XML
   dsrdump   - Dump DICOM SR file and data set
   dump2dcm  - Convert ASCII dump to DICOM file
-  img2dcm   - Convert standard image formats into DICOM format
+  img2dcm   - Convert standard image formats into DICOM File Format
   json2dcm  - Convert JSON document to DICOM file or data set
   xml2dcm   - Convert XML document to DICOM file or data set
   xml2dsr   - Convert XML document to DICOM SR file
@@ -71,25 +71,25 @@ tool  the DCMTK command line tool to call (see list below)
   dcmcjpls  - Encode DICOM file to JPEG-LS transfer syntax
   dcmcrle   - Encode DICOM file to RLE transfer syntax
   dcmdjpeg  - Decode JPEG-compressed DICOM file
-  dcmdjpls  - Decode JPEG-LS compressed DICOM file
+  dcmdjpls  - Decode JPEG-LS-compressed DICOM file
   dcmdrle   - Decode RLE-compressed DICOM file
 \endverbatim
 
 \subsection dcmtkapp_network_tools network tools
 \verbatim
-  dcmprscp  - DICOM basic grayscale print management SCP
-  dcmprscu  - Print spooler for presentation state viewer
-  dcmpsrcv  - Network receive for presentation state viewer
-  dcmpssnd  - Network send for presentation state viewer
+  dcmprscp  - DICOM Basic Grayscale Print Management SCP
+  dcmprscu  - Print spooler for Presentation State viewer
+  dcmpsrcv  - Network receive for Presentation State viewer
+  dcmpssnd  - Network send for Presentation State viewer
   dcmqrscp  - DICOM image archive (central test node)
-  dcmrecv   - Simple DICOM storage SCP (receiver)
-  dcmsend   - Simple DICOM storage SCU (sender)
-  echoscu   - DICOM verification (C-ECHO) SCU
-  findscu   - DICOM query (C-FIND) SCU
-  getscu    - DICOM retrieve (C-GET) SCU
-  movescu   - DICOM retrieve (C-MOVE) SCU
-  storescp  - DICOM storage (C-STORE) SCP
-  storescu  - DICOM storage (C-STORE) SCU
+  dcmrecv   - Simple DICOM Storage SCP (receiver)
+  dcmsend   - Simple DICOM Storage SCU (sender)
+  echoscu   - DICOM Verification (C-ECHO) SCU
+  findscu   - DICOM Query (C-FIND) SCU
+  getscu    - DICOM Retrieve (C-GET) SCU
+  movescu   - DICOM Retrieve (C-MOVE) SCU
+  storescp  - DICOM Storage (C-STORE) SCP
+  storescu  - DICOM Storage (C-STORE) SCU
   termscu   - DICOM termination SCU
   wlmscpfs  - DICOM Basic Worklist Management SCP (based on data files)
 \endverbatim
@@ -97,19 +97,19 @@ tool  the DCMTK command line tool to call (see list below)
 \subsection dcmtkapp_miscellaneous_tools miscellaneous tools
 \verbatim
   dcmdspfn  - Export standard display curves to a text file
-  dcmftest  - Test if file uses DICOM part 10 format
+  dcmftest  - Test if file uses DICOM File Format
   dcmicmp   - Compare DICOM images and compute difference metrics
   dcmmkcrv  - Add 2D curve data to image
   dcmmkdir  - Create a DICOMDIR file
   dcmmklut  - Create DICOM look-up tables
-  dcmpschk  - Checking tool for presentation states
-  dcmpsmk   - Create DICOM grayscale softcopy presentation state
-  dcmpsprt  - Read DICOM images and presentation states and render print job
+  dcmpschk  - Check DICOM Presentation State files
+  dcmpsmk   - Create DICOM Grayscale Softcopy Presentation State
+  dcmpsprt  - Read DICOM images and Presentation States and render print job
   dcmqridx  - Register a DICOM image file in an image database index file
-  dcmqrti   - Telnet Initiator
+  dcmqrti   - Telnet client for the image database (terminal initiator)
   dcmquant  - Convert DICOM color images to palette color
   dcmscale  - Scale DICOM images
-  dcmsign   - Sign and Verify DICOM Files
+  dcmsign   - Sign and verify DICOM files
   dcod2lum  - Convert hardcopy characteristic curve file to softcopy format
   dconvlum  - Convert VeriLUM "CCx_xx.dat" files to DCMTK display files
 \endverbatim

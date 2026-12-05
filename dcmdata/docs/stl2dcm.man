@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page stl2dcm Encapsulate STL file into DICOM file format
+\page stl2dcm Encapsulate STL file into DICOM File Format
 \else
-\page stl2dcm stl2dcm: Encapsulate STL file into DICOM file format
+\page stl2dcm stl2dcm: Encapsulate STL file into DICOM File Format
 \endif
 
 \section stl2dcm_synopsis SYNOPSIS

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1993-2024, OFFIS e.V.
+ *  Copyright (C) 1993-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -90,7 +90,7 @@ int main( int argc, char *argv[] )
   conf.setAETitle(APPLICATIONTITLE);
 
   // setup console application and command line objects
-  OFConsoleApplication app( OFFIS_CONSOLE_APPLICATION , "Telnet initiator", rcsid );
+  OFConsoleApplication app( OFFIS_CONSOLE_APPLICATION , "Telnet client for the image database (terminal initiator)", rcsid );
   OFCommandLine cmd;
 
   cmd.setParamColumn( LONGCOL + SHORTCOL + 2 );

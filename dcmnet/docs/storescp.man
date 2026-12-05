@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page storescp DICOM storage (C-STORE) SCP
+\page storescp DICOM Storage (C-STORE) SCP
 \else
-\page storescp storescp: DICOM storage (C-STORE) SCP
+\page storescp storescp: DICOM Storage (C-STORE) SCP
 \endif
 
 \section storescp_synopsis SYNOPSIS

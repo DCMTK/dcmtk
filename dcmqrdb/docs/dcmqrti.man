@@ -1,9 +1,9 @@
 /*!
 
 \if MANPAGES
-\page dcmqrti The Terminal Initiator Telnet Client Program
+\page dcmqrti Telnet client for the image database (terminal initiator)
 \else
-\page dcmqrti dcmqrti: The Terminal Initiator Telnet Client Program
+\page dcmqrti dcmqrti: Telnet client for the image database (terminal initiator)
 \endif
 
 \section dcmqrti_synopsis SYNOPSIS

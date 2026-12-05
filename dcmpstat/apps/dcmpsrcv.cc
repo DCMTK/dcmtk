@@ -752,7 +752,7 @@ int main(int argc, char *argv[])
 
     dcmDisableGethostbyaddr.set(OFTrue);               // disable hostname lookup
 
-    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "Network receive for presentation state viewer", rcsid);
+    OFConsoleApplication app(OFFIS_CONSOLE_APPLICATION , "Network receive for Presentation State viewer", rcsid);
     OFCommandLine cmd;
     cmd.setOptionColumns(LONGCOL, SHORTCOL);
     cmd.setParamColumn(LONGCOL + SHORTCOL + 2);
