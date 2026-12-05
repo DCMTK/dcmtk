@@ -123,3 +123,23 @@
     \brief Generic helper functions and types that are provided by the
     module \ref mod_ofstd "ofstd".
 */
+
+/*!
+    \defgroup ImagePlugins Image Export Plugins
+    \brief Plugins for exporting DICOM images to other image file formats.
+
+    The plugins are derived from the abstract base class DiPluginFormat
+    and are implemented in different modules. They are used by the method
+    DicomImage::writePluginFormat().
+*/
+
+//! \class DiPluginFormat
+//! \ingroup ImagePlugins
+//! \class DiPNGPlugin
+//! \ingroup ImagePlugins
+//! \class DiTIFFPlugin
+//! \ingroup ImagePlugins
+//! \class DiJPEGPlugin
+//! \ingroup ImagePlugins
+//! \class DiJPLSPlugin
+//! \ingroup ImagePlugins
