@@ -255,6 +255,16 @@ class DCMTK_OFSTD_EXPORT OFDate
      */
     static OFBool isLeapYear(const unsigned int year);
 
+    /** get the number of days in the given month.
+     *  The rules of the Gregorian calendar are applied, i.e. February has 29 days in a leap
+     *  year (see isLeapYear()) and 28 days otherwise.
+     *  @param year year value (only used to determine whether it is a leap year)
+     *  @param month month value (1..12)
+     *  @return number of days in the given month (28..31), or 0 if the month is invalid
+     */
+    static unsigned int getDaysInMonth(const unsigned int year,
+                                       const unsigned int month);
+
 
  protected:
 

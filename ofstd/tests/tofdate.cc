@@ -71,6 +71,31 @@ OFTEST(ofstd_OFDate_isLeapYear)
 }
 
 
+OFTEST(ofstd_OFDate_getDaysInMonth)
+{
+    /* check the number of days per month (incl. leap years) */
+    OFCHECK_EQUAL(OFDate::getDaysInMonth(2001, 1), 31);
+    OFCHECK_EQUAL(OFDate::getDaysInMonth(2001, 2), 28);
+    OFCHECK_EQUAL(OFDate::getDaysInMonth(2000, 2), 29);
+    OFCHECK_EQUAL(OFDate::getDaysInMonth(1900, 2), 28);
+    OFCHECK_EQUAL(OFDate::getDaysInMonth(2001, 4), 30);
+    OFCHECK_EQUAL(OFDate::getDaysInMonth(2001, 12), 31);
+    /* an invalid month results in 0 days */
+    OFCHECK_EQUAL(OFDate::getDaysInMonth(2001, 0), 0);
+    OFCHECK_EQUAL(OFDate::getDaysInMonth(2001, 13), 0);
+    /* the sum of all months is the number of days per year */
+    unsigned int days2000 = 0;
+    unsigned int days2001 = 0;
+    for (unsigned int month = 1; month <= 12; ++month)
+    {
+        days2000 += OFDate::getDaysInMonth(2000, month);
+        days2001 += OFDate::getDaysInMonth(2001, month);
+    }
+    OFCHECK_EQUAL(days2000, 366);
+    OFCHECK_EQUAL(days2001, 365);
+}
+
+
 OFTEST(ofstd_OFDate_isDateValid)
 {
     OFDate date;

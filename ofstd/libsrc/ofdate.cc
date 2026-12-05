@@ -305,15 +305,8 @@ OFBool OFDate::isDateValid(const unsigned int year,
                            const unsigned int month,
                            const unsigned int day)
 {
-    OFBool result = OFFalse;
-    if ((month >= 1) && (month <= 12) && (day >= 1))
-    {
-        /* number of days per month (February in a common year) */
-        static const unsigned int daysPerMonth[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-        const unsigned int lastDay = ((month == 2) && isLeapYear(year)) ? 29 : daysPerMonth[month - 1];
-        result = (day <= lastDay);
-    }
-    return result;
+    /* an invalid month results in 0 days, so the day cannot be valid either */
+    return (day >= 1) && (day <= getDaysInMonth(year, month));
 }
 
 
@@ -321,6 +314,20 @@ OFBool OFDate::isLeapYear(const unsigned int year)
 {
     /* leap year according to the Gregorian calendar */
     return ((year % 4) == 0) && (((year % 100) != 0) || ((year % 400) == 0));
+}
+
+
+unsigned int OFDate::getDaysInMonth(const unsigned int year,
+                                    const unsigned int month)
+{
+    unsigned int result = 0;
+    if ((month >= 1) && (month <= 12))
+    {
+        /* number of days per month (February in a common year) */
+        static const unsigned int daysPerMonth[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+        result = ((month == 2) && isLeapYear(year)) ? 29 : daysPerMonth[month - 1];
+    }
+    return result;
 }
 
 
