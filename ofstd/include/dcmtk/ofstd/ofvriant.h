@@ -27,11 +27,13 @@
 
 /** @file
  *  Declares OFvariant and related functionality.
- *  @defgroup ofvisit_variant OFvisit &ndash; OFvariant
- *  Apply a visitor to an OFvariant object.
+ *  @defgroup ofvisit_variant Visiting Alternatives
+ *  @ingroup Utilities
+ *  Functions for applying a visitor to an OFvariant object.
  *  @see @ref ofget_variant "OFget" &ndash; @copybrief ofget_variant
- *  @defgroup ofget_variant OFget &ndash; OFvariant
- *  Get a pointer to the value stored in an OFvariant holding the selected alternative.
+ *  @defgroup ofget_variant Accessing Alternatives
+ *  @ingroup Utilities
+ *  Functions for accessing the value stored in an OFvariant object.
  *  @see @ref ofvisit_variant "OFvisit" &ndash; @copybrief ofvisit_variant
  */
 
@@ -412,7 +414,7 @@ ReturnType OFvisit( FN&& fn, const OFvariant<Alternatives...>& v )
  *  @see @ref ofvisit_variant "OFvisit" &ndash; @copybrief ofvisit_variant
  *  @see @ref ofget_variant "OFget" &ndash; @copybrief ofget_variant
  *  @see OFmonostate &ndash; @copybrief OFmonostate
- *  @see @ref OFin_place_helpers "OFin_place" &ndash; @copydoc OFin_place_helpers_brief
+ *  @see @ref OFin_place_helpers "OFin_place" &ndash; @copybrief OFin_place_helpers
  */
 template<typename... Alternatives>
 class OFvariant

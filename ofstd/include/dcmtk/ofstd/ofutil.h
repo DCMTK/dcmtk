@@ -94,12 +94,11 @@ OFin_place_tag OFin_place(OFintegral_constant<size_t,I>&) { return OFin_place();
 
 #else // NOT DOXYGEN
 
-/** @defgroup OFin_place_helpers_brief
- *  @details Tools for in-place construction of objects, e.g. certain OFvariant alternatives.
- *  @defgroup OFin_place_helpers Tools for in-place construction
+/** @defgroup OFin_place_helpers In-Place Construction
+ *  @ingroup Utilities
+ *  @brief Tools for constructing objects in place, e.g.\ certain OFvariant alternatives.
  *  @details
  *  <b><em style="color:#7f0000">#include</em> <span class="keyword">"dcmtk/ofstd/ofutil.h"</span></b><br><br>
- *  @copydoc OFin_place_helpers_brief
  *  <table class="memberdecls">
  *    <tr class="heading">
  *      <td colspan="2"><div><h2 class="groupheader">Type Definitions</h2></div></td>

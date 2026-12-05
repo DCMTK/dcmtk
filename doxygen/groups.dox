@@ -1,0 +1,13 @@
+/*!
+    \defgroup Concepts Concepts
+    \brief Requirements for user-defined classes.
+
+    User-defined classes have to fulfill these requirements in order to be
+    used with certain DCMTK classes.
+*/
+
+/*!
+    \defgroup Utilities Generic Utilities
+    \brief Generic helper functions and types that are provided by the
+    module \ref mod_ofstd "ofstd".
+*/
