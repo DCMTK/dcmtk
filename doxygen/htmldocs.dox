@@ -47,7 +47,9 @@ include files (include), configuration data (etc), documentation (docs),
 sample and support data (data) as well as test programs (tests).
 
 A list of all command line tools in DCMTK is available through the \ref dcmtk
-"dcmtk" command.
+"dcmtk" command.  The documentation of these tools is also listed on the page
+\ref command_line_tools.  Further files are listed on the pages
+\ref doc_files, \ref cfg_files, \ref schema_files and \ref sample_files.
 
 To build and install the DCMTK package, see the \ref file_install "INSTALL"
 file.  For copyright information, see the \ref file_copyright "COPYRIGHT" file.
