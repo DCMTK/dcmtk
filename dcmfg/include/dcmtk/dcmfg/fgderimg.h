@@ -33,6 +33,12 @@
 
 class DcmDataset;
 
+// include this file in doxygen documentation
+
+/** @file fgderimg.h
+ *  @brief definitions for class FGDerivationImage
+ */
+
 /** Class representing a single item of the Source Image Sequence
  */
 class DCMTK_DCMFG_EXPORT SourceImageItem
