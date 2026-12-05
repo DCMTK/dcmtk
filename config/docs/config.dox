@@ -17,7 +17,7 @@ The following files provide further documentation:
 
 \section config_modern_cxx_support Modern C++ Support
 DCMTK requires compilation with C++11 or newer.
-See \ref modern_cxx_support for details.
+See \subpage modern_cxx_support for details.
 */
 
 /*!

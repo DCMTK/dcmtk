@@ -1,4 +1,35 @@
 /*!
+    \page dcmtk_modules DCMTK Modules
+
+    This page lists the documentation of all modules (sub-packages) of the DCMTK.
+
+    \li \subpage mod_config
+    \li \subpage mod_dcmapps
+    \li \subpage mod_dcmdata
+    \li \subpage mod_dcmect
+    \li \subpage mod_dcmfg
+    \li \subpage mod_dcmimage
+    \li \subpage mod_dcmimgle
+    \li \subpage mod_dcmiod
+    \li \subpage mod_dcmjpeg
+    \li \subpage mod_dcmjpls
+    \li \subpage mod_dcmnet
+    \li \subpage mod_dcmpmap
+    \li \subpage mod_dcmpstat
+    \li \subpage mod_dcmqrdb
+    \li \subpage mod_dcmrt
+    \li \subpage mod_dcmseg
+    \li \subpage mod_dcmsign
+    \li \subpage mod_dcmsr
+    \li \subpage mod_dcmtls
+    \li \subpage mod_dcmtract
+    \li \subpage mod_dcmwlm
+    \li \subpage mod_oficonv
+    \li \subpage mod_oflog
+    \li \subpage mod_ofstd
+*/
+
+/*!
     \page command_line_tools Command Line Tools
 
     This page lists the documentation of all command line tools of the DCMTK in
