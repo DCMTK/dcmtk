@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2017-2024, OFFIS e.V.
+ *  Copyright (C) 2017-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -27,6 +27,12 @@
 #include "dcmtk/ofstd/ofcond.h"
 #include "dcmtk/dcmdata/dcerror.h"
 #include "dcmtk/dcmtls/tlsdefin.h"
+
+// include this file in doxygen documentation
+
+/** @file tlscond.h
+ *  @brief error conditions for the dcmtls module
+ */
 
 // offset added to error codes returned by OpenSSL's X509_STORE_CTX_get_error()
 // function to convert them into OFCondition codes.
