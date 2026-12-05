@@ -571,6 +571,7 @@ DCMTK_DCMNET_EXPORT void ASC_getUserIdentAC(T_ASC_Parameters* params, UserIdenti
  *  @param params - [in/out] The association parameters to be filled
  *  @param userName - [in]  The username to send (in UTF-8)
  *  @param password - [in] Password in UTF-8
+ *  @param requestRsp - [in] If OFTrue, a positive response is requested
  *  @return EC_Normal if user identity could be set, error otherwise
  */
 DCMTK_DCMNET_EXPORT OFCondition
@@ -584,6 +585,7 @@ ASC_setIdentRQUserPassword(
  *  request.
  *  @param params - [in/out] The association parameters to be filled
  *  @param userName - [in]  The username to send (in UTF-8)
+ *  @param requestRsp - [in] If OFTrue, a positive response is requested
  *  @return EC_Normal if user identity could be set, error otherwise
  */
 DCMTK_DCMNET_EXPORT OFCondition
@@ -596,6 +598,7 @@ ASC_setIdentRQUserOnly(
  *  @param params     - [in/out] The association parameters to be filled
  *  @param kerbTicket - [in]  The kerberos ticket to send (will be copied)
  *  @param length     - [in] Length of kerberos ticket
+ *  @param requestRsp - [in] If OFTrue, a positive response is requested
  *  @return EC_Normal if kerberos ticket could be set, error otherwise
  */
 DCMTK_DCMNET_EXPORT OFCondition
@@ -609,6 +612,7 @@ ASC_setIdentRQKerberos(
  *  @param params - [in/out] The association parameters to be filled
  *  @param saml   - [in]  The SAML information to send (will be copied)
  *  @param length - [in] Length of SAML information
+ *  @param requestRsp - [in] If OFTrue, a positive response is requested
  *  @return EC_Normal if SAML info could be set, error otherwise
  */
 DCMTK_DCMNET_EXPORT OFCondition
@@ -623,6 +627,7 @@ ASC_setIdentRQSaml(
  *  @param params - [in/out] The association parameters to be filled
  *  @param jwt    - [in]  The JWT information to send (will be copied)
  *  @param length - [in] Length of JWT information
+ *  @param requestRsp - [in] If OFTrue, a positive response is requested
  *  @return EC_Normal if JWT info could be set, error otherwise
  */
 DCMTK_DCMNET_EXPORT OFCondition

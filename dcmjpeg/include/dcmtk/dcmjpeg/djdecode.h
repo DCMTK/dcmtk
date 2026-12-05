@@ -42,6 +42,7 @@ public:
   /** registers decoders for all supported JPEG processes.
    *  If already registered, call is ignored unless cleanup() has
    *  been performed before.
+   *  @param pDecompressionCSConversion color conversion mode for decompression
    *  @param pCreateSOPInstanceUID flag indicating whether or not
    *    a new SOP Instance UID should be assigned upon decompression.
    *  @param pPlanarConfiguration flag indicating how planar configuration

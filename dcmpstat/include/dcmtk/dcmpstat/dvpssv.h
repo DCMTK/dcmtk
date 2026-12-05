@@ -83,6 +83,7 @@ public:
    *  defined by the instanceUID, frame and applicability parameters.
    *  @param instanceUID SOP instance UID of the current image
    *  @param frame number of the current frame
+   *  @param applicability type of applicability to be checked
    *  @return OFTrue if matching.
    */
   OFBool matchesApplicability(const char *instanceUID, unsigned long frame, DVPSObjectApplicability applicability);

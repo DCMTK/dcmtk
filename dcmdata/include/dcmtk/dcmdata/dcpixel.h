@@ -362,10 +362,14 @@ public:
                        const char *pixelFileName = NULL,
                        size_t *pixelCounter = NULL);
 
-    /** tests if it is possible to write a specific representation
+    /** tests if it is possible to write a specific representation.
      *  Only existing representations are considered, since this
      *  method does not create a representation.
      *  @param newXfer the syntax to be checked
+     *  @param oldXfer transfer syntax in which the DICOM object was read or
+     *    created (not used)
+     *  @return true if the pixel data can be written in the desired transfer
+     *    syntax, false otherwise
      */
     virtual OFBool canWriteXfer(const E_TransferSyntax newXfer,
                                 const E_TransferSyntax oldXfer);

@@ -622,7 +622,7 @@ class DCMTK_OFSTD_EXPORT OFStandard
      *  corresponding mnenonics (e.g. "&lt;" and "&amp;").  If flag 'convertNonASCII' is OFTrue,
      *  all characters < #32 and >= #127 are also converted (useful if only HTML 3.2 is supported
      *  which does not allow to specify the character set).  In HTML 3.2 mode, the quotation mark
-     *  (") is converted to "&#34;" instead of "&quot;" because the latter entity is not defined.
+     *  (\") is converted to "&#34;" instead of "&quot;" because the latter entity is not defined.
      *  In HTML mode, the apostrophe sign (') is converted to "&#39;" instead of "&apos;" for the
      *  same reason.
      *  @note This method might create invalid character entity references, such as "&#27;" for ESC,
@@ -655,7 +655,7 @@ class DCMTK_OFSTD_EXPORT OFStandard
      *  corresponding mnenonics (e.g. "&lt;" and "&amp;").  If flag 'convertNonASCII' is OFTrue,
      *  all characters < #32 and >= #127 are also converted (useful if only HTML 3.2 is supported
      *  which does not allow to specify the character set).  In HTML 3.2 mode, the quotation mark
-     *  (") is converted to "&#34;" instead of "&quot;" because the latter entity is not defined.
+     *  (\") is converted to "&#34;" instead of "&quot;" because the latter entity is not defined.
      *  In HTML mode, the apostrophe sign (') is converted to "&#39;" instead of "&apos;" for the
      *  same reason.
      *  @note This method might create invalid character entity references, such as "&#27;" for ESC,
@@ -667,7 +667,7 @@ class DCMTK_OFSTD_EXPORT OFStandard
      *  @param convertNonASCII convert non-ASCII characters (< # 32 and >= #127) to numeric value
      *    (@&@#nnn;) if OFTrue.  This might lead to invalid XML character entity references.
      *  @param markupMode convert to HTML, HTML 3.2, XHTML or XML markup string.
-     *    LF and CR are encoded as "@&@#10;" and "@&@#13;" in XML mode, the flag 'newlineAllowed'
+     *    LF and CR are encoded as "&#10;" and "&#13;" in XML mode, the flag 'newlineAllowed'
      *    has no meaning in this case.
      *  @param newlineAllowed optional flag indicating whether newlines are allowed or not.
      *    If they are allowed, the text "<br>" (HTML) or "<br />" (XHTML) is used, "&para;"

@@ -198,6 +198,7 @@ class DCMTK_DCMWLM_EXPORT WlmActivityManager
   public:
       /** constructor.
        *  @param dataSourcev                         Pointer to the data source which shall be used.
+       *  @param transportLayerv                     Pointer to the transport layer which shall be used.
        *  @param opt_portv                           The port on which the application is supposed to listen.
        *  @param opt_refuseAssociationv              Specifies if an association shall always be refused by the SCP.
        *  @param opt_rejectWithoutImplementationUIDv Specifies if the application shall reject an association if no implementation class UID is provided by the calling SCU.

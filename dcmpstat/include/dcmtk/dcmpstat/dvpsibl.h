@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2012, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -125,6 +125,8 @@ public:
    *  @param refsopinstanceuid SOP instance UID of the referenced image
    *  @param requestedimagesize requested images size for this image, default: absent
    *  @param patientid patient ID for the referenced image, default: absent
+   *  @param presentationlutuid referenced SOP instance UID for the referenced
+   *    Presentation LUT, default: absent
    *  @return EC_Normal if successful, an error code otherwise.
    */
   OFCondition addImageBox(

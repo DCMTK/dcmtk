@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2012, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -192,6 +192,7 @@ public:
   OFCondition setGraphicLayerRecommendedDisplayValueRGB(size_t idx, Uint16 r, Uint16 g, Uint16 b);
 
   /** removes recommended display values for the given graphic layer.
+   *  @param idx index of the graphic layer, must be < getNumberOfGraphicLayers()
    *  @param rgb if true, the RGB recommended display value is removed
    *  @param monochrome if true the monochrome recommended display value is removed
    */

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1993-2025, OFFIS e.V.
+ *  Copyright (C) 1993-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -41,6 +41,8 @@ public:
     /** constructor
      *  @param handle reference to database handle
      *  @param options options for the Q/R service
+     *  @param associationConfiguration configuration of the association
+     *    parameters (used for outgoing associations)
      *  @param cfg configuration for the Q/R service
      *  @param priorstatus prior DIMSE status
      *  @param assoc pointer to DIMSE association
