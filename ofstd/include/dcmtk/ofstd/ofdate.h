@@ -221,6 +221,14 @@ class DCMTK_OFSTD_EXPORT OFDate
      */
     unsigned int getDayOfYear() const;
 
+    /** get the day of the week of the currently stored date value.
+     *  The days are numbered according to ISO 8601, i.e. from Monday (1) to Sunday (7). The
+     *  rules of the Gregorian calendar are also applied to dates before its introduction
+     *  (proleptic Gregorian calendar).
+     *  @return day of the week (1..7), or 0 if the stored date value is invalid
+     */
+    unsigned int getDayOfWeek() const;
+
     /** get the currently stored date value in ISO format.
      *  The two ISO date formats supported by this function are "YYYY-MM-DD" (with delimiters)
      *  and "YYYYMMDD" (without delimiters, useful for DICOM date type).

@@ -281,6 +281,23 @@ unsigned int OFDate::getDayOfYear() const
 }
 
 
+unsigned int OFDate::getDayOfWeek() const
+{
+    unsigned int result = 0;
+    if (isValid())
+    {
+        /* number of days since 0000-01-01 (a Saturday in the proleptic Gregorian calendar),
+         * i.e. the days of all previous years (incl. leap days) plus the day of the year
+         */
+        const Uint64 year = Year;
+        const Uint64 days = 365 * year + (year + 3) / 4 - (year + 99) / 100 + (year + 399) / 400 + getDayOfYear() - 1;
+        /* convert to ISO 8601 numbering, i.e. Monday (1) to Sunday (7) */
+        result = OFstatic_cast(unsigned int, (days + 5) % 7) + 1;
+    }
+    return result;
+}
+
+
 OFBool OFDate::getISOFormattedDate(OFString &formattedDate,
                                    const OFBool showDelimiter) const
 {

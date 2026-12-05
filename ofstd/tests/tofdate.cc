@@ -96,6 +96,29 @@ OFTEST(ofstd_OFDate_getDaysInMonth)
 }
 
 
+OFTEST(ofstd_OFDate_getDayOfWeek)
+{
+    /* check some well-known dates (ISO 8601 numbering: Monday = 1, ..., Sunday = 7) */
+    OFCHECK_EQUAL(OFDate(1970, 1, 1).getDayOfWeek(), 4);    // Thursday
+    OFCHECK_EQUAL(OFDate(2000, 1, 1).getDayOfWeek(), 6);    // Saturday
+    OFCHECK_EQUAL(OFDate(2000, 2, 29).getDayOfWeek(), 2);   // Tuesday
+    OFCHECK_EQUAL(OFDate(2000, 12, 31).getDayOfWeek(), 7);  // Sunday
+    OFCHECK_EQUAL(OFDate(2001, 12, 31).getDayOfWeek(), 1);  // Monday
+    OFCHECK_EQUAL(OFDate(2026, 12, 5).getDayOfWeek(), 6);   // Saturday
+    /* check dates of the proleptic Gregorian calendar and the end of the four-digit years */
+    OFCHECK_EQUAL(OFDate(1582, 10, 15).getDayOfWeek(), 5);  // Friday
+    OFCHECK_EQUAL(OFDate(1, 1, 1).getDayOfWeek(), 1);       // Monday
+    OFCHECK_EQUAL(OFDate(0, 1, 1).getDayOfWeek(), 6);       // Saturday
+    OFCHECK_EQUAL(OFDate(9999, 12, 31).getDayOfWeek(), 5);  // Friday
+    /* consecutive days result in consecutive days of the week */
+    OFCHECK_EQUAL(OFDate(2000, 2, 28).getDayOfWeek() % 7 + 1, OFDate(2000, 2, 29).getDayOfWeek());
+    OFCHECK_EQUAL(OFDate(2000, 2, 29).getDayOfWeek() % 7 + 1, OFDate(2000, 3, 1).getDayOfWeek());
+    /* an invalid date results in 0 */
+    OFCHECK_EQUAL(OFDate(2001, 2, 29).getDayOfWeek(), 0);
+    OFCHECK_EQUAL(OFDate().getDayOfWeek(), 0);
+}
+
+
 OFTEST(ofstd_OFDate_getDayOfYear)
 {
     /* check the first and last day of the year (incl. leap years) */
