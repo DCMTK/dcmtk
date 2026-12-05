@@ -1,12 +1,3 @@
-# Declare test which shall be conditionally registered (i.e. declared).
-# NOTE: Check for these tests that NO definition is given.
-set(cond_registers "")
-if(WITH_ZLIB)
-  string(APPEND cond_registers \n "OFTEST_REGISTER(dcmdata_parser_deflatedBufferStreamRead);")
-endif()
-configure_file(tests.cc.in "${CMAKE_CURRENT_SOURCE_DIR}/tests.cc")
-unset(cond_registers)
-
 # declare executables
 DCMTK_ADD_TEST_EXECUTABLE(dcmdata_tests
   tbytestr.cc
@@ -59,5 +50,10 @@ ENDIF()
 # make sure executables are linked to the corresponding libraries
 DCMTK_TARGET_LINK_MODULES(dcmdata_tests i2d)
 
-# This macro parses tests.cc and registers all tests
-DCMTK_ADD_TESTS(dcmdata)
+# tests that are not compiled without zlib support (see tests.cc)
+if(NOT WITH_ZLIB)
+  set(EXCLUDED_TESTS dcmdata_parser_deflatedBufferStreamRead)
+endif()
+
+# This macro parses tests.cc and registers all tests (except for the excluded ones)
+DCMTK_ADD_TESTS(dcmdata ${EXCLUDED_TESTS})

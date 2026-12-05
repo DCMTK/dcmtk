@@ -3,6 +3,8 @@
 #
 # DCMTK_ADD_TESTS - function which registers all tests for a module
 # MODULE - name of the module that we are called for
+# ARGN - names of tests that should not be registered, e.g. because they are
+#        not compiled due to a preprocessor condition (optional)
 #
 function(DCMTK_ADD_TESTS MODULE)
     if(BUILD_APPS AND DCMTK_RUN_CTEST_SCRIPT)
@@ -30,6 +32,10 @@ function(DCMTK_ADD_TESTS MODULE)
             # TODO: How can we parse tests.cc in a saner way?
             string(REGEX MATCH "OFTEST_REGISTER\\([^)]*" TEST "${TEST_LINE}")
             string(REPLACE "OFTEST_REGISTER(" "" TEST ${TEST})
+            # skip tests that are excluded by the caller (e.g. not compiled)
+            if("${TEST}" IN_LIST ARGN)
+                continue()
+            endif()
             # This assumes that test names are globally unique
             add_test(NAME "${TEST}" COMMAND "${CMAKE_COMMAND}" "-DDCMTK_CTEST_TESTCASE_COMMAND=${TEST_COMMAND}" "-DDCMTK_CTEST_TEST_NAME=${TEST}" "-P" "${DCMTK_RUN_CTEST_SCRIPT}")
             set_property(TEST "${TEST}" PROPERTY LABELS "${MODULE}")

@@ -117,6 +117,9 @@ OFTEST_REGISTER(dcmdata_parser_implicitVR_hugeLengthInBufferStream);
 OFTEST_REGISTER(dcmdata_parser_incrementalBufferStreamRead);
 OFTEST_REGISTER(dcmdata_parser_manyFragmentsBufferStreamRead);
 OFTEST_REGISTER(dcmdata_parser_incrementalLoadThreshold_disabled);
+#ifdef WITH_ZLIB
+OFTEST_REGISTER(dcmdata_parser_deflatedBufferStreamRead);
+#endif
 OFTEST_REGISTER(dcmdata_parser_zeroLengthElementAtEndOfStream);
 OFTEST_REGISTER(dcmdata_parser_zeroLengthElementBeforeEmptyLastChunk);
 OFTEST_REGISTER(dcmdata_parser_truncatedValueAtEndOfStream);
@@ -191,7 +194,5 @@ OFTEST_REGISTER(dcmdata_jsonReader_selectDataset);
 OFTEST_REGISTER(dcmdata_jsonReader_emptyString);
 OFTEST_REGISTER(dcmdata_jsonReader_urlDecode);
 OFTEST_REGISTER(dcmdata_jsonReader_fileURI);
-
-OFTEST_REGISTER(dcmdata_parser_deflatedBufferStreamRead);
 
 OFTEST_MAIN("dcmdata")
