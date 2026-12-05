@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2021, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -31,6 +31,11 @@
 #include "dcmtk/ofstd/oflist.h"
 #include "dcmtk/ofstd/ofvector.h"
 
+// include this file in doxygen documentation
+
+/** @file dsrtlist.h
+ *  @brief definitions for class DSRListOfItems
+ */
 
 /** get the default item which is returned in DSRListOfItems::getItem() if the index is invalid.
  *  This function needs to be specialized and instantiated for each different use of DSRListOfItems.
