@@ -34,14 +34,8 @@ class IODFloatingPointImagePixelModule;
 template <typename>
 class IODImagePixelModule;
 
-/** Class for managing common image IOD attributes. At the moment support for
- *  the palette-related attributes and the smallest/largest image pixel value
- *  attributes is still missing. Also, pixel data must be handled separately.
- *  However, pixel-data related attributes are provided by the Image Pixel
- *  Module, the Floating Point Image Pixel Module or the Double Floating Point
- *  Image Pixel Module, based on the provided template parameter.
- *  Modules supported on top of DcmIODCommon: General Image Module and
- *  Image Pixel Module.
+/** Helper template for checking whether the type T is part of the
+ *  template parameter pack Types (used by DcmIODImage).
  */
 template <typename T, typename... Types>
 struct DcmIODImageHasType : std::false_type
@@ -58,6 +52,15 @@ struct DcmIODImageHasType<T, T0, Types...> : DcmIODImageHasType<T, Types...>::ty
 {
 };
 
+/** Class for managing common image IOD attributes. At the moment support for
+ *  the palette-related attributes and the smallest/largest image pixel value
+ *  attributes is still missing. Also, pixel data must be handled separately.
+ *  However, pixel-data related attributes are provided by the Image Pixel
+ *  Module, the Floating Point Image Pixel Module or the Double Floating Point
+ *  Image Pixel Module, based on the provided template parameter.
+ *  Modules supported on top of DcmIODCommon: General Image Module and
+ *  Image Pixel Module.
+ */
 template <typename... Types>
 class DcmIODImage : public DcmIODCommon
 {
@@ -68,7 +71,9 @@ public:
      */
     typedef DcmIODImage IODImage;
 
-    /** A good comment would be nice, but I have nothing in mind
+    /** Type of the image pixel module that is used by this IOD. It is a
+     *  variant of the pixel modules that are given as template parameters,
+     *  e.g. the Image Pixel Module for a particular pixel data type.
      */
     using IODImagePixelModuleType = IODImagePixelVariant<Types...>;
 
