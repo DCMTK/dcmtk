@@ -58,6 +58,9 @@ A list of all command line tools in DCMTK is available through the \ref dcmtk
 "dcmtk" command.  The documentation of these tools is also listed on the page
 \ref command_line_tools.  Further files are listed on the pages
 \ref doc_files, \ref cfg_files, \ref schema_files and \ref sample_files.
+Classes and functions that belong together across module boundaries (e.g. the
+compression codecs or the network service classes) are grouped on the
+<a href="topics.html">Topics</a> page.
 
 To build and install the DCMTK package, see the \ref file_install "INSTALL"
 file.  For copyright information, see the \ref file_copyright "COPYRIGHT" file.

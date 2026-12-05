@@ -143,3 +143,32 @@
 //! \ingroup ImagePlugins
 //! \class DiJPLSPlugin
 //! \ingroup ImagePlugins
+
+/*!
+    \defgroup NetworkServices Network Service Classes
+    \brief Classes for implementing DICOM network services.
+
+    This includes Service Class Users (SCU) and Service Class Providers
+    (SCP). The base classes DcmSCU and DcmSCP are provided by the module
+    \ref mod_dcmnet "dcmnet". For secure connections, the module
+    \ref mod_dcmtls "dcmtls" provides the class DcmTLSSCU. An SCP that is
+    used with the class DcmSCPPool should follow the
+    \ref SCPThread_Concept.
+*/
+
+//! \class DcmSCU
+//! \ingroup NetworkServices
+//! \class DcmSCP
+//! \ingroup NetworkServices
+//! \class DcmStorageSCU
+//! \ingroup NetworkServices
+//! \class DcmStorageSCP
+//! \ingroup NetworkServices
+//! \class DcmThreadSCP
+//! \ingroup NetworkServices
+//! \class DcmBaseSCPPool
+//! \ingroup NetworkServices
+//! \class DcmSCPPool
+//! \ingroup NetworkServices
+//! \class DcmTLSSCU
+//! \ingroup NetworkServices
