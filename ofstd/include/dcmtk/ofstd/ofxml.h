@@ -30,6 +30,8 @@
  *    limit XMLMaxRecursionDepth)
  *  - changed Doxygen "mainpage" to "page" and used unique section labels
  *  - fixed some typos in comments
+ *  - revised titles and brief descriptions of the Doxygen groups, and fixed
+ *    some other issues in the API documentation
  *  Most of these modifications are marked with a "DCMTK:" comment.
  *
  *  Module:  ofstd
@@ -283,7 +285,9 @@ typedef int XMLElementPosition;
 
 struct XMLNodeContents;
 
-/** @defgroup XMLParserGeneral The XML parser */
+/** @defgroup XMLParserGeneral XML Parser
+ *  @brief Small XML parser library (third-party code, adapted for DCMTK).
+ */
 
 /// Main Class representing a XML node
 /**
@@ -309,8 +313,9 @@ typedef struct XMLDLLENTRY XMLNode
   public:
     static XMLCSTR getVersion();///< Return the XMLParser library version number
 
-    /** @defgroup conversions Parsing XML files/strings to an XMLNode structure and Rendering XMLNode's to files/string.
+    /** @defgroup conversions Parsing and Rendering
      * @ingroup XMLParserGeneral
+     * @brief Functions for parsing and rendering XML files or strings.
      * @{ */
 
     /// Parse an XML string and return the root of a XMLNode tree representing the string.
@@ -384,8 +389,9 @@ typedef struct XMLDLLENTRY XMLNode
      * If no "encoding" parameter is given the "ISO-8859-1" encoding is used. */
     /** @} */
 
-    /** @defgroup navigate Navigate the XMLNode structure
+    /** @defgroup navigate Navigation
      * @ingroup XMLParserGeneral
+     * @brief Functions for navigating an XMLNode structure.
      * @{ */
     XMLCSTR getName() const;                                       ///< name of the node
     XMLCSTR getText(int i=0) const;                                ///< return ith text field
@@ -431,8 +437,10 @@ typedef struct XMLDLLENTRY XMLNode
     static XMLClear emptyXMLClear;
     static XMLAttribute emptyXMLAttribute;
 
-    /** @defgroup xmlModify Create or Update the XMLNode structure
+    /** @defgroup xmlModify Creation and Modification
      * @ingroup XMLParserGeneral
+     * @brief Functions for creating or modifying an XMLNode structure.
+     *
      *  The functions in this group allows you to create from scratch (or update) a XMLNode structure. Start by creating your top
      *  node with the "createXMLTopNode" function and then add new nodes with the "addChild" function. The parameter 'pos' gives
      *  the position where the childNode, the text or the XMLClearTag will be inserted. The default value (pos=-1) inserts at the
@@ -441,8 +449,9 @@ typedef struct XMLDLLENTRY XMLNode
      *  REMARK: 0 <= pos < nChild()+nText()+nClear() <br>
      */
 
-    /** @defgroup creation Creating from scratch a XMLNode structure
+    /** @defgroup creation Creating Nodes
      * @ingroup xmlModify
+     * @brief Functions for creating a new XMLNode structure from scratch.
      * @{ */
     static XMLNode createXMLTopNode(XMLCSTR lpszName, char isDecl=FALSE);                           ///< Create the top node of an XMLNode structure
     XMLNode        addChild(XMLCSTR lpszName, char isDecl=FALSE, XMLElementPosition pos=-1);        ///< Add a new child node
@@ -458,7 +467,7 @@ typedef struct XMLDLLENTRY XMLNode
 
     /** @defgroup xmlUpdate Updating Nodes
      * @ingroup xmlModify
-     * Some update functions:
+     * @brief Functions for updating nodes and attributes.
      * @{
      */
     XMLCSTR       updateName(XMLCSTR lpszName);                                                  ///< change node's name
@@ -472,9 +481,9 @@ typedef struct XMLDLLENTRY XMLNode
     XMLClear     *updateClear(XMLCSTR lpszNewValue, XMLCSTR lpszOldValue);                       ///< if the clearTag to update is missing, a new one will be added
     /** @} */
 
-    /** @defgroup xmlDelete Deleting Nodes or Attributes
+    /** @defgroup xmlDelete Deleting Nodes
      * @ingroup xmlModify
-     * Some deletion functions:
+     * @brief Functions for deleting nodes or attributes.
      * @{
      */
     /// The "deleteNodeContent" function forces the deletion of the content of this XMLNode and the subtree.
@@ -490,8 +499,10 @@ typedef struct XMLDLLENTRY XMLNode
     void deleteClear(XMLClear *p);                   ///< Delete the clear tag "p" inside the current XMLNode (direct "pointer-to-pointer" comparison on the lpszName of the clear tag is used to find the clear tag)
     /** @} */
 
-    /** @defgroup xmlWOSD ???_WOSD functions.
+    /** @defgroup xmlWOSD Without String Duplication
      * @ingroup xmlModify
+     * @brief Functions that take ownership of the given strings (suffix "_WOSD").
+     *
      *  The strings given as parameters for the "add" and "update" methods that have a name with
      *  the postfix "_WOSD" (that means "WithOut String Duplication")(for example "addText_WOSD")
      *  will be free'd by the XMLNode class. For example, it means that this is incorrect:
@@ -536,8 +547,11 @@ typedef struct XMLDLLENTRY XMLNode
     XMLClear      *updateClear_WOSD(XMLSTR lpszNewValue, XMLCSTR lpszOldValue);                       ///< if the clearTag to update is missing, a new one will be added
     /** @} */
 
-    /** @defgroup xmlPosition Position helper functions (use in conjunction with the update&add functions)
+    /** @defgroup xmlPosition Position Helpers
      * @ingroup xmlModify
+     * @brief Functions for determining the position of a new child node, text or clear tag.
+     *
+     * They are used in conjunction with the "add" and "update" functions.
      * These are some useful functions when you want to insert a childNode, a text or a XMLClearTag in the
      * middle (at a specified position) of a XMLNode tree already constructed. The value returned by these
      * methods is to be used as last parameter (parameter 'pos') of addChild, addText or addClear.
@@ -695,8 +709,9 @@ private:
     XMLNodeContents& operator=(const XMLNodeContents&);
 } XMLNodeContents;
 
-/** @defgroup StringAlloc String Allocation/Free functions
+/** @defgroup StringAlloc String Allocation
  * @ingroup xmlModify
+ * @brief Functions for allocating and freeing strings.
  * @{ */
 /// Duplicate (copy in a new allocated buffer) the source string.
 XMLDLLENTRY XMLSTR stringDup(XMLCSTR source, int cbData=-1);
@@ -709,8 +724,10 @@ XMLDLLENTRY XMLSTR stringDup(XMLCSTR source, int cbData=-1);
 XMLDLLENTRY void freeXMLString(XMLSTR t); // {free(t);}
 /** @} */
 
-/** @defgroup atoX ato? like functions
+/** @defgroup atoX String Conversion
  * @ingroup XMLParserGeneral
+ * @brief Functions for converting strings to other data types (similar to atoi()).
+ *
  * The "xmlto?" functions are equivalents to the atoi, atol, atoll, atof functions.
  * The only difference is: If the variable "xmlString" is NULL, than the return value
  * is "defautValue". These 7 functions are only here as "convenience" functions for the
@@ -730,8 +747,9 @@ XMLDLLENTRY XMLCSTR   xmltoa (XMLCSTR xmlString,XMLCSTR   defautValue=_CXML(""))
 XMLDLLENTRY XMLCHAR   xmltoc (XMLCSTR xmlString,const XMLCHAR defautValue=_CXML('\0'));
 /** @} */
 
-/** @defgroup ToXMLStringTool Helper class to create XML files using "printf", "fprintf", "cout",... functions.
+/** @defgroup ToXMLStringTool XML String Creation
  * @ingroup XMLParserGeneral
+ * @brief Helper class for creating XML files using printf(), fprintf() or cout.
  * @{ */
 /// Helper class to create XML files using "printf", "fprintf", "cout",... functions.
 /** The ToXMLStringTool class helps you creating XML files using "printf", "fprintf", "cout",... functions.
@@ -768,8 +786,9 @@ private:
 } ToXMLStringTool;
 /** @} */
 
-/** @defgroup XMLParserBase64Tool Helper class to include binary data inside XML strings using "Base64 encoding".
+/** @defgroup XMLParserBase64Tool Base64 Encoding
  * @ingroup XMLParserGeneral
+ * @brief Helper class for including binary data in XML strings using Base64 encoding.
  * @{ */
 /// Helper class to include binary data inside XML strings using "Base64 encoding".
 /** The "XMLParserBase64Tool" class allows you to include any binary data (images, sounds,...)
