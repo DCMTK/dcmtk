@@ -35,6 +35,12 @@
 #include "dcmtk/ofstd/ofstring.h"
 #include "dcmtk/ofstd/ofvector.h"
 
+// include this file in doxygen documentation
+
+/** @file iodmacro.h
+ *  @brief classes representing DICOM IOD macros
+ */
+
 /** Class representing a Code Sequence Macro
  */
 class DCMTK_DCMIOD_EXPORT CodeSequenceMacro : public IODComponent
