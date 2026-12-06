@@ -27,9 +27,9 @@
 #include "dcmtk/dcmdata/dcvrds.h"
 #include "dcmtk/dcmfg/fgbase.h"
 
-/** Class representing the Plane Position (Patient) Functional Group containing
- *  the x, y, and z coordinates of the upper left hand corner (center of the
- *  first voxel transmitted) of the frame.
+/** Class representing the Plane Position (Patient) Functional Group. It
+ *  contains the x, y, and z coordinates of the upper left hand corner (center
+ *  of the first voxel transmitted) of the frame.
  */
 class DCMTK_DCMFG_EXPORT FGPlanePosPatient : public FGBase
 {

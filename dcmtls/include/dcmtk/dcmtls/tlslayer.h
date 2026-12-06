@@ -94,11 +94,11 @@ enum DcmKeyFileFormat
 };
 
 
-/** factory class which creates secure TLS transport layer connections
- *  and maintains the parameters common to all TLS transport connections
- *  in one application (e.g.\ the pool of trusted certificates, the key
+/** factory class which creates secure TLS transport layer connections.
+ *  It also maintains the parameters common to all TLS transport connections
+ *  in one application (e.g. the pool of trusted certificates, the key
  *  and certificate to be used for authentication and the list of
- *  ciphersuite to be used for association negotiation.
+ *  ciphersuites to be used for association negotiation).
  *  @remark this class is only available if DCMTK is compiled with
  *  OpenSSL support enabled.
  */

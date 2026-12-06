@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1993-2011, OFFIS e.V.
+ *  Copyright (C) 1993-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -28,9 +28,10 @@
 
 class DcmDataset;
 
-/** this class describes the result of a database operation (for an
- *  incoming C-FIND, C-MOVE, C-GET or C-STORE request) in a format
- *  that can directly be communicated to the remote SCU in a DIMSE RSP message.
+/** this class describes the result of a database operation. The result
+ *  of an incoming C-FIND, C-MOVE, C-GET or C-STORE request is stored in
+ *  a format that can directly be communicated to the remote SCU in a
+ *  DIMSE RSP message.
  *  An object of this class comprises a status field along with an
  *  optional dataset containing status detail information.
  */

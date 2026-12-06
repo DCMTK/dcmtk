@@ -50,9 +50,9 @@ struct IODImagePixelVariantBaseVisitor
     }
 };
 
-/** Class representing different pixel modules from the DICOM standard:
- *  The class Image Pixel Module, the Floating Point Image Pixel module
- *  and the Double Floating Point Image Pixel module
+/** Class representing different pixel modules from the DICOM standard.
+ *  These are the Image Pixel Module, the Floating Point Image Pixel Module
+ *  and the Double Floating Point Image Pixel Module.
  */
 template <typename... Types>
 class IODImagePixelVariant : public OFvariant<OFmonostate, Types...>

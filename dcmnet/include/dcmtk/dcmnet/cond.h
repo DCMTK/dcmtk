@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2022, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -214,9 +214,9 @@ extern DCMTK_DCMNET_EXPORT const OFConditionConst NET_EC_AssociatePDUTooLarge;  
 #define makeDcmnetSubCondition(A, B, C, D) DimseCondition::push(OFM_dcmnet, (A), (B), (C), (D))
 
 
-/** helper class with static methods that facilitate the
- *  migration from the old stack-based condition handling code
- *  in module dcmnet to the new class based code.
+/** helper class with static methods for migrating condition handling
+ *  code. They facilitate the migration from the old stack-based condition
+ *  handling code in module dcmnet to the new class based code.
  */
 class DCMTK_DCMNET_EXPORT DimseCondition
 {

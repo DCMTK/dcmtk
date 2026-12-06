@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2013-2025, OFFIS e.V.
+ *  Copyright (C) 2013-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -28,7 +28,7 @@
 
 
 /** Base class for implementing a DICOM Service Class Provider (SCP) that can serve
- *  as a worker in a thread pool, by offering functionality to run an association
+ *  as a worker in a thread pool. It offers functionality to run an association
  *  from an already accepted TCP/IP connection.
  *  @warning This class is EXPERIMENTAL. Be careful to use it in production environment.
  */

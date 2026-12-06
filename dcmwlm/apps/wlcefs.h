@@ -31,8 +31,9 @@ class WlmDataSource;
 class OFConsoleApplication;
 class OFCommandLine;
 
-/** This class encapsulates data structures and operations for a console application that
- *  can act as a basic worklist management service class provider based on the file system.
+/** This class encapsulates data structures and operations for a console application. The
+ *  application can act as a basic worklist management service class provider based on the
+ *  file system.
  */
 class WlmConsoleEngineFileSystem
 {

@@ -34,8 +34,8 @@
 #include "dcmtk/dcmnet/scpcfg.h"
 #include "dcmtk/dcmnet/assoc.h"
 
-/** Base class for implementing an SCP pool with one thread listening for
- *  incoming TCP/IP connections and spawning a number of SCP worker threads
+/** Base class for implementing an SCP pool. The pool has one thread listening
+ *  for incoming TCP/IP connections and spawning a number of SCP worker threads
  *  that handle the incoming DICOM association on that connection. This base
  *  class is abstract.
  *  @remark This class is only available if DCMTK is compiled with thread

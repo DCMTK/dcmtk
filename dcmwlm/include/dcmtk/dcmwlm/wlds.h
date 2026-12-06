@@ -46,7 +46,8 @@ class DcmAttributeTag;
 class DcmLongString;
 
 /** This class encapsulates data structures and operations for connecting to an arbitrary
- *  data source in the framework of the DICOM basic worklist management service.
+ *  data source. It is used in the framework of the DICOM basic worklist management
+ *  service.
  */
 class DCMTK_DCMWLM_EXPORT WlmDataSource
 {

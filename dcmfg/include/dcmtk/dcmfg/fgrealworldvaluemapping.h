@@ -124,17 +124,17 @@ private:
     OFVector<RWVMItem*> m_Items;
 };
 
-/** Class representing the Real World Value Mapping Item Macro:
+/** Class representing the Real World Value Mapping Item Macro.
  * Attribute name: (VR, VM, Requirement Type)
- * Real World Value First Value Mapped: (US or SS, 1, 1)
- * Real World Value Last Value Mapped: (US or SS, 1, 1)
- * Real World Value Intercept: (FD, 1, 1C)
- * Real World Value Slope: (FD, 1, 1C)
- * Real World Value LUT Data (FD, 1-n, 1C)
- * LUT Explanation (LO, 1, 1)
- * LUT Label (SH, 1, 1)
- * Measurement Units Code Sequence (SQ, 1, 1)
- * Quantity Definition Sequence (SQ, 1, 3)
+ * - Real World Value First Value Mapped: (US or SS, 1, 1)
+ * - Real World Value Last Value Mapped: (US or SS, 1, 1)
+ * - Real World Value Intercept: (FD, 1, 1C)
+ * - Real World Value Slope: (FD, 1, 1C)
+ * - Real World Value LUT Data (FD, 1-n, 1C)
+ * - LUT Explanation (LO, 1, 1)
+ * - LUT Label (SH, 1, 1)
+ * - Measurement Units Code Sequence (SQ, 1, 1)
+ * - Quantity Definition Sequence (SQ, 1, 3)
  */
 class DCMTK_DCMFG_EXPORT FGRealWorldValueMapping::RWVMItem : public IODComponent
 {

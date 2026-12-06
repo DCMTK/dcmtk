@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2024, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -160,12 +160,10 @@ public:
      */
     virtual OFCondition setConcatenationInfo(const ConcatenationInfo& concatenationInfo);
 
-    /** Helper class encapsulating concatenation information, including
-     *  Concatenation Frame Offset Number,
-     *  Concatenation UID,
-     *  SOP Instance UID of Concatenation Source,
-     *  In-concatenation Number,
-     *  In-concatenation Total Number
+    /** Helper class encapsulating concatenation information. This includes
+     *  Concatenation Frame Offset Number, Concatenation UID, SOP Instance UID
+     *  of Concatenation Source, In-concatenation Number and In-concatenation
+     *  Total Number.
      */
     class DCMTK_DCMIOD_EXPORT ConcatenationInfo : public IODComponent
     {

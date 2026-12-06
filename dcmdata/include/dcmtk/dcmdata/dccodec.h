@@ -65,10 +65,10 @@ public:
 };
 
 
-/** abstract base class for a codec object that can be registered
- *  in dcmdata and performs transfer syntax transformation
- *  (i.e.\ compressing, decompressing or transcoding between different
- *  compressed transfer syntaxes).
+/** abstract base class for a codec object that performs transfer syntax
+ *  transformation. Such an object can be registered in dcmdata and is
+ *  used for compressing, decompressing or transcoding between different
+ *  compressed transfer syntaxes.
  *  When dcmdata is requested to write a transfer syntax that differs
  *  from the current one (i.e. the one in which the object was read),
  *  dcmdata dynamically searches for a DcmCodec object that is able

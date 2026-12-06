@@ -321,8 +321,8 @@ private:
 };
 
 
-/** input stream factory that creates DcmInputFileHandleStream instances,
- *  all sharing the same already-open DcmFileHandle instead of
+/** input stream factory that creates DcmInputFileHandleStream instances.
+ *  All of them share the same already-open DcmFileHandle instead of
  *  reopening the underlying file for every deferred element value.
  */
 class DCMTK_DCMDATA_EXPORT DcmInputFileHandleStreamFactory : public DcmInputStreamFactory

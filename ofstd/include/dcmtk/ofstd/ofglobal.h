@@ -128,8 +128,9 @@ private:
 };
 
 #ifdef WITH_THREADS
-/** template specialization for OFGlobal<OFBool> that uses a std::atomic flag
- *  without read-write lock and is lock-free (and thus much more efficient) on many platforms.
+/** template specialization for OFGlobal<OFBool> that uses a std::atomic flag.
+ *  It does not need a read-write lock and is lock-free (and thus much more efficient)
+ *  on many platforms.
  */
 template <> class OFGlobal<OFBool>
 {

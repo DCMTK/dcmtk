@@ -30,9 +30,9 @@
 
 class DcmTransportLayer;
 
-/** Class that encapsulates an SCP configuration that is needed in order to
+/** Class that encapsulates an SCP configuration. It is needed in order to
  *  configure the service negotiation behavior (presentation contexts, AE
- *  title, listening port, etc) as well as some runtime configuration like
+ *  title, listening port, etc.) as well as some runtime configuration like
  *  the DIMSE timeout. The configuration, however, is not updated to reflect
  *  any runtime connection information, e.g. information about the current
  *  SCU connected or the like.

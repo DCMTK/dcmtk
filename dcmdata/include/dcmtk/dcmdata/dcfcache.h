@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2011, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -26,9 +26,10 @@
 #include "dcmtk/ofstd/offile.h"     /* for offile_off_t */
 #include "dcmtk/dcmdata/dcistrma.h" /* for class DcmInputStream */
 
-/** This class implements a simple container that stores an input stream,
- *  the position of that input stream corresponding to the start of a DICOM 
- *  element value field contained in the stream and the current "owner" object.
+/** This class implements a simple container for an input stream. It stores
+ *  the input stream, the position of that input stream corresponding to the
+ *  start of a DICOM element value field contained in the stream and the
+ *  current "owner" object.
  *  It is used to keep a single file handle open during multiple calls to
  *  DcmElement::getPartialValue(), thus speeding up the reading.
  */

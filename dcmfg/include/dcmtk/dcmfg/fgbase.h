@@ -155,9 +155,9 @@ private:
     DcmFGTypes::E_FGType m_fgType;
 };
 
-/** Class representing an "unknown" functional group, e.g.\ a private one
- *  specified by a vendor or one that is not explicitly known yet to the
- *  dcmfg library.
+/** Class representing an "unknown" functional group. This can be e.g. a
+ *  private one specified by a vendor or one that is not explicitly known
+ *  yet to the dcmfg library.
  *  The main purpose is to have a container for such functional groups that
  *  allows to read them into memory, access them using a low level API, and
  *  to be able to write store them back.
