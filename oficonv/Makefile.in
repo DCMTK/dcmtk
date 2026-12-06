@@ -73,6 +73,7 @@ clean:
 	(cd tests && $(MAKE) clean)
 	(cd docs && $(MAKE) clean)
 	(cd data && $(MAKE) clean)
+	(cd datasrc && $(MAKE) clean)
 	rm -f $(TRASH)
 
 distclean:
@@ -82,6 +83,7 @@ distclean:
 	(cd tests && $(MAKE) distclean)
 	(cd docs && $(MAKE) distclean)
 	(cd data && $(MAKE) distclean)
+	(cd datasrc && $(MAKE) distclean)
 	rm -f $(DISTTRASH)
 
 dependencies:

@@ -147,10 +147,12 @@ install:
 
 
 clean:
-	rm ISO-8859-1.src ISO-8859-2.src ISO-8859-3.src ISO-8859-4.src ISO-8859-5.src ISO-8859-6.src ISO-8859-7.src ISO-8859-8.src ISO-8859-9.src ISO-8859-11.src ISO-8859-15.src ISO646-US.src
-	rm temp01.src temp03.src temp04.src temp05.src temp06.src temp07.src temp08.src temp09.src temp10.src temp11.src temp12.src temp13.src temp15.src
-	rm UTF-16-INTERNAL.src UTF-16-SWAPPED.src UTF-16.src UTF-16BE.src UTF-16LE.src UTF-32-INTERNAL.src UTF-32-SWAPPED.src UTF-32.src UTF-32BE.src UTF-32LE.src UTF-8.src
+	rm -f ISO-8859-1.src ISO-8859-2.src ISO-8859-3.src ISO-8859-4.src ISO-8859-5.src ISO-8859-6.src ISO-8859-7.src ISO-8859-8.src ISO-8859-9.src ISO-8859-11.src ISO-8859-15.src ISO646-US.src
+	rm -f temp01.src temp03.src temp04.src temp05.src temp06.src temp07.src temp08.src temp09.src temp10.src temp11.src temp12.src temp13.src temp15.src
+	rm -f UTF-16-INTERNAL.src UTF-16-SWAPPED.src UTF-16.src UTF-16BE.src UTF-16LE.src UTF-32-INTERNAL.src UTF-32-SWAPPED.src UTF-32.src UTF-32BE.src UTF-32LE.src UTF-8.src
+	rm -f $(TRASH)
 
 distclean: clean
+	rm -f $(DISTTRASH)
 
 dependencies:
