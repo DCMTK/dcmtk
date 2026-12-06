@@ -321,7 +321,7 @@ OFin_place_tag OFin_place(OFintegral_constant<size_t,I>&) { return OFin_place();
  *      @remarks OFin_place is actually an overloaded function, but instead of calling it
  *        (which one should never do), its address is used as a tag, since the type of
  *        its address differs depending on which overload and template parameters are used.
- *        See http://en.cppreference.com/w/cpp/utility/in_place for more information.
+ *        See https://en.cppreference.com/w/cpp/utility/in_place for more information.
  *
  *      <b>Usage Example:</b><br>
  *      @code{.cpp}
@@ -355,7 +355,7 @@ OFin_place_tag OFin_place(OFintegral_constant<size_t,I>&) { return OFin_place();
  *      @remarks OFin_place is actually an overloaded function, but instead of calling it
  *        (which one should never do), its address is used as a tag, since the type of
  *        its address differs depending on which overload and template parameters are used.
- *        See http://en.cppreference.com/w/cpp/utility/in_place for more information.
+ *        See https://en.cppreference.com/w/cpp/utility/in_place for more information.
  *
  *      <b>Usage Example:</b><br>
  *      @code{.cpp}
@@ -393,7 +393,7 @@ OFin_place_tag OFin_place(OFintegral_constant<size_t,I>&) { return OFin_place();
  *      @remarks OFin_place is actually an overloaded function, but instead of calling it
  *        (which one should never do), its address is used as a tag, since the type of
  *        its address differs depending on which overload and template parameters are used.
- *        See http://en.cppreference.com/w/cpp/utility/in_place for more information.
+ *        See https://en.cppreference.com/w/cpp/utility/in_place for more information.
  *
  *      <b>Usage Example:</b><br>
  *      @code{.cpp}

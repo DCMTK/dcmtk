@@ -42,7 +42,7 @@ class OFdirectory_iterator;
 
 /** A class representing paths on a filesystem.
  *  OFpath implements a subset of the functionality described as
- *  std::filesystem::path, see http://en.cppreference.com/w/cpp/filesystem/path
+ *  std::filesystem::path, see https://en.cppreference.com/w/cpp/filesystem/path
  *  for more information.
  *  @warning One major difference of the current OFpath implementation and the
  *    real std::filesystem::path is that std::filesystem::path native string
@@ -216,7 +216,7 @@ public:
      *  @details
      *  This operator will append another path to the existing one, always
      *  doing the right thing. There are many special cases it accounts for,
-     *  for details see (http://en.cppreference.com/w/cpp/filesystem/path/append)
+     *  for details see (https://en.cppreference.com/w/cpp/filesystem/path/append)
      *  In short: you can trust it to turn "path" / "file" into "path\file"
      *  on Windows and "path/file" everywhere else, while also ensuring
      *  "path/" / "file" will become "path/file" and not "path//file" and many
@@ -378,7 +378,7 @@ inline OFBool operator!=( const OFpath& lhs, const OFpath& rhs )
 /** A class representing an directory entry.
  *  OFdirectory_entry implements a subset of the functionality described as
  *  std::filesystem::directory_entry, see
- *  http://en.cppreference.com/w/cpp/filesystem/directory_entry for more
+ *  https://en.cppreference.com/w/cpp/filesystem/directory_entry for more
  *  information.
  *  @note currently, OFdirectory_entry only contains a single OFpath object
  *    (no file meta information as the real std::filesystem::directory_entry
@@ -439,7 +439,7 @@ private:
  *  a given filesystem location.
  *  OFdirectory_iterator implements a subset of the functionality described as
  *  std::filesystem::directory_iterator, see
- *  http://en.cppreference.com/w/cpp/filesystem/directory_iterator for more
+ *  https://en.cppreference.com/w/cpp/filesystem/directory_iterator for more
  *  information.
  */
 class DCMTK_OFSTD_EXPORT OFdirectory_iterator

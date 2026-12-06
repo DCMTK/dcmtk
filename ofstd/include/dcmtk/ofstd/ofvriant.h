@@ -401,7 +401,7 @@ ReturnType OFvisit( FN&& fn, const OFvariant<Alternatives...>& v )
  *    cv-qualified) object types.
  *  @details
  *  OFvariant is a custom implementation of a subset of C++17's std::variant,
- *  see http://en.cppreference.com/w/cpp/utility/variant for a description of std::variant.
+ *  see https://en.cppreference.com/w/cpp/utility/variant for a description of std::variant.
  *  An instance of OFvariant at any given time holds a value of one of its alternative types.
  *  As with unions, if a variant holds a value of some object type T, the object representation of T is
  *  allocated directly within the object representation of the variant itself if possible.
