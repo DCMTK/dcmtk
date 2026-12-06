@@ -28,7 +28,16 @@
 #include "dcmtk/ofstd/oftypes.h"
 #include <system_error>
 
+// include this file in doxygen documentation
+
+/** @file oferror.h
+ *  @brief type definitions and functions for error categories and codes
+ */
+
+
+/// alias for std::error_category
 typedef STD_NAMESPACE error_category OFerror_category;
+/// alias for std::error_code
 typedef STD_NAMESPACE error_code OFerror_code;
 
 inline const OFerror_category& OFsystem_category() { return STD_NAMESPACE system_category(); }

@@ -42,6 +42,13 @@
  */
 #include "dcmtk/ofstd/ofstdinc.h"
 
+// include this file in doxygen documentation
+
+/** @file ofstream.h
+ *  @brief type definitions and macros for C++ streams
+ */
+
+
 // define STD_NAMESPACE to std:: if the standard namespace exists
 #ifndef STD_NAMESPACE
 #define STD_NAMESPACE std::
@@ -49,8 +56,11 @@
 
 #define OFendl STD_NAMESPACE endl
 
+/// alias for std::stringstream
 typedef STD_NAMESPACE stringstream OFStringStream;
+/// alias for std::ostringstream
 typedef STD_NAMESPACE ostringstream OFOStringStream;
+/// alias for std::istringstream
 typedef STD_NAMESPACE istringstream OFIStringStream;
 
 #define OFStringStream_ends ""

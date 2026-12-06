@@ -67,7 +67,7 @@ typedef double OFCmdFloat;
 /// dynamic string value
 typedef OFString OFCmdString;
 
-// necessary for MSVC5 :-/
+/// list iterator for OFString values
 typedef OFListIterator(OFString) OFListIterator_OFString;
 
 

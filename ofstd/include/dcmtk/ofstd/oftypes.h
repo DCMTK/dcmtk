@@ -50,23 +50,23 @@
 #define OFlonglong long long
 #define OFulonglong unsigned long long
 
-using Sint8 = std::int8_t;
-using Uint8 = std::uint8_t;
-using Sint16 = std::int16_t;
-using Uint16 = std::uint16_t;
-using Sint32 = std::int32_t;
-using Uint32 = std::uint32_t;
-using Sint64 = std::int64_t;
-using Uint64 = std::uint64_t;
-using Float32 = float; // single precision floating point type. Usually IEEE-754 32 bit floating point type
-using Float64 = double; // double precision floating point type. Usually IEEE-754 64 bit floating point type
-using OFintptr_t = std::intptr_t;
-using OFuintptr_t = std::uintptr_t;
-using OFnullptr_t = std::nullptr_t;
-using OFBool = bool;
-constexpr OFnullptr_t OFnullptr = nullptr;
-constexpr const OFBool OFTrue = true;
-constexpr const OFBool OFFalse = false;
+using Sint8 = std::int8_t; ///< signed 8 bit integer
+using Uint8 = std::uint8_t; ///< unsigned 8 bit integer
+using Sint16 = std::int16_t; ///< signed 16 bit integer
+using Uint16 = std::uint16_t; ///< unsigned 16 bit integer
+using Sint32 = std::int32_t; ///< signed 32 bit integer
+using Uint32 = std::uint32_t; ///< unsigned 32 bit integer
+using Sint64 = std::int64_t; ///< signed 64 bit integer
+using Uint64 = std::uint64_t; ///< unsigned 64 bit integer
+using Float32 = float; ///< single precision floating point type (usually IEEE 754, 32 bit)
+using Float64 = double; ///< double precision floating point type (usually IEEE 754, 64 bit)
+using OFintptr_t = std::intptr_t; ///< signed integer type capable of holding a pointer
+using OFuintptr_t = std::uintptr_t; ///< unsigned integer type capable of holding a pointer
+using OFnullptr_t = std::nullptr_t; ///< type of the null pointer literal OFnullptr
+using OFBool = bool; ///< boolean type
+constexpr OFnullptr_t OFnullptr = nullptr; ///< null pointer literal
+constexpr const OFBool OFTrue = true; ///< boolean value "true"
+constexpr const OFBool OFFalse = false; ///< boolean value "false"
 
 inline std::ostream& operator<<( std::ostream& o, OFnullptr_t /* unused */ )
 {

@@ -25,6 +25,14 @@
 #include "dcmtk/config/osconfig.h" // make sure OS specific configuration is included first
 #include <limits>
 
+// include this file in doxygen documentation
+
+/** @file oflimits.h
+ *  @brief alias for std::numeric_limits
+ */
+
+
+/// alias for std::numeric_limits
 template<typename T>
 using OFnumeric_limits = std::numeric_limits<T>;
 

@@ -28,8 +28,17 @@
 #include "dcmtk/ofstd/ofutil.h"
 #include <memory>
 
+// include this file in doxygen documentation
+
+/** @file ofmem.h
+ *  @brief aliases for smart pointers
+ */
+
+
+/// alias for std::shared_ptr
 template<typename... ARGS>
 using OFshared_ptr = std::shared_ptr<ARGS...>;
+/// alias for std::unique_ptr
 template<typename... ARGS>
 using OFunique_ptr = std::unique_ptr<ARGS...>;
 

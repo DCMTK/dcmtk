@@ -40,8 +40,7 @@
 #define OFmove std::move
 #define OFswap std::swap
 
-// OFrvalue simply equals 'identity', as C++11 natively handles
-// rvalues / prvalues and so on.
+/// identity type, since rvalues are supported natively since C++11
 template<typename T>
 using OFrvalue = T;
 
@@ -69,9 +68,11 @@ constexpr auto OFget( T&& t ) -> decltype( std::get<X>( std::forward<T>( t ) ) )
     return std::get<X>( std::forward<T>( t ) );
 }
 
+/// alias for std::tuple_size
 template<typename Tuple>
 using OFtuple_size = std::tuple_size<Tuple>;
 
+/// alias for std::tuple_element
 template<std::size_t Index,typename Tuple>
 using OFtuple_element = std::tuple_element<Index,Tuple>;
 

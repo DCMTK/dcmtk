@@ -115,7 +115,15 @@ typedef fpos_t offile_fpos_t;
 
 #endif // basic type definitions
 
-// the type we use to store the last error.
+/** @typedef offile_off_t
+ *  file offset type, depending on the support for large files
+ */
+
+/** @typedef offile_fpos_t
+ *  file position type, depending on the support for large files
+ */
+
+/// type used for storing the last error
 typedef int offile_errno_t;
 
 

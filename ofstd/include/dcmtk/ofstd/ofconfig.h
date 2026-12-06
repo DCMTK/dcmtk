@@ -66,6 +66,7 @@
 class OFConfigFile;
 class OFConfigFileNode;
 
+/// pointer to a OFConfigFileNode object
 typedef OFConfigFileNode *OFPConfigFileNode;
 
 
