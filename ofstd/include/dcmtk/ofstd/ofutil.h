@@ -28,9 +28,8 @@
 #include "dcmtk/ofstd/oftypes.h"
 
 /** @file ofutil.h
- *  Implement fallback support for modern techniques defined
- *  in the STL's \<utility\> header (e.g. move semantics)
- *  for older compilers.
+ *  @brief aliases for features of the STL's \<utility\> and \<tuple\> headers,
+ *    and tags for in-place construction
  */
 
 // -------------------- misc C++11 / non C++11 utils --------------------

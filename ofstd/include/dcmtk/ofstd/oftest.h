@@ -62,7 +62,7 @@ static OFLogger testLogger = OFLog::getLogger("dcmtk.test");
 #endif
 
 /** @file oftest.h
- *  A simple framework for writing and running test cases.
+ *  @brief simple framework for writing and running test cases
  */
 
 /** A single test case which can be run */

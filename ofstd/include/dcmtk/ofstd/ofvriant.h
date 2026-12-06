@@ -26,7 +26,7 @@
 #include "dcmtk/ofstd/ofdiag.h"
 
 /** @file
- *  Declares OFvariant and related functionality.
+ *  @brief definitions for class OFvariant and related functions
  *  @defgroup ofvisit_variant Visiting Alternatives
  *  @ingroup Utilities
  *  Functions for applying a visitor to an OFvariant object.

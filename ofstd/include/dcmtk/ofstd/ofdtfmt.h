@@ -28,7 +28,7 @@
 // include this file in doxygen documentation
 
 /** @file ofdtfmt.h
- *  @brief Definitions for formatted date and time values
+ *  @brief definitions for formatted date and time values
  */
 
 

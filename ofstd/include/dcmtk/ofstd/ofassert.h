@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2018-2021, OFFIS e.V.
+ *  Copyright (C) 2018-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -27,6 +27,8 @@
 #include "dcmtk/config/osconfig.h"
 
 /** @file ofassert.h
+ *  @brief run time and compile time assertions
+ *
  *  Including run time and compile time assertion features and implementing
  *  fallback implementations for the ones that are not available.
  */

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2021-2022, OFFIS e.V.
+ *  Copyright (C) 2021-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -25,7 +25,7 @@
 #ifdef DOXYGEN
 
 /*! @file ofdeprec.h
- *  @brief Defines macros for marking functions as deprecated
+ *  @brief macros for marking functions as deprecated
  *  @details #include "dcmtk/ofstd/ofdeprec.h"
  */
 

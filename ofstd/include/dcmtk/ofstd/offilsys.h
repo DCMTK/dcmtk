@@ -29,7 +29,9 @@
 #include "dcmtk/ofstd/ofutil.h"
 
 /** @file offilsys.h
- *  Implementing the currently used subset of C++17' std::filesystem,
+ *  @brief subset of std::filesystem
+ *
+ *  Implementing the currently used subset of C++17's std::filesystem,
  *  i.e. various classes, free standing functions and global definitions as
  *  can be found in \<filesystem\>.
  */

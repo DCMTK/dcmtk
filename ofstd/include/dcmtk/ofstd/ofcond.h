@@ -35,7 +35,7 @@
 // include this file in doxygen documentation
 
 /** @file ofcond.h
- *  @brief Error handling, codes and strings for all modules
+ *  @brief error handling, codes and strings for all modules
  */
 
 

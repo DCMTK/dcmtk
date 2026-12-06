@@ -36,7 +36,7 @@
 // include this file in doxygen documentation
 
 /** @file oftypes.h
- *  @brief Definition of standard types used throughout the toolkit
+ *  @brief definition of standard types used throughout the toolkit
  */
 
 #include "dcmtk/ofstd/ofstdinc.h"

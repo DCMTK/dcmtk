@@ -26,7 +26,7 @@
 #ifdef DOXYGEN
 
 /*! @file ofdiag.h
- *  @brief Defines macros for controlling compiler diagnostic output, i.e. warnings.
+ *  @brief macros for controlling compiler diagnostic output, i.e. warnings
  */
 
 /*! @brief A macro for pushing a compiler diagnostic scope.
