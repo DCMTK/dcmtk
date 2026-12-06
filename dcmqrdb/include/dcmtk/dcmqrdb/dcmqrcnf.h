@@ -38,7 +38,7 @@ extern DCMTK_DCMQRDB_EXPORT OFLogger DCM_dcmqrdbLogger;
 #define DCMQRDB_ERROR(msg) OFLOG_ERROR(DCM_dcmqrdbLogger, msg)
 #define DCMQRDB_FATAL(msg) OFLOG_FATAL(DCM_dcmqrdbLogger, msg)
 
-/** this class describes configuration settings regarding character set handling
+/** class describing configuration settings regarding character set handling
  */
 struct DCMTK_DCMQRDB_EXPORT DcmQueryRetrieveCharacterSetOptions
 {
@@ -108,7 +108,7 @@ struct DCMTK_DCMQRDB_EXPORT DcmQueryRetrieveCharacterSetOptions
     unsigned conversionFlags;
 };
 
-/** this class describes configuration settings for the quota of a storage area
+/** class describing configuration settings for the quota of a storage area
  */
 struct DCMTK_DCMQRDB_EXPORT DcmQueryRetrieveConfigQuota
 {
@@ -118,7 +118,7 @@ struct DCMTK_DCMQRDB_EXPORT DcmQueryRetrieveConfigQuota
     long maxBytesPerStudy;
 };
 
-/** this class describes configuration settings for a remote SCP peer
+/** class describing configuration settings for a remote SCP peer
  */
 struct DCMTK_DCMQRDB_EXPORT DcmQueryRetrieveConfigPeer
 {
@@ -132,7 +132,7 @@ struct DCMTK_DCMQRDB_EXPORT DcmQueryRetrieveConfigPeer
     int PortNumber;
 };
 
-/** this class describes configuration settings for a single storage area
+/** class describing configuration settings for a single storage area
  */
 struct DCMTK_DCMQRDB_EXPORT DcmQueryRetrieveConfigAEEntry
 {
@@ -155,7 +155,7 @@ struct DCMTK_DCMQRDB_EXPORT DcmQueryRetrieveConfigAEEntry
     DcmQueryRetrieveConfigPeer *Peers;
 };
 
-/** this class describes configuration settings for a list of storage areas
+/** class describing configuration settings for a list of storage areas
  */
 struct DCMTK_DCMQRDB_EXPORT DcmQueryRetrieveConfigConfiguration
 {
@@ -166,7 +166,7 @@ struct DCMTK_DCMQRDB_EXPORT DcmQueryRetrieveConfigConfiguration
     DcmQueryRetrieveConfigAEEntry *AEEntries;
 };
 
-/** this class describes configuration settings for one symbolic host or vendor
+/** class describing configuration settings for one symbolic host or vendor
  */
 struct DCMTK_DCMQRDB_EXPORT DcmQueryRetrieveConfigHostEntry
 {
@@ -180,7 +180,8 @@ struct DCMTK_DCMQRDB_EXPORT DcmQueryRetrieveConfigHostEntry
     DcmQueryRetrieveConfigPeer *Peers;
 };
 
-/** this class describes configuration settings for a list of symbolic hosts or vendors
+/** class describing configuration settings for a list of symbolic hosts or
+ *  vendors
  */
 struct DCMTK_DCMQRDB_EXPORT DcmQueryRetrieveConfigHostTable
 {
@@ -191,7 +192,7 @@ struct DCMTK_DCMQRDB_EXPORT DcmQueryRetrieveConfigHostTable
     DcmQueryRetrieveConfigHostEntry   *HostEntries;
 };
 
-/** this class describes configuration settings for a Query/Retrieve SCP Service
+/** class describing configuration settings for a Query/Retrieve SCP Service
  */
 class DCMTK_DCMQRDB_EXPORT DcmQueryRetrieveConfig
 {

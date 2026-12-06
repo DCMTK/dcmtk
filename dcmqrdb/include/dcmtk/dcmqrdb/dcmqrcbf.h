@@ -30,8 +30,8 @@ class DcmQueryRetrieveDatabaseHandle;
 class DcmQueryRetrieveOptions;
 struct DcmQueryRetrieveCharacterSetOptions;
 
-/** this class maintains the context information that is passed to the
- *  callback function called by DIMSE_findProvider.
+/** class maintaining the context information that is passed to the callback function called by
+ *  DIMSE_findProvider().
  */
 class DCMTK_DCMQRDB_EXPORT DcmQueryRetrieveFindContext
 {

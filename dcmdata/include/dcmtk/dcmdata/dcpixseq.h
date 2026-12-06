@@ -49,11 +49,12 @@ class DcmPixelItem;
 #define DCM_PixelSequenceTag (DcmTag(DCM_PixelData, EVR_OB))
 
 
-/** this class implements a sequence of pixel items, i.e.\ the data structure DICOM is using
- *  to store compressed pixel data. The object behaves very much like a sequence, but uses
- *  the pixel data tag (7FE0,0010) and OB value representation with undefined length,
- *  and the "items" contained within the sequence are in fact pixel items (class DcmPixelItem)
- *  that contain no list of DICOM elements but raw compressed pixel data.
+/** class implementing a sequence of pixel items, i.e.\ the data structure DICOM is
+ *  using to store compressed pixel data.
+ *  The object behaves very much like a sequence, but uses the pixel data tag (7FE0,0010) and
+ *  OB value representation with undefined length, and the "items" contained within the
+ *  sequence are in fact pixel items (class DcmPixelItem) that contain no list of DICOM
+ *  elements but raw compressed pixel data.
  *  The first item in this pixel sequence must always be the offset table.
  */
 class DCMTK_DCMDATA_EXPORT DcmPixelSequence : public DcmSequenceOfItems

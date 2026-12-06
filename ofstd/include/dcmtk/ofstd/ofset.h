@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2002-2021, OFFIS e.V.
+ *  Copyright (C) 2002-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -28,8 +28,8 @@
 
 #define STARTING_SIZE 8
 
-/** This abstract template class provides a data structure and operations for administrating a
- *  set of elements of an arbitrary type.
+/** Abstract template class providing a data structure and operations for
+ *  administrating a set of elements of an arbitrary type.
  */
 template <class T> class OFSet
 {

@@ -33,8 +33,8 @@ class OFCommandLine;
 class OFConsoleApplication;
 class DcmItem;
 
-/** This class handles common functions for the conversion of
- *  documents into encapsulated DICOM SOP instances.
+/** Class handling common functions for the conversion of documents into
+ *  encapsulated DICOM SOP instances.
  */
 class DCMTK_DCMDATA_EXPORT DcmEncapsulatedDocument
 {

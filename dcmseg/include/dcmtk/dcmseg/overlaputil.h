@@ -87,8 +87,8 @@ public:
     /// and index 0 is unused. I.e. index i is segment number, value is vector of physical frame numbers.
     typedef OFVector<OFVector<Uint32> > FramesForSegment;
 
-    /// Implements comparison operator to be used for sorting of frame positions,
-    /// making the sorting order depend on the coordinate given in the constructor
+    /// Implements comparison operator to be used for sorting of frame positions.
+    /// The sorting order depends on the coordinate given in the constructor.
     struct DCMTK_DCMSEG_EXPORT ComparePositions
     {
         /** Constructor, used to configure coordinate position to be used for sorting

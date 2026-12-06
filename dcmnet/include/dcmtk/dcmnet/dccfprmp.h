@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2015, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -31,7 +31,7 @@
 #include "dcmtk/dcmnet/dndefine.h"
 
 
-/** this helper class is a profile list entry.
+/** helper class representing a profile list entry.
  *  Not intended for use by the end user.
  */
 class DCMTK_DCMNET_EXPORT DcmProfileEntry
@@ -95,7 +95,7 @@ private:
 };
 
 
-/** this helper class maintains a map of association negotiation profile keys.
+/** helper class maintaining a map of association negotiation profile keys.
  *  Not intended for use by the end user.
  */
 class DCMTK_DCMNET_EXPORT DcmProfileMap

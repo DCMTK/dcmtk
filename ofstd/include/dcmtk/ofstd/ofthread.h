@@ -492,10 +492,11 @@ private:
   OFReadWriteLock& operator=(const OFReadWriteLock& arg);
 };
 
-/** This class aims to provide an easy way for making sure OFReadWriteLocks
- *  are unlocked in an exception safe way. You can just create a local
- *  instance of this class and lock the OFReadWriteLock through it. When it
- *  is destructed it will make sure that the lock is unlocked if necessary.
+/** Class providing an easy way for making sure OFReadWriteLocks are unlocked in
+ *  an exception safe way.
+ *  You can just create a local instance of this class and lock the
+ *  OFReadWriteLock through it. When it is destructed it will make sure that
+ *  the lock is unlocked if necessary.
  */
 class DCMTK_OFSTD_EXPORT OFReadWriteLocker {
 public:

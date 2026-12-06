@@ -41,7 +41,7 @@
 #define DCM_PixelItemTag (DcmTag(DCM_Item, EVR_OB))
 
 
-/** this class implements a container for a fragment of compressed pixel data.
+/** class implementing a container for a fragment of compressed pixel data.
  *  Instances of this class use the same attribute tags as sequence items,
  *  but are maintained within a pixel data element (class DcmPixelSequence)
  *  with undefined length and contain no DICOM structure, but raw data.

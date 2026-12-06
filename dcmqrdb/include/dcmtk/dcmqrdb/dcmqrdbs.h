@@ -28,10 +28,9 @@
 
 class DcmDataset;
 
-/** this class describes the result of a database operation. The result
- *  of an incoming C-FIND, C-MOVE, C-GET or C-STORE request is stored in
- *  a format that can directly be communicated to the remote SCU in a
- *  DIMSE RSP message.
+/** class describing the result of a database operation. The result of an
+ *  incoming C-FIND, C-MOVE, C-GET or C-STORE request is stored in a format that
+ *  can directly be communicated to the remote SCU in a DIMSE RSP message.
  *  An object of this class comprises a status field along with an
  *  optional dataset containing status detail information.
  */

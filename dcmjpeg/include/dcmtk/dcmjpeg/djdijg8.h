@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1997-2024, OFFIS e.V.
+ *  Copyright (C) 1997-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -32,8 +32,8 @@ extern "C"
 
 class DJCodecParameter;
 
-/** this class encapsulates the decompression routines of the
- *  IJG JPEG library configured for 8 bits/sample.
+/** class encapsulating the decompression routines of the IJG JPEG library
+ *  configured for 8 bits/sample.
  */
 class DCMTK_DCMJPEG_EXPORT DJDecompressIJG8Bit : public DJDecoder
 {

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2020, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -35,8 +35,8 @@ struct evp_pkey_st;
 typedef struct evp_pkey_st EVP_PKEY;
 
 /**
- *  This class implements all supported public key crypto algorithms
- *  using the OpenSSL EVP_PKEY high level API.
+ *  Class implementing all supported public key crypto algorithms.
+ *  It uses the OpenSSL EVP_PKEY high level API.
  *  @remark this class is only available if DCMTK is compiled with
  *  OpenSSL support enabled.
  */

@@ -44,9 +44,9 @@ class DcmSpecificCharacterSet;
  *  @brief definitions for class DcmItem
  */
 
-/** a class representing a list of DICOM elements in which each
- *  element has a different tag and elements are maintained in
- *  increasing order of tags. In particular, a sequence item.
+/** a class representing a list of DICOM elements, e.g.\ a sequence item.
+ *  Each element has a different tag and elements are maintained in
+ *  increasing order of tags.
  */
 class DCMTK_DCMDATA_EXPORT DcmItem
   : public DcmObject

@@ -39,7 +39,7 @@ class DcmPresentationContextMap;
  *  @brief definitions for class DcmRoleSelectionMap
  */
 
-/** this helper class is a role selection list entry.
+/** helper class representing a role selection list entry.
  *  Not intended for use by the end user.
  */
 class DCMTK_DCMNET_EXPORT DcmRoleSelectionItem
@@ -112,7 +112,7 @@ private:
  */
 typedef OFList<DcmRoleSelectionItem> DcmRoleSelectionList;
 
-/** this helper class maintains a map of role selection lists.
+/** helper class maintaining a map of role selection lists.
  *  Not intended for use by the end user.
  */
 class DCMTK_DCMNET_EXPORT DcmRoleSelectionMap

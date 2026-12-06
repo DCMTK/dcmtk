@@ -110,8 +110,8 @@ enum E_JPGMARKER
 };
 
 /**
- * Struct that represents a marker in a JPEG file, i.e.\ it consists
- * of the byte position of the marker and the marker code itself
+ * Struct that represents a marker in a JPEG file. It consists of the
+ * byte position of the marker and the marker code itself.
  */
 struct DCMTK_I2D_EXPORT JPEGFileMapEntry
 {
@@ -121,9 +121,10 @@ struct DCMTK_I2D_EXPORT JPEGFileMapEntry
     E_JPGMARKER marker;
 };
 
-/** This is a I2DImgSource implementation that can parse JPEG files and convert
- *  them into DICOM images. This includes files using the original JPEG encoding
- *  (ITU-T Recommendation T.81) and JPEG-LS encoding (ITU-T Recommendation T.87).
+/** I2DImgSource implementation that can parse JPEG files and convert them into
+ *  DICOM images.
+ *  This includes files using the original JPEG encoding (ITU-T Recommendation
+ *  T.81) and JPEG-LS encoding (ITU-T Recommendation T.87).
  */
 class DCMTK_I2D_EXPORT I2DJpegSource : public I2DImgSource
 {

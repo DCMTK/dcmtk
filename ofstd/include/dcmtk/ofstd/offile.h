@@ -339,7 +339,7 @@ DCMTK_OFSTD_EXPORT STD_NAMESPACE ostream &operator<<(STD_NAMESPACE ostream &stre
 #include DCMTK_DIAGNOSTIC_PUSH
 #include DCMTK_DIAGNOSTIC_IGNORE_DEPRECATED_DECLARATIONS
 
-/** this class provides a simple C++ encapsulation layer for stdio FILE pointers.
+/** class providing a simple C++ encapsulation layer for stdio FILE pointers.
  *  All stdio functions on files are directly mapped into member functions.
  *  The handling of large files (64 bit file systems) is transparent. Instead
  *  of type off_t, fseek() and ftell() use offile_off_t which is a 64 bit type

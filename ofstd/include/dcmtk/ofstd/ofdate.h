@@ -44,7 +44,7 @@ END_EXTERN_C
  *  class declaration  *
  *---------------------*/
 
-/** This class provides a collection of date functions
+/** Class providing a collection of date functions
  */
 class DCMTK_OFSTD_EXPORT OFDate
 {

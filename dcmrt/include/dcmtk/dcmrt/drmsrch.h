@@ -55,8 +55,8 @@ namespace DRTSearch {
     }
 
     /**
-     * This implements a search predicate for findItem which looks for some
-     * object attribute via the equality operator.
+     * Search predicate for findItem() which looks for some object attribute
+     * via the equality operator.
      * @tparam IOD the type of the IOD that should be checked
      * @tparam Item this should always be IOD::Item. Sadly, MSC6 can't figure
      * that out by itself and so we must explicitly tell it about this type.

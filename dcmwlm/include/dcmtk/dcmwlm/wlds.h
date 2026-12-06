@@ -45,7 +45,7 @@ extern DCMTK_DCMWLM_EXPORT OFLogger DCM_dcmwlmLogger;
 class DcmAttributeTag;
 class DcmLongString;
 
-/** This class encapsulates data structures and operations for connecting to an arbitrary
+/** Class encapsulating data structures and operations for connecting to an arbitrary
  *  data source. It is used in the framework of the DICOM basic worklist management
  *  service.
  */

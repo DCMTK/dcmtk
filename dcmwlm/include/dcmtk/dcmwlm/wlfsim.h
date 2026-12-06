@@ -37,9 +37,9 @@ class DcmItem;
 class DcmSequenceOfItems;
 class OFdirectory_iterator;
 
-/** This class encapsulates data structures and operations for managing
- *  data base interaction. It is used in the framework of the DICOM basic
- *  worklist management service.
+/** Class encapsulating data structures and operations for managing data base
+ *  interaction. It is used in the framework of the DICOM basic worklist
+ *  management service.
  */
 class DCMTK_DCMWLM_EXPORT WlmFileSystemInteractionManager
 {

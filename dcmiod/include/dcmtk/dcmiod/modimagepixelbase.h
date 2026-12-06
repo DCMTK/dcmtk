@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2016-2019, Open Connections GmbH
+ *  Copyright (C) 2016-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -25,8 +25,9 @@
 #include "dcmtk/config/osconfig.h"
 #include "dcmtk/dcmiod/modbase.h"
 
-/** Base class for deriving Image Pixel Module, Floating Point Image Pixel
- *  Module and Double Floating Point Image Pixel (and maybe more later)
+/** Base class for deriving the different variants of the Image Pixel Module.
+ *  These are Image Pixel Module, Floating Point Image Pixel Module and Double
+ *  Floating Point Image Pixel Module (and maybe more later).
  */
 class DCMTK_DCMIOD_EXPORT IODImagePixelBase : public IODModule
 {

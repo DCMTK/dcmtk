@@ -40,7 +40,7 @@
  */
 typedef OFList<DcmUIDHandler> DcmTransferSyntaxList;
 
-/** this helper class maintains a map of transfer syntax lists.
+/** helper class maintaining a map of transfer syntax lists.
  *  Not intended for use by the end user.
  */
 class DCMTK_DCMNET_EXPORT DcmTransferSyntaxMap

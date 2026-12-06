@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2002-2014, OFFIS e.V.
+ *  Copyright (C) 2002-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -32,7 +32,7 @@
 
 class DicomImage;
 
-/** this class implements a hash table for colors.
+/** class implementing a hash table for colors.
  *  Each entry of the hash table consists of an RGB
  *  color (DcmQuantPixel object) and an integer value (e. g. counter).
  *  This class is used during the quantization of a color image.

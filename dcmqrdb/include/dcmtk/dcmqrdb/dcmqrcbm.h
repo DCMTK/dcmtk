@@ -32,8 +32,8 @@ class DcmQueryRetrieveOptions;
 class DcmQueryRetrieveConfig;
 class DcmQueryRetrieveDatabaseStatus;
 
-/** this class maintains the context information that is passed to the
- *  callback function called by DIMSE_moveProvider.
+/** class maintaining the context information that is passed to the callback function called by
+ *  DIMSE_moveProvider().
  */
 class DCMTK_DCMQRDB_EXPORT DcmQueryRetrieveMoveContext
 {

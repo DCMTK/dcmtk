@@ -46,9 +46,10 @@ class SiTimeStampFS;
 class SiCertificateVerifier;
 class DcmSignature;
 
-/** this class provides helper functions for creating and verifying
- *  digital signatures. It encapsulates most of the code that was part
- *  of the main command line program "dcmsign" in prior DCMTK releases.
+/** class providing helper functions for creating and verifying digital
+ *  signatures.
+ *  It encapsulates most of the code that was part of the main command line
+ *  program "dcmsign" in prior DCMTK releases.
  *  @remark this class is only available if DCMTK is compiled with
  *  OpenSSL support enabled.
  */

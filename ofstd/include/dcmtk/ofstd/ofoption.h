@@ -252,7 +252,7 @@ struct OFoptional_traits
 #endif
 };
 
-/** The class template OFoptional manages an optional contained value, i.e.\ a value tagged with a state that reports its validity.
+/** The class template OFoptional manages an optional contained value. The value is tagged with a state that reports its validity.
  *  A common use case for OFoptional is the return value of a function that may fail. OFoptional handles expensive to construct
  *  objects well and is more readable, as the intent is expressed explicitly.
  *  An OFoptional object which actually contains a value is called 'engaged', whereas an OFoptional object not containing a valid

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2019, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -38,8 +38,8 @@ class DCMTK_DCMIOD_EXPORT IODEnhGeneralEquipmentModule : public IODModule
 {
 
 public:
-    /** Convenient struct containing all information required for setting
-     *  enhanced equipment information (for use by external code)
+    /** Struct containing all information required for setting enhanced
+     *  equipment information (for use by external code).
      */
     struct DCMTK_DCMIOD_EXPORT EquipmentInfo
     {

@@ -284,8 +284,8 @@ public:
     OFVector<Uint16> m_ReferencedSegmentNumber;
 };
 
-/** Class that holds a set of IODReference instances (or its sub classes) and
- *  offers helper functionality to read and write such references
+/** Class that holds a set of IODReference instances (or its sub classes).
+ *  It offers helper functionality to read and write such references.
  */
 class DCMTK_DCMIOD_EXPORT IODReferences
 {

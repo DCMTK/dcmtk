@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2007-2011, OFFIS e.V.
+ *  Copyright (C) 2007-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -33,12 +33,12 @@ class DcmOutputStream;
 
 #define DcmWriteCacheBufsize 65536    /* buffer size, in bytes */
 
-/** This class implements a buffering mechanism that is used when writing large
- *  elements that reside in file into an output stream. DcmElement::getPartialValue
- *  is used to fill the buffer maintained by this class, and the buffer content
- *  is then copied to the output stream. The intermediate buffer is necessary
- *  because both DcmElement::getPartialValue and DcmOutputStream::write expect
- *  a buffer to write to and read from, respectively.
+/** Class implementing a buffering mechanism for writing large elements that
+ *  reside in file into an output stream. DcmElement::getPartialValue is used
+ *  to fill the buffer maintained by this class, and the buffer content is then
+ *  copied to the output stream. The intermediate buffer is necessary because
+ *  both DcmElement::getPartialValue and DcmOutputStream::write expect a buffer
+ *  to write to and read from, respectively.
  */
 class DCMTK_DCMDATA_EXPORT DcmWriteCache
 {

@@ -38,7 +38,7 @@ class DcmPresentationContextMap;
  *  @brief definitions for class DcmExtendedNegotiationMap
  */
 
-/** this helper class is a extended negotiation list entry.
+/** helper class representing an extended negotiation list entry.
  *  Not intended for use by the end user.
  */
 class DCMTK_DCMNET_EXPORT DcmExtendedNegotiationItem
@@ -133,7 +133,7 @@ private:
  */
 typedef OFList<DcmExtendedNegotiationItem> DcmExtendedNegotiationList;
 
-/** this helper class maintains a map of extended negotiation lists.
+/** helper class maintaining a map of extended negotiation lists.
  *  Not intended for use by the end user.
  */
 class DCMTK_DCMNET_EXPORT DcmExtendedNegotiationMap

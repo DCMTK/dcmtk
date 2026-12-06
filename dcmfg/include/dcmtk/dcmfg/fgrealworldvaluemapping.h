@@ -30,8 +30,8 @@
 #include "dcmtk/dcmiod/iodmacro.h"
 #include "dcmtk/dcmiod/modbase.h"
 
-/** Class representing the Real World Value Mapping Functional Group that
- *  specifies the mapping of stored values to associated Real World values
+/** Class representing the Real World Value Mapping Functional Group.
+ *  It specifies the mapping of stored values to associated Real World values.
  */
 class DCMTK_DCMFG_EXPORT FGRealWorldValueMapping : public FGBase
 {

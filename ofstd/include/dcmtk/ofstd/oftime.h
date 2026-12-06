@@ -44,7 +44,7 @@ END_EXTERN_C
  *  class declaration  *
  *---------------------*/
 
-/** This class provides a collection of time functions.
+/** Class providing a collection of time functions.
  *  @note Please note that support for the leap second is limited: a value of 60 seconds is
  *    accepted (i.e. considered valid), but calculations based on such a time value might be
  *    incorrect.

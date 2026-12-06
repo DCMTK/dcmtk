@@ -65,7 +65,7 @@ private:
 };
 
 
-/** this class manages a stack of pointers to DcmObject instances.
+/** class managing a stack of pointers to DcmObject instances.
  *  The objects pointed to are never touched, e.g. deleted.
  */
 class DCMTK_DCMDATA_EXPORT DcmStack

@@ -119,7 +119,7 @@ struct DCMTK_DCMQRDB_EXPORT TI_GenericCallbackStruct
 
 typedef OFBool (*TI_GenericEntryCallbackFunction)(TI_GenericCallbackStruct *cbstruct, DcmDataset *reply);
 
-/** this class provides the functionality of the telnet initiator application
+/** class providing the functionality of the telnet initiator application
  */
 class DCMTK_DCMQRDB_EXPORT DcmQueryRetrieveTelnetInitiator
 {

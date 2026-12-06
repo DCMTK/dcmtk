@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2003-2017, OFFIS e.V.
+ *  Copyright (C) 2003-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -35,9 +35,9 @@
  *  class declaration  *
  *---------------------*/
 
-/** Class that maps Coding Scheme Designators to an external coding
- *  system registration, or to a private or local coding scheme.
- *  Implementation of Coding Scheme Identification Sequence.
+/** Class implementing the Coding Scheme Identification Sequence.
+ *  It maps Coding Scheme Designators to an external coding system registration,
+ *  or to a private or local coding scheme.
  */
 class DCMTK_DCMSR_EXPORT DSRCodingSchemeIdentificationList
   : public DSRTypes

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1997-2018, OFFIS e.V.
+ *  Copyright (C) 1997-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -207,8 +207,8 @@ const unsigned short EJCode_IJG12_Decompression = 0x0103;
 const unsigned short EJCode_IJG16_Compression   = 0x0104;
 const unsigned short EJCode_IJG16_Decompression = 0x0105;
 
-/** helper class with static methods used from different dcmjpeg classes
- *  (in particular from the encoder and the decoder part).
+/** helper class with static methods used from different dcmjpeg classes.
+ *  In particular, they are used from the encoder and the decoder part.
  */
 class DCMTK_DCMJPEG_EXPORT DcmJpegHelper
 {

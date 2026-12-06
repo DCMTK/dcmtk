@@ -33,7 +33,7 @@ BEGIN_EXTERN_C
 #include <fcntl.h>       /* needed on Solaris for O_RDWR */
 END_EXTERN_C
 
-/** this class manages the lifetime of a temporary file. The file will be
+/** class managing the lifetime of a temporary file. The file will be
  *  created when needed and automatically be deleted by the destructor.
  */
 class DCMTK_OFSTD_EXPORT OFTempFile

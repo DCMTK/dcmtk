@@ -26,8 +26,8 @@
 #include "dcmtk/dcmdata/libi2d/i2dimgs.h"
 #include "dcmtk/ofstd/offile.h"
 
-/** This is a I2DImgSource implementation that can parse BMP files and convert
- *  them into DICOM images.
+/** I2DImgSource implementation that can parse BMP files and convert them into
+ *  DICOM images.
  */
 class DCMTK_I2D_EXPORT I2DBmpSource : public I2DImgSource
 {

@@ -62,7 +62,7 @@ typedef struct
 } ItemOffset;
 
 
-/** this class implements support for DICOMDIR files. These are special DICOM files
+/** class implementing support for DICOMDIR files. These are special DICOM files
  *  containing a list of directory records, with a logical tree structure being
  *  implemented through references between records as byte offsets in file.
  */

@@ -290,7 +290,7 @@ enum DcmTLSCRLVerification
 };
 
 
-/** This helper class manages the list of TLS ciphersuites supported by DCMTK.
+/** Helper class managing the list of TLS ciphersuites supported by DCMTK.
  *  It translates DcmTLSSecurityProfile enums into the corresponding sets of
  *  ciphersuites, and permits translation between the official TLS ciphersuite
  *  names (as used in DCMTK) and the corresponding internal OpenSSL name.

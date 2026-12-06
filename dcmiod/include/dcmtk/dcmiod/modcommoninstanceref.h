@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2024, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -139,8 +139,8 @@ private:
     OFVector<StudiesOtherInstancesItem*> m_StudiesContainingOtherReferencedInstancesSequence;
 };
 
-/** Class representing items from the Studies Containing Other Referenced Instances Sequence,
- *  as used within the Common Instance Reference Module
+/** Class representing items from the Studies Containing Other Referenced Instances
+ *  Sequence. It is used within the Common Instance Reference Module.
  *
  * Studies Containing Other Referenced Instances Sequence: (SQ, 1-n, 1C)
  * > Study Instance UID (UI, 1, 1)

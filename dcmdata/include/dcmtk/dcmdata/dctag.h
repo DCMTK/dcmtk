@@ -50,7 +50,7 @@
 #define DCM_InternalUseTag (DcmTag(DcmTagKey(0xfffe, 0xfffe), EVR_UNKNOWN))
 
 
-/** this class encapsulates an attribute tag (group, element) and a VR.
+/** class encapsulating an attribute tag (group, element) and a VR.
  *  It maintains a private creator identifier for private tags and caches
  *  the attribute name, once it is looked up in the data dictionary.
  *  This class maintains the interface to the DICOM data dictionary,

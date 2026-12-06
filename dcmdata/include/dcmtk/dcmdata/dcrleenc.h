@@ -32,8 +32,8 @@
 
 
 /** abstract class that defines an interface through which
- *  encoder classes (such as DcmRLEEncoder) may export their
- *  encoded data
+ *  encoder classes may export their encoded data. An example
+ *  of such an encoder class is DcmRLEEncoder.
  */
 class DCMTK_DCMDATA_EXPORT DcmEncoderOutputStream
 {
@@ -51,7 +51,7 @@ public:
 };
 
 
-/** this class implements an RLE compressor conforming to the DICOM standard.
+/** class implementing an RLE compressor conforming to the DICOM standard.
  *  The class is loosely based on an implementation by Phil Norman.
  */
 class DCMTK_DCMDATA_EXPORT DcmRLEEncoder

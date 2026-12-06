@@ -27,9 +27,9 @@
 #include "dcmtk/ofstd/oftypes.h"
 #include "dcmtk/ofstd/ofset.h"
 
-/** This template class provides a data structure and operations for administrating an
- *  unordered set of elements of an arbitrary type. Note the following properties of this
- *  class:
+/** Template class providing a data structure and operations for administrating
+ *  an unordered set of elements of an arbitrary type.
+ *  Note the following properties of this class:
  *  - an element which is inserted into the set will be copied
  *  - the datatype of the set's elements has to support operator== so that it is possible
  *    to find a certain element

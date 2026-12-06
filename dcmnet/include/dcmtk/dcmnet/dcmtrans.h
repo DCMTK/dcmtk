@@ -59,7 +59,7 @@ extern DCMTK_DCMNET_EXPORT OFGlobal<Sint32> dcmSocketSendTimeout;   /* default: 
  */
 extern DCMTK_DCMNET_EXPORT OFGlobal<Sint32> dcmSocketReceiveTimeout;   /* default: 60 */
 
-/** this class represents a TCP/IP based transport connection.
+/** base class for TCP/IP based transport connections.
  *  This can be a transparent TCP/IP socket communication or a
  *  secure transport protocol such as TLS.
  */
@@ -266,7 +266,7 @@ private:
 };
 
 
-/** this class represents a TCP/IP based transport connection.
+/** class representing a TCP/IP based transport connection.
  */
 class DCMTK_DCMNET_EXPORT DcmTCPConnection: public DcmTransportConnection
 {

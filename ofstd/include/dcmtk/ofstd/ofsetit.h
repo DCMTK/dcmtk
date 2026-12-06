@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2003-2018, OFFIS e.V.
+ *  Copyright (C) 2003-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -27,7 +27,7 @@
 #include "dcmtk/ofstd/oftypes.h"
 #include "dcmtk/ofstd/ofset.h"
 
-/** This template class represents an iterator class for corresponding set data structures in ofstd.
+/** Template class representing an iterator for corresponding set data structures in ofstd.
  *  Note the following properties of this class:
  *   - even if the underlying set is unordered, it does have an internal order which can be used for
  *     iteration purposes

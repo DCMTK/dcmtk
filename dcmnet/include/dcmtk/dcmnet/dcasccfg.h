@@ -33,8 +33,8 @@
 #include "dcmtk/dcmnet/dccfprmp.h" /* for class DcmProfileMap */
 
 
-/** This class maintains a list of association negotiation configuration
- *  profiles. A profile is a combination of the following components:
+/** Class maintaining a list of association negotiation configuration profiles.
+ *  A profile is a combination of the following components:
  *  A list of presentation contexts, an optional list of SCP/SCU role
  *  selection items and an optional list of extended negotiation items.
  *  A presentation context itself consist of an abstract syntax and

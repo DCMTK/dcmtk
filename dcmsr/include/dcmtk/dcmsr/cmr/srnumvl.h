@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2021, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Header file for class CMR_SRNumericMeasurementValue
@@ -23,8 +23,9 @@
  *  class declaration  *
  *---------------------*/
 
-/** Class for SR numeric values and measurements
- *  (extended version with additional support of the DICOM Content Mapping Resource).
+/** Class for SR numeric values and measurements (CMR version).
+ *  This is an extended version with additional support of the DICOM Content Mapping
+ *  Resource.
  *  This class checks whether the optional value qualifier uses a coded entry from the
  *  Defined Context Group 42 (Numeric Value Qualifier), see DICOM PS 3.3 Table C.18.1-1.
  */

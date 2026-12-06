@@ -40,7 +40,7 @@
 #define DcmQuantFloydSteinbergScale 1024
 
 
-/** this class implements Floyd-Steinberg error diffusion.
+/** class implementing Floyd-Steinberg error diffusion.
  *  It is used during the color quantization of an image.
  */
 class DCMTK_DCMIMAGE_EXPORT DcmQuantFloydSteinberg

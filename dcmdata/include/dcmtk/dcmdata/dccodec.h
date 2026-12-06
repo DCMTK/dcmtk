@@ -35,9 +35,9 @@ class DcmPolymorphOBOW;
 class DcmItem;
 class DcmTagKey;
 
-/** abstract base class for a codec parameter object that
- *  describes the settings (modes of operations) for one
- *  particular codec (DcmCodec) object.
+/** abstract base class for a codec parameter object.
+ *  It describes the settings (modes of operations) for one particular
+ *  codec (DcmCodec) object.
  */
 class DCMTK_DCMDATA_EXPORT DcmCodecParameter
 {

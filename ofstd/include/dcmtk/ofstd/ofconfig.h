@@ -70,8 +70,8 @@ class OFConfigFileNode;
 typedef OFConfigFileNode *OFPConfigFileNode;
 
 
-/** this class maintains one configuration file entry (key-value pair)
- *  and the links that comprise the configuration file tree structure.
+/** class maintaining one configuration file entry (key-value pair) with links
+ *  to the tree structure.
  *  Internal use only.
  */
 class DCMTK_OFSTD_EXPORT OFConfigFileNode
@@ -186,8 +186,8 @@ private:
 /// pointer to a OFConfigFileNode object
 typedef OFConfigFileNode *OFConfigFileNodePtr;
 
-/** structure used by class OFConfigFile to store a cursor pointing
- *  to the currently selected section and entry in the config data
+/** cursor of class OFConfigFile pointing to the currently selected section
+ *  and entry in the config data
  */
 class DCMTK_OFSTD_EXPORT OFConfigFileCursor
 {

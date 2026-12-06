@@ -1273,8 +1273,8 @@ private:
     /// Profile in configuration file that should be used (optional)
     OFString m_assocConfigProfile;
 
-    /// Defines presentation context, consisting of one abstract syntax name
-    /// and a list of transfer syntaxes for this abstract syntax
+    /// Presentation context, consisting of one abstract syntax name and a list
+    /// of transfer syntaxes for it.
     struct DCMTK_DCMNET_EXPORT DcmSCUPresContext
     {
         /** Default constructor

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2023, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -72,8 +72,8 @@ private:
 };
 
 
-/** this class implements a cache of Private Creator elements
- *  and corresponding reserved tag numbers.
+/** class implementing a cache of Private Creator elements and corresponding
+ *  reserved tag numbers.
  */
 class DCMTK_DCMDATA_EXPORT DcmPrivateTagCache
 {

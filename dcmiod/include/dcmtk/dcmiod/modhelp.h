@@ -30,8 +30,8 @@
 class DcmTagKey;
 class DcmItem;
 
-/** This class contains helper functions that permit copying common modules
- *  from DICOM standard part 3 between DICOM datasets.
+/** Class containing helper functions that permit copying common modules from
+ *  DICOM standard part 3 between DICOM datasets.
  *  @note The attribute lists per module are taken from the final text version
  *        of DICOM 2013.
  */

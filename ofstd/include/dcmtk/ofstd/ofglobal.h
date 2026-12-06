@@ -32,8 +32,8 @@
 #include <atomic>
 #endif
 
-/** Template class which allows to declare global objects that are
- *  protected by a Read/Write Lock if used in multi-thread applications.
+/** Template class which allows to declare global objects that are protected
+ *  by a Read/Write Lock. The lock is only used in multi-thread applications.
  *  Must be compiled with -DWITH_THREADS for multi-thread-operation.
  *  Template class T must have copy constructor and assignment operator.
  */

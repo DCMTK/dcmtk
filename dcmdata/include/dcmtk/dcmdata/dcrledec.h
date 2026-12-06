@@ -25,7 +25,7 @@
 #include "dcmtk/config/osconfig.h"
 #include "dcmtk/dcmdata/dcerror.h"
 
-/** this class implements an RLE decompressor conforming to the DICOM standard.
+/** class implementing an RLE decompressor conforming to the DICOM standard.
  *  The class is loosely based on an implementation by Phil Norman <forrey@eh.org>
  */
 class DCMTK_DCMDATA_EXPORT DcmRLEDecoder

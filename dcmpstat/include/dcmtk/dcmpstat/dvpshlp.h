@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2012, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -30,7 +30,7 @@
 
 class DcmFileFormat;
 
-/** this class contains a collection of static helper methods.
+/** class containing a collection of static helper methods.
  */
 class DCMTK_DCMPSTAT_EXPORT DVPSHelper
 { 

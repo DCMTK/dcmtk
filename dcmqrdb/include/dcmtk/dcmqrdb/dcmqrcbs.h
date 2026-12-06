@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1993-2011, OFFIS e.V.
+ *  Copyright (C) 1993-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -30,8 +30,8 @@ class DcmQueryRetrieveDatabaseHandle;
 class DcmQueryRetrieveOptions;
 class DcmFileFormat;
 
-/** this class maintains the context information that is passed to the
- *  callback function called by DIMSE_storeProvider.
+/** class maintaining the context information that is passed to the callback function called by
+ *  DIMSE_storeProvider().
  */
 class DCMTK_DCMQRDB_EXPORT DcmQueryRetrieveStoreContext
 {

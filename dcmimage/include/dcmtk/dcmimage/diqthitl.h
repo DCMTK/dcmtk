@@ -34,7 +34,7 @@
  *  @brief definitions for class DcmQuantHistogramItemList
  */
 
-/** this is a helper class used by class DcmQuantColorHashTable.
+/** helper class used by class DcmQuantColorHashTable.
  *  It maintains a list of DcmQuantHistogramItem objects.
  */
 class DCMTK_DCMIMAGE_EXPORT DcmQuantHistogramItemList

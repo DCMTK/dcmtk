@@ -28,8 +28,8 @@
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 #include "dcmtk/dcmdata/dcvrobow.h"
 
-/** a class representing DICOM elements (such as uncompressed pixel data) that can
- *  be interpreted either as OB or as OW, i.e.\ are polymorph.
+/** a class representing DICOM elements that can be interpreted either as OB
+ *  or as OW, i.e.\ are polymorph. An example is uncompressed pixel data.
  */
 class DCMTK_DCMDATA_EXPORT DcmPolymorphOBOW : public DcmOtherByteOtherWord
 {

@@ -35,8 +35,8 @@ extern "C"
 class DJCodecParameter;
 
 
-/** this class encapsulates the compression routines of the
- *  IJG JPEG library configured for 12 bits/sample. 
+/** class encapsulating the compression routines of the IJG JPEG library
+ *  configured for 12 bits/sample.
  */
 class DCMTK_DCMJPEG_EXPORT DJCompressIJG12Bit: public DJEncoder
 {

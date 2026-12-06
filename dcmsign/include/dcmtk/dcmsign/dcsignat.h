@@ -50,12 +50,11 @@ class SiSecurityProfile;
 class SiMAC;
 class SiTimeStamp;
 
-/** this class provides the main interface to the dcmsign module - it allows
- *  to create, examine and verify digital signatures in DICOM datasets or
- *  items. The methods in this class do not handle digital signatures
- *  embedded in sequence items within the dataset, other than providing
- *  helper functions that allow to locate and attach the sub-items
- *  separately.
+/** class providing the main interface to the dcmsign module. It allows to
+ *  create, examine and verify digital signatures in DICOM datasets or items.
+ *  The methods in this class do not handle digital signatures embedded in
+ *  sequence items within the dataset, other than providing helper functions
+ *  that allow to locate and attach the sub-items separately.
  *  @remark this class is only available if DCMTK is compiled with
  *  OpenSSL support enabled.
  */

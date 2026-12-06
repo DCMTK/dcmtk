@@ -138,8 +138,9 @@ typedef OFListIterator(DcmRepresentationEntry *) DcmRepresentationListIterator;
 /// const iterator for list of DcmRepresentationEntry objects
 typedef OFListConstIterator(DcmRepresentationEntry *) DcmRepresentationListConstIterator;
 
-/** The class DcmPixelData stores different pixel representations identified by
- * a type (the transfer syntax) and some representation parameters.
+/** The class DcmPixelData stores different pixel representations.
+ * They are identified by a type (the transfer syntax) and some representation
+ * parameters.
  * The three unencapsulated transfer syntaxes belong to the same pixel
  * representation.
  * A type (or transfer syntax) conforms to a representation if

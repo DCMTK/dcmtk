@@ -34,8 +34,8 @@
  *  @brief definitions for class DcmQuantHistogramItem
  */
 
-/** this class extends DcmQuantPixel by an integer value
- *  which is used for various purposes.
+/** class extending DcmQuantPixel by an integer value.
+ *  The integer value is used for various purposes.
  *  The class is used as a helper class during computation of an image
  *  histogram, as a member of a color LUT and as a member of a color hash
  *  table.

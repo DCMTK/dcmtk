@@ -31,9 +31,9 @@
 #include "dcmtk/ofstd/ofstring.h" /* for class OFString */
 
 
-/** this template class implements a simple key - value pair map
- *  that is used in template class DcmSimpleMap. Template type must be
- *  copy constructable.
+/** template class implementing a key-value pair that is used in template class
+ *  DcmSimpleMap.
+ *  Template type must be copy constructable.
  *  @deprecated This class is deprecated and will be removed in the future.
  *    Please use OFMap (i.e. std::map) instead.
  */
@@ -115,7 +115,7 @@ private:
 };
 
 
-/** this class implements a simple map of key-value pairs.
+/** class implementing a simple map of key-value pairs.
  *  No double keys are permitted, the second attempt to insert
  *  an element with a key already present will fail.
  *  Template type must be copy constructable.

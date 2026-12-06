@@ -30,8 +30,8 @@
 
 class FGBase;
 
-/** Singleton class that is used to create functional groups by knowing
- *  their type or other unique features, i.e.\ offering factory functionality.
+/** Singleton class offering factory functionality for functional groups.
+ *  Functional groups are created by knowing their type or other unique features.
  */
 class DCMTK_DCMFG_EXPORT FGFactory
 {

@@ -45,8 +45,9 @@ class DCMTK_DCMNET_EXPORT DcmBaseSCPPool
 {
 public:
 
-  /** Abstract base class that handles forwarding the configuration and
-   *  T_ASC_Association to the actual worker class for each worker thread.
+  /** Abstract base class for the worker classes of the worker threads.
+   *  It handles forwarding the configuration and T_ASC_Association to the
+   *  actual worker class for each worker thread.
    */
   class DCMTK_DCMNET_EXPORT DcmBaseSCPWorker : public OFThread
   {

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1993-2021, OFFIS e.V.
+ *  Copyright (C) 1993-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -38,9 +38,9 @@ END_EXTERN_C
 class DcmQueryRetrieveProcessSlot;
 
 
-/** this class maintains a table of client processes. For each client process,
- *  certain key parameters such as the peer hostname, AE titles, read/write access
- *  are stored along with the process ID.
+/** class maintaining a table of client processes. For each client process,
+ *  certain key parameters such as the peer hostname, AE titles, read/write
+ *  access are stored along with the process ID.
  */
 class DCMTK_DCMQRDB_EXPORT DcmQueryRetrieveProcessTable
 {

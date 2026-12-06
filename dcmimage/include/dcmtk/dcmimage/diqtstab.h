@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2002-2021, OFFIS e.V.
+ *  Copyright (C) 2002-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -29,10 +29,10 @@
 
 #include <cassert>
 
-/** this is a helper class used for temporarily reducing the image bit depth
- *  during calculation of an image histogram.  An object of this class
- *  contains a look-up table that maps image pixel values to scaled-down
- *  image pixel values.
+/** helper class used for temporarily reducing the image bit depth.
+ *  It is used during calculation of an image histogram.  An object of this
+ *  class contains a look-up table that maps image pixel values to
+ *  scaled-down image pixel values.
  */
 class DCMTK_DCMIMAGE_EXPORT DcmQuantScaleTable
 {

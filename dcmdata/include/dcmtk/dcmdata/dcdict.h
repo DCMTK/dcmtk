@@ -66,7 +66,7 @@
 #define DCM_DICT_DEFAULT_USE_EXTERNAL 2
 
 
-/** this class implements a loadable DICOM Data Dictionary
+/** class implementing a loadable DICOM Data Dictionary
  */
 class DCMTK_DCMDATA_EXPORT DcmDataDictionary
 {

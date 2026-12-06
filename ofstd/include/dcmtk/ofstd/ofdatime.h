@@ -40,7 +40,7 @@
  *  class declaration  *
  *---------------------*/
 
-/** This class is a combination of OFDate and OFTime.
+/** Class combining OFDate and OFTime.
  *  @note Please note that support for the leap second is limited: a value of 60 seconds is
  *    accepted (i.e. considered valid), but calculations based on such a time value might be
  *    incorrect.

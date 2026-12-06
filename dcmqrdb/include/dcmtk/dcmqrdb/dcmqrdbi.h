@@ -98,7 +98,7 @@ enum DVIFhierarchyStatus
 #define DB_UpperMaxBytesPerStudy        0x40000000L
 
 
-/** This class maintains database handles based on the classical "index.dat" file.
+/** Class maintaining database handles based on the classical "index.dat" file.
  *  A database handle maintains a connection to a database and encapsulates database support for
  *  store, find and move/get operations.
  */

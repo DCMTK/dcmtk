@@ -42,8 +42,9 @@
 extern DCMTK_DCMQRDB_EXPORT const OFConditionConst QR_EC_InvalidPeer;
 extern DCMTK_DCMQRDB_EXPORT const OFConditionConst QR_EC_IndexDatabaseError;
 
-/** this class encapsulates all the various options that affect the
- *  operation of the SCP, in addition to those defined in the config file
+/** class encapsulating all the various options that affect the operation
+ *  of the SCP.
+ *  These are in addition to those defined in the config file.
  */
 class DCMTK_DCMQRDB_EXPORT DcmQueryRetrieveOptions
 {

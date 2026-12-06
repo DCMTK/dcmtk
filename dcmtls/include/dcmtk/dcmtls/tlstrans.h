@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2021, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -34,7 +34,7 @@
 struct ssl_st;
 typedef struct ssl_st SSL;
 
-/** this class represents a TLS (Transport Layer Security) V1 based secure
+/** class representing a TLS (Transport Layer Security) V1 based secure
  *  transport connection.
  *  @remark This class is only available if DCMTK is compiled with
  *  OpenSSL support enabled.

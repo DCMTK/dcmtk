@@ -39,8 +39,8 @@
 class WlmDataSource;
 class OFCondition;
 
-/** This class encapsulates data structures and operations for basic worklist management service
- *  class providers.
+/** Class encapsulating data structures and operations for basic worklist management
+ *  service class providers.
  */
 class DCMTK_DCMWLM_EXPORT WlmActivityManager
 {

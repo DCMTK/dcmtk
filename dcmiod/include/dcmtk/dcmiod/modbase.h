@@ -298,8 +298,8 @@ protected:
     OFBool m_CheckValueOnWrite;
 };
 
-/** The class IODModule is an IODComponent without parent component since
- *  a module does always belong to the top level dataset.
+/** The class IODModule is an IODComponent without parent component.
+ *  This is because a module does always belong to the top level dataset.
  *  Also, different from IODComponents, modules usually share data and
  *  rules. This is taken into account in the assignment operator and
  *  copy constructor which only create a shallow copy, i.e. modules

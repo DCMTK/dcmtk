@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2002-2022, OFFIS e.V.
+ *  Copyright (C) 2002-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -35,8 +35,8 @@ class DicomImage;
 class DcmItem;
 
 
-/** this class implements a color table that can either be
- *  a look-up table or an image color histogram.
+/** class implementing a color table that can either be a look-up table or an
+ *  image color histogram.
  */
 class DCMTK_DCMIMAGE_EXPORT DcmQuantColorTable
 {

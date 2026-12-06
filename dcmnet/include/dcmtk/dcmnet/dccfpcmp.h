@@ -37,7 +37,7 @@
  *  @brief definitions for class DcmPresentationContextMap
  */
 
-/** this helper class is a presentation context list entry.
+/** helper class representing a presentation context list entry.
  *  Not intended for use by the end user.
  */
 class DCMTK_DCMNET_EXPORT DcmPresentationContextItem
@@ -112,7 +112,7 @@ private:
 typedef OFList<DcmPresentationContextItem> DcmPresentationContextList;
 
 
-/** this helper class maintains a map of presentation context lists.
+/** helper class maintaining a map of presentation context lists.
  *  Not intended for use by the end user.
  */
 class DCMTK_DCMNET_EXPORT DcmPresentationContextMap

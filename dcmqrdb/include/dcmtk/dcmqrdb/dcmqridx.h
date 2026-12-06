@@ -149,8 +149,8 @@ struct DCMTK_DCMQRDB_EXPORT DB_SerializedCharPtr
 
 /* ENSURE THAT DBVERSION IS INCREMENTED WHENEVER ONE OF THESE STRUCTS IS MODIFIED */
 
-/** this class provides a primitive interface for handling a flat DICOM element,
- *  similar to DcmElement, but only for use within the database module
+/** class providing a primitive interface for handling a flat DICOM element.
+ *  It is similar to DcmElement, but only for use within the database module.
  */
 struct DCMTK_DCMQRDB_EXPORT DB_SmallDcmElmt
 {
@@ -180,8 +180,9 @@ private:
 
 /* ENSURE THAT DBVERSION IS INCREMENTED WHENEVER ONE OF THESE STRUCTS IS MODIFIED */
 
-/** this class provides a primitive interface for handling a list of flat DICOM elements,
- *  similar to DcmItem, but only for use within the database module
+/** class providing a primitive interface for handling a list of flat DICOM
+ *  elements.
+ *  It is similar to DcmItem, but only for use within the database module.
  */
 struct DCMTK_DCMQRDB_EXPORT DB_ElementList
 {
@@ -293,9 +294,9 @@ struct DCMTK_DCMQRDB_EXPORT DB_Private_Handle
 
 /* ENSURE THAT DBVERSION IS INCREMENTED WHENEVER ONE OF THESE STRUCTS IS MODIFIED */
 
-/** this struct defines the structure of each "Study Record" in the index.dat
- *  file maintained by this module. A Study Record is a direct binary copy
- *  of an instance of this struct.
+/** struct defining the structure of each "Study Record" in the index.dat file
+ *  maintained by this module. A Study Record is a direct binary copy of an
+ *  instance of this struct.
  */
 struct DCMTK_DCMQRDB_EXPORT StudyDescRecord
 {
@@ -378,7 +379,7 @@ struct DCMTK_DCMQRDB_EXPORT ImagesofStudyArray
 
 /* ENSURE THAT DBVERSION IS INCREMENTED WHENEVER ONE OF THESE STRUCTS IS MODIFIED */
 
-/** this class manages an instance entry of the index file.
+/** class managing an instance entry of the index file.
  *  Each instance/image record within the index.dat file is
  *  a direct (binary) copy of this structure.
  */
