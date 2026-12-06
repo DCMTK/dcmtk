@@ -1060,7 +1060,12 @@ int main(int argc, char *argv[])
   // register signal handler
   struct sigaction sa;
   sigemptyset(&sa.sa_mask);
+#ifdef SA_RESTART
   sa.sa_flags = SA_NOCLDSTOP | SA_RESTART;
+#else
+  // QNX does not have SA_RESTART
+  sa.sa_flags = SA_NOCLDSTOP;
+#endif
   sa.sa_handler = sigChildHandler;
   sigaction(SIGCHLD, &sa, NULL);
 #endif
