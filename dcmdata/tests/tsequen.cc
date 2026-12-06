@@ -23,6 +23,7 @@
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 
 #include "dcmtk/ofstd/oftest.h"
+#include "dcmtk/ofstd/ofvector.h"
 
 #include "dcmtk/dcmdata/dcitem.h"
 #include "dcmtk/dcmdata/dcdatset.h"
@@ -40,7 +41,7 @@ OFTEST(dcmdata_sequenceInsert)
     DcmSequenceOfItems sequence(DCM_OtherPatientIDsSequence);
     /* add a large number of items to the sequence */
     unsigned long counter = 0;
-    DcmItem *items[NUMBER_OF_ITEMS];
+    OFVector<DcmItem *> items(NUMBER_OF_ITEMS);
     for (unsigned long i = 0; i < NUMBER_OF_ITEMS; ++i)
     {
         items[i] = new DcmItem();
