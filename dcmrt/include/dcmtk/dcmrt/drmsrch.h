@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2012, OFFIS e.V.
+ *  Copyright (C) 2012-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -25,6 +25,9 @@
 #include "dcmtk/config/osconfig.h"     /* make sure OS specific configuration is included first */
 
 
+/**
+ * Helper functions and predicates for searching items in an IOD.
+ */
 namespace DRTSearch {
     /**
      * Given a function predicate, this iterates over an IOD and finds the

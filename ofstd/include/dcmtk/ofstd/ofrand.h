@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2018-2025, OFFIS e.V.
+ *  Copyright (C) 2018-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -29,6 +29,9 @@
 #define OFRandom_SIZL   (8)
 #define OFRandom_SIZ    (1<<OFRandom_SIZL)
 
+/** cryptographically secure pseudo-random number generator (PRNG) based on
+ *  Bob Jenkins's ISAAC algorithm
+ */
 class DCMTK_OFSTD_EXPORT OFRandom
 {
 public:

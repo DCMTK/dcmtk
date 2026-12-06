@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2025, OFFIS e.V.
+ *  Copyright (C) 2015-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -28,6 +28,8 @@
 #include "dcmtk/ofstd/oftypes.h"    /* for OFBool */
 #include "dcmtk/ofstd/oftraits.h"   /* for OFenable_if, ... */
 
+/** Platform independent definition of basic mathematical functions.
+ */
 class DCMTK_OFSTD_EXPORT OFMath
 {
 

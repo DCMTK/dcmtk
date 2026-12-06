@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1993-2017, OFFIS e.V.
+ *  Copyright (C) 1993-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -47,6 +47,8 @@ class DcmQueryRetrieveDatabaseHandle;
  * Type definitions
  */
 
+/** image of a series in the telnet initiator
+ */
 struct DCMTK_DCMQRDB_EXPORT TI_ImageEntry
 {
     DIC_UI  sopInstanceUID;
@@ -54,6 +56,8 @@ struct DCMTK_DCMQRDB_EXPORT TI_ImageEntry
     int   intImageNumber;
 } ;
 
+/** series of a study in the telnet initiator
+ */
 struct DCMTK_DCMQRDB_EXPORT TI_SeriesEntry
 {
     DIC_UI  seriesInstanceUID;
@@ -66,6 +70,8 @@ struct DCMTK_DCMQRDB_EXPORT TI_SeriesEntry
     time_t lastQueryTime; /* time we last queried db */
 };
 
+/** study of a database in the telnet initiator
+ */
 struct DCMTK_DCMQRDB_EXPORT TI_StudyEntry
 {
     DIC_UI  studyInstanceUID;
@@ -78,6 +84,8 @@ struct DCMTK_DCMQRDB_EXPORT TI_StudyEntry
 };
 
 
+/** local or remote database in the telnet initiator
+ */
 struct DCMTK_DCMQRDB_EXPORT TI_DBEntry
 {
     const char *title;  /* the CTN AE Title associated with this DB */
@@ -100,6 +108,8 @@ struct DCMTK_DCMQRDB_EXPORT TI_DBEntry
     OFBool isRemoteDB;  /* true if DB is remote */
 };
 
+/** parameters passed to the generic callback functions of the telnet initiator
+ */
 struct DCMTK_DCMQRDB_EXPORT TI_GenericCallbackStruct
 {
     TI_DBEntry *db;

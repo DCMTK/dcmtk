@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1993-2023, OFFIS e.V.
+ *  Copyright (C) 1993-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -116,6 +116,8 @@ enum DB_QUERY_CLASS
 
 /* ENSURE THAT DBVERSION IS INCREMENTED WHENEVER ONE OF THESE STRUCTS IS MODIFIED */
 
+/** tag key stored in the binary format used in the index file
+ */
 struct DCMTK_DCMQRDB_EXPORT DB_SerializedTagKey
 {
     inline DB_SerializedTagKey() {}
@@ -129,11 +131,15 @@ struct DCMTK_DCMQRDB_EXPORT DB_SerializedTagKey
 
 /* ENSURE THAT DBVERSION IS INCREMENTED WHENEVER ONE OF THESE STRUCTS IS MODIFIED */
 
+/** character pointer stored in a field of fixed size (64 bits).
+ *  This way, the layout of the index file does not depend on the platform.
+ */
 struct DCMTK_DCMQRDB_EXPORT DB_SerializedCharPtr
 {
     inline DB_SerializedCharPtr(char* p) { ptr.p = p; }
     inline DB_SerializedCharPtr& operator=(char* p) { ptr.p = p; return *this; }
     inline operator char*() const { return ptr.p; }
+    /// character pointer, padded to 64 bits
     union
     {
         char* p;
@@ -204,6 +210,9 @@ private:
 
 /* ENSURE THAT DBVERSION IS INCREMENTED WHENEVER ONE OF THESE STRUCTS IS MODIFIED */
 
+/** linked list of UIDs that have already been found during a query.
+ *  Each entry contains the patient, study, series and image UID.
+ */
 struct DCMTK_DCMQRDB_EXPORT DB_UidList
 {
     char *patient ;
@@ -215,6 +224,9 @@ struct DCMTK_DCMQRDB_EXPORT DB_UidList
 
 /* ENSURE THAT DBVERSION IS INCREMENTED WHENEVER ONE OF THESE STRUCTS IS MODIFIED */
 
+/** linked list of index record counters.
+ *  It is used for the records matching a C-MOVE or C-GET request.
+ */
 struct DCMTK_DCMQRDB_EXPORT DB_CounterList
 {
     int idxCounter ;
@@ -223,6 +235,9 @@ struct DCMTK_DCMQRDB_EXPORT DB_CounterList
 
 /* ENSURE THAT DBVERSION IS INCREMENTED WHENEVER ONE OF THESE STRUCTS IS MODIFIED */
 
+/** entry of the table of attributes that are supported for matching.
+ *  It consists of tag, query level and key type.
+ */
 struct DCMTK_DCMQRDB_EXPORT DB_FindAttr
 {
     DcmTagKey tag ;
@@ -236,6 +251,8 @@ struct DCMTK_DCMQRDB_EXPORT DB_FindAttr
 
 /* ENSURE THAT DBVERSION IS INCREMENTED WHENEVER ONE OF THESE STRUCTS IS MODIFIED */
 
+/** internal state of a database handle
+ */
 struct DCMTK_DCMQRDB_EXPORT DB_Private_Handle
 {
     int pidx ;
@@ -297,6 +314,9 @@ struct DCMTK_DCMQRDB_EXPORT StudyDescRecord
 
 /* ENSURE THAT DBVERSION IS INCREMENTED WHENEVER ONE OF THESE STRUCTS IS MODIFIED */
 
+/** element of the array of images of a study.
+ *  The array is used for deleting the oldest images of the study.
+ */
 struct DCMTK_DCMQRDB_EXPORT ImagesofStudyArray
 {
     Uint32 idxCounter ;

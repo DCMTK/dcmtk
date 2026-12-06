@@ -42,11 +42,17 @@ struct DcmIODImageHasType : std::false_type
 {
 };
 
+/** Specialization of DcmIODImageHasType for the case that T is the first type
+ *  of the parameter pack.
+ */
 template <typename T, typename... Types>
 struct DcmIODImageHasType<T, T, Types...> : std::true_type
 {
 };
 
+/** Specialization of DcmIODImageHasType for the case that T is not the first
+ *  type of the parameter pack. The check continues with the other types.
+ */
 template <typename T, typename T0, typename... Types>
 struct DcmIODImageHasType<T, T0, Types...> : DcmIODImageHasType<T, Types...>::type
 {

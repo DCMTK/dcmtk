@@ -26,6 +26,8 @@
 #include "dcmtk/ofstd/ofstring.h"
 #include "dcmtk/ofstd/oftypes.h"
 
+/** class with utility methods for OFString
+ */
 class DCMTK_OFSTD_EXPORT OFStringUtil
 {
 public:

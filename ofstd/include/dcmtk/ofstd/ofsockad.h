@@ -70,6 +70,8 @@ struct sockaddr_in6;
 class DCMTK_OFSTD_EXPORT OFSockAddr
 {
 public:
+  /** union of the socket address structures for all supported protocol types
+   */
   union socket_address
   {
 

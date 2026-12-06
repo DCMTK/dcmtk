@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2025, OFFIS e.V.
+ *  Copyright (C) 2025-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -29,6 +29,7 @@
 
 #define SHA256_BLOCK_SIZE 32            // SHA-256 outputs a 32 byte digest
 
+/// implementation of the SHA-256 hash algorithm
 class DCMTK_OFSTD_EXPORT OFSHA256
 {
 public:

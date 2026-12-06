@@ -42,6 +42,9 @@ class DcmItem;
 class DcmTagKey;
 
 
+/** class for converting color images into palette color images
+ *  (color quantization)
+ */
 class DCMTK_DCMIMAGE_EXPORT DcmQuant
 {
 public:

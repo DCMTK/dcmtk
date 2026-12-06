@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2010-2018, OFFIS e.V.
+ *  Copyright (C) 2010-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -29,6 +29,9 @@
 
 #include "dcmtk/dcmdata/dcdefine.h"
 
+/** class for scanning string values for conformance with a given value
+ *  representation (VR)
+ */
 class DCMTK_DCMDATA_EXPORT vrscan
 {
 public:
