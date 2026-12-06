@@ -27,6 +27,10 @@ install:
 	for file in dcmtk/oflog/helpers/*.h ; do \
 		$(INSTALL_DATA) $$file $(DESTDIR)$(includedir)/dcmtk/oflog/helpers ;\
 	done
+	$(configdir)/mkinstalldirs $(DESTDIR)$(includedir)/dcmtk/oflog/internal
+	for file in dcmtk/oflog/internal/*.h ; do \
+		$(INSTALL_DATA) $$file $(DESTDIR)$(includedir)/dcmtk/oflog/internal ;\
+	done
 	$(configdir)/mkinstalldirs $(DESTDIR)$(includedir)/dcmtk/oflog/spi
 	for file in dcmtk/oflog/spi/*.h ; do \
 		$(INSTALL_DATA) $$file $(DESTDIR)$(includedir)/dcmtk/oflog/spi ;\
@@ -34,6 +38,10 @@ install:
 	$(configdir)/mkinstalldirs $(DESTDIR)$(includedir)/dcmtk/oflog/thread
 	for file in dcmtk/oflog/thread/*.h ; do \
 		$(INSTALL_DATA) $$file $(DESTDIR)$(includedir)/dcmtk/oflog/thread ;\
+	done
+	$(configdir)/mkinstalldirs $(DESTDIR)$(includedir)/dcmtk/oflog/thread/impl
+	for file in dcmtk/oflog/thread/impl/*.h ; do \
+		$(INSTALL_DATA) $$file $(DESTDIR)$(includedir)/dcmtk/oflog/thread/impl ;\
 	done
 
 clean:

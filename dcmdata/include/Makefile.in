@@ -23,6 +23,10 @@ install:
 	for file in dcmtk/dcmdata/libi2d/*.h ; do \
 		$(INSTALL_DATA) $$file $(DESTDIR)$(includedir)/dcmtk/dcmdata/libi2d ;\
 	done
+	$(configdir)/mkinstalldirs $(DESTDIR)$(includedir)/dcmtk/dcmdata/dcmxml
+	for file in dcmtk/dcmdata/dcmxml/*.h ; do \
+		$(INSTALL_DATA) $$file $(DESTDIR)$(includedir)/dcmtk/dcmdata/dcmxml ;\
+	done
 
 
 clean:
