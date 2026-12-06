@@ -15,10 +15,6 @@ include $(configdir)/@common_makefile@
 all:
 
 install:
-	$(configdir)/mkinstalldirs $(DESTDIR)$(includedir)/dcmtk/dcmapps
-	for file in dcmtk/dcmdata/*.h ; do \
-		$(INSTALL_DATA) $$file $(DESTDIR)$(includedir)/dcmtk/dcmapps ;\
-	done
 
 clean:
 	rm -f $(TRASH)
