@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2025, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Header file for class TID1600_ImageLibrary
@@ -26,7 +26,7 @@
 // include this file in doxygen documentation
 
 /** @file tid1600.h
- *  @brief Interface class and error constants for TID 1600 in module dcmsr/cmr
+ *  @brief definitions for class TID1600_ImageLibrary and related error constants
  */
 
 

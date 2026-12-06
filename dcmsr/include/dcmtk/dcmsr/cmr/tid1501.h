@@ -30,7 +30,7 @@
 // include this file in doxygen documentation
 
 /** @file tid1501.h
- *  @brief Interface class for TID 1501 in module dcmsr/cmr
+ *  @brief definitions for class TID1501_MeasurementGroup
  */
 
 

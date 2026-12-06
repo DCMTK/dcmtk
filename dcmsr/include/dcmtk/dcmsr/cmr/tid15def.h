@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2016-2025, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2016-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Header file for common error constants used in TID 14xx/15xx
@@ -22,7 +22,7 @@
 // include this file in doxygen documentation
 
 /** @file tid15def.h
- *  @brief Error constants for TID 14xx/15xx in module dcmsr/cmr
+ *  @brief error constants for TID 14xx/15xx
  */
 
 

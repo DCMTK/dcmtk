@@ -25,7 +25,7 @@
 // include this file in doxygen documentation
 
 /** @file tid300.h
- *  @brief Interface class for TID 300 in module dcmsr/cmr
+ *  @brief definitions for class TID300_Measurement
  */
 
 

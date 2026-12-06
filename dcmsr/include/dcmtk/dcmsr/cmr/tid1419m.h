@@ -26,7 +26,7 @@
 // include this file in doxygen documentation
 
 /** @file tid1419m.h
- *  @brief Interface class for TID 1419 in module dcmsr/cmr
+ *  @brief definitions for class TID1419_ROIMeasurements_Measurement
  */
 
 

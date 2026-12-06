@@ -29,7 +29,7 @@
 // include this file in doxygen documentation
 
 /** @file tid1411.h
- *  @brief Interface class for TID 1411 in module dcmsr/cmr
+ *  @brief definitions for class TID1411_VolumetricROIMeasurements
  */
 
 
