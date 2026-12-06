@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2021, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were partly developed by
@@ -96,14 +96,21 @@
 #include "dcmtk/dcmdata/dctypes.h"	/* dcmdata toolkit basic types */
 #include "dcmtk/dcmdata/dcuid.h"	/* dcmdata UID definitions */
 
+// include this file in doxygen documentation
+
+/** @file dicom.h
+ *  @brief type definitions and constants for the DICOM network code
+ */
+
+
 /*
  * Useful Types
  */
 
 /* these types are for backwards compatibility */
-typedef Uint16	U_SHORT;	/* normal unsigned short*/
-typedef Uint32	U_LONG;		/* normal unsigned long */
-typedef Uint32	MASK_32;	/* for bit masks */
+typedef Uint16	U_SHORT;	///< normal unsigned short
+typedef Uint32	U_LONG;		///< normal unsigned long
+typedef Uint32	MASK_32;	///< for bit masks
 
 
 #define DICOM_STDAPPLICATIONCONTEXT UID_StandardApplicationContext
@@ -135,17 +142,17 @@ typedef Uint32	MASK_32;	/* for bit masks */
 
 #define DICOM_UI_LENGTH DIC_UI_LEN
 
-typedef Uint16	DIC_US;
-typedef Uint32	DIC_UL;
-typedef char 	DIC_UI[DIC_UI_LEN + 1];
-typedef char	DIC_AE[DIC_AE_LEN + 1];
-typedef char	DIC_SH[DIC_SH_LEN + 1];
-typedef char	DIC_PN[DIC_PN_LEN + 1];
-typedef char	DIC_LO[DIC_LO_LEN + 1];
-typedef char	DIC_CS[DIC_CS_LEN + 1];
-typedef char	DIC_DS[DIC_DS_LEN + 1];
-typedef char	DIC_IS[DIC_IS_LEN + 1];
-typedef char	DIC_NODENAME[DIC_NODENAME_LEN + 1];
+typedef Uint16	DIC_US;	///< value of VR "US" (Unsigned Short)
+typedef Uint32	DIC_UL;	///< value of VR "UL" (Unsigned Long)
+typedef char 	DIC_UI[DIC_UI_LEN + 1];	///< value of VR "UI" (Unique Identifier), incl. terminating null byte
+typedef char	DIC_AE[DIC_AE_LEN + 1];	///< value of VR "AE" (Application Entity), incl. terminating null byte
+typedef char	DIC_SH[DIC_SH_LEN + 1];	///< value of VR "SH" (Short String), incl. terminating null byte
+typedef char	DIC_PN[DIC_PN_LEN + 1];	///< value of VR "PN" (Person Name), incl. terminating null byte
+typedef char	DIC_LO[DIC_LO_LEN + 1];	///< value of VR "LO" (Long String), incl. terminating null byte
+typedef char	DIC_CS[DIC_CS_LEN + 1];	///< value of VR "CS" (Code String), incl. terminating null byte
+typedef char	DIC_DS[DIC_DS_LEN + 1];	///< value of VR "DS" (Decimal String), incl. terminating null byte
+typedef char	DIC_IS[DIC_IS_LEN + 1];	///< value of VR "IS" (Integer String), incl. terminating null byte
+typedef char	DIC_NODENAME[DIC_NODENAME_LEN + 1];	///< host name and port number, incl. terminating null byte
 
 
 /*

@@ -149,9 +149,13 @@ enum T_ASC_ProtocolFamily
  */
 extern DCMTK_DCMNET_EXPORT OFGlobal<T_ASC_ProtocolFamily> dcmIncomingProtocolFamily;
 
+/// opaque type of a network key (handle for the network layer)
 typedef void DUL_NETWORKKEY;
+/// opaque type of an association key (handle for an association)
 typedef void DUL_ASSOCIATIONKEY;
+/// presentation context ID
 typedef unsigned char DUL_PRESENTATIONCONTEXTID;
+/// callback function called after a new process has been created
 typedef void (*DUL_CREATEPROCESS_CALLBACK)(void *);
 
 /** pure virtual base class for DUL mode callbacks
@@ -282,6 +286,7 @@ typedef enum {
 #define DUL_PRESENTATION_REJECT_ABSTRACT_SYNTAX 3
 #define DUL_PRESENTATION_REJECT_TRANSFER_SYNTAX 4
 
+/// list of transfer syntax UIDs
 typedef OFList<char *> DUL_TRANSFERSYNTAXLIST;
 
 typedef struct {
@@ -300,6 +305,7 @@ typedef struct {
     char transferSyntax[DUL_LEN_UID + 1];
 }   DUL_TRANSFERSYNTAX;
 
+/// parameters of an A-ABORT or A-ASSOCIATE-RJ PDU
 typedef struct dul_abortitems {
     unsigned char result;
     unsigned char source;

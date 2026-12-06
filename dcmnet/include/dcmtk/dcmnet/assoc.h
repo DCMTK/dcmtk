@@ -156,6 +156,7 @@ struct DCMTK_DCMNET_EXPORT T_ASC_Network
 #define DICOM_MAXTRANSFERSYNTAXES 128
 
 
+/// presentation context ID
 typedef DUL_PRESENTATIONCONTEXTID T_ASC_PresentationContextID;
 
 enum T_ASC_P_ResultReason

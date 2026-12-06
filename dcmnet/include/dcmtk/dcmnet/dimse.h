@@ -816,6 +816,7 @@ struct DCMTK_DCMNET_EXPORT T_DIMSE_StoreProgress { /* progress structure for sto
 } ;
 
 
+/// callback function reporting the progress of sending a C-STORE request (SCU)
 typedef void (*DIMSE_StoreUserCallback)(
     void *callbackData,
     T_DIMSE_StoreProgress *progress,
@@ -848,6 +849,7 @@ DIMSE_storeUser(
         /* in */
         long imageFileTotalBytes=0);
 
+/// callback function reporting the progress of receiving a C-STORE request (SCP)
 typedef void (*DIMSE_StoreProviderCallback)(
     /* in */
     void *callbackData,
@@ -887,6 +889,7 @@ DIMSE_sendStoreResponse(T_ASC_Association * assoc,
  */
 
 
+/// callback function called for each C-FIND response received (SCU)
 typedef void (*DIMSE_FindUserCallback)(
         /* in */
         void *callbackData,
@@ -914,6 +917,7 @@ DIMSE_findUser(
          */
         DcmDataset **statusDetail);
 
+/// callback function for generating the C-FIND responses (SCP)
 typedef void (*DIMSE_FindProviderCallback)(
         /* in */
         void *callbackData,
@@ -951,12 +955,14 @@ DIMSE_sendFindResponse(T_ASC_Association * assoc,
  * Query/Retrieve Service Class (MOVE)
  */
 
+/// callback function called for each C-MOVE response received (SCU)
 typedef void (*DIMSE_MoveUserCallback)(
         /* in */
         void *callbackData,
         T_DIMSE_C_MoveRQ *request,
         int responseCount, T_DIMSE_C_MoveRSP *response);
 
+/// callback function for handling the C-STORE sub-operations of a C-MOVE or C-GET request (SCU)
 typedef void (*DIMSE_SubOpProviderCallback)(void *subOpCallbackData,
         T_ASC_Network *net, T_ASC_Association **subOpAssoc);
 
@@ -983,6 +989,7 @@ DIMSE_moveUser(
         DcmDataset **responseIdentifers,
         OFBool ignorePendingDatasets = OFFalse);
 
+/// callback function for generating the C-MOVE responses (SCP)
 typedef void (*DIMSE_MoveProviderCallback)(
         /* in */
         void *callbackData,
@@ -1019,6 +1026,7 @@ DIMSE_sendMoveResponse(T_ASC_Association * assoc,
  * Query/Retrieve Service Class (GET)
  */
 
+/// callback function called for each C-GET response received (SCU)
 typedef void (*DIMSE_GetUserCallback)(
         /* in */
         void *callbackData,
@@ -1050,6 +1058,7 @@ DIMSE_getUser(
         DcmDataset **statusDetail,
         DcmDataset **responseIdentifers);
 
+/// callback function for generating the C-GET responses (SCP)
 typedef void (*DIMSE_GetProviderCallback)(
         /* in */
         void *callbackData,

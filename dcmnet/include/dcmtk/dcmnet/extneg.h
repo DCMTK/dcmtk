@@ -18,6 +18,13 @@
 #include "dcmtk/ofstd/oflist.h"
 #include "dcmtk/dcmnet/dndefine.h"
 
+// include this file in doxygen documentation
+
+/** @file extneg.h
+ *  @brief type definitions and functions for SOP class extended negotiation
+ */
+
+
 #define DUL_TYPESOPCLASSEXTENDEDNEGOTIATION (unsigned char)0x56
 
 
@@ -47,6 +54,7 @@ private:
     SOPClassExtendedNegotiationSubItem& operator= (const SOPClassExtendedNegotiationSubItem& arg);
 };
 
+/// list of SOP class extended negotiation sub-items
 typedef OFList<SOPClassExtendedNegotiationSubItem*> SOPClassExtendedNegotiationSubItemList;
 
 DCMTK_DCMNET_EXPORT void appendList(const SOPClassExtendedNegotiationSubItemList& from, SOPClassExtendedNegotiationSubItemList& to);
