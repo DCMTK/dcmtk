@@ -53,8 +53,16 @@ install-html:
 		$(MAKE) html ;\
 	fi
 	for file in htmldocs/* ; do \
-		$(INSTALL_DATA) $$file $(DESTDIR)$(htmldir) ;\
+		if [ -f $$file ] ; then \
+			$(INSTALL_DATA) $$file $(DESTDIR)$(htmldir) ;\
+		fi \
 	done
+	if [ -d htmldocs/search ] ; then \
+		$(configdir)/mkinstalldirs $(DESTDIR)$(htmldir)/search ;\
+		for file in htmldocs/search/* ; do \
+			$(INSTALL_DATA) $$file $(DESTDIR)$(htmldir)/search ;\
+		done \
+	fi
 	if [ -n "$(TAGFILE_NAME)" ] ; then \
 		if [ -f "$(TAGFILE_NAME)" ] ; then \
 			$(INSTALL_DATA) $(TAGFILE_NAME) $(DESTDIR)$(docdir) ;\
