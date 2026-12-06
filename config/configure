@@ -10645,13 +10645,13 @@ fi
 
 
 LIBXMLCFLAGS=`xml2-config --cflags 2>/dev/null`
-if test "${LIBXMLCFLAGS+set}" = set; then
-  CXXFLAGS="$LIBXMLCFLAGS $CXXFLAGS"
-  CFLAGS="$LIBXMLCFLAGS $CFLAGS"
+if test "$GXX" = yes; then
+  LIBXMLCFLAGS=`echo "$LIBXMLCFLAGS" | sed -e 's/^-I/-isystem /' -e 's/ -I/ -isystem /g'`
 fi
 LIBXMLLIBS=`xml2-config --libs 2>/dev/null`
 
 XMLLIBS=""
+use_libxml=no
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking whether to include libxml support" >&5
 $as_echo_n "checking whether to include libxml support... " >&6; }
 
@@ -10665,6 +10665,7 @@ $as_echo "yes" >&6; }
     $as_echo "#define WITH_LIBXML 1" >>confdefs.h
 
     XMLLIBS=$LIBXMLLIBS
+    use_libxml=yes
     ;;
   *)
     { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
@@ -10673,7 +10674,9 @@ $as_echo "no" >&6; }
   esac
 else
    SAVELIBS="$LIBS"
+  SAVECXXFLAGS="$CXXFLAGS"
   LIBS="$LIBS $LIBXMLLIBS"
+  CXXFLAGS="$LIBXMLCFLAGS $CXXFLAGS"
   cat confdefs.h - <<_ACEOF >conftest.$ac_ext
 /* end confdefs.h.  */
 #include <libxml/parser.h>
@@ -10691,6 +10694,7 @@ $as_echo "yes" >&6; }
       $as_echo "#define WITH_LIBXML 1" >>confdefs.h
 
       XMLLIBS=$LIBXMLLIBS
+      use_libxml=yes
 else
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
 $as_echo "no" >&6; }
@@ -10698,6 +10702,13 @@ fi
 rm -f core conftest.err conftest.$ac_objext \
     conftest$ac_exeext conftest.$ac_ext
   LIBS="$SAVELIBS"
+  CXXFLAGS="$SAVECXXFLAGS"
+fi
+
+
+if test "$use_libxml" = yes; then
+  CXXFLAGS="$LIBXMLCFLAGS $CXXFLAGS"
+  CFLAGS="$LIBXMLCFLAGS $CFLAGS"
 fi
 
 

@@ -1098,13 +1098,14 @@ dnl -------------------------------------------------------
 AC_MY_LIB_PATH([libxml])
 
 LIBXMLCFLAGS=`xml2-config --cflags 2>/dev/null`
-if test "${LIBXMLCFLAGS+set}" = set; then
-  CXXFLAGS="$LIBXMLCFLAGS $CXXFLAGS"
-  CFLAGS="$LIBXMLCFLAGS $CFLAGS"
+dnl use -isystem (if supported) so that "make dependencies" ignores the libxml headers
+if test "$GXX" = yes; then
+  LIBXMLCFLAGS=`echo "$LIBXMLCFLAGS" | sed -e 's/^-I/-isystem /' -e 's/ -I/ -isystem /g'`
 fi
 LIBXMLLIBS=`xml2-config --libs 2>/dev/null`
 
 XMLLIBS=""
+use_libxml=no
 AC_MSG_CHECKING(whether to include libxml support)
 AH_TEMPLATE(WITH_LIBXML, [Define if we are compiling with libxml support.])
 AC_ARG_WITH(libxml,
@@ -1115,19 +1116,30 @@ AS_HELP_STRING([--without-libxml], [don't include libxml support])],
     AC_MSG_RESULT(yes)
     AC_DEFINE(WITH_LIBXML)
     XMLLIBS=$LIBXMLLIBS
+    use_libxml=yes
     ;;
   *)
     AC_MSG_RESULT(no)
     ;;
   esac ],
 [ SAVELIBS="$LIBS"
+  SAVECXXFLAGS="$CXXFLAGS"
   LIBS="$LIBS $LIBXMLLIBS"
+  CXXFLAGS="$LIBXMLCFLAGS $CXXFLAGS"
   AC_TRY_LINK([#include <libxml/parser.h>], [(void) xmlInitParser()],
     [ AC_MSG_RESULT(yes)
       AC_DEFINE(WITH_LIBXML)
-      XMLLIBS=$LIBXMLLIBS ],
+      XMLLIBS=$LIBXMLLIBS
+      use_libxml=yes ],
     [AC_MSG_RESULT(no)])
-  LIBS="$SAVELIBS"] )
+  LIBS="$SAVELIBS"
+  CXXFLAGS="$SAVECXXFLAGS"] )
+
+dnl only use the compiler flags for libxml if support is enabled
+if test "$use_libxml" = yes; then
+  CXXFLAGS="$LIBXMLCFLAGS $CXXFLAGS"
+  CFLAGS="$LIBXMLCFLAGS $CFLAGS"
+fi
 
 dnl -------------------------------------------------------
 dnl Check for libwrap (TCP wrapper) support
