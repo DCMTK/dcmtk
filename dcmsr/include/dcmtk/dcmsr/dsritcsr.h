@@ -34,7 +34,7 @@
  *  class declaration  *
  *---------------------*/
 
-/** Class implementing a document tree node cursor.
+/** Class implementing a document tree node cursor with support for included templates.
  *  This type of cursor also supports included sub-templates, i.e. the subtree that is
  *  managed by an instance of DSRIncludedTemplateTreeNode is also iterated.
  */

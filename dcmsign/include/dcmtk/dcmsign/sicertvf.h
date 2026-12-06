@@ -36,7 +36,7 @@ struct stack_st_X509; // this is STACK_OF(X509) in OpenSSL
 typedef struct x509_store_st X509_STORE;
 typedef struct x509_store_ctx_st X509_STORE_CTX;
 
-/** a class representing X.509 public key certificates.
+/** a class for verifying X.509 public key certificates.
  *  @remark this class is only available if DCMTK is compiled with
  *  OpenSSL support enabled.
  */

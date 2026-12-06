@@ -56,7 +56,7 @@ class DcmSequenceOfItems;
 class DcmItem;
 
 
-/** input stream that reads from standard input
+/** class for reading a DICOM dataset in JSON format
  */
 class DCMTK_DCMDATA_EXPORT DcmJSONReader
 {

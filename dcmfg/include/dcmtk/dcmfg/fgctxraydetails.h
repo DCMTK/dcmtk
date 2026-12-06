@@ -106,7 +106,7 @@ public:
      */
     virtual int compare(const FGBase& rhs) const;
 
-    /** Class representing the "CT X-Ray Details" Functional Group Macro.
+    /** Class representing an item of the "CT X-Ray Details" Functional Group Macro.
      */
     class DCMTK_DCMFG_EXPORT FGCTXRayDetailsItem
     {

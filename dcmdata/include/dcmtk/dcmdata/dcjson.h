@@ -454,7 +454,7 @@ private:
 };
 
 
-/** Subclass for handling JSON formatted output.
+/** Subclass for handling pretty-printed JSON output.
  *  Standard class for formatted output.
  */
 class DCMTK_DCMDATA_EXPORT DcmJsonFormatPretty : public DcmJsonFormat
@@ -494,7 +494,7 @@ public:
     OFString space();
 };
 
-/** Subclass for handling JSON formatted output.
+/** Subclass for handling compact JSON output.
  *  Standard class for non-formatted output.
  */
 class DCMTK_DCMDATA_EXPORT DcmJsonFormatCompact : public DcmJsonFormat

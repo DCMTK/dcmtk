@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2024, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -25,7 +25,7 @@
 #include "dcmtk/config/osconfig.h"
 #include "dcmtk/dcmiod/modbase.h"
 
-/** Class representing the Frame of Reference Module:
+/** Class representing the Ultrasound Frame of Reference Module:
  *
  *  Volume Frame of Reference UID: (UI, 1, 1)
  *  Ultrasound Acquisition Geometry: (CS, 1, 1)
