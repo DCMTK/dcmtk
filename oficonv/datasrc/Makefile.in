@@ -13,6 +13,8 @@ configdir = @top_srcdir@/@configdir@
 include $(configdir)/@common_makefile@
 
 
+.PHONY: oficonv_data_files
+
 all:
 
 # special make target "oficonv_data_files".

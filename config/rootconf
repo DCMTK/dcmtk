@@ -48,6 +48,8 @@ fi
 done
 
 cat >> $output <<EOF
+.PHONY: check-nosilent check-nosilent-exhaustive dcmtk-install-doc help
+
 all: $makeall
 
 libsrc-all: $makelibsrcall
@@ -136,6 +138,10 @@ EOF
 
 for module in config $modules; do
 	cat >> $output <<EOF
+.PHONY: ${module}-all ${module}-libsrc-all ${module}-tests-all ${module}-install ${module}-install-bin \\
+	${module}-install-doc ${module}-install-data ${module}-install-etc ${module}-install-lib \\
+	${module}-install-include ${module}-install-support ${module}-check ${module}-check-exhaustive
+
 ${module}-all:
 	(cd $module && \$(MAKE) ARCH="\$(ARCH)" DESTDIR="\$(DESTDIR)" all)
 

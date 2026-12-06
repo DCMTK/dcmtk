@@ -12,6 +12,8 @@ configdir = @top_srcdir@/@configdir@
 include $(configdir)/@common_makefile@
 
 
+.PHONY: oficonv_data_library
+
 all:
 
 install:

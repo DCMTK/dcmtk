@@ -60,6 +60,8 @@ support_progs_objs = cmdlnarg.o dctypes.o
 library = libdcmdata.$(LIBEXT)
 
 
+.PHONY: mkvrscan updatedeftag updatebuiltindict
+
 all: $(library)
 
 $(library): $(objs)

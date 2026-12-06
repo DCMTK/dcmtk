@@ -9,6 +9,8 @@ include $(configdir)/Makefile.def
 
 .NOTPARALLEL:
 
+.PHONY: check-nosilent check-nosilent-exhaustive dcmtk-install-doc help
+
 all:  config-all oficonv-all ofstd-all oflog-all dcmdata-all dcmimgle-all dcmimage-all dcmjpeg-all dcmjpls-all dcmtls-all dcmnet-all dcmsr-all dcmsign-all dcmwlm-all dcmqrdb-all dcmrt-all dcmiod-all dcmpstat-all dcmfg-all dcmseg-all dcmtract-all dcmpmap-all dcmect-all dcmapps-all
 
 libsrc-all:  oficonv-libsrc-all ofstd-libsrc-all oflog-libsrc-all dcmdata-libsrc-all dcmimgle-libsrc-all dcmimage-libsrc-all dcmjpeg-libsrc-all dcmjpls-libsrc-all dcmtls-libsrc-all dcmnet-libsrc-all dcmsr-libsrc-all dcmsign-libsrc-all dcmwlm-libsrc-all dcmqrdb-libsrc-all dcmrt-libsrc-all dcmiod-libsrc-all dcmpstat-libsrc-all dcmfg-libsrc-all dcmseg-libsrc-all dcmtract-libsrc-all dcmpmap-libsrc-all dcmect-libsrc-all dcmapps-libsrc-all
@@ -93,6 +95,10 @@ help:
 	@echo ""
 	@echo "oficonv ofstd oflog dcmdata dcmimgle dcmimage dcmjpeg dcmjpls dcmtls dcmnet dcmsr dcmsign dcmwlm dcmqrdb dcmrt dcmiod dcmpstat dcmfg dcmseg dcmtract dcmpmap dcmect dcmapps"
 
+.PHONY: config-all config-libsrc-all config-tests-all config-install config-install-bin \
+	config-install-doc config-install-data config-install-etc config-install-lib \
+	config-install-include config-install-support config-check config-check-exhaustive
+
 config-all:
 	(cd config && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
 
@@ -131,6 +137,10 @@ config-check:
 
 config-check-exhaustive:
 	(cd config && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
+
+.PHONY: oficonv-all oficonv-libsrc-all oficonv-tests-all oficonv-install oficonv-install-bin \
+	oficonv-install-doc oficonv-install-data oficonv-install-etc oficonv-install-lib \
+	oficonv-install-include oficonv-install-support oficonv-check oficonv-check-exhaustive
 
 oficonv-all:
 	(cd oficonv && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
@@ -171,6 +181,10 @@ oficonv-check:
 oficonv-check-exhaustive:
 	(cd oficonv && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
 
+.PHONY: ofstd-all ofstd-libsrc-all ofstd-tests-all ofstd-install ofstd-install-bin \
+	ofstd-install-doc ofstd-install-data ofstd-install-etc ofstd-install-lib \
+	ofstd-install-include ofstd-install-support ofstd-check ofstd-check-exhaustive
+
 ofstd-all:
 	(cd ofstd && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
 
@@ -209,6 +223,10 @@ ofstd-check:
 
 ofstd-check-exhaustive:
 	(cd ofstd && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
+
+.PHONY: oflog-all oflog-libsrc-all oflog-tests-all oflog-install oflog-install-bin \
+	oflog-install-doc oflog-install-data oflog-install-etc oflog-install-lib \
+	oflog-install-include oflog-install-support oflog-check oflog-check-exhaustive
 
 oflog-all:
 	(cd oflog && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
@@ -249,6 +267,10 @@ oflog-check:
 oflog-check-exhaustive:
 	(cd oflog && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
 
+.PHONY: dcmdata-all dcmdata-libsrc-all dcmdata-tests-all dcmdata-install dcmdata-install-bin \
+	dcmdata-install-doc dcmdata-install-data dcmdata-install-etc dcmdata-install-lib \
+	dcmdata-install-include dcmdata-install-support dcmdata-check dcmdata-check-exhaustive
+
 dcmdata-all:
 	(cd dcmdata && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
 
@@ -287,6 +309,10 @@ dcmdata-check:
 
 dcmdata-check-exhaustive:
 	(cd dcmdata && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
+
+.PHONY: dcmimgle-all dcmimgle-libsrc-all dcmimgle-tests-all dcmimgle-install dcmimgle-install-bin \
+	dcmimgle-install-doc dcmimgle-install-data dcmimgle-install-etc dcmimgle-install-lib \
+	dcmimgle-install-include dcmimgle-install-support dcmimgle-check dcmimgle-check-exhaustive
 
 dcmimgle-all:
 	(cd dcmimgle && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
@@ -327,6 +353,10 @@ dcmimgle-check:
 dcmimgle-check-exhaustive:
 	(cd dcmimgle && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
 
+.PHONY: dcmimage-all dcmimage-libsrc-all dcmimage-tests-all dcmimage-install dcmimage-install-bin \
+	dcmimage-install-doc dcmimage-install-data dcmimage-install-etc dcmimage-install-lib \
+	dcmimage-install-include dcmimage-install-support dcmimage-check dcmimage-check-exhaustive
+
 dcmimage-all:
 	(cd dcmimage && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
 
@@ -365,6 +395,10 @@ dcmimage-check:
 
 dcmimage-check-exhaustive:
 	(cd dcmimage && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
+
+.PHONY: dcmjpeg-all dcmjpeg-libsrc-all dcmjpeg-tests-all dcmjpeg-install dcmjpeg-install-bin \
+	dcmjpeg-install-doc dcmjpeg-install-data dcmjpeg-install-etc dcmjpeg-install-lib \
+	dcmjpeg-install-include dcmjpeg-install-support dcmjpeg-check dcmjpeg-check-exhaustive
 
 dcmjpeg-all:
 	(cd dcmjpeg && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
@@ -405,6 +439,10 @@ dcmjpeg-check:
 dcmjpeg-check-exhaustive:
 	(cd dcmjpeg && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
 
+.PHONY: dcmjpls-all dcmjpls-libsrc-all dcmjpls-tests-all dcmjpls-install dcmjpls-install-bin \
+	dcmjpls-install-doc dcmjpls-install-data dcmjpls-install-etc dcmjpls-install-lib \
+	dcmjpls-install-include dcmjpls-install-support dcmjpls-check dcmjpls-check-exhaustive
+
 dcmjpls-all:
 	(cd dcmjpls && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
 
@@ -443,6 +481,10 @@ dcmjpls-check:
 
 dcmjpls-check-exhaustive:
 	(cd dcmjpls && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
+
+.PHONY: dcmtls-all dcmtls-libsrc-all dcmtls-tests-all dcmtls-install dcmtls-install-bin \
+	dcmtls-install-doc dcmtls-install-data dcmtls-install-etc dcmtls-install-lib \
+	dcmtls-install-include dcmtls-install-support dcmtls-check dcmtls-check-exhaustive
 
 dcmtls-all:
 	(cd dcmtls && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
@@ -483,6 +525,10 @@ dcmtls-check:
 dcmtls-check-exhaustive:
 	(cd dcmtls && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
 
+.PHONY: dcmnet-all dcmnet-libsrc-all dcmnet-tests-all dcmnet-install dcmnet-install-bin \
+	dcmnet-install-doc dcmnet-install-data dcmnet-install-etc dcmnet-install-lib \
+	dcmnet-install-include dcmnet-install-support dcmnet-check dcmnet-check-exhaustive
+
 dcmnet-all:
 	(cd dcmnet && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
 
@@ -521,6 +567,10 @@ dcmnet-check:
 
 dcmnet-check-exhaustive:
 	(cd dcmnet && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
+
+.PHONY: dcmsr-all dcmsr-libsrc-all dcmsr-tests-all dcmsr-install dcmsr-install-bin \
+	dcmsr-install-doc dcmsr-install-data dcmsr-install-etc dcmsr-install-lib \
+	dcmsr-install-include dcmsr-install-support dcmsr-check dcmsr-check-exhaustive
 
 dcmsr-all:
 	(cd dcmsr && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
@@ -561,6 +611,10 @@ dcmsr-check:
 dcmsr-check-exhaustive:
 	(cd dcmsr && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
 
+.PHONY: dcmsign-all dcmsign-libsrc-all dcmsign-tests-all dcmsign-install dcmsign-install-bin \
+	dcmsign-install-doc dcmsign-install-data dcmsign-install-etc dcmsign-install-lib \
+	dcmsign-install-include dcmsign-install-support dcmsign-check dcmsign-check-exhaustive
+
 dcmsign-all:
 	(cd dcmsign && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
 
@@ -599,6 +653,10 @@ dcmsign-check:
 
 dcmsign-check-exhaustive:
 	(cd dcmsign && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
+
+.PHONY: dcmwlm-all dcmwlm-libsrc-all dcmwlm-tests-all dcmwlm-install dcmwlm-install-bin \
+	dcmwlm-install-doc dcmwlm-install-data dcmwlm-install-etc dcmwlm-install-lib \
+	dcmwlm-install-include dcmwlm-install-support dcmwlm-check dcmwlm-check-exhaustive
 
 dcmwlm-all:
 	(cd dcmwlm && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
@@ -639,6 +697,10 @@ dcmwlm-check:
 dcmwlm-check-exhaustive:
 	(cd dcmwlm && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
 
+.PHONY: dcmqrdb-all dcmqrdb-libsrc-all dcmqrdb-tests-all dcmqrdb-install dcmqrdb-install-bin \
+	dcmqrdb-install-doc dcmqrdb-install-data dcmqrdb-install-etc dcmqrdb-install-lib \
+	dcmqrdb-install-include dcmqrdb-install-support dcmqrdb-check dcmqrdb-check-exhaustive
+
 dcmqrdb-all:
 	(cd dcmqrdb && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
 
@@ -677,6 +739,10 @@ dcmqrdb-check:
 
 dcmqrdb-check-exhaustive:
 	(cd dcmqrdb && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
+
+.PHONY: dcmrt-all dcmrt-libsrc-all dcmrt-tests-all dcmrt-install dcmrt-install-bin \
+	dcmrt-install-doc dcmrt-install-data dcmrt-install-etc dcmrt-install-lib \
+	dcmrt-install-include dcmrt-install-support dcmrt-check dcmrt-check-exhaustive
 
 dcmrt-all:
 	(cd dcmrt && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
@@ -717,6 +783,10 @@ dcmrt-check:
 dcmrt-check-exhaustive:
 	(cd dcmrt && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
 
+.PHONY: dcmiod-all dcmiod-libsrc-all dcmiod-tests-all dcmiod-install dcmiod-install-bin \
+	dcmiod-install-doc dcmiod-install-data dcmiod-install-etc dcmiod-install-lib \
+	dcmiod-install-include dcmiod-install-support dcmiod-check dcmiod-check-exhaustive
+
 dcmiod-all:
 	(cd dcmiod && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
 
@@ -755,6 +825,10 @@ dcmiod-check:
 
 dcmiod-check-exhaustive:
 	(cd dcmiod && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
+
+.PHONY: dcmpstat-all dcmpstat-libsrc-all dcmpstat-tests-all dcmpstat-install dcmpstat-install-bin \
+	dcmpstat-install-doc dcmpstat-install-data dcmpstat-install-etc dcmpstat-install-lib \
+	dcmpstat-install-include dcmpstat-install-support dcmpstat-check dcmpstat-check-exhaustive
 
 dcmpstat-all:
 	(cd dcmpstat && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
@@ -795,6 +869,10 @@ dcmpstat-check:
 dcmpstat-check-exhaustive:
 	(cd dcmpstat && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
 
+.PHONY: dcmfg-all dcmfg-libsrc-all dcmfg-tests-all dcmfg-install dcmfg-install-bin \
+	dcmfg-install-doc dcmfg-install-data dcmfg-install-etc dcmfg-install-lib \
+	dcmfg-install-include dcmfg-install-support dcmfg-check dcmfg-check-exhaustive
+
 dcmfg-all:
 	(cd dcmfg && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
 
@@ -833,6 +911,10 @@ dcmfg-check:
 
 dcmfg-check-exhaustive:
 	(cd dcmfg && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
+
+.PHONY: dcmseg-all dcmseg-libsrc-all dcmseg-tests-all dcmseg-install dcmseg-install-bin \
+	dcmseg-install-doc dcmseg-install-data dcmseg-install-etc dcmseg-install-lib \
+	dcmseg-install-include dcmseg-install-support dcmseg-check dcmseg-check-exhaustive
 
 dcmseg-all:
 	(cd dcmseg && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
@@ -873,6 +955,10 @@ dcmseg-check:
 dcmseg-check-exhaustive:
 	(cd dcmseg && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
 
+.PHONY: dcmtract-all dcmtract-libsrc-all dcmtract-tests-all dcmtract-install dcmtract-install-bin \
+	dcmtract-install-doc dcmtract-install-data dcmtract-install-etc dcmtract-install-lib \
+	dcmtract-install-include dcmtract-install-support dcmtract-check dcmtract-check-exhaustive
+
 dcmtract-all:
 	(cd dcmtract && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
 
@@ -911,6 +997,10 @@ dcmtract-check:
 
 dcmtract-check-exhaustive:
 	(cd dcmtract && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
+
+.PHONY: dcmpmap-all dcmpmap-libsrc-all dcmpmap-tests-all dcmpmap-install dcmpmap-install-bin \
+	dcmpmap-install-doc dcmpmap-install-data dcmpmap-install-etc dcmpmap-install-lib \
+	dcmpmap-install-include dcmpmap-install-support dcmpmap-check dcmpmap-check-exhaustive
 
 dcmpmap-all:
 	(cd dcmpmap && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
@@ -951,6 +1041,10 @@ dcmpmap-check:
 dcmpmap-check-exhaustive:
 	(cd dcmpmap && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
 
+.PHONY: dcmect-all dcmect-libsrc-all dcmect-tests-all dcmect-install dcmect-install-bin \
+	dcmect-install-doc dcmect-install-data dcmect-install-etc dcmect-install-lib \
+	dcmect-install-include dcmect-install-support dcmect-check dcmect-check-exhaustive
+
 dcmect-all:
 	(cd dcmect && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)
 
@@ -989,6 +1083,10 @@ dcmect-check:
 
 dcmect-check-exhaustive:
 	(cd dcmect && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" check-exhaustive)
+
+.PHONY: dcmapps-all dcmapps-libsrc-all dcmapps-tests-all dcmapps-install dcmapps-install-bin \
+	dcmapps-install-doc dcmapps-install-data dcmapps-install-etc dcmapps-install-lib \
+	dcmapps-install-include dcmapps-install-support dcmapps-check dcmapps-check-exhaustive
 
 dcmapps-all:
 	(cd dcmapps && $(MAKE) ARCH="$(ARCH)" DESTDIR="$(DESTDIR)" all)

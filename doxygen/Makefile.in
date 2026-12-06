@@ -18,6 +18,8 @@ DCMTK_VERSION = $(PACKAGE_VERSION)$(PACKAGE_VERSION_SUFFIX)
 TAGFILE_NAME = # dcmtk.tag
 
 
+.PHONY: text
+
 all: html man
 
 html:

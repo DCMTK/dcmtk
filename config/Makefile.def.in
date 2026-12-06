@@ -95,6 +95,15 @@ includes = -I. -I$(srcdir) -I$(top_srcdir)/include -I$(configdir)/include $(LOCA
 defines = $(GLOBALDEFS) $(LOCALDEFS) $(DEBUG) $(LOCALDEBUG)
 
 
+#
+# pseudo targets (additional ones are declared in the respective Makefile)
+#
+.PHONY: all include-all libsrc-all apps-all tests-all check check-exhaustive \
+	install install-all install-bin install-doc install-data install-etc \
+	install-lib install-include install-support include-install \
+	libsrc-install apps-install docs-install data-install etc-install \
+	install-man install-html html man clean distclean dependencies
+
 .SUFFIXES:
 .SUFFIXES: .o .cc .c .h
 
