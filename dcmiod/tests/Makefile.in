@@ -31,7 +31,7 @@ test_objs = tests.o tchecks.o tcielabutil.o tcodes.o tequipment.o ticcprofile.o 
 	timagepixel.o tmacro.o tmultiframedim.o tpalette.o tstaticrules.o \
 	tultrasound.o
 
-objs = tests.o $(test_objs)
+objs = $(test_objs)
 progs = tests
 
 
@@ -58,6 +58,6 @@ distclean:
 
 
 dependencies:
-	$(CXX) -MM $(defines) $(includes) $(CPPFLAGS) $(CXXFLAGS) *.cc  > $(DEP)
+	$(CXX) -MM $(defines) $(includes) $(CPPFLAGS) $(CXXFLAGS) `ls $(objs:.o=.cc) 2>/dev/null`  > $(DEP)
 
 include $(DEP)

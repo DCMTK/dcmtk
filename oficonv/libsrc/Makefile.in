@@ -56,6 +56,6 @@ distclean: clean
 
 
 dependencies:
-	$(CXX) -MM $(defines) $(includes) $(CPPFLAGS) $(CXXFLAGS) *.c  > $(DEP)
+	$(CXX) -MM $(defines) $(includes) $(CPPFLAGS) $(CXXFLAGS) `ls $(objs:.o=.c) 2>/dev/null`  > $(DEP)
 
 include $(DEP)
