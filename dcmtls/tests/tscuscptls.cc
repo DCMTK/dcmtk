@@ -27,7 +27,6 @@
 #include "dcmtk/ofstd/oftest.h"
 #include "dcmtk/ofstd/oftimer.h"
 #include "dcmtk/ofstd/ofrand.h"
-#include "dcmtk/oflog/consap.h"
 #include "dcmtk/dcmnet/scp.h"
 #include "dcmtk/dcmnet/scu.h"
 #include "dcmtk/dcmnet/scppool.h"
@@ -271,28 +270,11 @@ void write_temp_key_cert_files()
     fclose(pubSelfSignedCertFile);
 }
 
-// Function for initialization of logs with console appender
-void initLogs()
-{
-    const char * const LOG_PATTERN_LAYOUT = "%D{%Y-%m-%d %H:%M:%S.%q} %5p: %m%n";
-    OFunique_ptr < dcmtk::log4cplus::Layout > layout(new dcmtk::log4cplus::PatternLayout(LOG_PATTERN_LAYOUT));
-    dcmtk::log4cplus::SharedAppenderPtr console(new dcmtk::log4cplus::ConsoleAppender(OFTrue /* logToStdErr */, OFTrue /* immediateFlush */));
-    console->setLayout(OFmove(layout));
-    dcmtk::log4cplus::Logger log = dcmtk::log4cplus::Logger::getRoot();
-    log.removeAllAppenders();
-    log.addAppender(console);
-    log.setLogLevel(OFLogger::DEBUG_LOG_LEVEL);
-}
-
-
 // Test case that checks server scp tls connection
 OFTEST_FLAGS(dcmtls_scp_tls, EF_None)
 {
     /// Write key and cert files
     write_temp_key_cert_files();
-
-    /// Init logs
-    initLogs();
 
     /// Init scp tls layer
     OFCondition result;
@@ -371,9 +353,6 @@ OFTEST_FLAGS(dcmtls_scp_pool_tls, EF_None)
 {
     /// Write key and cert files
     write_temp_key_cert_files();
-
-    /// Init logs
-    initLogs();
 
     /// Init scp tls layer
     OFCondition result;
