@@ -9528,7 +9528,7 @@ else
 int
 main ()
 {
-(void) TLSv1_method()
+(void) TLS_method()
   ;
   return 0;
 }
