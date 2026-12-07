@@ -370,32 +370,12 @@ to include the correct file, since we currently don't provide a configuration
 test for it.
 
 
-USING THE NATIVE STL
-====================
-
-Starting with DCMTK 3.7.1, DCMTK will by default use the STL (Standard Template
-Library) features provided by the compiler / runtime environment instead of its
-own fallback implementations that are still available, but will be removed in a
-future release.
-
-Building with the historic fallback implementations can be achieved with the
-"--disable-stl" argument (Autoconf) or by setting "DCMTK_ENABLE_STL" to "OFF"
-(CMake).
-
-It is furthermore possible to enable or disable individual STL features
-independently of the setting provided by "--enable-stl" or "DCMTK_ENABLE_STL"
-respectively: use "--enable-stl-<feature>" or "--disable-stl-<feature>", or
-set "DCMTK_ENABLE_STL_<FEATURE>" to "ON" or "OFF" as appropriate, e.g.
-"--disable-stl-vector" or "-DDCMTK_ENABLE_STL_STRING=ON".
-
-
 SUPPORT FOR MODERN C++ STANDARDS
 ================================
 
-DCMTK can be configured to use several features of modern C++ standards (e.g.
-C++11 move semantics, variadic templates and the like) instead of its own
-workarounds and fallback implementations.  This can be achieved using the CMake
-variable "CMAKE_CXX_STANDARD".
+DCMTK requires a C++11 compliant compiler, but can also be compiled with newer
+versions of the C++ standard.  When using CMake, the language version can be
+selected with the CMake variable "CMAKE_CXX_STANDARD".
 
 By default, DCMTK will compile with "CMAKE_CXX_STANDARD" set to "11" (CXX11).
 The user can choose to build with a newer C++ standard by setting
@@ -407,16 +387,16 @@ The user can choose to build with a newer C++ standard by setting
 - 20 (CXX20)
 
 Starting with DCMTK 3.7.1, compilation of DCMTK with C++98 is not supported
-anymore.  C++11 is the oldest supported language version.
+anymore.  C++11 is the oldest supported language version.  Therefore, DCMTK
+always uses the STL (Standard Template Library) provided by the compiler /
+runtime environment, i.e. DCMTK's classes OFString, OFList, OFVector etc. are
+mapped to std::string, std::list, std::vector etc.  The historic fallback
+implementations of these classes have been removed.
 
 The choice of language version may affect some parts of DCMTK's API, making
 builds with different language versions potentially incompatible.  This language
 setting is, therefore, stored in "config/include/dcmtk/config/osconfig.h" and
 verified when compiling DCMTK itself or any program that includes it.
-
-Please note that this setting does not require that the STL features are
-enabled, but not all combinations of language level and disabled STL feature
-are guaranteed to work.
 
 
 BUILDING
@@ -737,8 +717,6 @@ important variables are:
     dictionary on DCMTK startup?  Default: builtin on Windows, external on
     Linux/Posix.
   - CMAKE_CXX_STANDARD: C++ language version to be used.  Default: 11.
-  - DCMTK_ENABLE_STL: Replace DCMTK's OFString, OFList, OFVector etc. by the
-    STL classes std::string, std::list, std::vector etc.  Default: OFF.
   - OPENSSL_ROOT_DIR: Directory where OpenSSL is installed.  Default: search
     in standard directories for headers and libraries.
 
@@ -1058,8 +1036,6 @@ configure options are:
   --enable-charconv=TYPE  enable character set conversion support
                           (libiconv/stdlibc/oficonv=default)
   --disable-charconv      disable character set conversion support
-  --enable-stl            use C++ STL
-  --disable-stl           do not use C++ STL (default)
 
 Step 2:
     make all

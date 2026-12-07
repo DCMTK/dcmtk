@@ -1152,31 +1152,6 @@ function(DCMTK_TEST_LATEST_CXX_STANDARD)
 endfunction()
 
 
-# Enable a certain STL feature if and only if
-# the related header file is present. We use this for
-# STL features that are not guaranteed to be present in the
-# oldest C++ language version supported by DCMTK.
-#
-# Note that a CHECK_INCLUDE_FILE_CXX() test for the related
-# header file MUST  be present above, otherwise the feature
-# will never be enabled.
-function(DCMTK_ENABLE_OPTIONAL_STL_FEATURE NAME)
-  string(TOUPPER "${NAME}" FEATURE)
-  string(TOUPPER "HAVE_${NAME}" HEADER_PRESENT)
-  if(DCMTK_ENABLE_STL_${FEATURE} STREQUAL "INFERRED")
-    set(DCMTK_ENABLE_STL_${FEATURE} ${DCMTK_ENABLE_STL})
-  endif()
-  if((DCMTK_ENABLE_STL_${FEATURE}) AND ${HEADER_PRESENT})
-    set(RESULT 1)
-    set(TEXT_RESULT "enabled")
-  else()
-    set(RESULT 0)
-    set(TEXT_RESULT "disabled")
-  endif()
-  set(HAVE_STL_${FEATURE} ${RESULT} CACHE INTERNAL "Set to 1 if the compiler/OS provides a working STL ${NAME} implementation.")
-  message(STATUS "Info: STL ${NAME} support ${TEXT_RESULT}")
-endfunction()
-
 # This variable is used to force VS 2017 and above to explicitly
 # state the C++ standard version used in the __cplusplus macro
 # during compilation. This macro is checked when features from C++11
