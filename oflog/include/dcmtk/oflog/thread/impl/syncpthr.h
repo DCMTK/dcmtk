@@ -30,6 +30,7 @@
 
 #include "dcmtk/oflog/thread/threads.h"
 #include "dcmtk/ofstd/ofstream.h"
+#include <cerrno>
 #include <limits>
 #include <algorithm>
 
@@ -250,11 +251,18 @@ inline
 void
 Semaphore::lock () const
 {
+    int ret;
+    // sem_wait() can be interrupted by a signal handler
+    while ((
 #if defined (DCMTK_LOG4CPLUS_USE_NAMED_POSIX_SEMAPHORE)
-    int ret = sem_wait (sem);
+            ret = sem_wait (sem)
 #else
-    int ret = sem_wait (&sem);
+            ret = sem_wait (&sem)
 #endif
+            ) == -1
+        && errno == EINTR)
+    { /* try again after signal */ }
+
     if (ret != 0)
         DCMTK_LOG4CPLUS_THROW_RTE ("Semaphore::lock");
 }
