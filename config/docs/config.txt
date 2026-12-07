@@ -54,7 +54,7 @@ In every module's main directory the "configure.mod" script from the
 "templates" directory must be present.
 
 To create the "configure" script in the "config" directory you must call
-"autoconf" or "autoall".
+"autoconf" or "autoall".  GNU Autoconf 2.71 or newer is required for this.
 
 
 Configuration files in config/:
