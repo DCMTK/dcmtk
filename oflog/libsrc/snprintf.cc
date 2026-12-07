@@ -177,6 +177,10 @@ snprintf_buf::print (tchar const * fmt, ...)
 tchar const *
 snprintf_buf::print_va_list(tchar const * fmt, va_list args)
 {
+    // avoid undefined behavior if the format string is NULL (output is empty)
+    if (! fmt)
+        fmt = DCMTK_LOG4CPLUS_TEXT ("");
+
     int printed;
     size_t const fmt_len = STD_NAMESPACE char_traits<tchar>::length (fmt);
     size_t buf_size = buf.size ();
