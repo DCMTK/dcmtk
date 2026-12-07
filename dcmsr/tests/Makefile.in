@@ -29,7 +29,7 @@ LOCALLIBS = -lcmr -ldcmsr -ldcmimage -ldcmimgle -ldcmdata -loflog -lofstd -lofic
 
 test_objs = tests.o tsrtree.o tsrtradd.o tsrtrmod.o tsrtrnid.o tsrtrlnk.o \
 	tsrdoctr.o tsrgoto.o tsrdocst.o tsrdoc.o tsrcodvl.o tsrimgvl.o tsrnumvl.o \
-	tsrtpl.o tsrcmr.o tsrlist.o
+	tsrtpl.o tsrcmr.o tsrlist.o tsrxmld.o
 objs = mkreport.o $(test_objs)
 progs = mkreport tests
 

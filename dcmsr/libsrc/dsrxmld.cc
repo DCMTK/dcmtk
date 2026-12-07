@@ -620,6 +620,52 @@ OFCondition DSRXMLDocument::getElementFromNodeContent(const DSRXMLCursor &,
 
 
 #ifdef WITH_LIBXML
+// helper function: get name of given node with its position among siblings of the same name.
+// The position is only added if there is more than one sibling (element) node of the same
+// name, e.g. "container[2]" (similar to XPath).  Other node types (e.g. text or comments)
+// are ignored, and so is the namespace (only the local name is compared).  Since libxml2
+// stores the child nodes as a linked list (without an index), the sibling nodes have to be
+// counted, which takes linear time.  However, this is only done when a message is output.
+static OFString &getNodeNameWithPosition(const xmlNodePtr node,
+                                         OFString &stringValue)
+{
+    stringValue = OFSTRING_GUARD(OFreinterpret_cast(const char *, node->name));
+    /* only element nodes can have siblings of the same name that matter here */
+    if (node->type == XML_ELEMENT_NODE)
+    {
+        /* determine position (starting from 1) by counting the preceding siblings of the same name */
+        size_t position = 1;
+        xmlNodePtr sibling = node->prev;
+        while (sibling != NULL)
+        {
+            if ((sibling->type == XML_ELEMENT_NODE) && xmlStrEqual(sibling->name, node->name))
+                ++position;
+            sibling = sibling->prev;
+        }
+        /* if there is no preceding sibling of the same name, check for a following one
+         * (stop at the first one found, since the number of siblings is not needed)
+         */
+        OFBool multiple = (position > 1);
+        sibling = node->next;
+        while ((sibling != NULL) && !multiple)
+        {
+            if ((sibling->type == XML_ELEMENT_NODE) && xmlStrEqual(sibling->name, node->name))
+                multiple = OFTrue;
+            sibling = sibling->next;
+        }
+        /* add position in square brackets (only if there are multiple siblings of the same name) */
+        if (multiple)
+        {
+            char buffer[20];
+            stringValue += '[';
+            stringValue += DSRTypes::numberToString(position, buffer, sizeof(buffer));
+            stringValue += ']';
+        }
+    }
+    return stringValue;
+}
+
+
 OFString &DSRXMLDocument::getFullNodePath(const DSRXMLCursor &cursor,
                                           OFString &stringValue,
                                           const OFBool omitCurrent)
@@ -630,13 +676,13 @@ OFString &DSRXMLDocument::getFullNodePath(const DSRXMLCursor &cursor,
         OFString tmpString;
         xmlNodePtr current = cursor.Node;
         if (!omitCurrent)
-            stringValue = OFSTRING_GUARD(OFreinterpret_cast(const char *, current->name));
+            getNodeNameWithPosition(current, stringValue);
         /* follow path to parent nodes */
         while (current->parent != NULL)
         {
             current = current->parent;
             tmpString = stringValue;
-            stringValue = OFSTRING_GUARD(OFreinterpret_cast(const char *, current->name));
+            getNodeNameWithPosition(current, stringValue);
             if (!tmpString.empty())
             {
                 stringValue += '/';

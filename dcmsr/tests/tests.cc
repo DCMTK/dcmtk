@@ -138,6 +138,7 @@ OFTEST_REGISTER(dcmsr_TID1600_ImageLibrary);
 OFTEST_REGISTER(dcmsr_CMR_SRNumericMeasurementValue);
 OFTEST_REGISTER(dcmsr_CMR_SRNumericMeasurementValueWithUnits_baselineGroup);
 OFTEST_REGISTER(dcmsr_CMR_SRNumericMeasurementValueWithUnits_definedGroup);
+OFTEST_REGISTER(dcmsr_getFullNodePath);
 /* the following should be the last test case */
 OFTEST_REGISTER(dcmsr_cleanupContentMappingResource);
 OFTEST_MAIN("dcmsr")

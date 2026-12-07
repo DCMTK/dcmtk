@@ -314,7 +314,9 @@ class DCMTK_DCMSR_EXPORT DSRXMLDocument
 
   // --- static functions ---
 
-    /** get the full path (incl.\ all predecessors) to the current node
+    /** get the full path (incl.\ all predecessors) to the current node.
+     *  If there are multiple sibling nodes of the same name, the position of the node among
+     *  them (starting from 1) is added in square brackets, e.g. "container[2]".
      ** @param  cursor       cursor pointing to the relevant node
      *  @param  stringValue  reference to string object in which the result should be stored
      *  @param  omitCurrent  flag indicating whether to omit the current node or not
