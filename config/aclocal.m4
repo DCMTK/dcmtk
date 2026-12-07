@@ -19,7 +19,7 @@ AC_DEFUN(AC_CHECK_GXXLIB,
 AC_CACHE_VAL(ac_cv_lib_gxx,
 [ac_save_LIBS="$LIBS"
 LIBS="-lg++ $LIBS"
-AC_TRY_LINK(, [main()], eval "ac_cv_lib_gxx=yes", eval "ac_cv_lib_gxx=no")
+AC_LINK_IFELSE([AC_LANG_PROGRAM([], [[main()]])], eval "ac_cv_lib_gxx=yes", eval "ac_cv_lib_gxx=no")
 LIBS="$ac_save_LIBS"
 ])dnl
 if eval "test \"`echo '$ac_cv_lib_gxx'`\" = yes"; then
@@ -70,8 +70,8 @@ do
 done])
 tmp_save_1=`echo $1 | tr ' :' '__'`
 AC_CACHE_VAL(ac_cv_prototype_$tmp_save_1,
-[AC_TRY_COMPILE(
-[#ifdef __cplusplus
+[AC_COMPILE_IFELSE(
+[AC_LANG_PROGRAM([[#ifdef __cplusplus
 extern "C" {
 #endif
 $ac_includes
@@ -84,7 +84,7 @@ extern "C"
 #endif
 dummyStruct $1(dummyStruct);
 ]
-, ,eval "ac_cv_prototype_$tmp_save_1=no", eval "ac_cv_prototype_$tmp_save_1=yes")])dnl
+], [])],eval "ac_cv_prototype_$tmp_save_1=no", eval "ac_cv_prototype_$tmp_save_1=yes")])dnl
 if eval "test \"`echo '$''{'ac_cv_prototype_$tmp_save_1'}'`\" = yes"; then
   AC_MSG_RESULT(yes)
   AC_DEFINE(AS_TR_CPP(HAVE_PROTOTYPE_$1))
@@ -126,8 +126,8 @@ do
 done
 tmp_save_1=`echo $1 | tr ' :' '__'`
 AC_CACHE_VAL(ac_cv_prototype_$tmp_save_1,
-[AC_TRY_COMPILE(
-[#ifdef __cplusplus
+[AC_COMPILE_IFELSE(
+[AC_LANG_PROGRAM([[#ifdef __cplusplus
 extern "C" {
 #endif
 $ac_includes
@@ -140,7 +140,7 @@ extern "C"
 #endif
 dummyStruct $1(dummyStruct);
 ]
-, ,eval "ac_cv_prototype_$tmp_save_1=no", eval "ac_cv_prototype_$tmp_save_1=yes")])dnl
+], [])],eval "ac_cv_prototype_$tmp_save_1=no", eval "ac_cv_prototype_$tmp_save_1=yes")])dnl
 if eval "test \"`echo '$''{'ac_cv_prototype_$tmp_save_1'}'`\" = yes"; then
   AC_MSG_RESULT(yes)
   AC_DEFINE(AS_TR_CPP(HAVE_$2_PROTOTYPE_$1))
@@ -177,7 +177,7 @@ do
 done])
 tmp_save_1=`echo $1 | tr ' :' '__'`
 AC_CACHE_VAL(ac_cv_compiles_$tmp_save_1,
-[AC_TRY_COMPILE([$ac_includes], [$3],
+[AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[$ac_includes]], [[$3]])],
 eval "ac_cv_compiles_$tmp_save_1=yes", eval "ac_cv_compiles_$tmp_save_1=no")])dnl
 if eval "test \"`echo '$''{'ac_cv_compiles_$tmp_save_1'}'`\" = yes"; then
   AC_MSG_RESULT(yes)
@@ -211,7 +211,7 @@ do
 done
 tmp_save_1=`echo $1 | tr ' :' '__'`
 AC_CACHE_VAL(ac_cv_compiles_$tmp_save_1,
-[AC_TRY_COMPILE([$ac_includes], [$4],
+[AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[$ac_includes]], [[$4]])],
 eval "ac_cv_compiles_$tmp_save_1=yes", eval "ac_cv_compiles_$tmp_save_1=no")])dnl
 if eval "test \"`echo '$''{'ac_cv_compiles_$tmp_save_1'}'`\" = yes"; then
   AC_MSG_RESULT(yes)
@@ -264,8 +264,8 @@ done
 [ac_cv_declaration=`echo 'ac_cv_declaration_$1' | tr ' :' '__'`
 ]
 AC_CACHE_VAL($ac_cv_declaration,
-[AC_TRY_COMPILE(
-[#ifdef __cplusplus
+[AC_COMPILE_IFELSE(
+[AC_LANG_PROGRAM([[#ifdef __cplusplus
 extern "C" {
 #endif
 $ac_includes
@@ -275,7 +275,7 @@ $ac_includes
 $ac_cpp_includes
 $1 dummy;
 ]
-, ,eval "$ac_cv_declaration=yes", eval "$ac_cv_declaration=no")])dnl
+], [])],eval "$ac_cv_declaration=yes", eval "$ac_cv_declaration=no")])dnl
 if eval "test \"\$$ac_cv_declaration\" = yes"; then
   AC_MSG_RESULT(yes)
   AC_DEFINE(AS_TR_CPP(HAVE_DECLARATION_$1))
@@ -296,8 +296,8 @@ dnl AC_CHECK_TRY_COMPILE(NAME, DEFINE, INCLUDES, SOURCE)
 AC_DEFUN(AC_CHECK_TRY_COMPILE,
  [AC_MSG_CHECKING([whether the compiler supports [$1]])
  AH_TEMPLATE($2, [Define if the compiler supports $1.])
- AC_TRY_COMPILE([$3],
-   [$4],
+ AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[$3]],
+   [[$4]])],
    [ AC_MSG_RESULT(yes)
      AC_DEFINE($2) ],
    [AC_MSG_RESULT(no)])
@@ -383,8 +383,8 @@ AC_DEFUN(AC_CHECK_HEADER_WITH_INCLUDES,
 ac_safe=`echo "$1" | sed 'y%./+-%__p_%'`
 AC_MSG_CHECKING([for $1])
 AC_CACHE_VAL(ac_cv_header_$ac_safe,
-[AC_TRY_CPP([$2
-#include <$1>], eval "ac_cv_header_$ac_safe=yes",
+[AC_PREPROC_IFELSE([AC_LANG_SOURCE([[$2
+#include <$1>]])], eval "ac_cv_header_$ac_safe=yes",
   eval "ac_cv_header_$ac_safe=no")])dnl
 if eval "test \"`echo '$ac_cv_header_'$ac_safe`\" = yes"; then
   AC_MSG_RESULT(yes)
@@ -433,7 +433,7 @@ case "${host}" in
       eval "ac_cv_header_poll_h=no"
       ;;
     *)
-      AC_TRY_CPP([#include <poll.h>], eval "ac_cv_header_poll_h=yes", eval "ac_cv_header_poll_h=no")dnl
+      AC_PREPROC_IFELSE([AC_LANG_SOURCE([[#include <poll.h>]])], eval "ac_cv_header_poll_h=yes", eval "ac_cv_header_poll_h=no")dnl
       ;;
 esac
 ])
@@ -501,8 +501,8 @@ dnl AC_CHECK_PTHREAD_OPTION
 AC_DEFUN(AC_CHECK_PTHREAD_OPTION,
 [AC_MSG_CHECKING(whether compiler requires -pthread option for posix threads)
 REQUIRES_PTHREAD_OPTION="no"
-AC_TRY_LINK(
-[#ifdef __cplusplus
+AC_LINK_IFELSE(
+[AC_LANG_PROGRAM([[#ifdef __cplusplus
 extern "C" {
 #endif
 ]
@@ -511,16 +511,16 @@ extern "C" {
 }
 #endif
 ]
-,
-[
+],
+[[
   (void) pthread_create(NULL, NULL, NULL, NULL);
-], ,
+]])], ,
 SAVE_CXXFLAGS="$CXXFLAGS"
 SAVE_CFLAGS="$CFLAGS"
 CXXFLAGS="-pthread $CXXFLAGS"
 CFLAGS="-pthread $CFLAGS"
-AC_TRY_LINK(
-[#ifdef __cplusplus
+AC_LINK_IFELSE(
+[AC_LANG_PROGRAM([[#ifdef __cplusplus
 extern "C" {
 #endif
 ]
@@ -529,10 +529,10 @@ extern "C" {
 }
 #endif
 ]
-,
-[
-  (void) pthread_create(NULL, NULL, NULL, NULL);
 ],
+[[
+  (void) pthread_create(NULL, NULL, NULL, NULL);
+]])],
 REQUIRES_PTHREAD_OPTION="yes"
 , )
 CXXFLAGS="$SAVE_CXXFLAGS"
@@ -556,8 +556,8 @@ AC_DEFUN(AC_MY_C_RIGHTSHIFT_UNSIGNED,
 [AH_TEMPLATE(C_RIGHTSHIFT_UNSIGNED, [Define if >> is unsigned on the C compiler.])
 AC_CACHE_CHECK(whether right shift is unsigned, ac_cv_my_c_rightshift_unsigned,
 [
-AC_TRY_RUN(
-[/* See whether right-shift on a long is signed or not. */
+AC_RUN_IFELSE(
+[AC_LANG_SOURCE([[/* See whether right-shift on a long is signed or not. */
 int is_shifting_signed (long arg)
 {
   long res = arg >> 4;
@@ -579,7 +579,7 @@ int main()
 {
   exit(is_shifting_signed(-0x7F7E80B1L));
 }
-], ac_cv_my_c_rightshift_unsigned=yes, ac_cv_my_c_rightshift_unsigned=no)
+]])], ac_cv_my_c_rightshift_unsigned=yes, ac_cv_my_c_rightshift_unsigned=no)
 ])
 if test $ac_cv_my_c_rightshift_unsigned = yes ; then
   AC_DEFINE(C_RIGHTSHIFT_UNSIGNED)
@@ -593,11 +593,10 @@ AC_DEFUN([AC_CXX_STATIC_ASSERT],
 [AH_TEMPLATE(HAVE_STATIC_ASSERT, [Define if the compiler supports static_assert.])
 AC_CACHE_CHECK(whether the compiler supports static_assert,
 ac_cv_cxx_static_assert,
-[AC_LANG_SAVE
- AC_LANG_CPLUSPLUS
- AC_TRY_COMPILE([#include <cassert>],[static_assert(true, "good")],
+[AC_LANG_PUSH([C++])
+ AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <cassert>]],[[static_assert(true, "good")]])],
  ac_cv_cxx_static_assert=yes, ac_cv_cxx_static_assert=no)
- AC_LANG_RESTORE
+ AC_LANG_POP([C++])
 ])
 if test "$ac_cv_cxx_static_assert" = yes; then
   AC_DEFINE(HAVE_STATIC_ASSERT)
@@ -636,20 +635,20 @@ do
 done])
 tmp_save_1=`echo $1 | tr ' :' '__'`
 AC_CACHE_VAL(ac_cv_pointer_type_$tmp_save_1,
-[AC_TRY_COMPILE(
-[#ifdef __cplusplus
+[AC_COMPILE_IFELSE(
+[AC_LANG_PROGRAM([[#ifdef __cplusplus
 extern "C" {
 #endif
 $ac_includes
 #ifdef __cplusplus
 }
 #endif
-],[#ifdef __cplusplus
+]],[[#ifdef __cplusplus
 $1 p; $cpp_code
 #else
 $1 p; unsigned long l = p
 #endif
-],
+]])],
 eval "ac_cv_pointer_type_$tmp_save_1=no", eval "ac_cv_pointer_type_$tmp_save_1=yes")])dnl
 if eval "test \"`echo '$''{'ac_cv_pointer_type_$tmp_save_1'}'`\" = yes"; then
   AC_MSG_RESULT(yes)
@@ -666,14 +665,13 @@ dnl
 AC_DEFUN(CHECK_VLA,
 [AC_MSG_CHECKING([whether variable-length arrays are supported])
 AH_TEMPLATE(HAVE_VLA, [Define if variable-length arrays are supported in C.])
-AC_LANG_SAVE
-AC_LANG_C
-AC_TRY_COMPILE([], [
+AC_LANG_PUSH([C])
+AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[
  int n; int foo[n];
-],
+]])],
 [AC_MSG_RESULT(yes); AC_DEFINE(HAVE_VLA)],
 AC_MSG_RESULT(no))
-AC_LANG_RESTORE
+AC_LANG_POP([C])
 ])
 
 
@@ -725,12 +723,11 @@ AC_DEFUN([AC_LFS64],
   AH_TEMPLATE(_LARGEFILE64_SOURCE, [Define to enable LFS64 (explicit large file support) if available.])
   AC_MSG_CHECKING([for explicit large file support])
   ac_cv_lfs64_support=no
-  AC_LANG_SAVE
-  AC_LANG_C
-  AC_TRY_LINK([#define _LARGEFILE64_SOURCE
-    #include <stdio.h>],[FILE *f = fopen64("name", "r");],
+  AC_LANG_PUSH([C])
+  AC_LINK_IFELSE([AC_LANG_PROGRAM([[#define _LARGEFILE64_SOURCE
+    #include <stdio.h>]],[[FILE *f = fopen64("name", "r");]])],
   ac_cv_lfs64_support=yes, ac_cv_lfs64_support=no)
-  AC_LANG_RESTORE
+  AC_LANG_POP([C])
 
   if test "$ac_cv_lfs64_support" = yes; then
     AC_MSG_RESULT([yes])
@@ -795,8 +792,7 @@ AC_DEFUN([MY_AC_SYS_LARGEFILE],
     ac_cv_sys_largefile_CC,
     [ac_cv_sys_largefile_CC=no
      if test "$GCC" != yes; then
-       AC_LANG_SAVE
-       AC_LANG_C
+       AC_LANG_PUSH([C])
        ac_save_CC=$CC
        while :; do
         # IRIX 6.2 and later do not support large files by default,
@@ -809,7 +805,7 @@ AC_DEFUN([MY_AC_SYS_LARGEFILE],
        done
        CC=$ac_save_CC
        rm -f conftest.$ac_ext
-       AC_LANG_RESTORE
+       AC_LANG_POP([C])
     fi])
   if test "$ac_cv_sys_largefile_CC" != no; then
     CC=$CC$ac_cv_sys_largefile_CC
@@ -853,8 +849,8 @@ do
 #include<$ac_header>"
 done])
 AC_CACHE_VAL(ac_cv_prototype_charp_strerror_r,
-[AC_TRY_COMPILE(
-[#ifdef __cplusplus
+[AC_COMPILE_IFELSE(
+[AC_LANG_PROGRAM([[#ifdef __cplusplus
 extern "C" {
 #endif
 $ac_includes
@@ -862,11 +858,11 @@ $ac_includes
 }
 #endif
 ]
-,
-[
+],
+[[
   char *buf = 0;
   int i = strerror_r(0, buf, 100)
-],
+]])],
 eval "ac_cv_prototype_charp_strerror_r=no",
 eval "ac_cv_prototype_charp_strerror_r=yes"
 )])
@@ -1135,7 +1131,7 @@ AC_DEFUN([AC_MY_SYMBOL_EXISTS],
 [
     AH_TEMPLATE(HAVE_$1_MACRO, [Define if the compiler supports $1.])dnl
     AC_CACHE_CHECK([for $1 macro], [ac_cv_have_$1_macro], [dnl
-        AC_TRY_COMPILE([], [const char * func = $1;], [ac_cv_have_$1_macro=yes], [ac_cv_have_$1_macro=no])dnl
+        AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[const char * func = $1;]])], [ac_cv_have_$1_macro=yes], [ac_cv_have_$1_macro=no])dnl
     ])
     if test "x$ac_cv_have_$1_macro" = "xyes"; then
         AC_DEFINE(HAVE_$1_MACRO)

@@ -242,7 +242,6 @@ dnl Check for libc library functions
 dnl -------------------------------------------------------
 
 AC_FUNC_MEMCMP
-AC_TYPE_SIGNAL
 AC_CHECK_FUNCS(gethostid sysinfo)
 AC_CHECK_FUNCS(atoll)
 AC_CHECK_FUNCS(mkstemp)
@@ -651,8 +650,8 @@ if test $THREADSUPPORT = posix ; then
     dnl We give it another try by just linking against the default libraries.
     dnl
     AC_MSG_CHECKING(for pthread_rwlock_init in default libraries)
-    AC_TRY_LINK([extern "C" int pthread_rwlock_init(void *rwlock, void *attr);
-      ] , [(void) pthread_rwlock_init(NULL, NULL);], [
+    AC_LINK_IFELSE([AC_LANG_PROGRAM([[extern "C" int pthread_rwlock_init(void *rwlock, void *attr);
+      ]] , [[(void) pthread_rwlock_init(NULL, NULL);]])], [
     AC_MSG_RESULT(yes)
     AC_DEFINE(HAVE_PTHREAD_RWLOCK, 1, [Define if your system supports POSIX read/write locks.])
     dnl
@@ -893,11 +892,11 @@ AC_ARG_WITH(openssl,
 AS_HELP_STRING([--without-openssl], [don't include OpenSSL support])],
 [ case "$withval" in
   yes)
-      AC_TRY_COMPILE([#include <openssl/ssl.h>], [
+      AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <openssl/ssl.h>]], [[
 #if OPENSSL_VERSION_NUMBER < 0x10101000L
 #error OpenSSL too old
 #endif
-],
+]])],
    [ AC_MSG_RESULT(yes)
     AC_DEFINE(WITH_OPENSSL)
     OPENSSL_WORKS="yes"
@@ -910,13 +909,13 @@ AS_HELP_STRING([--without-openssl], [don't include OpenSSL support])],
   esac ],
 [ SAVELIBS="$LIBS"
   LIBS="$LIBS -lssl -lcrypto $OPENSSLLIBS"
-  AC_TRY_LINK([#include <openssl/ssl.h>], [(void) TLS_method()],
+  AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <openssl/ssl.h>]], [[(void) TLS_method()]])],
     [
-      AC_TRY_COMPILE([#include <openssl/ssl.h>], [
+      AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <openssl/ssl.h>]], [[
 #if OPENSSL_VERSION_NUMBER < 0x10101000L
 #error OpenSSL too old
 #endif
-],
+]])],
       [ AC_MSG_RESULT(yes)
       AC_DEFINE(WITH_OPENSSL)
       OPENSSL_WORKS="yes"
@@ -954,8 +953,8 @@ AC_CHECK_EXT_LIB_PROTOTYPE(OSSL_PROVIDER_load, OpenSSL, openssl/provider.h)
 dnl check if type EVP_MD_CTX is defined as typedef for "struct evp_md_ctx_st" (new) or "struct env_md_ctx_st" (old)
 AC_MSG_CHECKING(whether OpenSSL defines the new typedef of EVP_MD_CTX as struct evp_md_ctx_st)
 AH_TEMPLATE(HAVE_OPENSSL_DECLARATION_NEW_EVP_MD_CTX, [Define if OpenSSL provides the new typedef EVP_MD_CTX defined as struct evp_md_ctx_st.])
- AC_TRY_COMPILE([#include <openssl/evp.h>],
-  [struct evp_md_ctx_st *a; EVP_MD_CTX *b=a],
+ AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <openssl/evp.h>]],
+  [[struct evp_md_ctx_st *a; EVP_MD_CTX *b=a]])],
   [ AC_MSG_RESULT(yes)
     AC_DEFINE(HAVE_OPENSSL_DECLARATION_NEW_EVP_MD_CTX) ],
   [AC_MSG_RESULT(no)])
@@ -1001,7 +1000,7 @@ AS_HELP_STRING([--without-zlib], [don't include zlib support])],
   esac ],
 [ SAVELIBS="$LIBS"
   LIBS="$LIBS -lz"
-  AC_TRY_LINK([#include <zlib.h>], [(void) zlibVersion()],
+  AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <zlib.h>]], [[(void) zlibVersion()]])],
     [ AC_MSG_RESULT(yes)
       AC_DEFINE(WITH_ZLIB)
       ZLIBLIBS="-lz" ],
@@ -1033,7 +1032,7 @@ AS_HELP_STRING([--without-libtiff], [don't include libtiff support])],
   esac ],
 [ SAVELIBS="$LIBS"
   LIBS="$LIBS -ltiff $JPEGLIBS $ZLIBLIBS"
-  AC_TRY_LINK([#include <tiffio.h>], [(void) TIFFGetVersion()],
+  AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <tiffio.h>]], [[(void) TIFFGetVersion()]])],
     [ AC_MSG_RESULT(yes)
       AC_DEFINE(WITH_LIBTIFF)
       TIFFLIBS="-ltiff $JPEGLIBS $ZLIBLIBS"
@@ -1075,11 +1074,11 @@ AS_HELP_STRING([--without-libpng], [don't include libpng support])],
       SAVELIBS="$LIBS"
       LIBS="$LIBS -lpng $ZLIBLIBS"
 
-      AC_TRY_LINK([#ifdef HAVE_LIBPNG_PNG_H
+      AC_LINK_IFELSE([AC_LANG_PROGRAM([[#ifdef HAVE_LIBPNG_PNG_H
 #include <libpng/png.h>
 #else
 #include <png.h>
-#endif], [(void) png_access_version_number()],
+#endif]], [[(void) png_access_version_number()]])],
         [ AC_MSG_RESULT(yes)
           AC_DEFINE(WITH_LIBPNG)
           PNGLIBS="-lpng" ],
@@ -1127,7 +1126,7 @@ AS_HELP_STRING([--without-libxml], [don't include libxml support])],
   SAVECXXFLAGS="$CXXFLAGS"
   LIBS="$LIBS $LIBXMLLIBS"
   CXXFLAGS="$LIBXMLCFLAGS $CXXFLAGS"
-  AC_TRY_LINK([#include <libxml/parser.h>], [(void) xmlInitParser()],
+  AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <libxml/parser.h>]], [[(void) xmlInitParser()]])],
     [ AC_MSG_RESULT(yes)
       AC_DEFINE(WITH_LIBXML)
       XMLLIBS=$LIBXMLLIBS
@@ -1166,8 +1165,8 @@ AS_HELP_STRING([--without-libwrap], [don't include libwrap support])],
   esac ],
 [ SAVELIBS="$LIBS"
   LIBS="-lwrap $LIBS"
-  AC_TRY_LINK(
-    [#ifdef __cplusplus
+  AC_LINK_IFELSE(
+    [AC_LANG_PROGRAM([[#ifdef __cplusplus
     extern "C" {
     #endif
     /* on some platforms, tcpd.h needs stdio.h */
@@ -1179,7 +1178,7 @@ AS_HELP_STRING([--without-libwrap], [don't include libwrap support])],
     }
     #endif
     int deny_severity = 0;
-    int allow_severity = 0;], [struct request_info r; (void) hosts_access(&r)],
+    int allow_severity = 0;]], [[struct request_info r; (void) hosts_access(&r)]])],
     [ AC_MSG_RESULT(yes)
       AC_DEFINE(WITH_TCPWRAPPER)
     TCPWRAPPERLIBS="-lwrap" ],
@@ -1210,7 +1209,7 @@ AS_HELP_STRING([--without-openjpeg], [don't include OpenJPEG support])],
   esac ],
 [ SAVELIBS="$LIBS"
   LIBS="-lopenjp2 $OPENJPEGLIBS $LIBS"
-  AC_TRY_LINK([#include <openjpeg.h>], [(void) opj_version()],
+  AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <openjpeg.h>]], [[(void) opj_version()]])],
     [ AC_MSG_RESULT(yes)
       AC_DEFINE(WITH_OPENJPEG)
     OPENJPEGLIBS="-lopenjp2 $OPENJPEGLIBS" ],
@@ -1234,7 +1233,7 @@ AS_HELP_STRING([--without-libsndfile], [don't include libsndfile support])],
     yes)
       SAVELIBS="$LIBS"
       LIBS="$LIBS -lsndfile"
-      AC_TRY_LINK([#include <sndfile.h>], [char buffer [128]; sf_command (NULL, SFC_GET_LIB_VERSION, buffer, sizeof (buffer));],
+      AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <sndfile.h>]], [[char buffer [128]; sf_command (NULL, SFC_GET_LIB_VERSION, buffer, sizeof (buffer));]])],
         [ AC_MSG_RESULT(yes)
           AC_DEFINE(WITH_SNDFILE)
           SNDFILELIBS="-lsndfile" ],
@@ -1272,7 +1271,7 @@ AS_HELP_STRING([--without-libiconv], [don't include libiconv support])],
   esac ],
 [ SAVELIBS="$LIBS"
   LIBS="$LIBS -liconv -lcharset"
-  AC_TRY_LINK([#include <iconv.h>], [iconv_t cd = iconv_open("", ""); iconv(cd, 0, 0, 0, 0); iconv_close(cd);],
+  AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <iconv.h>]], [[iconv_t cd = iconv_open("", ""); iconv(cd, 0, 0, 0, 0); iconv_close(cd);]])],
     [ WITH_LIBICONV=yes
       AC_DEFINE(WITH_LIBICONV)
       ICONVLIBS="-liconv -lcharset" ])
@@ -1283,7 +1282,7 @@ AC_MSG_CHECKING(whether the second argument to iconv() is const)
 AH_TEMPLATE(LIBICONV_SECOND_ARGUMENT_CONST, [Define if the second argument to iconv() is const.])
 SAVELIBS="$LIBS"
 LIBS="$LIBS $ICONVLIBS"
-AC_TRY_COMPILE([#include <iconv.h>], [iconv_t cd = iconv_open("", ""); const char *in = 0; iconv(cd, &in, 0, 0, 0); iconv_close(cd);],
+AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <iconv.h>]], [[iconv_t cd = iconv_open("", ""); const char *in = 0; iconv(cd, &in, 0, 0, 0); iconv_close(cd);]])],
   [ AC_MSG_RESULT(yes)
     AC_DEFINE(LIBICONV_SECOND_ARGUMENT_CONST) ],
   [AC_MSG_RESULT(no)])
@@ -1298,7 +1297,7 @@ WITH_STDLIBC_ICONV=no
 AC_MSG_CHECKING(whether the C standard library provides iconv functionality)
 SAVELIBS="$LIBS"
 LIBS=""
-AC_TRY_LINK([#include <iconv.h>], [iconv_t cd=iconv_open("","");iconv(cd,0,0,0,0);iconv_close(cd);],
+AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <iconv.h>]], [[iconv_t cd=iconv_open("","");iconv(cd,0,0,0,0);iconv_close(cd);]])],
     [WITH_STDLIBC_ICONV=yes
      AC_DEFINE(WITH_STDLIBC_ICONV)])
 AC_MSG_RESULT($WITH_STDLIBC_ICONV)
@@ -1504,8 +1503,8 @@ dnl -------------------------------------------------------
 
 AC_MSG_CHECKING(whether struct pwd contains the field pw_gecos)
 AH_TEMPLATE(HAVE_PASSWD_GECOS, [Define if passwd::pw_gecos is available.])
-AC_TRY_COMPILE([#include <pwd.h>],
-  [&passwd::pw_gecos;],
+AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <pwd.h>]],
+  [[&passwd::pw_gecos;]])],
   [ AC_MSG_RESULT(yes)
     AC_DEFINE(HAVE_PASSWD_GECOS) ],
   [AC_MSG_RESULT(no)])
@@ -1517,8 +1516,8 @@ dnl -------------------------------------------------------
 
 AC_MSG_CHECKING(for SYS_gettid in sys/syscall.h)
 AH_TEMPLATE(HAVE_SYS_GETTID, [Define if your system has a prototype for gettid.])
-AC_TRY_COMPILE([#include <sys/syscall.h>],
-  [SYS_gettid;],
+AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <sys/syscall.h>]],
+  [[SYS_gettid;]])],
   [ AC_MSG_RESULT(yes)
     AC_DEFINE(HAVE_SYS_GETTID) ],
   [AC_MSG_RESULT(no)])
@@ -1549,6 +1548,7 @@ AC_SUBST(ICONVLIBS)
 AC_SUBST(OPENJPEGLIBS)
 AC_SUBST(DEBUG)
 
-AC_OUTPUT(Makefile.def Makefile)
+AC_CONFIG_FILES([Makefile.def Makefile])
+AC_OUTPUT
 
 dnl disabled: AC_ARG_PROGRAM
