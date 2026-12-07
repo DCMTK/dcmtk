@@ -113,7 +113,7 @@ LogLevelMatchFilter::LogLevelMatchFilter(const helpers::Properties& properties)
 {
     init();
 
-    properties.getBool (acceptOnMatch = false,
+    properties.getBool (acceptOnMatch,
         DCMTK_LOG4CPLUS_TEXT("AcceptOnMatch"));
 
     tstring const & log_level_to_match
@@ -166,7 +166,7 @@ LogLevelRangeFilter::LogLevelRangeFilter(const helpers::Properties& properties)
 {
     init();
 
-    properties.getBool (acceptOnMatch = false,
+    properties.getBool (acceptOnMatch,
         DCMTK_LOG4CPLUS_TEXT("AcceptOnMatch"));
 
     tstring const & log_level_min
@@ -231,7 +231,7 @@ StringMatchFilter::StringMatchFilter(const helpers::Properties& properties)
 {
     init();
 
-    properties.getBool (acceptOnMatch = false,
+    properties.getBool (acceptOnMatch,
         DCMTK_LOG4CPLUS_TEXT("AcceptOnMatch"));
     stringToMatch = properties.getProperty( DCMTK_LOG4CPLUS_TEXT("StringToMatch") );
 }
