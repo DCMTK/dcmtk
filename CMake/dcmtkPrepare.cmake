@@ -226,8 +226,8 @@ else()
 endif()
 set(DCMTK_DEFAULT_DICT "${DCMTK_DEFAULT_DICT_DEFAULT}" CACHE STRING "Denotes whether DCMTK will use built-in (compiled-in), external (file), or no default dictionary on startup")
 set_property(CACHE DCMTK_DEFAULT_DICT PROPERTY STRINGS builtin external none)
-if(DCMTK_DEFAULT_DICT EQUAL "none")
-  message(WARNING "Denotes whether DCMTK will use built-in (compiled-in), external (file), or no default dictionary on startup")
+if(DCMTK_DEFAULT_DICT STREQUAL "none")
+  message(WARNING "No default data dictionary will be loaded on startup (DCMTK_DEFAULT_DICT is \"none\"), unless specified by the environment variable DCMDICTPATH.")
 endif()
 
 # Per default, we allow users to load user-defined dictionaries pointed to via
