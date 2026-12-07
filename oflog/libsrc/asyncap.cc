@@ -161,11 +161,28 @@ AsyncAppender::init_queue_thread (unsigned queue_len)
 void
 AsyncAppender::close ()
 {
-    unsigned ret = queue->signal_exit ();
-    if (ret & (thread::Queue::ERROR_BIT | thread::Queue::ERROR_AFTER))
-        getErrorHandler ()->error (
-            DCMTK_LOG4CPLUS_TEXT ("Error in AsyncAppender::close"));
-    queue_thread->join ();
+    // The queue and its thread do not exist if the initialization failed
+    // or if the appender has already been closed.
+    if (queue)
+    {
+        unsigned ret = queue->signal_exit ();
+        if (ret & (thread::Queue::ERROR_BIT | thread::Queue::ERROR_AFTER))
+            getErrorHandler ()->error (
+                DCMTK_LOG4CPLUS_TEXT ("Error in AsyncAppender::close"));
+    }
+
+    if (queue_thread)
+        queue_thread->join ();
+
+    // Release the attached appenders so that they are closed and
+    // accumulated log events are flushed.
+    removeAllAppenders ();
+
+    // Also release the queue thread, which holds a reference to this
+    // appender.
+    queue_thread = 0;
+    queue = 0;
+    closed = true;
 }
 
 
