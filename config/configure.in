@@ -1196,7 +1196,7 @@ AC_MY_OPENJPEG_PATH()
 
 AC_MSG_CHECKING(whether to include OpenJPEG support)
 AH_TEMPLATE(WITH_OPENJPEG, [Define if we are compiling with OpenJPEG support.])
-AC_ARG_WITH(libwrap,
+AC_ARG_WITH(openjpeg,
 [AS_HELP_STRING([--with-openjpeg], [include OpenJPEG support (default: auto)])
 AS_HELP_STRING([--without-openjpeg], [don't include OpenJPEG support])],
 [ case "$withval" in

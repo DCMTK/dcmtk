@@ -738,6 +738,7 @@ with_libxml
 with_libwrapinc
 with_libwrap
 with_openjpeginc
+with_openjpeg
 with_libsndfileinc
 with_libsndfile
 with_libiconvinc
@@ -10844,9 +10845,9 @@ fi
 $as_echo_n "checking whether to include OpenJPEG support... " >&6; }
 
 
-# Check whether --with-libwrap was given.
-if test "${with_libwrap+set}" = set; then :
-  withval=$with_libwrap;  case "$withval" in
+# Check whether --with-openjpeg was given.
+if test "${with_openjpeg+set}" = set; then :
+  withval=$with_openjpeg;  case "$withval" in
   yes)
     { $as_echo "$as_me:${as_lineno-$LINENO}: result: yes" >&5
 $as_echo "yes" >&6; }
