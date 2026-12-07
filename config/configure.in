@@ -148,8 +148,8 @@ fi
 if test "${CXXFLAGS}set" = set ; then
 	case "$CXX" in
 		c++|g++|gcc)
-		  CXXFLAGS="-Wall $pedantic"
-		  CFLAGS="-Wall $pedantic"
+		  CXXFLAGS="-Wall${pedantic:+ $pedantic}"
+		  CFLAGS="-Wall${pedantic:+ $pedantic}"
 		  ;;
 		cc++)
 		  CXXFLAGS="-Wall"
@@ -358,8 +358,8 @@ AC_ARG_ENABLE(sanitizers,
     dnl time (a single compile-and-link invocation exercises both).
     echo 'int main(void){return 0;}' > conftest_san.cc
     if $CXX $SANITIZER_CFLAGS conftest_san.cc -o conftest_san >/dev/null 2>&1; then
-      CFLAGS="$CFLAGS $SANITIZER_CFLAGS"
-      CXXFLAGS="$CXXFLAGS $SANITIZER_CFLAGS"
+      CFLAGS="${CFLAGS:+$CFLAGS }$SANITIZER_CFLAGS"
+      CXXFLAGS="${CXXFLAGS:+$CXXFLAGS }$SANITIZER_CFLAGS"
       LDFLAGS="${LDFLAGS:+$LDFLAGS }$SANITIZER_CFLAGS"
       case "$host_os" in
         linux*)

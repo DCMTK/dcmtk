@@ -4144,8 +4144,8 @@ fi
 if test "${CXXFLAGS}set" = set ; then
 	case "$CXX" in
 		c++|g++|gcc)
-		  CXXFLAGS="-Wall $pedantic"
-		  CFLAGS="-Wall $pedantic"
+		  CXXFLAGS="-Wall${pedantic:+ $pedantic}"
+		  CFLAGS="-Wall${pedantic:+ $pedantic}"
 		  ;;
 		cc++)
 		  CXXFLAGS="-Wall"
@@ -6119,8 +6119,8 @@ if test "${enable_sanitizers+set}" = set; then :
     SANITIZER_CFLAGS="-fsanitize=$SANITIZER_LIST -fno-omit-frame-pointer -g"
                     echo 'int main(void){return 0;}' > conftest_san.cc
     if $CXX $SANITIZER_CFLAGS conftest_san.cc -o conftest_san >/dev/null 2>&1; then
-      CFLAGS="$CFLAGS $SANITIZER_CFLAGS"
-      CXXFLAGS="$CXXFLAGS $SANITIZER_CFLAGS"
+      CFLAGS="${CFLAGS:+$CFLAGS }$SANITIZER_CFLAGS"
+      CXXFLAGS="${CXXFLAGS:+$CXXFLAGS }$SANITIZER_CFLAGS"
       LDFLAGS="${LDFLAGS:+$LDFLAGS }$SANITIZER_CFLAGS"
       case "$host_os" in
         linux*)
@@ -10712,7 +10712,6 @@ if test "$use_libxml" = yes; then
   CXXFLAGS="$LIBXMLCFLAGS $CXXFLAGS"
   CFLAGS="$LIBXMLCFLAGS $CFLAGS"
 fi
-
 
 
 
