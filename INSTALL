@@ -3,8 +3,8 @@
 -------------------------------------------------------------------------------
  Please note that this document has only partly been updated for the current
  development version, e.g. regarding the removal of DCMTK's own fallback
- implementations of the STL classes (see section E.1) and the support for UBSan
- (see section E.2).  The lists of tested systems, compilers and third-party
+ implementations of the STL classes (see section E.2) and the support for UBSan
+ (see section E.3).  The lists of tested systems, compilers and third-party
  library versions in sections A and B still refer to the official release
  DCMTK 3.7.1.  They will be updated for the next release at the latest.
 -------------------------------------------------------------------------------
@@ -41,9 +41,10 @@ CONTENTS
      D.1 Configuring, compiling and installing
      D.2 Solving configuration and compilation problems
   E. Build options
-     E.1 C++ language standard
-     E.2 Error detection with sanitizers
-     E.3 Compile-time flags and environment variables
+     E.1 Overview of important build options
+     E.2 C++ language standard
+     E.3 Error detection with sanitizers
+     E.4 Compile-time flags and environment variables
   F. After building
      F.1 Running the test suite
      F.2 HTML documentation and man pages
@@ -704,6 +705,11 @@ important variables are:
   - DCMTK_DEFAULT_DICT: Activate the builtin, external or no DICOM data
     dictionary on DCMTK startup?  Default: builtin on Windows, external on
     Linux/Posix.
+  - DCMTK_ENABLE_PRIVATE_TAGS: Add the private tags known to DCMTK to the data
+    dictionary?  Default: OFF.
+  - DCMTK_USE_DCMDICTPATH: Evaluate the environment variable "DCMDICTPATH" to
+    load the data dictionaries specified therein?  Default: ON.
+  - DCMTK_WITH_THREADS: Build with support for multi-threading?  Default: ON.
   - CMAKE_CXX_STANDARD: C++ language version to be used.  Default: 11.
   - OPENSSL_ROOT_DIR: Directory where OpenSSL is installed.  Default: search
     in standard directories for headers and libraries.
@@ -960,7 +966,59 @@ See also the FAQ at https://forum.dcmtk.org/faq for more hints.
 E. BUILD OPTIONS
 ================
 
-E.1 C++ language standard
+E.1 Overview of important build options
+---------------------------------------
+
+The following table lists the most important build options of both build
+systems.  Options in the same row have (roughly) the same effect, "-" means that
+there is no corresponding option.  Details can be found in sections B
+(third-party libraries and character set conversion), C (CMake), D.1 (configure
+options), E.2 and E.3 (C++ standard and sanitizers) as well as F.2 to F.4
+(documentation, data dictionary and oficonv data files).
+
+  CMake variable                       configure option           Default
+  -----------------------------------  -------------------------  ------------
+  General:
+    CMAKE_INSTALL_PREFIX               --prefix=DIR               (1)
+    CMAKE_BUILD_TYPE                   --enable-debug             Release (2)
+    CMAKE_CXX_STANDARD                 CXXFLAGS="-std=c++NN"      11
+    BUILD_SHARED_LIBS                  -                          OFF
+    BUILD_SINGLE_SHARED_LIBRARY        -                          OFF
+    BUILD_APPS                         -                          ON
+    DCMTK_WITH_THREADS                 --enable-threads           ON / auto
+    DCMTK_WITH_SANITIZERS              --enable-sanitizers        OFF / no
+  Third-party libraries:
+    DCMTK_WITH_OPENSSL                 --with-openssl             ON / auto
+    DCMTK_WITH_ZLIB                    --with-zlib                ON / auto
+    DCMTK_WITH_TIFF                    --with-libtiff             ON / auto
+    DCMTK_WITH_PNG                     --with-libpng              ON / auto
+    DCMTK_WITH_XML                     --with-libxml              ON / auto
+    DCMTK_WITH_OPENJPEG                --with-openjpeg            ON / auto
+    DCMTK_WITH_WRAP (not on Windows)   --with-libwrap             ON / auto
+    DCMTK_WITH_SNDFILE                 --with-libsndfile          OFF / no
+    DCMTK_WITH_ICONV                   --with-libiconv            ON / auto
+    WITH_...INC (Windows)              --with-...inc=DIR          -
+  Character set conversion and data dictionary:
+    DCMTK_ENABLE_CHARSET_CONVERSION    --enable-charconv=TYPE     oficonv
+    DCMTK_ENABLE_BUILTIN_OFICONV_DATA  --enable-builtin-oficonv   (3)
+    DCMTK_DEFAULT_DICT                 --enable-default-dict=TYPE (4)
+    DCMTK_USE_DCMDICTPATH              --enable-dcmdictpath       ON / yes
+    DCMTK_ENABLE_PRIVATE_TAGS          --enable-private-tags      OFF / no
+  Documentation:
+    DCMTK_WITH_DOXYGEN                 -                          ON
+    DCMTK_ENABLE_MANPAGES              -                          (5)
+
+(1) "/usr/local" on Unix; CMake uses a subdirectory of "Program Files" on
+    Windows.
+(2) CMake: only for single-configuration generators (see section C.4).
+    Autoconf: without debug code and with optimization.
+(3) CMake: "ON" when building shared libraries, "OFF" otherwise.
+    Autoconf: disabled.
+(4) "builtin" on Windows, "external" otherwise.
+(5) "ON" on all platforms except Windows.
+
+
+E.2 C++ language standard
 -------------------------
 
 DCMTK requires a C++11 compliant compiler, but can also be compiled with newer
@@ -995,7 +1053,7 @@ setting is, therefore, stored in "config/include/dcmtk/config/osconfig.h" and
 verified when compiling DCMTK itself or any program that includes it.
 
 
-E.2 Error detection with sanitizers
+E.3 Error detection with sanitizers
 -----------------------------------
 
 DCMTK can be built with AddressSanitizer (ASan), UndefinedBehaviorSanitizer
@@ -1087,7 +1145,7 @@ options of gcc are described in:
     https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html
 
 
-E.3 Compile-time flags and environment variables
+E.4 Compile-time flags and environment variables
 ------------------------------------------------
 
 The behavior of several DCMTK tools and libraries can be modified by a number
