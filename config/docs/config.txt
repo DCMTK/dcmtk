@@ -2,8 +2,10 @@ The config directory
 ====================
 
 The "config" directory contains configuration files for the OFFIS DCMTK
-(DICOM ToolKit) to be used with GNU Autoconf / configure.   See INSTALL file
-in the root directory for details.
+(DICOM ToolKit).  Most of them are used with GNU Autoconf / configure.  The
+configuration files for CMake can be found in the "CMake" directory and in the
+various "CMakeLists.txt" files.  See INSTALL file in the root directory for
+details.
 
 
 templates directory:
@@ -25,8 +27,8 @@ statement at the beginning (before everything else is defined):
 
     #include "dcmtk/config/osconfig.h"
 
-The file "osconfig.h" is created during the configuration step using GNU
-Autoconf.
+The file "osconfig.h" is created during the configuration step using CMake
+(in the build directory, based on "CMake/osconfig.h.in") or GNU Autoconf.
 
 
 Programs in config/:

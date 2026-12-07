@@ -40,7 +40,8 @@ DICTIONARY DEFAULT: AUTOCONF ON POSIX SYSTEMS
 By default, on a Posix system the global data dictionary will attempt to load
 the data dictionary from an external file.  The location is pre-configured
 to $DCMTK_DAT_DIR/dicom.dic where $DCMTK_DAT_DIR is DCMTK's data installation
-directory chosen using configure's --datadir option (default value: /dcmtk).
+directory chosen using configure's --datadir option (default value:
+<datarootdir>/dcmtk-<VERSION>, e.g. /usr/local/share/dcmtk-<VERSION>).
 See also --datarootdir and --prefix options.  The resulting path is stored as
 DCM_DICT_DEFAULT_PATH in the file config/include/dcmtk/config/osconfig.h,
 which is created by Autoconf during the execution of the configure script and
@@ -264,4 +265,4 @@ subsequently fail to compile.
 
 DCMTK Development Team, Oldenburg, Germany
 
-Last revised: 2021-08-31 (Riesmeier).
+Last revised: 2026-12-07 (Riesmeier).

@@ -17,7 +17,7 @@ DCMDICTPATH
     variable in that a colon (":") separates entries.  The data dictionary code
     will attempt to load each file specified in the DCMDICTPATH environment
     variable.  It is an error if no data dictionary can be loaded.
-        On Win32 platforms, a built-in dictionary is used by default.  If the
+        On Windows platforms, a built-in dictionary is used by default.  If the
     DCMDICTPATH environment variable is set, the applications will attempt to
     load _additional_ DICOM data dictionaries specified in the DCMDICTPATH
     environment variable instead. The DCMDICTPATH environment variable has the

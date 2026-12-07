@@ -7,9 +7,14 @@ of compile time flags (macros), which are explained below.
 Most of these macros enable experimental or rarely needed features in DCMTK,
 others disable certain functions.  So please, use with care!
 
-Note: CMake users simply need to add a new definition to CXXFLAGS, e.g.:
+Note: CMake users simply need to add a new definition to CMAKE_CXX_FLAGS, e.g.:
 
-  CXXFLAGS=-DENABLE_DCMJPLS_INTERLEAVE_NONE && cmake [...] /path/to/dcmtk
+  cmake -DCMAKE_CXX_FLAGS=-DENABLE_DCMJPLS_INTERLEAVE_NONE [...] /path/to/dcmtk
+
+Autoconf users can add the definition to the environment variable CPPFLAGS,
+e.g.:
+
+  CPPFLAGS=-DENABLE_DCMJPLS_INTERLEAVE_NONE ./configure [...]
 
 ALLOW_ILLUMINATION_OVERRIDE
   Affected: dcmprscu
