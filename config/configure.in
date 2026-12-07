@@ -1372,7 +1372,7 @@ if test "$WITH_STDLIBC_ICONV" != "yes"; then
     LIBS="$SAVELIBS"
 fi
 
-if test "$WITH_STDLIBC_ICONV" == "yes"; then
+if test "$WITH_STDLIBC_ICONV" = "yes"; then
     AC_MSG_CHECKING([whether iconv_open() accepts "" as an argument])
     AC_RUN_IFELSE(
         [AC_LANG_SOURCE([[#include "tests/lciconv.cc"]])],
