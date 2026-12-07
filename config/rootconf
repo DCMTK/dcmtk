@@ -273,6 +273,9 @@ else
 		fi
 		(cd \$module && ./configure \$args ) || exit 1
 	done
+	# repeat the warning on unrecognized options (only reported by the
+	# configure script in directory "config") at the very end
+	sed -n -e 's/^configure:[0-9]*: \(WARNING: unrecognized options: .*\)\$/configure: \1/p' config/config.log >&2
 fi
 EOF
 chmod 755 $output
