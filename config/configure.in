@@ -1441,6 +1441,35 @@ AC_ARG_ENABLE(builtin-oficonv,
 
 
 dnl -------------------------------------------------------
+dnl Check for Graphviz (dot) for the HTML documentation
+dnl -------------------------------------------------------
+
+DOXYGEN_HAVE_DOT=NO
+DOXYGEN_DOT_PATH=""
+AC_ARG_WITH(graphviz,
+[AS_HELP_STRING([--with-graphviz], [use Graphviz (dot) for diagrams in HTML documentation (default: auto)])
+AS_HELP_STRING([--without-graphviz], [don't use Graphviz for HTML documentation])],
+[], [with_graphviz=auto])
+if test "$with_graphviz" != "no"; then
+  AC_PATH_PROG(DOT, dot)
+  if test -n "$DOT"; then
+    DOXYGEN_HAVE_DOT=YES
+    DOXYGEN_DOT_PATH=`dirname "$DOT"`
+  elif test "$with_graphviz" = "yes"; then
+    AC_MSG_WARN([Graphviz (dot) not found, diagrams in HTML documentation are disabled])
+  fi
+fi
+AC_MSG_CHECKING(whether to use Graphviz for HTML documentation)
+if test "$DOXYGEN_HAVE_DOT" = "YES"; then
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+AC_SUBST(DOXYGEN_HAVE_DOT)
+AC_SUBST(DOXYGEN_DOT_PATH)
+
+
+dnl -------------------------------------------------------
 dnl C++11 support
 dnl -------------------------------------------------------
 

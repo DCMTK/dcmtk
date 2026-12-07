@@ -25,6 +25,7 @@ all: html man
 html:
 	sed -e "s/@DCMTK_VERSION@/$(DCMTK_VERSION)/" -e "s/@DOXYGEN_DATA_DIR@/./" \
 	    -e "s/@DOXYGEN_INPUT_DIR@/../" -e "s/@DOXYGEN_TAGFILE@/$(TAGFILE_NAME)/" \
+	    -e "s/@DOXYGEN_HAVE_DOT@/$(DOXYGEN_HAVE_DOT)/" -e "s|@DOXYGEN_DOT_PATH@|$(DOXYGEN_DOT_PATH)|" \
 	    htmldocs.cfg > htmldocs.tmp
 	$(DOXYGEN) htmldocs.tmp
 

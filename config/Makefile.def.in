@@ -35,6 +35,13 @@ PACKAGE_STRING = @PACKAGE_STRING@
 PACKAGE_BUGREPORT = @PACKAGE_BUGREPORT@
 
 #
+# Graphviz (dot) support for the HTML documentation
+#
+
+DOXYGEN_HAVE_DOT = @DOXYGEN_HAVE_DOT@
+DOXYGEN_DOT_PATH = @DOXYGEN_DOT_PATH@
+
+#
 # Definition of dependencies file
 #
 

@@ -408,10 +408,13 @@ endif()
 
 # Find doxygen
 if(DCMTK_WITH_DOXYGEN)
-  find_package(Doxygen QUIET) # will set variable DOXYGEN_EXECUTABLE
+  find_package(Doxygen QUIET OPTIONAL_COMPONENTS dot) # will set variables DOXYGEN_EXECUTABLE and DOXYGEN_DOT_EXECUTABLE
   if(NOT DOXYGEN_FOUND)
     message(STATUS "Warning: DOXYGEN support will be disabled because doxygen was not found.")
     set(DCMTK_WITH_DOXYGEN OFF CACHE BOOL "" FORCE)
+  elseif(DCMTK_WITH_GRAPHVIZ AND NOT DOXYGEN_DOT_EXECUTABLE)
+    message(STATUS "Warning: GRAPHVIZ support will be disabled because dot was not found.")
+    set(DCMTK_WITH_GRAPHVIZ OFF CACHE BOOL "" FORCE)
   endif()
 endif()
 

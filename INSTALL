@@ -1006,6 +1006,7 @@ options), E.2 and E.3 (C++ standard and sanitizers) as well as F.2 to F.4
     DCMTK_ENABLE_PRIVATE_TAGS          --enable-private-tags      OFF / no
   Documentation:
     DCMTK_WITH_DOXYGEN                 -                          ON
+    DCMTK_WITH_GRAPHVIZ                --with-graphviz            ON / auto
     DCMTK_ENABLE_MANPAGES              -                          (5)
 
 (1) "/usr/local" on Unix; CMake uses a subdirectory of "Program Files" on
@@ -1199,6 +1200,12 @@ off automatically if Doxygen is not found.  When using Autoconf, call
 "make html" in the "dcmtk-3.7.1" or "doxygen" directory.  Other output formats
 (e.g. LaTeX or compressed HTML help files) can be enabled by changing the
 configuration file "htmldocs.cfg" in the "doxygen" directory.
+
+If Graphviz (www.graphviz.org) is installed, its tool "dot" is used for creating
+diagrams in the HTML documentation (e.g. class hierarchy and include dependency
+graphs).  This can be disabled with the CMake option "DCMTK_WITH_GRAPHVIZ"
+(default: "ON"), which is turned off automatically if "dot" is not found, or
+with the configure option "--without-graphviz" (Autoconf).
 
 Currently, dcmapps, dcmect, dcmfg, dcmiod, dcmimage, dcmimgle, dcmjpeg, dcmpmap,
 dcmpstat, dcmrt, dcmseg, dcmsign, dcmsr, dcmtls, dcmtract, dcmwlm, oficonv and
