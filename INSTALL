@@ -897,6 +897,8 @@ configure options are:
                           enable builtin oficonv data files
   --disable-builtin-oficonv
                           disable builtin oficonv data files (default)
+  --enable-cxx-standard=VERSION
+                          use C++ language version (11/14/17/20, default: 11)
 
 Step 2:
     make all
@@ -981,7 +983,7 @@ options), E.2 and E.3 (C++ standard and sanitizers) as well as F.2 to F.4
   General:
     CMAKE_INSTALL_PREFIX               --prefix=DIR               (1)
     CMAKE_BUILD_TYPE                   --enable-debug             Release (2)
-    CMAKE_CXX_STANDARD                 CXXFLAGS="-std=c++NN"      11
+    CMAKE_CXX_STANDARD                 --enable-cxx-standard=NN   11
     BUILD_SHARED_LIBS                  -                          OFF
     BUILD_SINGLE_SHARED_LIBRARY        -                          OFF
     BUILD_APPS                         -                          ON
@@ -1035,11 +1037,15 @@ The user can choose to build with a newer C++ standard by setting
 - 17 (CXX17)
 - 20 (CXX20)
 
-When using Autoconf, the configure script checks whether the compiler supports
-C++11 and always adds the corresponding compiler flag (e.g. "-std=c++11").  A
-newer language version can be selected by setting the environment variable
-"CXXFLAGS" accordingly (e.g. "-std=c++17"), since these flags are passed to the
-compiler after the one added by configure.
+When using Autoconf, the language version can be selected with the configure
+option "--enable-cxx-standard" (e.g. "--enable-cxx-standard=17").  The same
+versions are supported as with CMake, and the default is also "11".  The
+configure script checks whether the compiler supports the selected version and
+adds the corresponding compiler flag (e.g. "-std=c++17").  If the compiler does
+not support this version, configure stops with an error message.  Selecting a
+newer language version via the environment variable "CXXFLAGS" (e.g.
+"-std=c++17") is still possible, but this setting is then not stored in the
+configuration header file (see below).
 
 Starting with DCMTK 3.7.1, compilation of DCMTK with C++98 is not supported
 anymore.  C++11 is the oldest supported language version.  Therefore, DCMTK

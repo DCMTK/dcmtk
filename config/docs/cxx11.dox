@@ -4,14 +4,16 @@
 
 Starting from release 3.7.1, DCMTK requires compilation with C++11 support
 enabled.  Later C++ standards can be enabled using the \c CMAKE_CXX_STANDARD
-setting.  DCMTK's \ref file_install "INSTALL" file describes the available C++
-standard versions that are known to work for the given DCMTK version.
+setting (CMake) or the configure option \c --enable-cxx-standard (GNU Autoconf).
+DCMTK's \ref file_install "INSTALL" file describes the available C++ standard
+versions that are known to work for the given DCMTK version.
 
 <h1>GNU Autoconf</h1>
 
-When using GNU Autoconf, the configure script always adds the compiler flag for
-C++11 (e.g. \c -std=c++11).  A later C++ standard can be selected by setting the
-environment variable \c CXXFLAGS accordingly (e.g. \c -std=c++17).  See DCMTK's
-\ref file_install "INSTALL" file for details.
+When using GNU Autoconf, the C++ standard can be selected with the configure
+option \c --enable-cxx-standard (e.g. \c --enable-cxx-standard=17, default: 11).
+The configure script adds the corresponding compiler flag (e.g. \c -std=c++17)
+and stops with an error message if the compiler does not support the selected
+version.  See DCMTK's \ref file_install "INSTALL" file for details.
 
 */

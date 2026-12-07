@@ -139,11 +139,20 @@
 /* Define if the compiler supports basic C++11 syntax. */
 #undef HAVE_CXX11
 
+/* Define if the compiler supports basic C++14 syntax. */
+#undef HAVE_CXX14
+
 /* Define if the compiler supports [[deprecated]]. */
 #undef HAVE_CXX14_DEPRECATED_ATTRIBUTE
 
 /* Define if the compiler supports [[deprecated("message")]]. */
 #undef HAVE_CXX14_DEPRECATED_ATTRIBUTE_MSG
+
+/* Define if the compiler supports basic C++17 syntax. */
+#undef HAVE_CXX17
+
+/* Define if the compiler supports basic C++20 syntax. */
+#undef HAVE_CXX20
 
 /* Define if the compiler supports __declspec(deprecated). */
 #undef HAVE_DECLSPEC_DEPRECATED
@@ -852,6 +861,21 @@ typedef unsigned short ushort;
 #if defined(HAVE_CXX11) && defined(__cplusplus) && __cplusplus < 201103L
 #error \
 DCMTK was configured to use C++11 features, but your compiler does not or was not configured to provide them.
+#endif
+
+#if defined(HAVE_CXX14) && defined(__cplusplus) && __cplusplus < 201402L
+#error \
+DCMTK was configured to use C++14 features, but your compiler does not or was not configured to provide them.
+#endif
+
+#if defined(HAVE_CXX17) && defined(__cplusplus) && __cplusplus < 201703L
+#error \
+DCMTK was configured to use C++17 features, but your compiler does not or was not configured to provide them.
+#endif
+
+#if defined(HAVE_CXX20) && defined(__cplusplus) && __cplusplus < 202002L
+#error \
+DCMTK was configured to use C++20 features, but your compiler does not or was not configured to provide them.
 #endif
 
 #endif /* OSCONFIG_H */

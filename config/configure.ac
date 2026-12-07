@@ -118,6 +118,21 @@ AH_BOTTOM([#if defined(HAVE_CXX11) && defined(__cplusplus) && __cplusplus < 2011
 DCMTK was configured to use C++11 features, but your compiler does not or was not configured to provide them.
 #endif
 
+#if defined(HAVE_CXX14) && defined(__cplusplus) && __cplusplus < 201402L
+#error \
+DCMTK was configured to use C++14 features, but your compiler does not or was not configured to provide them.
+#endif
+
+#if defined(HAVE_CXX17) && defined(__cplusplus) && __cplusplus < 201703L
+#error \
+DCMTK was configured to use C++17 features, but your compiler does not or was not configured to provide them.
+#endif
+
+#if defined(HAVE_CXX20) && defined(__cplusplus) && __cplusplus < 202002L
+#error \
+DCMTK was configured to use C++20 features, but your compiler does not or was not configured to provide them.
+#endif
+
 #endif /* OSCONFIG_H */])
 
 
@@ -1466,10 +1481,46 @@ AC_SUBST(DOXYGEN_DOT_PATH)
 
 
 dnl -------------------------------------------------------
-dnl C++11 support
+dnl C++ language version (C++11 or newer)
 dnl -------------------------------------------------------
 
-AX_CXX_COMPILE_STDCXX([11], [noext], [mandatory])
+AC_MSG_CHECKING(which C++ language version to use)
+AC_ARG_ENABLE(cxx-standard,
+[AS_HELP_STRING([--enable-cxx-standard=VERSION], [use C++ language version (11/14/17/20, default: 11)])],
+[ case "$enableval" in
+    11|14|17|20)
+      CXX_STANDARD=$enableval
+      ;;
+    *)
+      AC_MSG_RESULT(invalid)
+      AC_MSG_ERROR([invalid value "$enableval" for --enable-cxx-standard (use 11, 14, 17 or 20)])
+      ;;
+  esac ],
+[ CXX_STANDARD=11 ])
+AC_MSG_RESULT([C++$CXX_STANDARD])
+
+dnl check whether the compiler supports the selected version (with the
+dnl required compiler flag) and define HAVE_CXX11 etc. up to this version
+case "$CXX_STANDARD" in
+  11)
+    AX_CXX_COMPILE_STDCXX([11], [noext], [mandatory])
+    ;;
+  14)
+    AX_CXX_COMPILE_STDCXX([14], [noext], [mandatory])
+    AC_DEFINE(HAVE_CXX11)
+    ;;
+  17)
+    AX_CXX_COMPILE_STDCXX([17], [noext], [mandatory])
+    AC_DEFINE(HAVE_CXX11)
+    AC_DEFINE(HAVE_CXX14)
+    ;;
+  20)
+    AX_CXX_COMPILE_STDCXX([20], [noext], [mandatory])
+    AC_DEFINE(HAVE_CXX11)
+    AC_DEFINE(HAVE_CXX14)
+    AC_DEFINE(HAVE_CXX17)
+    ;;
+esac
 
 dnl -------------------------------------------------------
 dnl Test for some additional functions and keywords
