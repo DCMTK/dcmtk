@@ -24,6 +24,7 @@
 
 #define OFTEST_OFSTD_ONLY
 #include "dcmtk/ofstd/oftest.h"
+#include "dcmtk/ofstd/ofstd.h"
 #include "dcmtk/ofstd/oftempf.h"
 #include "dcmtk/oflog/appender.h"
 #include "dcmtk/oflog/asyncap.h"
@@ -43,6 +44,7 @@ using dcmtk::log4cplus::DailyRollingFileSchedule;
 using dcmtk::log4cplus::FileAppender;
 using dcmtk::log4cplus::Hierarchy;
 using dcmtk::log4cplus::Logger;
+using dcmtk::log4cplus::RollingFileAppender;
 using dcmtk::log4cplus::SharedAppenderPtr;
 using dcmtk::log4cplus::helpers::LogLog;
 using dcmtk::log4cplus::helpers::Properties;
@@ -91,6 +93,16 @@ static Time localTime(int year, int month, int day, int hour, int minute, int se
     t.tm_sec = second;
     t.tm_isdst = isdst;
     return Time(mktime(&t));
+}
+
+
+// helper function that reads the content of a file
+static STD_NAMESPACE string readFile(const OFString &filename)
+{
+    STD_NAMESPACE ifstream file(filename.c_str());
+    STD_NAMESPACE string content;
+    STD_NAMESPACE getline(file, content, '\0');
+    return content;
 }
 
 
@@ -206,4 +218,42 @@ OFTEST(oflog_daily_rolling_file_appender)
 #endif
     } else
         OFCHECK_FAIL("Could not create temporary file: " << tempFile.getStatus().text());
+}
+
+
+OFTEST(oflog_rolling_file_appender_lock_file)
+{
+#ifndef _WIN32
+    // on Windows, a file cannot be renamed while it is still opened by another appender
+    OFTempFile tempFile;
+    if (tempFile.getStatus().good())
+    {
+        const OFString filename = tempFile.getFilename();
+        const OFString backupFilename = filename + ".1";
+        const OFString lockFilename = filename + ".lock";
+        Properties props;
+        props.setProperty(DCMTK_LOG4CPLUS_TEXT("File"), DCMTK_LOG4CPLUS_C_STR_TO_TSTRING(filename.c_str()));
+        props.setProperty(DCMTK_LOG4CPLUS_TEXT("MaxFileSize"), DCMTK_LOG4CPLUS_TEXT("200KB"));
+        props.setProperty(DCMTK_LOG4CPLUS_TEXT("MaxBackupIndex"), DCMTK_LOG4CPLUS_TEXT("1"));
+        props.setProperty(DCMTK_LOG4CPLUS_TEXT("UseLockFile"), DCMTK_LOG4CPLUS_TEXT("true"));
+        // the first appender rolls over the file after this (long) log event
+        const dcmtk::log4cplus::tstring longMessage(210 * 1024, DCMTK_LOG4CPLUS_TEXT('x'));
+        {
+            // two appenders writing to the same file (e.g. in different processes)
+            SharedAppenderPtr appender1(new RollingFileAppender(props));
+            SharedAppenderPtr appender2(new RollingFileAppender(props));
+            appender1->doAppend(InternalLoggingEvent(DCMTK_LOG4CPLUS_TEXT("dcmtk.test"), dcmtk::log4cplus::ERROR_LOG_LEVEL, longMessage, NULL, 0));
+            // the second appender should notice this and write to the new file
+            appender2->doAppend(InternalLoggingEvent(DCMTK_LOG4CPLUS_TEXT("dcmtk.test"), dcmtk::log4cplus::ERROR_LOG_LEVEL, DCMTK_LOG4CPLUS_TEXT("second message"), NULL, 0));
+            appender1->doAppend(InternalLoggingEvent(DCMTK_LOG4CPLUS_TEXT("dcmtk.test"), dcmtk::log4cplus::ERROR_LOG_LEVEL, DCMTK_LOG4CPLUS_TEXT("third message"), NULL, 0));
+            appender1->close();
+            appender2->close();
+        }
+        OFCHECK_EQUAL(readFile(filename), "ERROR - second message\nERROR - third message\n");
+        OFCHECK_EQUAL(readFile(backupFilename).size(), longMessage.size() + 9);
+        OFStandard::deleteFile(backupFilename);
+        OFStandard::deleteFile(lockFilename);
+    } else
+        OFCHECK_FAIL("Could not create temporary file: " << tempFile.getStatus().text());
+#endif
 }

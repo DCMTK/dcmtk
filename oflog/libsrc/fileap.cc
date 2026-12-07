@@ -504,11 +504,21 @@ RollingFileAppender::~RollingFileAppender()
 void
 RollingFileAppender::append(const spi::InternalLoggingEvent& event)
 {
+    // Seek to the end of log file so that tellp() below returns the
+    // right size.
+    if (useLockFile)
+        out.seekp (0, STD_NAMESPACE ios_base::end);
+
+    // Rotate log file if needed before appending to it, e.g. if the
+    // log file has already been rolled over by another process.
+    if (out.tellp() > maxFileSize)
+        rollover(true);
+
     FileAppender::append(event);
 
-    if(out.tellp() > maxFileSize) {
+    // Rotate log file if needed after appending to it.
+    if (out.tellp() > maxFileSize)
         rollover(true);
-    }
 }
 
 
