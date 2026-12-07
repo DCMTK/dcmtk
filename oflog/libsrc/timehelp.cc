@@ -354,6 +354,12 @@ Time::getFormattedTime(const log4cplus::tstring& fmt_orig, bool use_gmtime) cons
     // Finally call strftime/wcsftime to format the rest of the string.
 
     gft_sp.ret.swap (gft_sp.fmt);
+
+    // Append a space character to the format string (and remove it from
+    // the result below), so that a return value of 0 always indicates an
+    // error, even if the formatted time is empty, e.g. for "%p" in some
+    // locales.
+    gft_sp.fmt.append (1, DCMTK_LOG4CPLUS_TEXT (' '));
     size_t buffer_size = gft_sp.fmt.size () + 1;
     size_t len;
 
@@ -389,7 +395,7 @@ Time::getFormattedTime(const log4cplus::tstring& fmt_orig, bool use_gmtime) cons
     }
     while (len == 0);
 
-    return tstring (&*gft_sp.buffer.begin (), len);
+    return tstring (&*gft_sp.buffer.begin (), len - 1);
 }
 
 

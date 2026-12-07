@@ -6,6 +6,7 @@ DCMTK_ADD_TEST_EXECUTABLE(oflog_tests
   tsnprintf.cc
   tsocket.cc
   tsync.cc
+  ttime.cc
 )
 
 # make sure executables are linked to the corresponding libraries
