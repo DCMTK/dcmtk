@@ -1,11 +1,14 @@
-# !/bin/sh
+#!/bin/sh
+
+# stop on the first error (e.g. if autoheader or autoconf fail)
+set -e
 
 autoheader
 autoconf
 autoconf confmod.in > confmod
 
 # read version number from VERSION file, replace "+" with "-"
-version=$(cat ../VERSION | sed -e "s/\+/\-/g")
+version=$(cat ../VERSION | sed -e 's/+/-/g')
 
 echo "patching configure files for 'dcmtk-$version'"
 
