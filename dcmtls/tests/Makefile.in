@@ -12,19 +12,53 @@ configdir = @top_srcdir@/@configdir@
 
 include $(configdir)/@common_makefile@
 
+oficonvdir = $(top_srcdir)/../oficonv
+ofstddir = $(top_srcdir)/../ofstd
+oflogdir = $(top_srcdir)/../oflog
+dcmdatadir = $(top_srcdir)/../dcmdata
+dcmnetdir = $(top_srcdir)/../dcmnet
 
-all:
+LOCALINCLUDES = -I$(ofstddir)/include -I$(oflogdir)/include \
+	-I$(dcmdatadir)/include -I$(dcmnetdir)/include
+LIBDIRS = -L$(top_srcdir)/libsrc -L$(dcmnetdir)/libsrc -L$(dcmdatadir)/libsrc \
+	-L$(oflogdir)/libsrc -L$(ofstddir)/libsrc -L$(oficonvdir)/libsrc
+LOCALLIBS = -ldcmtls -ldcmnet -ldcmdata -loflog -lofstd -loficonv \
+	$(OPENSSLLIBS) $(ZLIBLIBS) $(TCPWRAPPERLIBS) $(CHARCONVLIBS) $(MATHLIBS)
 
-check:
+LOCALTRASH = privkey.pem pubselfsignedcert.pem
 
-check-exhaustive:
+objs = tests.o tscuscptls.o
+progs = tests
+
+
+# in order to avoid a cyclic dependency between dcmtls and dcmnet, we only
+# compile the object files for the unit test here, but perform the linking
+# step for "make check" when both libdcmtls.a and libdcmnet.a are available
+
+all: $(objs)
+
+tests: $(objs)
+	$(CXX) $(CXXFLAGS) $(LIBDIRS) $(LDFLAGS) -o $@ $(objs) $(LOCALLIBS) $(LIBS)
+
+
+check: tests
+	DCMDICTPATH=../../dcmdata/data/dicom.dic ./tests
+
+check-exhaustive: tests
+	DCMDICTPATH=../../dcmdata/data/dicom.dic ./tests -x
+
 
 install:
 
+
 clean:
-	rm -f $(TRASH)
+	rm -f $(objs) $(progs) $(LOCALTRASH) $(TRASH)
 
 distclean:
-	rm -f $(DISTTRASH)
+	rm -f $(objs) $(progs) $(LOCALTRASH) $(DISTTRASH)
+
 
 dependencies:
+	$(CXX) -MM $(defines) $(includes) $(CPPFLAGS) $(CXXFLAGS) `ls $(objs:.o=.cc) 2>/dev/null`  > $(DEP)
+
+include $(DEP)

@@ -31,6 +31,9 @@ config/autom4te.cache/
 _*/
 ofstd/tests/tehtestdire/
 
+# Ignore files created by unit tests
+dcmtls/tests/*.pem
+
 # Ignore patch files
 *.patch
 
