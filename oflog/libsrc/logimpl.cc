@@ -83,7 +83,10 @@ LoggerImpl::closeNestedAppenders()
     SharedAppenderPtrList appenders = getAllAppenders();
     for(SharedAppenderPtrList::iterator it=appenders.begin(); it!=appenders.end(); ++it)
     {
-        (*it)->close();
+        // An appender might be attached to more than one logger,
+        // so make sure that it is only closed once
+        if (!(*it)->isClosed())
+            (*it)->close();
     }
 }
 

@@ -132,6 +132,11 @@ namespace log4cplus {
         virtual void close() = 0;
 
         /**
+         * Check if this appender is in closed state.
+         */
+        bool isClosed() const;
+
+        /**
          * This method performs threshold checks and invokes filters before
          * delegating actual logging to the subclasses specific {@link
          * #append} method.

@@ -25,6 +25,7 @@
 #define OFTEST_OFSTD_ONLY
 #include "dcmtk/ofstd/oftest.h"
 
+OFTEST_REGISTER(oflog_appender_close);
 OFTEST_REGISTER(oflog_snprintf_buf);
 OFTEST_REGISTER(oflog_snprintf_buf_long);
 

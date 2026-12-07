@@ -1,6 +1,7 @@
 # declare executables
 DCMTK_ADD_TEST_EXECUTABLE(oflog_tests
   tests.cc
+  tappend.cc
   tsnprintf.cc
 )
 

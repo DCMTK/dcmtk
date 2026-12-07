@@ -239,6 +239,13 @@ Appender::destructorImpl()
 }
 
 
+bool
+Appender::isClosed() const
+{
+    return closed;
+}
+
+
 
 void
 Appender::doAppend(const log4cplus::spi::InternalLoggingEvent& event)
