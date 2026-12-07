@@ -17,6 +17,7 @@ config/include/dcmtk/config/osconfig.h
 # Ignore files and directories created by Autoconf
 /configure
 config/autom4te.cache/
+config/configure~
 
 # Ignore all temporary, log and backup files
 *.tmp
