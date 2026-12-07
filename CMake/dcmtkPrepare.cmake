@@ -211,6 +211,11 @@ option(DCMTK_WIDE_CHAR_MAIN_FUNCTION "Build command line tools with wide char ma
 if(DEFINED DCMTK_ENABLE_STL AND NOT DCMTK_ENABLE_STL)
   message(WARNING "DCMTK_ENABLE_STL is no longer supported and will be ignored: DCMTK always uses the STL.")
 endif()
+# The former option DCMTK_PERMIT_CXX98 has no effect anymore since C++11
+# is required. Warn if it has been switched on.
+if(DCMTK_PERMIT_CXX98)
+  message(WARNING "DCMTK_PERMIT_CXX98 is no longer supported and will be ignored: DCMTK requires C++11 or later.")
+endif()
 
 # On Windows, the built-in dictionary is default, on Unix the external one.
 # It is not possible to use both, built-in plus external default dictionary.
