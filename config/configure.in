@@ -329,27 +329,29 @@ dnl -------------------------------------------------------
 dnl Check for sanitizer support
 dnl -------------------------------------------------------
 
-dnl --enable-sanitizers turns on AddressSanitizer for compile and link of
-dnl every DCMTK target. On Linux LeakSanitizer is also auto-enabled. The
-dnl feature exists to give the unit tests a real memory-error / leak
-dnl regression net; functional OFCHECK asserts alone cannot detect heap-only
-dnl leaks. CFLAGS, CXXFLAGS and LDFLAGS are appended in place; they flow
-dnl into the generated Makefiles via @CFLAGS@, @CXXFLAGS@, @LDFLAGS@.
-AC_MSG_CHECKING(whether to enable AddressSanitizer)
+dnl --enable-sanitizers enables AddressSanitizer, UndefinedBehaviorSanitizer
+dnl and (on Linux) LeakSanitizer when compiling and linking all DCMTK targets.
+dnl This allows the unit tests to detect memory errors, memory leaks and
+dnl undefined behavior, which OFCHECK assertions alone cannot detect.
+dnl CFLAGS, CXXFLAGS and LDFLAGS are appended in place; they flow into the
+dnl generated Makefiles via @CFLAGS@, @CXXFLAGS@, @LDFLAGS@.
+AC_MSG_CHECKING(whether to enable sanitizers)
 AC_ARG_ENABLE(sanitizers,
-[  --enable-sanitizers     compile with AddressSanitizer (and LeakSanitizer on Linux)
+[  --enable-sanitizers     compile with ASan and UBSan (and LSan on Linux)
   --disable-sanitizers    compile without sanitizers (default)],
 [ case "$enableval" in
   yes)
-    dnl AddressSanitizer everywhere; LeakSanitizer additionally on Linux
-    dnl (reliably supported there for GCC/Clang; on macOS/*BSD it is missing
-    dnl or runtime-gated, so we do not auto-enable it).
-    SANITIZER_CFLAGS="-fsanitize=address -fno-omit-frame-pointer -g"
+    dnl AddressSanitizer and UndefinedBehaviorSanitizer everywhere,
+    dnl LeakSanitizer additionally on Linux (reliably supported there for
+    dnl GCC/Clang; on macOS/*BSD it is missing or runtime-gated, so we do not
+    dnl auto-enable it).
+    SANITIZER_LIST="address,undefined"
     case "$host_os" in
       linux*)
-        SANITIZER_CFLAGS="$SANITIZER_CFLAGS -fsanitize=leak"
+        SANITIZER_LIST="$SANITIZER_LIST,leak"
         ;;
     esac
+    SANITIZER_CFLAGS="-fsanitize=$SANITIZER_LIST -fno-omit-frame-pointer -g"
     dnl Probe the actual compiler rather than matching its name: the driver
     dnl may be c++, cc++, CC, a ccache wrapper, etc. Require a successful
     dnl compile AND link, since the sanitizer runtime is pulled in at link
@@ -358,13 +360,13 @@ AC_ARG_ENABLE(sanitizers,
     if $CXX $SANITIZER_CFLAGS conftest_san.cc -o conftest_san >/dev/null 2>&1; then
       CFLAGS="$CFLAGS $SANITIZER_CFLAGS"
       CXXFLAGS="$CXXFLAGS $SANITIZER_CFLAGS"
-      LDFLAGS="$LDFLAGS $SANITIZER_CFLAGS"
+      LDFLAGS="${LDFLAGS:+$LDFLAGS }$SANITIZER_CFLAGS"
       case "$host_os" in
         linux*)
-          AC_MSG_RESULT([yes - AddressSanitizer and LeakSanitizer])
+          AC_MSG_RESULT([yes - AddressSanitizer, UndefinedBehaviorSanitizer and LeakSanitizer])
           ;;
         *)
-          AC_MSG_RESULT([yes - AddressSanitizer only (LeakSanitizer is only auto-enabled on Linux)])
+          AC_MSG_RESULT([yes - AddressSanitizer and UndefinedBehaviorSanitizer (LeakSanitizer is only auto-enabled on Linux)])
           ;;
       esac
     else

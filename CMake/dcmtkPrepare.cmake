@@ -626,18 +626,20 @@ endif()
 # Optional sanitizer support
 #-----------------------------------------------------------------------------
 
-# DCMTK_WITH_SANITIZERS turns on AddressSanitizer (and, on Linux, also
-# LeakSanitizer) for compile and link of every DCMTK target. It exists to
-# give the unit tests a real memory-error / leak regression net; functional
-# OFCHECK asserts alone cannot detect heap-only leaks.
+# DCMTK_WITH_SANITIZERS enables AddressSanitizer and, except with MSVC, also
+# UndefinedBehaviorSanitizer (and, on Linux, LeakSanitizer) when compiling and
+# linking all DCMTK targets. This allows the unit tests to detect memory
+# errors, memory leaks and undefined behavior, which OFCHECK assertions alone
+# cannot detect.
 #
-# Known-good compiler/platform combinations are at least the ones in the "last
-# release" tested table in INSTALL: GCC, Clang, MinGW Clang and MinGW gcc
-# (handled by the GNU/Clang branch) and MSVC 2019 (16.9) and later (handled by
-# the MSVC branch). On any other compiler / OS we emit a CMake warning and
-# continue the build without sanitizer flags, so an unexpected toolchain never
-# breaks the build silently or noisily.
-option(DCMTK_WITH_SANITIZERS "Compile with AddressSanitizer (and LeakSanitizer on Linux) for memory-error detection." OFF)
+# GCC, Clang and Apple Clang are handled by the GNU/Clang branch, which also
+# checks whether a test program can be compiled and linked with the sanitizer
+# flags, since not every toolchain provides the required runtime libraries
+# (e.g. MinGW gcc or Cygwin). MSVC 2019 (16.9) and later is handled by the
+# MSVC branch. If this check fails or for any other compiler / OS, we emit a
+# CMake warning and continue the build without sanitizer flags, so an
+# unexpected toolchain never breaks the build silently or noisily.
+option(DCMTK_WITH_SANITIZERS "Compile with sanitizers (depending on compiler and OS) for error detection." OFF)
 
 if(DCMTK_WITH_SANITIZERS)
     set(_dcmtk_sanitizer_supported FALSE)
@@ -645,34 +647,52 @@ if(DCMTK_WITH_SANITIZERS)
        (CMAKE_CXX_COMPILER_ID STREQUAL "Clang") OR
        (CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang"))
         set(_dcmtk_sanitizer_supported TRUE)
-        set(_dcmtk_sanitizer_compile "-fsanitize=address -fno-omit-frame-pointer -g")
-        set(_dcmtk_sanitizer_link    "-fsanitize=address")
+        set(_dcmtk_sanitizer_list  "address,undefined")
+        set(_dcmtk_sanitizer_names "AddressSanitizer and UndefinedBehaviorSanitizer")
         if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
             # LeakSanitizer is integrated with AddressSanitizer and reliably
             # supported on Linux for both GCC and Clang. On macOS, *BSD and
             # Windows it is either missing, runtime-gated or unreliable, so
             # we only auto-enable it on Linux to keep the option deterministic.
-            set(_dcmtk_sanitizer_compile "${_dcmtk_sanitizer_compile} -fsanitize=leak")
-            set(_dcmtk_sanitizer_link    "${_dcmtk_sanitizer_link} -fsanitize=leak")
-            message(STATUS "Info: AddressSanitizer and LeakSanitizer will be enabled")
-        else()
-            message(STATUS "Info: AddressSanitizer will be enabled (LeakSanitizer is only auto-enabled on Linux)")
+            set(_dcmtk_sanitizer_list  "${_dcmtk_sanitizer_list},leak")
+            set(_dcmtk_sanitizer_names "AddressSanitizer, UndefinedBehaviorSanitizer and LeakSanitizer")
         endif()
-        # add_link_options() would be cleaner but only exists from CMake
-        # 3.13; the DCMTK minimum is 3.7, so we append to the legacy
-        # string-valued linker flag variables.
-        set(CMAKE_C_FLAGS             "${CMAKE_C_FLAGS} ${_dcmtk_sanitizer_compile}")
-        set(CMAKE_CXX_FLAGS           "${CMAKE_CXX_FLAGS} ${_dcmtk_sanitizer_compile}")
-        set(CMAKE_EXE_LINKER_FLAGS    "${CMAKE_EXE_LINKER_FLAGS} ${_dcmtk_sanitizer_link}")
-        set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} ${_dcmtk_sanitizer_link}")
-        set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} ${_dcmtk_sanitizer_link}")
+        set(_dcmtk_sanitizer_compile "-fsanitize=${_dcmtk_sanitizer_list} -fno-omit-frame-pointer -g")
+        set(_dcmtk_sanitizer_link    "-fsanitize=${_dcmtk_sanitizer_list}")
+        # Check whether a test program can be compiled and linked (see above).
+        include(CheckCXXSourceCompiles)
+        set(_dcmtk_saved_required_flags "${CMAKE_REQUIRED_FLAGS}")
+        set(_dcmtk_saved_required_libraries "${CMAKE_REQUIRED_LIBRARIES}")
+        set(CMAKE_REQUIRED_FLAGS "${_dcmtk_sanitizer_compile}")
+        separate_arguments(CMAKE_REQUIRED_LIBRARIES UNIX_COMMAND "${_dcmtk_sanitizer_link}")
+        unset(DCMTK_SANITIZERS_LINK_OK CACHE)
+        check_cxx_source_compiles("int main() { return 0; }" DCMTK_SANITIZERS_LINK_OK)
+        set(CMAKE_REQUIRED_FLAGS "${_dcmtk_saved_required_flags}")
+        set(CMAKE_REQUIRED_LIBRARIES "${_dcmtk_saved_required_libraries}")
+        if(DCMTK_SANITIZERS_LINK_OK)
+            if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+                message(STATUS "Info: ${_dcmtk_sanitizer_names} will be enabled")
+            else()
+                message(STATUS "Info: ${_dcmtk_sanitizer_names} will be enabled (LeakSanitizer is only auto-enabled on Linux)")
+            endif()
+            # add_link_options() would be cleaner but only exists from CMake
+            # 3.13; the DCMTK minimum is 3.7, so we append to the legacy
+            # string-valued linker flag variables.
+            set(CMAKE_C_FLAGS             "${CMAKE_C_FLAGS} ${_dcmtk_sanitizer_compile}")
+            set(CMAKE_CXX_FLAGS           "${CMAKE_CXX_FLAGS} ${_dcmtk_sanitizer_compile}")
+            set(CMAKE_EXE_LINKER_FLAGS    "${CMAKE_EXE_LINKER_FLAGS} ${_dcmtk_sanitizer_link}")
+            set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} ${_dcmtk_sanitizer_link}")
+            set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} ${_dcmtk_sanitizer_link}")
+        else()
+            message(WARNING "Info: Sanitizer support will be disabled (compiler '${CMAKE_CXX_COMPILER_ID}' on '${CMAKE_SYSTEM_NAME}' cannot compile and link a test program with the sanitizer flags; continuing build without sanitizer flags)")
+        endif()
     elseif(MSVC)
         # /fsanitize=address requires Visual Studio 2019 version 16.9
         # (released March 2021) or newer. Visual Studio 2017 will fail to
-        # compile with this flag. LeakSanitizer is not available on MSVC,
-        # only AddressSanitizer is supported. The MSVC ASan runtime is
-        # linked automatically by the compiler driver, so no extra linker
-        # flag is required here.
+        # compile with this flag. UndefinedBehaviorSanitizer and LeakSanitizer
+        # are not available with MSVC, only AddressSanitizer is supported. The
+        # MSVC ASan runtime is linked automatically by the compiler driver, so
+        # no extra linker flag is required here.
         set(_dcmtk_sanitizer_supported TRUE)
         set(CMAKE_C_FLAGS   "${CMAKE_C_FLAGS} /fsanitize=address")
         set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /fsanitize=address")
@@ -722,11 +742,11 @@ if(DCMTK_WITH_SANITIZERS)
             message(STATUS "Info: forced /INCREMENTAL:NO on MSVC linker flags (AddressSanitizer is incompatible with incremental linking)")
         endif()
 
-        message(STATUS "Info: AddressSanitizer will be enabled (requires Visual Studio 2019 16.9 or newer; LeakSanitizer is not available on MSVC)")
+        message(STATUS "Info: AddressSanitizer will be enabled (requires Visual Studio 2019 16.9 or newer; UndefinedBehaviorSanitizer and LeakSanitizer are not available with MSVC)")
     endif()
 
     if(NOT _dcmtk_sanitizer_supported)
-        message(WARNING "Info: AddressSanitizer support will be disabled (no sanitizer support is known for compiler '${CMAKE_CXX_COMPILER_ID}' on '${CMAKE_SYSTEM_NAME}'; continuing build without sanitizer flags)")
+        message(WARNING "Info: Sanitizer support will be disabled (no sanitizer support is known for compiler '${CMAKE_CXX_COMPILER_ID}' on '${CMAKE_SYSTEM_NAME}'; continuing build without sanitizer flags)")
     endif()
 endif()
 

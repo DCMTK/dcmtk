@@ -848,13 +848,16 @@ will add the module name as a prefix to this file's name, e.g. "ofstd_tests".
 For more information, call this program with the "--help" option.
 
 
-MEMORY-ERROR DETECTION (SANITIZERS)
-===================================
+ERROR DETECTION WITH SANITIZERS
+===============================
 
-DCMTK can be built with AddressSanitizer (and, on Linux, LeakSanitizer) to
-turn the unit-test suite into a real memory-safety regression net.  This is
-useful for catching heap-buffer overflows, use-after-free errors, and memory
-leaks that functional assertions alone cannot detect.
+DCMTK can be built with AddressSanitizer (ASan), UndefinedBehaviorSanitizer
+(UBSan, not with MSVC) and, on Linux, LeakSanitizer (LSan) to turn the
+unit-test suite into a real regression net for memory errors and undefined
+behavior.  This is useful for catching heap-buffer overflows, use-after-free
+errors, memory leaks and undefined behavior (e.g. signed integer overflow,
+misaligned memory access or invalid shifts) that functional assertions alone
+cannot detect.
 
 To enable sanitizers when configuring with CMake:
 
@@ -864,28 +867,31 @@ To enable sanitizers when configuring with Autoconf:
 
     ./configure --ignore-deprecation --enable-sanitizers
 
-Both build systems are off by default.  When enabled, the sanitizer flags
-apply globally to every DCMTK target: library object files, test binaries
-and the command-line applications.
+In both build systems, sanitizers are disabled by default.  When enabled,
+the sanitizer flags apply globally to every DCMTK target: library object
+files, test binaries and the command-line applications.
 
 Supported toolchains:
 
-   GNU gcc, Clang and Apple Clang   AddressSanitizer
+   GNU gcc, Clang and Apple Clang   AddressSanitizer,
+                                    UndefinedBehaviorSanitizer,
                                     LeakSanitizer (Linux only)
+                                    (if the runtime libraries are available)
    Microsoft Visual C++ 2019 16.9   AddressSanitizer
-   and newer                        (LeakSanitizer not available on MSVC)
+   and newer                        (UndefinedBehaviorSanitizer and
+                                    LeakSanitizer not available with MSVC)
 
-The two build systems decide differently: CMake recognises the toolchains
-above by compiler family and, on any other, prints a warning and continues
-without sanitizer flags.  The Autoconf build instead probes the compiler --
-it enables the flags only if a test compile and link with them succeeds, and
-warns otherwise -- so it is not restricted to the list above (it also works
-with driver names such as "c++" or a ccache wrapper), though those toolchains
-are the tested ones.  When AddressSanitizer is enabled with MSVC, the
-CMake-supplied default flags "/RTC*" (runtime checks) and "/INCREMENTAL"
-(incremental linking) are incompatible with "/fsanitize=address" and are
-removed (resp. forced to "/INCREMENTAL:NO") automatically, since the user
-has explicitly opted into the sanitizer build.
+CMake recognizes the toolchains above by compiler family and, for GNU gcc,
+Clang and Apple Clang, also checks whether a test program can be compiled
+and linked with the sanitizer flags, since not every toolchain provides the
+required runtime libraries (e.g. MinGW gcc or Cygwin).  The Autoconf build
+relies on such a check alone, so it is not restricted to the list above.
+If the check fails or the toolchain is not recognized, a warning is printed
+and the build continues without sanitizer flags.
+
+With MSVC, the CMake default flags "/RTC*" and "/INCREMENTAL" are
+incompatible with "/fsanitize=address" and are therefore removed or
+replaced by "/INCREMENTAL:NO" automatically.
 
 LeakSanitizer reports any heap allocation that is unreachable at process
 exit.  The DCMTK libraries are expected to release their resources properly,
@@ -907,7 +913,31 @@ not indicate a bug in the libraries.  Two common ways to handle this:
 When running the test suite (ctest, "make test" or "make check") under
 sanitizers, a non-zero process exit code is interpreted as a test failure;
 both AddressSanitizer aborts and LeakSanitizer leak reports therefore fail
-the corresponding test without any extra configuration.
+the corresponding test without any extra configuration.  UBSan, however,
+only prints a runtime error message by default and then continues, so the
+test does not fail.  In order to stop at the first error (and to fail the
+test), set "UBSAN_OPTIONS=halt_on_error=1" in the environment.  Adding
+"print_stacktrace=1" also prints a stack trace for each error.
+
+The runtime behavior of the sanitizers is controlled by the environment
+variables ASAN_OPTIONS, UBSAN_OPTIONS and LSAN_OPTIONS.  Each of them
+contains a colon-separated list of options, e.g. on a Unix-like system:
+
+    UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 make check
+    UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 ctest
+
+For a description of the available options, see the documentation of the
+sanitizers, e.g.:
+
+    https://clang.llvm.org/docs/AddressSanitizer.html
+    https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html
+    https://clang.llvm.org/docs/LeakSanitizer.html
+
+GNU gcc uses the same sanitizer runtime libraries as Clang (taken from LLVM's
+compiler-rt), so the documentation above also applies to gcc.  The compiler
+options of gcc are described in:
+
+    https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html
 
 
 CROSS COMPILING WITH CMAKE
@@ -1011,6 +1041,8 @@ configure options are:
 
   --enable-debug          compile with debug code, don't optimize
   --disable-debug         compile without debug code (default)
+  --enable-sanitizers     compile with ASan and UBSan (and LSan on Linux)
+  --disable-sanitizers    compile without sanitizers (default)
   --enable-threads=TYPE   compile with MT support (posix/solaris/auto=default)
   --disable-threads       compile without MT support
   --enable-lfs=TYPE       compile with LFS support (lfs/lfs64/auto=default)
@@ -1100,4 +1132,4 @@ Have fun.
 M. Eichelberg, J. Riesmeier, M. Onken, T. Xu, H. Roesen
 DCMTK Development Team, Oldenburg, Germany.
 
-Last revised: 2026-10-16.
+Last revised: 2026-12-07.

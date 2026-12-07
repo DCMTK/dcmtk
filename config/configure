@@ -1373,7 +1373,7 @@ Optional Features:
   --enable-FEATURE[=ARG]  include FEATURE [ARG=yes]
   --enable-debug          compile with debug code, don't optimize
   --disable-debug         compile without debug code (default)
-  --enable-sanitizers     compile with AddressSanitizer (and LeakSanitizer on Linux)
+  --enable-sanitizers     compile with ASan and UBSan (and LSan on Linux)
   --disable-sanitizers    compile without sanitizers (default)
   --enable-threads=TYPE   compile with MT support (posix/solaris/auto=default)
   --disable-threads       compile without MT support
@@ -6103,31 +6103,32 @@ fi
 
 
 
-{ $as_echo "$as_me:${as_lineno-$LINENO}: checking whether to enable AddressSanitizer" >&5
-$as_echo_n "checking whether to enable AddressSanitizer... " >&6; }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: checking whether to enable sanitizers" >&5
+$as_echo_n "checking whether to enable sanitizers... " >&6; }
 # Check whether --enable-sanitizers was given.
 if test "${enable_sanitizers+set}" = set; then :
   enableval=$enable_sanitizers;  case "$enableval" in
   yes)
-                SANITIZER_CFLAGS="-fsanitize=address -fno-omit-frame-pointer -g"
+                    SANITIZER_LIST="address,undefined"
     case "$host_os" in
       linux*)
-        SANITIZER_CFLAGS="$SANITIZER_CFLAGS -fsanitize=leak"
+        SANITIZER_LIST="$SANITIZER_LIST,leak"
         ;;
     esac
+    SANITIZER_CFLAGS="-fsanitize=$SANITIZER_LIST -fno-omit-frame-pointer -g"
                     echo 'int main(void){return 0;}' > conftest_san.cc
     if $CXX $SANITIZER_CFLAGS conftest_san.cc -o conftest_san >/dev/null 2>&1; then
       CFLAGS="$CFLAGS $SANITIZER_CFLAGS"
       CXXFLAGS="$CXXFLAGS $SANITIZER_CFLAGS"
-      LDFLAGS="$LDFLAGS $SANITIZER_CFLAGS"
+      LDFLAGS="${LDFLAGS:+$LDFLAGS }$SANITIZER_CFLAGS"
       case "$host_os" in
         linux*)
-          { $as_echo "$as_me:${as_lineno-$LINENO}: result: yes - AddressSanitizer and LeakSanitizer" >&5
-$as_echo "yes - AddressSanitizer and LeakSanitizer" >&6; }
+          { $as_echo "$as_me:${as_lineno-$LINENO}: result: yes - AddressSanitizer, UndefinedBehaviorSanitizer and LeakSanitizer" >&5
+$as_echo "yes - AddressSanitizer, UndefinedBehaviorSanitizer and LeakSanitizer" >&6; }
           ;;
         *)
-          { $as_echo "$as_me:${as_lineno-$LINENO}: result: yes - AddressSanitizer only (LeakSanitizer is only auto-enabled on Linux)" >&5
-$as_echo "yes - AddressSanitizer only (LeakSanitizer is only auto-enabled on Linux)" >&6; }
+          { $as_echo "$as_me:${as_lineno-$LINENO}: result: yes - AddressSanitizer and UndefinedBehaviorSanitizer (LeakSanitizer is only auto-enabled on Linux)" >&5
+$as_echo "yes - AddressSanitizer and UndefinedBehaviorSanitizer (LeakSanitizer is only auto-enabled on Linux)" >&6; }
           ;;
       esac
     else
