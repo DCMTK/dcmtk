@@ -195,8 +195,7 @@ void
 SocketBuffer::appendByte(unsigned char val)
 {
     if((pos + sizeof(unsigned char)) > maxsize) {
-        getLogLog().error(DCMTK_LOG4CPLUS_TEXT("SocketBuffer::appendByte()- Attempt to write beyond end of buffer"));
-        return;
+        getLogLog().error(DCMTK_LOG4CPLUS_TEXT("SocketBuffer::appendByte()- Attempt to write beyond end of buffer"), true);
     }
 
     buffer[pos] = OFstatic_cast(char, val);
@@ -210,8 +209,7 @@ void
 SocketBuffer::appendShort(unsigned short val)
 {
     if((pos + sizeof(unsigned short)) > maxsize) {
-        getLogLog().error(DCMTK_LOG4CPLUS_TEXT("SocketBuffer::appendShort()- Attempt to write beyond end of buffer"));
-        return;
+        getLogLog().error(DCMTK_LOG4CPLUS_TEXT("SocketBuffer::appendShort()- Attempt to write beyond end of buffer"), true);
     }
 
     unsigned short s = OFhtons(val);
@@ -226,8 +224,7 @@ void
 SocketBuffer::appendInt(unsigned int val)
 {
     if((pos + sizeof(unsigned int)) > maxsize) {
-        getLogLog().error(DCMTK_LOG4CPLUS_TEXT("SocketBuffer::appendInt()- Attempt to write beyond end of buffer"));
-        return;
+        getLogLog().error(DCMTK_LOG4CPLUS_TEXT("SocketBuffer::appendInt()- Attempt to write beyond end of buffer"), true);
     }
 
     int i = htonl(val);
@@ -247,8 +244,7 @@ SocketBuffer::appendString(const tstring& str)
     if((pos + sizeof(unsigned int) + strlen * sizeOfChar) > maxsize)
     {
         getLogLog().error(DCMTK_LOG4CPLUS_TEXT("SocketBuffer::appendString()-")
-            DCMTK_LOG4CPLUS_TEXT(" Attempt to write beyond end of buffer"));
-        return;
+            DCMTK_LOG4CPLUS_TEXT(" Attempt to write beyond end of buffer"), true);
     }
 
     appendInt(OFstatic_cast(unsigned, strlen));
@@ -269,8 +265,7 @@ void
 SocketBuffer::appendBuffer(const SocketBuffer& buf)
 {
     if((pos + buf.getSize()) > maxsize) {
-        getLogLog().error(DCMTK_LOG4CPLUS_TEXT("SocketBuffer::appendBuffer()- Attempt to write beyond end of buffer"));
-        return;
+        getLogLog().error(DCMTK_LOG4CPLUS_TEXT("SocketBuffer::appendBuffer()- Attempt to write beyond end of buffer"), true);
     }
 
     memcpy(&buffer[pos], buf.buffer, buf.getSize());

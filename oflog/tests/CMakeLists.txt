@@ -4,6 +4,7 @@ DCMTK_ADD_TEST_EXECUTABLE(oflog_tests
   tappend.cc
   tfilter.cc
   tsnprintf.cc
+  tsocket.cc
   tsync.cc
 )
 

@@ -33,5 +33,6 @@ OFTEST_REGISTER(oflog_rolling_file_appender_lock_file);
 OFTEST_REGISTER(oflog_semaphore);
 OFTEST_REGISTER(oflog_snprintf_buf);
 OFTEST_REGISTER(oflog_snprintf_buf_long);
+OFTEST_REGISTER(oflog_socket_buffer_overflow);
 
 OFTEST_MAIN("oflog")

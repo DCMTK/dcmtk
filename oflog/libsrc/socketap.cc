@@ -19,6 +19,7 @@
 // limitations under the License.
 
 #include <cstdlib>
+#include <stdexcept>
 #include "dcmtk/oflog/socketap.h"
 #include "dcmtk/oflog/layout.h"
 #include "dcmtk/oflog/spi/logevent.h"
@@ -245,7 +246,16 @@ SocketAppender::append(const spi::InternalLoggingEvent& event)
 #endif
 
     helpers::SocketBuffer buffer(DCMTK_LOG4CPLUS_MAX_MESSAGE_SIZE - sizeof(unsigned int));
-    helpers::convertToBuffer (buffer, event, serverName);
+    try
+    {
+        helpers::convertToBuffer (buffer, event, serverName);
+    }
+    catch (STD_NAMESPACE runtime_error const &)
+    {
+        // Throw away the log event since it is too large for a message.
+        return;
+    }
+
     helpers::SocketBuffer msgBuffer(DCMTK_LOG4CPLUS_MAX_MESSAGE_SIZE);
 
     msgBuffer.appendInt(OFstatic_cast(unsigned, buffer.getSize()));
