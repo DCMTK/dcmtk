@@ -27,6 +27,7 @@
 
 OFTEST_REGISTER(oflog_appender_close);
 OFTEST_REGISTER(oflog_async_appender);
+OFTEST_REGISTER(oflog_daily_rolling_file_appender);
 OFTEST_REGISTER(oflog_filter_accept_on_match);
 OFTEST_REGISTER(oflog_snprintf_buf);
 OFTEST_REGISTER(oflog_snprintf_buf_long);

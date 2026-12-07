@@ -27,19 +27,26 @@
 #include "dcmtk/ofstd/oftempf.h"
 #include "dcmtk/oflog/appender.h"
 #include "dcmtk/oflog/asyncap.h"
+#include "dcmtk/oflog/fileap.h"
 #include "dcmtk/oflog/hierarchy.h"
 #include "dcmtk/oflog/logger.h"
 #include "dcmtk/oflog/helpers/loglog.h"
 #include "dcmtk/oflog/helpers/property.h"
 
+#include <cstdlib>
+#include <ctime>
 #include <fstream>
 
 using dcmtk::log4cplus::Appender;
+using dcmtk::log4cplus::DailyRollingFileAppender;
+using dcmtk::log4cplus::DailyRollingFileSchedule;
+using dcmtk::log4cplus::FileAppender;
 using dcmtk::log4cplus::Hierarchy;
 using dcmtk::log4cplus::Logger;
 using dcmtk::log4cplus::SharedAppenderPtr;
 using dcmtk::log4cplus::helpers::LogLog;
 using dcmtk::log4cplus::helpers::Properties;
+using dcmtk::log4cplus::helpers::Time;
 using dcmtk::log4cplus::spi::InternalLoggingEvent;
 
 
@@ -54,6 +61,37 @@ class CountingAppender : public Appender
   protected:
     virtual void append(const InternalLoggingEvent & /* event */) {}
 };
+
+
+// daily rolling file appender providing access to the next rollover time
+class TestDailyRollingFileAppender : public DailyRollingFileAppender
+{
+  public:
+    TestDailyRollingFileAppender(const char *filename)
+      : DailyRollingFileAppender(DCMTK_LOG4CPLUS_C_STR_TO_TSTRING(filename)) {}
+    // close the file without a rollover (which would rename the file)
+    ~TestDailyRollingFileAppender() { FileAppender::close(); }
+    Time next(DailyRollingFileSchedule sch, const Time &t)
+    {
+        schedule = sch;
+        return calculateNextRolloverTime(t);
+    }
+};
+
+
+// helper function that converts a local time to class Time
+static Time localTime(int year, int month, int day, int hour, int minute, int second, int isdst = -1)
+{
+    struct tm t = {};
+    t.tm_year = year - 1900;
+    t.tm_mon = month - 1;
+    t.tm_mday = day;
+    t.tm_hour = hour;
+    t.tm_min = minute;
+    t.tm_sec = second;
+    t.tm_isdst = isdst;
+    return Time(mktime(&t));
+}
 
 
 OFTEST(oflog_appender_close)
@@ -116,4 +154,56 @@ OFTEST(oflog_async_appender)
     } else
         OFCHECK_FAIL("Could not create temporary file: " << tempFile.getStatus().text());
 #endif
+}
+
+
+OFTEST(oflog_daily_rolling_file_appender)
+{
+    using namespace dcmtk::log4cplus;
+    OFTempFile tempFile;
+    if (tempFile.getStatus().good())
+    {
+        TestDailyRollingFileAppender appender(tempFile.getFilename());
+        // the next rollover time is the start of the next period (and not
+        // simply the given time plus the duration of the period)
+        const Time t1 = localTime(2026, 3, 15, 13, 45, 30);   /* Sunday */
+        OFCHECK(appender.next(MONTHLY, t1) == localTime(2026, 4, 1, 0, 0, 0));
+        OFCHECK(appender.next(WEEKLY, t1) == localTime(2026, 3, 16, 0, 0, 0));
+        OFCHECK(appender.next(DAILY, t1) == localTime(2026, 3, 16, 0, 0, 0));
+        OFCHECK(appender.next(TWICE_DAILY, t1) == localTime(2026, 3, 16, 0, 0, 0));
+        OFCHECK(appender.next(HOURLY, t1) == localTime(2026, 3, 15, 14, 0, 0));
+        OFCHECK(appender.next(MINUTELY, t1) == localTime(2026, 3, 15, 13, 46, 0));
+        const Time t2 = localTime(2026, 3, 16, 9, 10, 0);     /* Monday */
+        OFCHECK(appender.next(WEEKLY, t2) == localTime(2026, 3, 23, 0, 0, 0));
+        OFCHECK(appender.next(TWICE_DAILY, t2) == localTime(2026, 3, 16, 12, 0, 0));
+        const Time t3 = localTime(2026, 12, 31, 23, 59, 59);
+        OFCHECK(appender.next(MONTHLY, t3) == localTime(2027, 1, 1, 0, 0, 0));
+        OFCHECK(appender.next(DAILY, t3) == localTime(2027, 1, 1, 0, 0, 0));
+        OFCHECK(appender.next(MINUTELY, t3) == localTime(2027, 1, 1, 0, 0, 0));
+        // the start of a period is not part of the previous period
+        OFCHECK(appender.next(DAILY, localTime(2026, 3, 16, 0, 0, 0)) == localTime(2026, 3, 17, 0, 0, 0));
+#ifndef _WIN32
+        // daylight saving time (in Germany from 2026-03-29 to 2026-10-25),
+        // has no effect if the time zone database is not available
+        const char *oldTZ = getenv("TZ");
+        const OFString savedTZ = (oldTZ != NULL) ? oldTZ : "";
+        setenv("TZ", "Europe/Berlin", 1 /* overwrite */);
+        tzset();
+        OFCHECK(appender.next(DAILY, localTime(2026, 3, 29, 0, 0, 0)) == localTime(2026, 3, 30, 0, 0, 0));
+        OFCHECK(appender.next(DAILY, localTime(2026, 10, 25, 12, 0, 0)) == localTime(2026, 10, 26, 0, 0, 0));
+        OFCHECK(appender.next(MONTHLY, localTime(2026, 6, 15, 12, 0, 0)) == localTime(2026, 7, 1, 0, 0, 0));
+        OFCHECK(appender.next(HOURLY, localTime(2026, 3, 29, 1, 30, 0)) == localTime(2026, 3, 29, 3, 0, 0));
+        // the hour from 2:00 to 3:00 is repeated when daylight saving time ends
+        const Time t4 = localTime(2026, 10, 25, 2, 30, 0, 1 /* DST */);
+        OFCHECK(appender.next(HOURLY, t4) == t4 + Time(30 * 60));
+        const Time t5 = localTime(2026, 10, 25, 2, 30, 0, 0 /* no DST */);
+        OFCHECK(appender.next(HOURLY, t5) == t5 + Time(30 * 60));
+        if (oldTZ != NULL)
+            setenv("TZ", savedTZ.c_str(), 1 /* overwrite */);
+        else
+            unsetenv("TZ");
+        tzset();
+#endif
+    } else
+        OFCHECK_FAIL("Could not create temporary file: " << tempFile.getStatus().text());
 }

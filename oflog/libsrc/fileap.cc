@@ -655,47 +655,6 @@ DailyRollingFileAppender::init(DailyRollingFileSchedule sch)
 
     Time now = Time::gettimeofday();
     now.usec(0);
-    struct tm time;
-    now.localtime(&time);
-
-    time.tm_sec = 0;
-    switch (schedule)
-    {
-    case MONTHLY:
-        time.tm_mday = 1;
-        time.tm_hour = 0;
-        time.tm_min = 0;
-        break;
-
-    case WEEKLY:
-        time.tm_mday -= (time.tm_wday % 7);
-        time.tm_hour = 0;
-        time.tm_min = 0;
-        break;
-
-    case DAILY:
-        time.tm_hour = 0;
-        time.tm_min = 0;
-        break;
-
-    case TWICE_DAILY:
-        if(time.tm_hour >= 12) {
-            time.tm_hour = 12;
-        }
-        else {
-            time.tm_hour = 0;
-        }
-        time.tm_min = 0;
-        break;
-
-    case HOURLY:
-        time.tm_min = 0;
-        break;
-
-    case MINUTELY:
-        break;
-    };
-    now.setTime(&time);
 
     scheduledFilename = getFilename(now);
     nextRolloverTime = calculateNextRolloverTime(now);
@@ -823,29 +782,30 @@ DailyRollingFileAppender::rollover(bool alreadyLocked)
 Time
 DailyRollingFileAppender::calculateNextRolloverTime(const Time& t) const
 {
+    // The next rollover time is the start of the next period, which is
+    // calculated based on the local time (e.g. midnight for DAILY)
+    struct tm next;
+    t.localtime(&next);
+    // The duration of a period is only used as a fallback
+    long period = 24 * 60 * 60;
+    next.tm_sec = 0;
     switch(schedule)
     {
     case MONTHLY:
-    {
-        struct tm nextMonthTime;
-        t.localtime(&nextMonthTime);
-        nextMonthTime.tm_mon += 1;
-        nextMonthTime.tm_isdst = 0;
-
-        Time ret;
-        if(ret.setTime(&nextMonthTime) == -1) {
-            helpers::getLogLog().error(
-                DCMTK_LOG4CPLUS_TEXT("DailyRollingFileAppender::calculateNextRolloverTime()-")
-                DCMTK_LOG4CPLUS_TEXT(" setTime() returned error"));
-            // Set next rollover to 31 days in future.
-            ret = (t + Time(2678400));
-        }
-
-        return ret;
-    }
+        next.tm_mon += 1;
+        next.tm_mday = 1;
+        next.tm_hour = 0;
+        next.tm_min = 0;
+        period = 31 * 24 * 60 * 60;
+        break;
 
     case WEEKLY:
-        return (t + Time(7 * 24 * 60 * 60));
+        // The week starts on Monday (see "%W" in getFilename())
+        next.tm_mday += (next.tm_wday == 0) ? 1 : 8 - next.tm_wday;
+        next.tm_hour = 0;
+        next.tm_min = 0;
+        period = 7 * 24 * 60 * 60;
+        break;
 
     default:
         helpers::getLogLog ().error (
@@ -854,17 +814,47 @@ DailyRollingFileAppender::calculateNextRolloverTime(const Time& t) const
         // Fall through.
 
     case DAILY:
-        return (t + Time(24 * 60 * 60));
+        next.tm_mday += 1;
+        next.tm_hour = 0;
+        next.tm_min = 0;
+        break;
 
     case TWICE_DAILY:
-        return (t + Time(12 * 60 * 60));
+        next.tm_hour = (next.tm_hour < 12) ? 12 : 24;
+        next.tm_min = 0;
+        period = 12 * 60 * 60;
+        break;
 
     case HOURLY:
-        return (t + Time(60 * 60));
+        next.tm_hour += 1;
+        next.tm_min = 0;
+        period = 60 * 60;
+        break;
 
     case MINUTELY:
-        return (t + Time(60));
+        next.tm_min += 1;
+        period = 60;
+        break;
     };
+
+    // Let mktime() determine whether daylight saving time is in effect at
+    // the start of the next period. For HOURLY and MINUTELY, the current
+    // setting is kept instead, so that the result is also correct during
+    // the hour that is repeated when daylight saving time ends.
+    if ((schedule != HOURLY) && (schedule != MINUTELY))
+        next.tm_isdst = -1;
+
+    Time ret;
+    if ((ret.setTime(&next) == -1) || (ret <= t))
+    {
+        helpers::getLogLog().error(
+            DCMTK_LOG4CPLUS_TEXT("DailyRollingFileAppender::calculateNextRolloverTime()-")
+            DCMTK_LOG4CPLUS_TEXT(" cannot determine start of next period"));
+        // Set next rollover to one period in future
+        ret = (t + Time(period));
+    }
+
+    return ret;
 }
 
 
