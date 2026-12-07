@@ -5,25 +5,50 @@
 @SET_MAKE@
 
 SHELL = /bin/sh
+VPATH = @srcdir@:@top_srcdir@/include:@top_srcdir@/@configdir@/include
 srcdir = @srcdir@
 top_srcdir = @top_srcdir@
 configdir = @top_srcdir@/@configdir@
 
 include $(configdir)/@common_makefile@
 
+oficonvdir = $(top_srcdir)/../oficonv
+ofstddir = $(top_srcdir)/../ofstd
 
-all:
+LOCALINCLUDES = -I$(top_srcdir)/include -I$(ofstddir)/include
+LIBDIRS = -L$(top_srcdir)/libsrc -L$(ofstddir)/libsrc -L$(oficonvdir)/libsrc
+LOCALLIBS = -loflog -lofstd -loficonv $(CHARCONVLIBS) $(MATHLIBS)
 
-check:
+test_objs = tests.o tsnprintf.o
 
-check-exhaustive:
+objs = $(test_objs)
+progs = tests
 
-install:
+
+all: $(progs)
+
+tests: $(test_objs)
+	$(CXX) $(CXXFLAGS) $(LIBDIRS) $(LDFLAGS) -o $@ $(test_objs) $(LOCALLIBS) $(LIBS)
+
+
+check: tests
+	./tests
+
+check-exhaustive: tests
+	./tests -x
+
+
+install: all
+
 
 clean:
-	rm -f $(TRASH)
+	rm -f $(objs) $(progs) $(TRASH)
 
 distclean:
-	rm -f $(DISTTRASH)
+	rm -f $(objs) $(progs) $(DISTTRASH)
+
 
 dependencies:
+	$(CXX) -MM $(defines) $(includes) $(CPPFLAGS) $(CXXFLAGS) `ls $(objs:.o=.cc) 2>/dev/null`  > $(DEP)
+
+include $(DEP)

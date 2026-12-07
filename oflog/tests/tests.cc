@@ -1,0 +1,31 @@
+/*
+ *
+ *  Copyright (C) 2026, J. Riesmeier, Oldenburg, Germany
+ *  All rights reserved.  See COPYRIGHT file for details.
+ *
+ *  This software and supporting documentation are maintained by
+ *
+ *    OFFIS e.V.
+ *    R&D Division Health
+ *    Escherweg 2
+ *    D-26121 Oldenburg, Germany
+ *
+ *
+ *  Module: oflog
+ *
+ *  Author: Joerg Riesmeier
+ *
+ *  Purpose: main test program
+ *
+ */
+
+
+#include "dcmtk/config/osconfig.h"
+
+#define OFTEST_OFSTD_ONLY
+#include "dcmtk/ofstd/oftest.h"
+
+OFTEST_REGISTER(oflog_snprintf_buf);
+OFTEST_REGISTER(oflog_snprintf_buf_long);
+
+OFTEST_MAIN("oflog")

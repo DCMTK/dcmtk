@@ -25,6 +25,7 @@
 #include "dcmtk/oflog/helpers/loglog.h"
 #include "dcmtk/oflog/internal/internal.h"
 #include <cstdarg>
+#include <cerrno>
 #include <cstdio>
 #if defined (DCMTK_OFLOG_UNICODE)
 #include <cwchar>
@@ -203,7 +204,11 @@ snprintf_buf::print_va_list(tchar const * fmt, va_list args)
         }
     }
    
-    printed = vftprintf (fnull, fmt, args);
+    // the variable argument list must not be used twice (copy it)
+    va_list args_copy;
+    va_copy (args_copy, args);
+    printed = vftprintf (fnull, fmt, args_copy);
+    va_end (args_copy);
     if (printed == -1)
     {
         LogLog::getLogLog ()->error (
@@ -230,11 +235,34 @@ snprintf_buf::print_va_list(tchar const * fmt, va_list args)
 #else
     do
     {
-        printed = vsntprintf (&buf[0], buf_size - 1, fmt, args);
+        // the variable argument list must not be used twice (copy it)
+        va_list args_copy;
+        va_copy (args_copy, args);
+        errno = 0;
+        printed = vsntprintf (&buf[0], buf_size - 1, fmt, args_copy);
+        va_end (args_copy);
         if (printed == -1)
         {
+#if defined (EILSEQ)
+            // a character conversion error cannot be fixed by a larger buffer
+            if (errno == EILSEQ)
+            {
+                LogLog::getLogLog ()->error (DCMTK_LOG4CPLUS_TEXT (
+                    "Character conversion error when printing."));
+                buf[0] = 0;
+                break;
+            }
+#endif
+            // output truncated (pre-C99 behavior), double the buffer size
             buf_size *= 2;
             buf.resize (buf_size);
+        }
+        else if (OFstatic_cast(size_t, printed) >= buf_size - 1)
+        {
+            // output truncated (C99 behavior), use the required buffer size
+            buf_size = OFstatic_cast(size_t, printed) + 2;
+            buf.resize (buf_size);
+            printed = -1;
         }
         else
             buf[printed] = 0;
