@@ -472,8 +472,7 @@ typedef unsigned short ushort;
    unistd.h. */
 #undef HAVE_PROTOTYPE_GETTIMEOFDAY
 
-/* Define if your system has a prototype for std::vsnprintf in cstdarg cstdio.
-   */
+/* Define if the compiler supports std::vsnprintf. */
 #undef HAVE_PROTOTYPE_STD__VSNPRINTF
 
 /* Define if your system has a prototype for strcasecmp in string.h. */
@@ -522,6 +521,9 @@ typedef unsigned short ushort;
 
 /* Define to 1 if you have the `sleep' function. */
 #undef HAVE_SLEEP
+
+/* Define if the compiler supports static_assert. */
+#undef HAVE_STATIC_ASSERT
 
 /* Define to 1 if you have the <stdint.h> header file. */
 #undef HAVE_STDINT_H

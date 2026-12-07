@@ -802,8 +802,8 @@ dnl -------------------------------------------------------
 dnl Check for the usage of standard C++ headers
 dnl -------------------------------------------------------
 
-AC_CHECK_COMPILES(std::vsnprintf, cstdarg cstdio,
-  [char buf[256]; va_list ap; std::vsnprintf(buf, 0, "", ap);])
+AC_CHECK_TRY_COMPILE(std::vsnprintf, HAVE_PROTOTYPE_STD__VSNPRINTF, [#include <cstdarg>
+#include <cstdio>], [char buf[256]; va_list ap; std::vsnprintf(buf, 0, "", ap);])
 
 
 dnl -------------------------------------------------------
@@ -1544,6 +1544,7 @@ AC_CHECK_TRY_COMPILE(__attribute__((deprecated)), HAVE_ATTRIBUTE_DEPRECATED, [__
 AC_CHECK_TRY_COMPILE(__attribute__((deprecated("message"))), HAVE_ATTRIBUTE_DEPRECATED_MSG, [__attribute__((deprecated("message"))) void some_function();])
 AC_CHECK_TRY_COMPILE(__declspec(deprecated), HAVE_DECLSPEC_DEPRECATED, [__declspec(deprecated) void some_function();])
 AC_CHECK_TRY_COMPILE(__declspec(deprecated("message")), HAVE_DECLSPEC_DEPRECATED_MSG, [__declspec(deprecated("message")) void some_function();])
+AC_CHECK_TRY_COMPILE(static_assert, HAVE_STATIC_ASSERT, [], [static_assert(true, "good");])
 
 
 dnl -------------------------------------------------------
