@@ -280,8 +280,10 @@ OFTEST(dcmsr_insertDocSubTree_3)
     /* clone a particular subtree */
     OFCHECK(tree.gotoNamedNode(DSRCodedEntryValue("121206", "DCM", "Distance")) > 0);
     DSRDocumentSubTree *newTree1 = tree.cloneSubTree();
-    DSRDocumentSubTree *newTree2 = newTree1->clone();
-    DSRDocumentSubTree *newTree3 = newTree2->clone();
+    DSRDocumentSubTree *newTree2 = (newTree1 != NULL) ? newTree1->clone() : NULL;
+    DSRDocumentSubTree *newTree3 = (newTree2 != NULL) ? newTree2->clone() : NULL;
+    if (newTree3 == NULL)
+        OFCHECK_FAIL("could not create clones of subtree");
     /* and try to add it to the SR document at different nodes */
     OFCHECK(tree.insertSubTree(newTree1, DSRTypes::AM_belowCurrent, DSRTypes::RT_unknown, OFTrue /*deleteIfFail*/).bad());
     OFCHECK_EQUAL(tree.countNodes(), 5);

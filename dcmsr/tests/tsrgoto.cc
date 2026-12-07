@@ -265,11 +265,15 @@ OFTEST(dcmsr_gotoNodeByValue)
     const DSRDocumentTreeNode *node5 = tree.getCurrentNode();
     OFCHECK(tree.getCurrentContentItem().setConceptName(DSRCodedEntryValue("111221", "DCM", "Unknown failure")).good());
     /* and check the "search by value" function */
-    OFCHECK_EQUAL(tree.gotoNode(*node1), nodeID1);
-    OFCHECK_EQUAL(tree.gotoNode(*node4), nodeID4);
-    OFCHECK_EQUAL(tree.gotoNode(*node2), nodeID2);
-    OFCHECK_EQUAL(tree.gotoNode(*node3, OFFalse /*startFromRoot*/), nodeID3);
-    OFCHECK_EQUAL(tree.gotoNode(*node5), nodeID5);
+    if ((node1 != NULL) && (node2 != NULL) && (node3 != NULL) && (node4 != NULL) && (node5 != NULL))
+    {
+        OFCHECK_EQUAL(tree.gotoNode(*node1), nodeID1);
+        OFCHECK_EQUAL(tree.gotoNode(*node4), nodeID4);
+        OFCHECK_EQUAL(tree.gotoNode(*node2), nodeID2);
+        OFCHECK_EQUAL(tree.gotoNode(*node3, OFFalse /*startFromRoot*/), nodeID3);
+        OFCHECK_EQUAL(tree.gotoNode(*node5), nodeID5);
+    } else
+        OFCHECK_FAIL("could not get read-only access to current node");
 }
 
 

@@ -57,6 +57,13 @@ class InconsistentTreeNode
 };
 
 
+/* get the node ID of the given tree node (0 if 'node' is NULL) */
+static DSRTypes::NodeID getNodeIdent(const DSRTreeNode *node)
+{
+    return (node != NULL) ? node->getIdent() : 0;
+}
+
+
 /* create a list of two siblings (the first one with a child node):
  *   1      (nodeID + 0)
  *   1.1    (nodeID + 1)
@@ -329,11 +336,11 @@ OFTEST(dcmsr_childNodesOfTreeNodes)
     OFCHECK(checkChildNodes(tree));
     OFCHECK_EQUAL(tree.gotoRoot(), nodeID);
     const DSRTreeNode *root = tree.getNode();
-    OFCHECK_EQUAL(root->getLast()->getIdent(), nodeID + 3);
+    OFCHECK_EQUAL(getNodeIdent(root->getLast()), nodeID + 3);
     OFCHECK_EQUAL(root->getChildCount(), 3);
     OFCHECK_EQUAL(tree.gotoNode(nodeID + 2), nodeID + 2);
     const DSRTreeNode *node2 = tree.getNode();
-    OFCHECK_EQUAL(node2->getLast()->getIdent(), nodeID + 5);
+    OFCHECK_EQUAL(getNodeIdent(node2->getLast()), nodeID + 5);
     OFCHECK_EQUAL(node2->getChildCount(), 2);
     OFCHECK_EQUAL(tree.gotoNode(nodeID + 3), nodeID + 3);
     const DSRTreeNode *node3 = tree.getNode();
@@ -351,7 +358,7 @@ OFTEST(dcmsr_childNodesOfTreeNodes)
     OFCHECK_EQUAL(tree.goUp(), nodeID + 2);
     OFCHECK_EQUAL(tree.addNode(list.getAndRemoveRootNode(), DSRTypes::AM_belowCurrent), listID);
     OFCHECK_EQUAL(tree.getPosition(posString), "1.2.4");
-    OFCHECK_EQUAL(node2->getLast()->getIdent(), listID + 2);
+    OFCHECK_EQUAL(getNodeIdent(node2->getLast()), listID + 2);
     OFCHECK_EQUAL(node2->getChildCount(), 5);
     OFCHECK_EQUAL(tree.gotoNext(), listID + 2);
     OFCHECK_EQUAL(tree.getPosition(posString), "1.2.5");
@@ -377,13 +384,13 @@ OFTEST(dcmsr_childNodesOfTreeNodes)
     listID = createListOfSiblings(list);
     OFCHECK_EQUAL(tree.gotoNode(nodeID + 1), nodeID + 1);
     OFCHECK_EQUAL(tree.addNode(list.getAndRemoveRootNode(), DSRTypes::AM_afterCurrent), listID);
-    OFCHECK_EQUAL(root->getLast()->getIdent(), nodeID + 3);
+    OFCHECK_EQUAL(getNodeIdent(root->getLast()), nodeID + 3);
     OFCHECK_EQUAL(root->getChildCount(), 5);
     /* add a list of siblings after the last child node */
     listID = createListOfSiblings(list);
     OFCHECK_EQUAL(tree.gotoNode(nodeID + 3), nodeID + 3);
     OFCHECK_EQUAL(tree.addNode(list.getAndRemoveRootNode(), DSRTypes::AM_afterCurrent), listID);
-    OFCHECK_EQUAL(root->getLast()->getIdent(), listID + 2);
+    OFCHECK_EQUAL(getNodeIdent(root->getLast()), listID + 2);
     OFCHECK_EQUAL(root->getChildCount(), 7);
     OFCHECK(checkChildNodes(tree));
     /* add a list of siblings below a node without child nodes, before its first child */
@@ -391,7 +398,7 @@ OFTEST(dcmsr_childNodesOfTreeNodes)
     OFCHECK_EQUAL(tree.gotoNode(nodeID + 5), nodeID + 5);
     const DSRTreeNode *node5 = tree.getNode();
     OFCHECK_EQUAL(tree.addNode(list.getAndRemoveRootNode(), DSRTypes::AM_belowCurrentBeforeFirstChild), listID);
-    OFCHECK_EQUAL(node5->getLast()->getIdent(), listID + 2);
+    OFCHECK_EQUAL(getNodeIdent(node5->getLast()), listID + 2);
     OFCHECK_EQUAL(node5->getChildCount(), 2);
     /* ... and below a node with child nodes */
     const DSRTreeNode *last2 = node2->getLast();
@@ -402,14 +409,14 @@ OFTEST(dcmsr_childNodesOfTreeNodes)
     OFCHECK(checkChildNodes(tree));
     /* replace the last child node by a list of siblings */
     listID = createListOfSiblings(list);
-    OFCHECK_EQUAL(tree.gotoNode(root->getLast()->getIdent()), root->getLast()->getIdent());
+    OFCHECK_EQUAL(tree.gotoNode(getNodeIdent(root->getLast())), getNodeIdent(root->getLast()));
     OFCHECK_EQUAL(tree.replaceNode(list.getAndRemoveRootNode()), listID);
-    OFCHECK_EQUAL(root->getLast()->getIdent(), listID + 2);
+    OFCHECK_EQUAL(getNodeIdent(root->getLast()), listID + 2);
     OFCHECK_EQUAL(root->getChildCount(), 8);
     /* replace a child node that is not the last one by a single node */
     OFCHECK_EQUAL(tree.gotoNode(nodeID + 1), nodeID + 1);
     OFCHECK(tree.replaceNode(new DSRTreeNode()) > 0);
-    OFCHECK_EQUAL(root->getLast()->getIdent(), listID + 2);
+    OFCHECK_EQUAL(getNodeIdent(root->getLast()), listID + 2);
     OFCHECK_EQUAL(root->getChildCount(), 8);
     OFCHECK(checkChildNodes(tree));
     /* remove the last child node, the previous sibling becomes the last child node */

@@ -381,27 +381,35 @@ OFTEST(dcmsr_childNodesAfterReading)
     DSRDocumentTreeNodeCursor cursor;
     OFCHECK(newTree.getCursorToRootNode(cursor));
     const DSRDocumentTreeNode *root = cursor.getNode();
-    OFCHECK_EQUAL(root->getChildCount(), 3);
-    OFCHECK(cursor.gotoChild() > 0);
-    OFCHECK(cursor.gotoNext() > 0);
-    const DSRDocumentTreeNode *container = cursor.getNode();
-    OFCHECK_EQUAL(container->getChildCount(), 3);
-    OFCHECK(cursor.gotoNext() > 0);
-    OFCHECK(root->getLast() == cursor.getNode());
-    OFCHECK(cursor.gotoPrevious() > 0);
-    OFCHECK(cursor.gotoChild() > 0);
-    OFCHECK(cursor.gotoLast() > 0);
-    OFCHECK(container->getLast() == cursor.getNode());
-    OFCHECK(checkParentNodes(newTree));
-    OFCHECK(checkChildNodes(newTree));
-    /* add a child node to the read root node, i.e. after its last child node */
-    OFString posString;
-    OFCHECK(newTree.gotoRoot() > 0);
-    OFCHECK(newTree.addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, textCode).good());
-    OFCHECK_EQUAL(newTree.getPosition(posString), "1.4");
-    OFCHECK_EQUAL(root->getChildCount(), 4);
-    OFCHECK(checkParentNodes(newTree));
-    OFCHECK(checkChildNodes(newTree));
+    if (root != NULL)
+    {
+        OFCHECK_EQUAL(root->getChildCount(), 3);
+        OFCHECK(cursor.gotoChild() > 0);
+        OFCHECK(cursor.gotoNext() > 0);
+        const DSRDocumentTreeNode *container = cursor.getNode();
+        if (container != NULL)
+        {
+            OFCHECK_EQUAL(container->getChildCount(), 3);
+            OFCHECK(cursor.gotoNext() > 0);
+            OFCHECK(root->getLast() == cursor.getNode());
+            OFCHECK(cursor.gotoPrevious() > 0);
+            OFCHECK(cursor.gotoChild() > 0);
+            OFCHECK(cursor.gotoLast() > 0);
+            OFCHECK(container->getLast() == cursor.getNode());
+        } else
+            OFCHECK_FAIL("could not get second child node of root node");
+        OFCHECK(checkParentNodes(newTree));
+        OFCHECK(checkChildNodes(newTree));
+        /* add a child node to the read root node, i.e. after its last child node */
+        OFString posString;
+        OFCHECK(newTree.gotoRoot() > 0);
+        OFCHECK(newTree.addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, textCode).good());
+        OFCHECK_EQUAL(newTree.getPosition(posString), "1.4");
+        OFCHECK_EQUAL(root->getChildCount(), 4);
+        OFCHECK(checkParentNodes(newTree));
+        OFCHECK(checkChildNodes(newTree));
+    } else
+        OFCHECK_FAIL("could not get root node of read document");
 }
 
 
@@ -576,7 +584,11 @@ OFTEST(dcmsr_readAndSkipInvalidContentItems)
         OFCHECK(!newDoc.getTree().getCurrentContentItem().isValid());
         /* the former content item "1.3" is still a reference target */
         OFCHECK(newDoc.getTree().gotoNode("1.2") > 0);
-        OFCHECK(newDoc.getTree().getCurrentNode()->isReferenceTarget());
+        node = newDoc.getTree().getCurrentNode();
+        if (node != NULL)
+            OFCHECK(node->isReferenceTarget());
+        else
+            OFCHECK_FAIL("could not get content item \"1.2\"");
         DcmDataset newDataset;
         OFCHECK(newDoc.write(newDataset).bad());
         /* then, with a missing text value, i.e. the content item is created but invalid
@@ -593,7 +605,11 @@ OFTEST(dcmsr_readAndSkipInvalidContentItems)
         OFCHECK(newDoc.getTree().gotoNode("1.1.3") > 0);
         OFCHECK(!newDoc.getTree().getCurrentContentItem().isValid());
         OFCHECK(newDoc.getTree().gotoNode("1.2") > 0);
-        OFCHECK(newDoc.getTree().getCurrentNode()->isReferenceTarget());
+        node = newDoc.getTree().getCurrentNode();
+        if (node != NULL)
+            OFCHECK(node->isReferenceTarget());
+        else
+            OFCHECK_FAIL("could not get content item \"1.2\"");
         /* finally, without the references to the removed content items */
         OFCHECK(dataset.findAndGetSequenceItem(DCM_ContentSequence, ditem, 0 /*first item*/).good());
         if (ditem != NULL)
@@ -672,7 +688,11 @@ OFTEST(dcmsr_skipContentItemAfterOverflow)
     OFCHECK(checkChildNodes(newDoc.getTree()));
     /* the content item "1.1" is no longer the target of a by-reference relationship */
     OFCHECK(newDoc.getTree().gotoNode("1.1") > 0);
-    OFCHECK(!newDoc.getTree().getCurrentNode()->isReferenceTarget());
+    const DSRDocumentTreeNode *node = newDoc.getTree().getCurrentNode();
+    if (node != NULL)
+        OFCHECK(!node->isReferenceTarget());
+    else
+        OFCHECK_FAIL("could not get content item \"1.1\"");
 }
 
 
