@@ -134,20 +134,20 @@ tstring
 SocketBuffer::readString(unsigned char sizeOfChar)
 {
     size_t strlen = readInt();
-    size_t bufferLen = strlen * sizeOfChar;
 
     if(strlen == 0) {
         return tstring();
     }
-    if(pos > maxsize) {
+    if(pos >= maxsize) {
         getLogLog().error(DCMTK_LOG4CPLUS_TEXT("SocketBuffer::readString()- end of buffer reached"));
         return tstring();
     }
 
-    if((pos + bufferLen) > maxsize) {
+    // Limit the length to the rest of the buffer (without multiplying
+    // strlen by sizeOfChar, which could result in an integer overflow).
+    if((sizeOfChar != 0) && (strlen > (maxsize - pos) / sizeOfChar)) {
         getLogLog().error(DCMTK_LOG4CPLUS_TEXT("SocketBuffer::readString()- Attempt to read beyond end of buffer"));
-        bufferLen = (maxsize - 1) - pos;
-        strlen = bufferLen / sizeOfChar;
+        strlen = (maxsize - pos) / sizeOfChar;
     }
 
 #ifndef DCMTK_OFLOG_UNICODE
