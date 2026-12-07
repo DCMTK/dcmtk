@@ -4,9 +4,9 @@ cmake_minimum_required(VERSION 3.7.0...4.4.4 FATAL_ERROR)
 # Declare project
 project(DCMTK)
 if(NOT DEFINED CMAKE_CXX_STANDARD)
-  set(CMAKE_CXX_STANDARD "11" CACHE STRING "Set C++ standard to be used (98,11,14,17,20)")
+  set(CMAKE_CXX_STANDARD "11" CACHE STRING "Set C++ standard to be used (11,14,17,20)")
 else()
-  set(CMAKE_CXX_STANDARD ${CMAKE_CXX_STANDARD} CACHE STRING "Set C++ standard to be used (98,11,14,17,20)")
+  set(CMAKE_CXX_STANDARD ${CMAKE_CXX_STANDARD} CACHE STRING "Set C++ standard to be used (11,14,17,20)")
 endif()
 mark_as_advanced(CMAKE_CXX_STANDARD)
 
