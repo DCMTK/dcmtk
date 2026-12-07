@@ -87,7 +87,6 @@ distclean:
 	(cd etc && $(MAKE) distclean)
 	rm -f $(DISTTRASH)
 
-
 dependencies:
 	(cd libsrc && touch $(DEP) && $(MAKE) dependencies)
 	(cd tests && touch $(DEP) && $(MAKE) dependencies)

@@ -24,9 +24,9 @@ install:
 
 
 clean:
-	rm -f $(objs) $(progs) $(TRASH)
+	rm -f $(TRASH)
 
 distclean:
-	rm -f $(objs) $(progs) $(DISTTRASH)
+	rm -f $(DISTTRASH)
 
 dependencies:

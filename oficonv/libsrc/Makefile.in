@@ -49,10 +49,10 @@ install: $(library)
 
 
 clean:
-	rm -f $(support_progs) $(support_objs) $(objs) $(library) $(TRASH)
+	rm -f $(objs) $(library) $(TRASH)
 
-distclean: clean
-	rm -f $(DISTTRASH)
+distclean:
+	rm -f $(objs) $(library) $(DISTTRASH)
 
 
 dependencies:
