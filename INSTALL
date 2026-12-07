@@ -591,8 +591,8 @@ Through CMake, perform the following steps:
    "BUILD_SHARED_LIBS" (see below) are set to true, in which case DCMTK is
    compiled with /MDd for Debug and /MD for Release mode.
 
-   Precompiled versions of all libraries can be downloaded from
-   https://dcmtk.org/develop/#lib-win .
+   Precompiled versions of all libraries (for both /MT[d] and /MD[d]) can
+   be downloaded from https://dcmtk.org/develop/#lib-win .
 
 
    In the CMake GUI, there are a few more settings that can be modified
@@ -602,13 +602,17 @@ Through CMake, perform the following steps:
       using the default compiler options selected by CMake.  When this macro
       is enabled, these default options are modified based on the value
       of the "DCMTK_COMPILE_WIN32_MULTITHREADED_DLL" setting (see below).
+      When disabled, the runtime library is selected by CMake (usually
+      /MD[d]) or by the variable "CMAKE_MSVC_RUNTIME_LIBRARY", so the
+      matching variant of the support libraries has to be used (see above).
       Default: ON.
     - DCMTK_COMPILE_WIN32_MULTITHREADED_DLL: Controls the Windows build
       model.  When this setting is "ON", DCMTK is compiled with the
       "Multithreaded DLL" build model (/MD or /MDd); when the setting is
       "OFF", DCMTK is compiled with the "Multithreaded" build model
       (/MT or /MTd).  This setting is ignored unless the
-      "DCMTK_OVERWRITE_WIN32_COMPILER_FLAGS" option is "ON".  Default: OFF.
+      "DCMTK_OVERWRITE_WIN32_COMPILER_FLAGS" option is "ON", and it is only
+      evaluated for the Visual Studio and NMake generators.  Default: OFF.
     - BUILD_SHARED_LIBS: Build the DCMTK libraries as shared libraries.
       This setting overrides the value of the options
       "DCMTK_OVERWRITE_WIN32_COMPILER_FLAGS" and
