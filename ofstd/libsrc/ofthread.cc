@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2021, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -30,12 +30,12 @@
 
 #include "dcmtk/ofstd/ofstd.h"
 
-#ifdef _DARWIN_C_SOURCE
+#ifdef __APPLE__
 #define DARWIN_INTERFACE
 extern "C" {
 #include <dispatch/dispatch.h>
 }
-#endif /* _DARWIN_C_SOURCE */
+#endif /* __APPLE__ */
 
 #ifdef HAVE_WINDOWS_H
 #define WINDOWS_INTERFACE
