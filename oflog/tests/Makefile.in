@@ -15,12 +15,11 @@ include $(configdir)/@common_makefile@
 oficonvdir = $(top_srcdir)/../oficonv
 ofstddir = $(top_srcdir)/../ofstd
 
-LOCALINCLUDES = -I$(top_srcdir)/include -I$(ofstddir)/include
+LOCALINCLUDES = -I$(ofstddir)/include
 LIBDIRS = -L$(top_srcdir)/libsrc -L$(ofstddir)/libsrc -L$(oficonvdir)/libsrc
 LOCALLIBS = -loflog -lofstd -loficonv $(CHARCONVLIBS) $(MATHLIBS)
 
 test_objs = tests.o tsnprintf.o
-
 objs = $(test_objs)
 progs = tests
 

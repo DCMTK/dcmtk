@@ -27,10 +27,10 @@ LIBDIRS = -L$(top_srcdir)/libcmr -L$(top_srcdir)/libsrc -L$(ofstddir)/libsrc \
 LOCALLIBS = -lcmr -ldcmsr -ldcmimage -ldcmimgle -ldcmdata -loflog -lofstd -loficonv \
 	$(TIFFLIBS) $(PNGLIBS) $(XMLLIBS) $(ZLIBLIBS) $(CHARCONVLIBS) $(MATHLIBS)
 
-tstobjs = tests.o tsrtree.o tsrtradd.o tsrtrmod.o tsrtrnid.o tsrtrlnk.o \
+test_objs = tests.o tsrtree.o tsrtradd.o tsrtrmod.o tsrtrnid.o tsrtrlnk.o \
 	tsrdoctr.o tsrgoto.o tsrdocst.o tsrdoc.o tsrcodvl.o tsrimgvl.o tsrnumvl.o \
 	tsrtpl.o tsrcmr.o tsrlist.o
-objs = mkreport.o $(tstobjs)
+objs = mkreport.o $(test_objs)
 progs = mkreport tests
 
 
@@ -39,8 +39,8 @@ all: $(progs)
 mkreport: mkreport.o
 	$(CXX) $(CXXFLAGS) $(LIBDIRS) $(LDFLAGS) -o $@ mkreport.o $(LOCALLIBS) $(LIBS)
 
-tests: $(tstobjs)
-	$(CXX) $(CXXFLAGS) $(LIBDIRS) $(LDFLAGS) -o $@ $(tstobjs) $(LOCALLIBS) $(LIBS)
+tests: $(test_objs)
+	$(CXX) $(CXXFLAGS) $(LIBDIRS) $(LDFLAGS) -o $@ $(test_objs) $(LOCALLIBS) $(LIBS)
 
 
 check: tests

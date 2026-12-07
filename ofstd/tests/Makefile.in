@@ -15,7 +15,6 @@ include $(configdir)/@common_makefile@
 oficonvdir = $(top_srcdir)/../oficonv
 oficonvtest = $(oficonvdir)/tests
 
-LOCALINCLUDES = -I$(top_srcdir)/include
 LIBDIRS = -L$(top_srcdir)/libsrc -L$(oficonvdir)/libsrc
 LOCALLIBS = -lofstd -loficonv $(CHARCONVLIBS) $(MATHLIBS)
 LOCALTRASH = *.out testfile.\$$\$$\$$
@@ -43,7 +42,6 @@ oficonv_objs = $(oficonvtest)/tests.o $(oficonvtest)/oficonv_tests.o \
 	$(oficonvtest)/ticonv_korean.o
 
 .PHONY: oficonv_tests
-
 
 oficonv_tests: $(oficonvtest)/tests
 

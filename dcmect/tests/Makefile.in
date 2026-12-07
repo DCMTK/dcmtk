@@ -19,13 +19,13 @@ dcmdatadir = $(top_srcdir)/../dcmdata
 dcmioddir = $(top_srcdir)/../dcmiod
 dcmfgdir = $(top_srcdir)/../dcmfg
 
+LOCALINCLUDES = -I$(ofstddir)/include -I$(oflogdir)/include \
+	-I$(dcmdatadir)/include -I$(dcmioddir)/include -I$(dcmfgdir)/include
 LIBDIRS = -L$(top_srcdir)/libsrc -L$(ofstddir)/libsrc -L$(oflogdir)/libsrc \
 	-L$(dcmdatadir)/libsrc -L$(dcmioddir)/libsrc -L$(dcmfgdir)/libsrc \
 	-L$(oficonvdir)/libsrc
 LOCALLIBS = -ldcmect -ldcmfg -ldcmiod -ldcmdata -loflog -lofstd -loficonv \
 	$(ZLIBLIBS) $(CHARCONVLIBS) $(MATHLIBS)
-LOCALINCLUDES = -I$(top_srcdir)/include -I$(configdir)/include -I$(ofstddir)/include -I$(oflogdir)/include \
-	-I$(dcmdatadir)/include -I$(dcmioddir)/include -I$(dcmfgdir)/include
 
 test_objs = tests.o t_huge_concat.o t_overflow.o t_roundtrip.o
 objs = $(test_objs)
@@ -35,7 +35,7 @@ progs = tests
 all: $(progs)
 
 tests: $(test_objs)
-	$(CXX) $(CXXFLAGS) $(LIBDIRS) $(LDFLAGS) $(LOCALINCLUDES) -o $@ $(test_objs) $(LOCALLIBS) $(LIBS)
+	$(CXX) $(CXXFLAGS) $(LIBDIRS) $(LDFLAGS) -o $@ $(test_objs) $(LOCALLIBS) $(LIBS)
 
 
 check: tests
@@ -49,10 +49,10 @@ install: all
 
 
 clean:
-	rm -f $(objs) $(progs) $(LOCALTRASH) $(TRASH)
+	rm -f $(objs) $(progs) $(TRASH)
 
 distclean:
-	rm -f $(objs) $(progs) $(LOCALTRASH) $(DISTTRASH)
+	rm -f $(objs) $(progs) $(DISTTRASH)
 
 
 dependencies:

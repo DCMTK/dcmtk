@@ -5,6 +5,7 @@
 @SET_MAKE@
 
 SHELL = /bin/sh
+VPATH = @srcdir@:@top_srcdir@/include:@top_srcdir@/@configdir@/include
 srcdir = @srcdir@
 top_srcdir = @top_srcdir@
 configdir = @top_srcdir@/@configdir@
@@ -19,11 +20,10 @@ dcmnetdir = $(top_srcdir)/../dcmnet
 dcmtlsdir = $(top_srcdir)/../dcmtls
 
 LOCALINCLUDES = -I$(dcmnetdir)/include -I$(dcmdatadir)/include \
-	-I$(ofstddir)/include -I$(oflogdir)/include -I$(dcmtlsdir)/include \
-	$(compr_includes)
+	-I$(ofstddir)/include -I$(oflogdir)/include -I$(dcmtlsdir)/include
 LIBDIRS = -L$(top_srcdir)/libsrc -L$(dcmnetdir)/libsrc -L$(dcmtlsdir)/libsrc \
 	-L$(dcmdatadir)/libsrc -L$(oflogdir)/libsrc -L$(ofstddir)/libsrc \
-	-L$(oficonvdir)/libsrc $(compr_libdirs)
+	-L$(oficonvdir)/libsrc
 LOCALLIBS = -ldcmqrdb -ldcmnet -ldcmtls -ldcmdata -loflog -lofstd -loficonv \
 	$(OPENSSLLIBS) $(ZLIBLIBS) $(TCPWRAPPERLIBS) $(CHARCONVLIBS) $(MATHLIBS)
 
@@ -31,7 +31,7 @@ objs = tests.o taccess.o tqrlevel.o tdispatch.o tquota.o
 progs = tests
 
 
-all: tests
+all: $(progs)
 
 tests: $(objs)
 	$(CXX) $(CXXFLAGS) $(LIBDIRS) $(LDFLAGS) -o $@ $(objs) $(LOCALLIBS) $(LIBS)
@@ -44,7 +44,7 @@ check-exhaustive: tests
 	DCMDICTPATH=../../dcmdata/data/dicom.dic ./tests -x
 
 
-install:
+install: all
 
 
 clean:

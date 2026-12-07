@@ -5,6 +5,7 @@
 @SET_MAKE@
 
 SHELL = /bin/sh
+VPATH = @srcdir@:@top_srcdir@/include:@top_srcdir@/@configdir@/include
 srcdir = @srcdir@
 top_srcdir = @top_srcdir@
 configdir = @top_srcdir@/@configdir@
@@ -18,10 +19,9 @@ dcmdatadir = $(top_srcdir)/../dcmdata
 dcmtlsdir = $(top_srcdir)/../dcmtls
 
 LOCALINCLUDES = -I$(ofstddir)/include -I$(oflogdir)/include \
-	-I$(dcmdatadir)/include -I$(dcmtlsdir)/include $(compr_includes)
+	-I$(dcmdatadir)/include -I$(dcmtlsdir)/include
 LIBDIRS = -L$(top_srcdir)/libsrc -L$(ofstddir)/libsrc -L$(oflogdir)/libsrc \
-	-L$(dcmdatadir)/libsrc -L$(dcmtlsdir)/libsrc -L$(oficonvdir)/libsrc \
-	$(compr_libdirs)
+	-L$(dcmdatadir)/libsrc -L$(dcmtlsdir)/libsrc -L$(oficonvdir)/libsrc
 LOCALLIBS = -ldcmnet -ldcmdata -loflog -lofstd -loficonv $(ZLIBLIBS) \
 	$(TCPWRAPPERLIBS) $(CHARCONVLIBS) $(MATHLIBS)
 
@@ -30,10 +30,10 @@ objs = tests.o tdump.o tdimse.o tassocleak.o tparseassoc.o tpool.o tscuscp.o \
 progs = tests
 
 
-all: tests
+all: $(progs)
 
 tests: $(objs)
-	$(CXX) $(CXXFLAGS) $(LIBDIRS) $(LDFLAGS) -o $@ $(objs) $(I2DLIBS) $(LOCALLIBS) $(LIBS)
+	$(CXX) $(CXXFLAGS) $(LIBDIRS) $(LDFLAGS) -o $@ $(objs) $(LOCALLIBS) $(LIBS)
 
 
 check: tests
@@ -43,7 +43,7 @@ check-exhaustive: tests
 	DCMDICTPATH=../../dcmdata/data/dicom.dic ./tests -x
 
 
-install:
+install: all
 
 
 clean:

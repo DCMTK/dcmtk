@@ -14,12 +14,12 @@ include $(configdir)/@common_makefile@
 
 ofstddir = $(top_srcdir)/../ofstd
 
-LOCALINCLUDES = -I$(top_srcdir)/include -I$(ofstddir)/include -I$(configdir)/include
+LOCALINCLUDES = -I$(ofstddir)/include
 LIBDIRS = -L$(top_srcdir)/libsrc -L$(ofstddir)/libsrc
 LOCALLIBS = -loficonv -lofstd $(CHARCONVLIBS) $(MATHLIBS)
 
 objs = tests.o oficonv_tests.o ticonv.o ticonv_iso8859.o ticonv_chinese.o \
-       ticonv_japanese.o ticonv_korean.o
+	ticonv_japanese.o ticonv_korean.o
 progs = tests
 
 
@@ -30,7 +30,7 @@ progs = tests
 all: $(objs)
 
 tests: $(objs)
-	$(CXX) $(CXXFLAGS) $(LIBDIRS) $(LDFLAGS) -o $@ $(objs) $(I2DLIBS) $(LOCALLIBS) $(LIBS)
+	$(CXX) $(CXXFLAGS) $(LIBDIRS) $(LDFLAGS) -o $@ $(objs) $(LOCALLIBS) $(LIBS)
 
 
 check: tests
