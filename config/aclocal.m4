@@ -45,7 +45,7 @@ dnl   are #included in the search. Otherwise only predefined functions will
 dnl   be found. The header files are only included in the search if they have
 dnl   already been found using the AC_CHECK_HEADERS(header) macro.
 dnl Examples:
-dnl   in configure.in:
+dnl   in configure.ac:
 dnl     AC_CHECK_PROTOTYPE(setsockopt, sys/types.h sys/socket.h)
 dnl     AC_CHECK_PROTOTYPE(gethostid)
 dnl   in osconfig.h.in:
@@ -103,7 +103,7 @@ dnl   be specified as argument 2, the  header file(s) as argument 3. The header
 dnl   files are only included in the search if they have already been found
 dnl   using the AC_CHECK_HEADERS(header) macro.
 dnl Examples:
-dnl   in configure.in:
+dnl   in configure.ac:
 dnl     AC_CHECK_EXT_LIB_PROTOTYPE(DH_bits, OpenSSL, openssl/dh.h)
 dnl     AC_CHECK_EXT_LIB_PROTOTYPE(EVP_PKEY_base_id, OpenSSL, openssl/evp.h)
 dnl   in osconfig.h.in:

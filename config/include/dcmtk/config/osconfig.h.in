@@ -1,4 +1,4 @@
-/* include/dcmtk/config/osconfig.h.in.  Generated from configure.in by autoheader.  */
+/* include/dcmtk/config/osconfig.h.in.  Generated from configure.ac by autoheader.  */
 
 #ifndef OSCONFIG_H
 #define OSCONFIG_H
