@@ -89,6 +89,9 @@
 /* Define to 1 if <errno.h> defined ENAMETOOLONG. */
 #cmakedefine HAVE_ENAMETOOLONG @HAVE_ENAMETOOLONG@
 
+/* Define to 1 if you have the `fcntl' function. */
+#cmakedefine HAVE_FCNTL @HAVE_FCNTL@
+
 /* Define to 1 if you have the `flock' function. */
 #cmakedefine HAVE_FLOCK @HAVE_FLOCK@
 
