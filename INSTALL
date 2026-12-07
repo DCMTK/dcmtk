@@ -194,8 +194,11 @@ DCMTK can make use of the following third-party libraries:
 
 Further information about each of the libraries can be found below.  These
 libraries are usually detected automatically on Unix-like operating systems
-during build system configuration (CMake or Autoconf).  On Windows, some
-build settings are usually required, see section "BUILDING" for details.
+during build system configuration (CMake or Autoconf).  On Windows, some build
+settings are usually required, see section "BUILDING" for details.  When using
+Autoconf, the location of libraries that are not installed in the standard paths
+can be specified with the "--with-...inc" options of the configure script (see
+section "BUILDING (Unix with Autoconf)" below).
 
 
 OpenSSL Support
@@ -340,6 +343,10 @@ DCMTK_ENABLE_CHARSET_CONVERSION are:
 - "libiconv"
 - "stdlibc" (for DCMTK_ENABLE_CHARSET_CONVERSION: "stdlibc (iconv)")
 
+Character set conversion can be disabled completely with "--disable-charconv"
+(Autoconf) or by setting DCMTK_ENABLE_CHARSET_CONVERSION to "<disabled>"
+(CMake).
+
 
 LIBICONV SUPPORT
 
@@ -400,6 +407,11 @@ The user can choose to build with a newer C++ standard by setting
 - 14 (CXX14)
 - 17 (CXX17)
 - 20 (CXX20)
+
+When using Autoconf, the configure script checks whether the compiler supports
+C++11 and, if necessary, adds an appropriate compiler flag (e.g. "-std=c++11").
+A newer language version can be selected by setting the environment variable
+"CXXFLAGS" accordingly (e.g. "-std=c++17").
 
 Starting with DCMTK 3.7.1, compilation of DCMTK with C++98 is not supported
 anymore.  C++11 is the oldest supported language version.  Therefore, DCMTK
@@ -499,9 +511,13 @@ able to do so, perform the following steps to install CMake on your machine:
 2. Execute the file which was downloaded to install CMake on your machine.
    Follow all install instructions appropriately.
 
-In order to manually configure the support for the above mentioned external
-libraries (OpenSSL, zlib, libtiff, libpng and libxml2), there are basically two
-ways:
+When using Microsoft Visual C++, there are basically two ways to configure the
+support for the above mentioned external libraries (OpenSSL, zlib, libtiff,
+libpng and libxml2), which are described below.  Alternatively, the advanced
+option "DCMTK_USE_FIND_PACKAGE" can be enabled in order to use CMake's
+"find_package()" mechanism as on Unix-like systems (see section
+"Unix with CMake" below), e.g. for libraries provided by a package manager like
+vcpkg.  When using MinGW, this mechanism is used by default.
 
 a. Using the "DCMTK_SUPPORT_LIBRARIES_DIR" setting:
 
@@ -512,7 +528,9 @@ Windows.  When this library package should be used, there is a single CMake
 variable ("DCMTK_SUPPORT_LIBRARIES_DIR") that can be assigned to the main
 directory of the extracted third-party package.  In that case, CMake will find
 and make available all third-party libraries to the DCMTK build and no further
-steps are necessary.
+steps are necessary.  By default, this variable is set to the parent directory
+of the DCMTK source code directory, i.e. the package can also be extracted next
+to the DCMTK source code.
 
 If this is not desired, e.g. since a user wants to use different versions or
 builds of these libraries, the libraries can be configured manually.  The
@@ -559,6 +577,10 @@ Through CMake, perform the following steps:
      zlib support:
        set "DCMTK_WITH_ZLIB" to "ON" and
        set "WITH_ZLIBINC" e.g. to "C:\zlib-1.3.2"
+
+   All these variables are set to "ON" by default.  If the corresponding
+   directory is not specified, CMake turns the support off and prints a
+   warning.
 
    In order to turn the support of a certain external library off, set the
    value of the corresponding variable ("DCMTK_WITH_XML", "DCMTK_WITH_PNG",
@@ -746,10 +768,12 @@ HTML DOCUMENTATION AND MAN PAGES
 Most DCMTK modules have been documented with Doxygen (www.doxygen.org), a free
 source code documentation system similar to Javadoc.  If Doxygen is installed, a
 hypertext documentation can be created.  When using CMake, build the target
-"DOXYGEN" (or "html", e.g. "make html" with the Makefile generator).  When using
-Autoconf, call "make html" in the "dcmtk-3.7.1" or "doxygen" directory.  Other
-output formats (e.g. LaTeX or compressed HTML help files) can be enabled by
-changing the configuration file "htmldocs.cfg" in the "doxygen" directory.
+"DOXYGEN" (or "html", e.g. "make html" with the Makefile generator).  This
+requires the CMake option "DCMTK_WITH_DOXYGEN" (default: "ON"), which is turned
+off automatically if Doxygen is not found.  When using Autoconf, call
+"make html" in the "dcmtk-3.7.1" or "doxygen" directory.  Other output formats
+(e.g. LaTeX or compressed HTML help files) can be enabled by changing the
+configuration file "htmldocs.cfg" in the "doxygen" directory.
 
 Currently, dcmapps, dcmect, dcmfg, dcmiod, dcmimage, dcmimgle, dcmjpeg, dcmpmap,
 dcmpstat, dcmrt, dcmseg, dcmsign, dcmsr, dcmtls, dcmtract, dcmwlm, oficonv and
@@ -757,8 +781,10 @@ ofstd are completely documented; dcmdata, dcmjpls, dcmnet, dcmqrdb and oflog
 are almost completely documented.  See FAQ entry: "Where is rest of the
 documentation?"
 
-On Unix platforms, man pages for all command line tools are installed during
-the "make install" step.  In order to use them, just add the directory (e.g.
+On Unix platforms, man pages for all command line tools are installed during the
+"make install" step.  When using CMake, this is controlled by the option
+"DCMTK_ENABLE_MANPAGES", which is "ON" by default on all platforms except
+Windows.  In order to use them, just add the directory (e.g.
 "/usr/local/share/man") to the "MANPATH" environment variable and call
 "man dcmdump" to check whether it works.
 
