@@ -7,38 +7,6 @@ dnl Authors: Andreas Barth, Marco Eichelberg, Joerg Riesmeier, Jan Schlamelcher
 dnl
 
 
-dnl AC_CHECK_GXXLIB works like AC_CHECK_LIB, but for libg++.
-dnl   This additional macro is necessary because the /bin/sh will
-dnl   not allow you to define a variable "ac_cv_lib_g++" and
-dnl   thus AC_CHECK_LIB will fail for libg++.
-dnl   All symbols #defined by this macro replace G++ by GXX.
-dnl
-dnl AC_CHECK_GXXLIB
-AC_DEFUN(AC_CHECK_GXXLIB,
-[AC_MSG_CHECKING([for -lg++])
-AC_CACHE_VAL(ac_cv_lib_gxx,
-[ac_save_LIBS="$LIBS"
-LIBS="-lg++ $LIBS"
-AC_LINK_IFELSE([AC_LANG_PROGRAM([], [[main()]])], eval "ac_cv_lib_gxx=yes", eval "ac_cv_lib_gxx=no")
-LIBS="$ac_save_LIBS"
-])dnl
-if eval "test \"`echo '$ac_cv_lib_gxx'`\" = yes"; then
-  AC_MSG_RESULT(yes)
-  ifelse([$3], ,
-[changequote(, )dnl
-  ac_tr_lib=HAVE_LIBGXX
-changequote([, ])dnl
-  AC_DEFINE_UNQUOTED($ac_tr_lib)
-  LIBS="-lg++ $LIBS"
-], [$3])
-else
-  AC_MSG_RESULT(no)
-ifelse([$4], , , [$4
-])dnl
-fi
-])
-
-
 dnl AC_CHECK_PROTOTYPE checks if there is a prototype declaration
 dnl   for the given function. If header file(s) are given as argument 2, they
 dnl   are #included in the search. Otherwise only predefined functions will

@@ -87,13 +87,6 @@ to the normal Autoconf tests:
 
 Additional tests are defined in "aclocal.m4", for example:
 
-AC_CHECK_GXXLIB:
-
-Works like AC_CHECK_LIB, but for libg++.  This additional macro is necessary
-because "/bin/sh" will not allow you to define a variable "ac_cv_lib_g++"
-and AC_CHECK_LIB will fail for libg++.  All symbols #defined by this macro
-replace G++ by GXX.
-
 AC_CHECK_PROTOTYPE:
 
 Checks if there is a prototype declaration for the given function.  If header

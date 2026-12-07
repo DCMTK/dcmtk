@@ -448,8 +448,6 @@ dnl -------------------------------------------------------
 dnl Check for libraries
 dnl -------------------------------------------------------
 
-AC_CHECK_GXXLIB
-
 dnl Some newer versions of OpenSSL must be linked against libdl.
 dnl We just check whether libdl exists and in this case always
 dnl add -ldl to OPENSSLLIBS. The same applies for OPENJPEG.

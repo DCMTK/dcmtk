@@ -6831,53 +6831,9 @@ fi
 
 
 
-
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for -lg++" >&5
-printf %s "checking for -lg++... " >&6; }
-if test ${ac_cv_lib_gxx+y}
-then :
-  printf %s "(cached) " >&6
-else $as_nop
-  ac_save_LIBS="$LIBS"
-LIBS="-lg++ $LIBS"
-cat confdefs.h - <<_ACEOF >conftest.$ac_ext
-/* end confdefs.h.  */
-
-int
-main (void)
-{
-main()
-  ;
-  return 0;
-}
-_ACEOF
-if ac_fn_cxx_try_link "$LINENO"
-then :
-  eval "ac_cv_lib_gxx=yes"
-else $as_nop
-  eval "ac_cv_lib_gxx=no"
-fi
-rm -f core conftest.err conftest.$ac_objext conftest.beam \
-    conftest$ac_exeext conftest.$ac_ext
-LIBS="$ac_save_LIBS"
-
-fi
-if eval "test \"`echo '$ac_cv_lib_gxx'`\" = yes"; then
-  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
-printf "%s\n" "yes" >&6; }
-    ac_tr_lib=HAVE_LIBGXX
-  printf "%s\n" "#define $ac_tr_lib 1" >>confdefs.h
-
-  LIBS="-lg++ $LIBS"
-
-else
-  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
-printf "%s\n" "no" >&6; }
-fi
-
-
 OPENSSLLIBS=""
 OPENJPEGLIBS=""
+
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for main in -ldl" >&5
 printf %s "checking for main in -ldl... " >&6; }
 if test ${ac_cv_lib_dl_main+y}
