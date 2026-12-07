@@ -1,21 +1,61 @@
 -------------------------------------------------------------------------------
-IMPORTANT NOTE FOR CURRENT DEVELOPMENT VERSION 3.7.1+DEV
+ IMPORTANT NOTE FOR CURRENT DEVELOPMENT VERSION 3.7.1+DEV
 -------------------------------------------------------------------------------
  Please note that this document has only partly been updated for the current
  development version, e.g. regarding the removal of DCMTK's own fallback
- implementations of the STL classes and the support for UBSan.  The lists of
- tested systems, compilers and third-party library versions still refer to the
- official release DCMTK 3.7.1.  They will be updated for the next release at
- the latest.
+ implementations of the STL classes (see section E.1) and the support for UBSan
+ (see section E.2).  The lists of tested systems, compilers and third-party
+ library versions in sections A and B still refer to the official release
+ DCMTK 3.7.1.  They will be updated for the next release at the latest.
 -------------------------------------------------------------------------------
 
-==================================
-DICOM TOOLKIT (DCMTK) INSTALLATION
-==================================
+
+====================================
+ DICOM TOOLKIT (DCMTK) INSTALLATION
+====================================
+
+CONTENTS
+
+  A. Requirements and supported systems
+     A.1 Compiler and disk space
+     A.2 Microsoft Windows
+     A.3 Unix (or lookalikes)
+     A.4 Cross compiling
+     A.5 Other platforms
+  B. Third-party libraries
+     B.1 OpenSSL support
+     B.2 Zlib support
+     B.3 Libtiff support
+     B.4 Libpng support
+     B.5 Libxml2 support
+     B.6 TCP wrapper (libwrap) support
+     B.7 Character set conversion support
+  C. Building with CMake
+     C.1 Microsoft Windows
+     C.2 Unix (or lookalikes)
+     C.3 Shared libraries
+     C.4 Default build type
+     C.5 Cross compiling
+     C.6 Using DCMTK in other CMake projects
+  D. Building with Autoconf
+     D.1 Configuring, compiling and installing
+     D.2 Solving configuration and compilation problems
+  E. Build options
+     E.1 C++ language standard
+     E.2 Error detection with sanitizers
+     E.3 Compile-time flags and environment variables
+  F. After building
+     F.1 Running the test suite
+     F.2 HTML documentation and man pages
+     F.3 DICOM data dictionary
+     F.4 oficonv data files
 
 
-PRE-REQUISITES
-==============
+A. REQUIREMENTS AND SUPPORTED SYSTEMS
+=====================================
+
+A.1 Compiler and disk space
+---------------------------
 
 The DICOM toolkit (DCMTK) needs to be compiled with a C++ compiler.  We
 recommend using the GNU C++ compiler in versions higher than 9.5.0 (most of the
@@ -31,14 +71,11 @@ and more than a Gbyte for a debug build (depending on the platform, compiler and
 build options).
 
 
-SUPPORTED SYSTEMS
-=================
-
-Microsoft Windows
------------------
+A.2 Microsoft Windows
+---------------------
 
 The DCMTK software can be compiled under a native Microsoft Windows environment
-(see section "Microsoft Windows with CMake" below for more information).
+(see section C.1 "Microsoft Windows" for more information).
 
 The current DCMTK software release 3.7.1 successfully compiles on the following
 operating system / hardware / compiler combinations:
@@ -65,8 +102,8 @@ operating system / hardware / compiler combinations:
    Windows 11      / amd64|x86_64 / MinGW gcc 15.2.0 (x86_64-w64-mingw32)
 
 
-Unix (or lookalikes)
---------------------
+A.3 Unix (or lookalikes)
+------------------------
 
 The current DCMTK software release 3.7.1 successfully compiles on the following
 operating system / hardware / compiler combinations using the instructions
@@ -99,24 +136,23 @@ given below:
    OpenIndiana     / amd64|x86_64 / GNU gcc 14.3.0    (OpenIndiana 2025.10)
 
 
-Cross Compiling
----------------
+A.4 Cross compiling
+-------------------
 
-For target platforms other than Android, see section "CROSS COMPILING WITH
-CMAKE" below.  For Android, the current DCMTK release can be cross-compiled
-targeting the following platform:
+For target platforms other than Android, see section C.5.  For Android, the
+current DCMTK release can be cross-compiled targeting the following platform:
 
    Android         / arm64        / Clang 18.0.1      (API 35, ABI arm64-v8a)
 
 Cross compiling support with running configuration and unit tests is provided
 using CMake and requires the use of the Android emulator or Wine when targeting
-Android or Windows respectively.  Other versions of Android may also work,
-but the above mentioned one is currently the only one that is being
-regularly tested.
+Android or Windows respectively.  Other versions of Android may also work, but
+the above mentioned one is currently the only one that is being regularly
+tested.
 
 
-Other Platforms
----------------
+A.5 Other platforms
+-------------------
 
 The previous release DCMTK 3.7.0 was also tested on the following platforms
 that may still work, but were not tested again for this release:
@@ -177,8 +213,8 @@ IRIX, NeXTStep, OSF/1, QNX, Solaris/SunOS, Ultrix.  Also the Intel C++ Compiler
 and other compilers might still work, but we haven't tested them this time.
 
 
-THIRD-PARTY LIBRARIES
-=====================
+B. THIRD-PARTY LIBRARIES
+========================
 
 DCMTK can make use of the following third-party libraries:
 
@@ -195,14 +231,14 @@ DCMTK can make use of the following third-party libraries:
 Further information about each of the libraries can be found below.  These
 libraries are usually detected automatically on Unix-like operating systems
 during build system configuration (CMake or Autoconf).  On Windows, some build
-settings are usually required, see section "BUILDING" for details.  When using
-Autoconf, the location of libraries that are not installed in the standard paths
-can be specified with the "--with-...inc" options of the configure script (see
-section "BUILDING (Unix with Autoconf)" below).
+settings are usually required, see section C "Building with CMake" for details.
+When using Autoconf, the location of libraries that are not installed in the
+standard paths can be specified with the "--with-...inc" options of the
+configure script (see section D.1).
 
 
-OpenSSL Support
----------------
+B.1 OpenSSL support
+-------------------
 
 DCMTK supports encrypted network transmissions using the Transport Layer
 Security (TLS) protocol as defined in DICOM part 15, as well as digital
@@ -217,11 +253,10 @@ When using CMake, if support for security enhancements is desired, a compiled
 version of the OpenSSL libraries and include files must be available during
 compilation of DCMTK.  By default, DCMTK checks whether OpenSSL is installed and
 enables support automatically if present.  On Unix platforms, the standard paths
-are checked; for Windows platforms, see section "Microsoft Windows with CMake"
-below.
+are checked; for Windows platforms, see section C.1.
 
 
-KNOWN ISSUES RELATED TO OPENSSL
+B.1.1 Known issues related to OpenSSL
 
 The ABI of various DCMTK libraries changes when DCMTK is built with or without
 OpenSSL.  This may result in hard to locate bugs, e.g. when using a command
@@ -238,8 +273,8 @@ postfix, effectively preventing the unintended mixing and, therefore, preventing
 the bugs.
 
 
-Zlib Support
-------------
+B.2 Zlib support
+----------------
 
 DCMTK supports the "Deflated Explicit VR Little Endian" Transfer Syntax, i.e.
 ZIP-compressed network transmission and media storage.  DCMTK relies on the
@@ -248,12 +283,11 @@ release of DCMTK is known to compile with zlib releases 1.2.13 to 1.3.2,
 although other releases may work as well.
 
 When using CMake, a compiled version of the zlib libraries and include files
-must be available during compilation of DCMTK.  See section "BUILDING" below for
-details.
+must be available during compilation of DCMTK.  See section C for details.
 
 
-Libtiff Support
----------------
+B.3 Libtiff support
+-------------------
 
 DCMTK supports the conversion of DICOM images to TIFF.  DCMTK relies on the
 libtiff toolkit (www.libtiff.org) for this purpose.  This release of DCMTK is
@@ -261,12 +295,11 @@ known to compile with libtiff releases 4.5.0 to 4.7.2, although other releases
 may work as well.
 
 When using CMake, a compiled version of the libtiff libraries and include files
-must be available during compilation of DCMTK.  See section "BUILDING" below for
-details.
+must be available during compilation of DCMTK.  See section C for details.
 
 
-Libpng Support
---------------
+B.4 Libpng support
+------------------
 
 DCMTK supports the conversion of DICOM images to PNG.  DCMTK relies on the
 libpng toolkit (www.libpng.org) for this purpose.  This release of DCMTK is
@@ -274,12 +307,11 @@ known to compile with libpng releases 1.6.39 to 1.6.59, although other releases
 may work as well.
 
 When using CMake, a compiled version of the libpng libraries and include files
-must be available during compilation of DCMTK.  See section "BUILDING" below for
-details.
+must be available during compilation of DCMTK.  See section C for details.
 
 
-Libxml2 Support
----------------
+B.5 Libxml2 support
+-------------------
 
 DCMTK supports the conversion of XML documents to DICOM files.  DCMTK relies on
 the libxml2 toolkit (gitlab.gnome.org/GNOME/libxml2) for this purpose.  This
@@ -288,20 +320,19 @@ although other releases may work as well.
 
 When using CMake, if support for XML import is desired, a compiled version of
 the libxml2 (and possibly iconv) libraries and include files must be available
-during compilation of DCMTK.  See section "BUILDING" below for details.
+during compilation of DCMTK.  See section C for details.
 
 Please note that the libxml2 libraries contained in the Windows support
-libraries for DCMTK (see section "Microsoft Windows with CMake" below) are built
-without iconv support.  Therefore, only the character encodings built into
-libxml2 are available, i.e. UTF-8, UTF-16, US-ASCII, all parts of ISO 8859 and
-Windows-1252.  This applies to the character encoding of the XML files read by
-xml2dcm and xml2dsr as well as to the character set of the resulting DICOM
-files, e.g. xml2dsr does not support the Thai, Japanese, Korean and Chinese
-character sets in this case.
+libraries for DCMTK (see section C.1) are built without iconv support.
+Therefore, only the character encodings built into libxml2 are available, i.e.
+UTF-8, UTF-16, US-ASCII, all parts of ISO 8859 and Windows-1252.  This applies
+to the character encoding of the XML files read by xml2dcm and xml2dsr as well
+as to the character set of the resulting DICOM files, e.g. xml2dsr does not
+support the Thai, Japanese, Korean and Chinese character sets in this case.
 
 
-TCP Wrapper (libwrap) Support
------------------------------
+B.6 TCP wrapper (libwrap) support
+---------------------------------
 
 DCMTK supports Wietse Venema's TCP wrappers library (libwrap), which is freely
 available for many Unix platforms (although some Linux distributions no longer
@@ -311,7 +342,7 @@ the "/etc/hosts.deny" and "/etc/hosts.allow" configuration files.  See the
 
 When using CMake, if support for TCP wrappers is desired, a compiled version of
 the libwrap library and include file "<tcpd.h>" must be available during
-compilation of DCMTK.  See section "BUILDING" below for details.
+compilation of DCMTK.  See section C for details.
 
 Since DCMTK uses the TCP wrappers from C++ code, an ANSI C compatible header
 file "<tcpd.h>" is required.  The official release 7.6 of the TCP wrappers
@@ -320,8 +351,8 @@ recognized by DCMTK's configure script).  However, many current Linux and BSD
 distributions ship with an ANSI C compatible header file.
 
 
-Character Set Conversion Support
---------------------------------
+B.7 Character set conversion support
+------------------------------------
 
 DCMTK supports the conversion between different character encodings, e.g. UTF-8
 and ISO Latin-1.  In DCMTK 3.6.8 and newer, three implementations of character
@@ -348,7 +379,7 @@ Character set conversion can be disabled completely with "--disable-charconv"
 (CMake).
 
 
-LIBICONV SUPPORT
+B.7.1 Libiconv support
 
 The libiconv toolkit (www.gnu.org/software/libiconv/) may be used as DCMTK's
 underlying character set conversion implementation.  This release of DCMTK is
@@ -356,11 +387,11 @@ known to compile with the libiconv releases 1.17 to 1.19, although other
 releases may work as well.
 
 When using CMake, a compiled version of the libiconv and libcharset libraries
-and include files must be available during compilation of DCMTK.  See section
-"BUILDING" below for details.
+and include files must be available during compilation of DCMTK.  See section C
+for details.
 
 
-SUPPORT FOR ICONV PROVIDED IN THE C STANDARD LIBRARY
+B.7.2 Support for iconv provided in the C standard library
 
 DCMTK allows for using the iconv implementation provided as part of the C
 standard library on some platforms.  Building DCMTK with this implementation may
@@ -376,7 +407,7 @@ those implementations (there is a configure test for the issue, which allows
 for querying support for this on API level).
 
 
-KNOWN ISSUES
+B.7.3 Known issues
 
 If both the iconv implementation from the C standard library and the libiconv
 are available in the default search paths, the wrong "<iconv.h>" file might be
@@ -392,42 +423,8 @@ to include the correct file, since we currently don't provide a configuration
 test for it.
 
 
-SUPPORT FOR MODERN C++ STANDARDS
-================================
-
-DCMTK requires a C++11 compliant compiler, but can also be compiled with newer
-versions of the C++ standard.  When using CMake, the language version can be
-selected with the CMake variable "CMAKE_CXX_STANDARD".
-
-By default, DCMTK will compile with "CMAKE_CXX_STANDARD" set to "11" (CXX11).
-The user can choose to build with a newer C++ standard by setting
-"CMAKE_CXX_STANDARD" accordingly.  The following versions are supported:
-
-- 11 (CXX11)
-- 14 (CXX14)
-- 17 (CXX17)
-- 20 (CXX20)
-
-When using Autoconf, the configure script checks whether the compiler supports
-C++11 and, if necessary, adds an appropriate compiler flag (e.g. "-std=c++11").
-A newer language version can be selected by setting the environment variable
-"CXXFLAGS" accordingly (e.g. "-std=c++17").
-
-Starting with DCMTK 3.7.1, compilation of DCMTK with C++98 is not supported
-anymore.  C++11 is the oldest supported language version.  Therefore, DCMTK
-always uses the STL (Standard Template Library) provided by the compiler /
-runtime environment, i.e. DCMTK's classes OFString, OFList, OFVector etc. are
-mapped to std::string, std::list, std::vector etc.  The historic fallback
-implementations of these classes have been removed.
-
-The choice of language version may affect some parts of DCMTK's API, making
-builds with different language versions potentially incompatible.  This language
-setting is, therefore, stored in "config/include/dcmtk/config/osconfig.h" and
-verified when compiling DCMTK itself or any program that includes it.
-
-
-BUILDING
-========
+C. BUILDING WITH CMAKE
+======================
 
 CMake is now the default tool for configuring a DCMTK build.  CMake is a
 cross-platform, open-source make system which can be used to control the
@@ -449,59 +446,9 @@ More info about building the DCMTK with CMake can be found in DCMTK's wiki:
 
   https://support.dcmtk.org/wiki/dcmtk/howto/cmakeconfiguration
 
-CMake and shared libraries
---------------------------
 
-The CMake build system allows for building shared libraries instead of static
-libraries.  On Windows systems, these are dynamic link libraries (.dll), on
-Unix systems shared objects (.so) and on macOS dynamic libraries (.dylib).  To
-enable this, set the "BUILD_SHARED_LIBS" option to "ON".
-
-Additionally, it is possible to produce a single shared library for the whole
-toolkit.  This mode is controlled by the "BUILD_SINGLE_SHARED_LIBRARY" option,
-which is marked as advanced and thus is hidden by default.  When building a
-single shared library, applications and tests cannot be built.  If you don't
-want the whole toolkit in a single shared library, the "DCMTK_MODULES" cache
-variable can be modified to select a subset of the available modules.
-
-Default value for CMAKE_BUILD_TYPE
-----------------------------------
-
-"CMAKE_BUILD_TYPE" is set to value "Release" if none is specified by the
-selected build file generator.  For those generators that support multiple
-configuration types (e.g. Debug, Release), "CMAKE_CONFIGURATION_TYPES" holds
-possible values.  For other generators, this value is empty, and the build type
-is selected during CMake configuration by "CMAKE_BUILD_TYPE".  Please note that
-Visual Studio ignores "CMAKE_BUILD_TYPE" and always starts off using "Debug", so
-you should best change it to "Release" manually before starting the build
-process.
-
-To disable the "CMAKE_BUILD_TYPE" default value, set "CMAKE_BUILD_TYPE" to value
-"None" during CMake configuration, e.g. use "-DCMAKE_BUILD_TYPE:STRING=None"
-on the command line.  This may be useful if the compiler flags should be
-controlled manually (e.g. as defined in environment variables like "CXXFLAGS")
-and no CMake defaults related to the selected configuration type kick in.
-
-DCMTKConfig.cmake AND DCMTKTargets.cmake
-----------------------------------------
-
-CMake can write files that describe the DCMTK build configuration
-("DCMTKConfig.cmake") as well as all targets (executables and libraries) that
-have been produced ("DCMTKTargets.cmake").  Those files can be utilized by
-external projects by using CMake's "find_package()" mechanism in "CONFIG" mode
-in order to adapt their own build configuration, and directly make use of all
-available target libraries and executables.
-
-These files are written during installation to the installation directory's
-subfolder "/cmake" on Windows systems, and "/lib/cmake/dcmtk" on Unix-like
-systems.  Additionally, these files are written to the main directory of
-CMake's build tree during the build, with all content (e.g. the include
-paths within "DCMTKConfig.cmake") pointing to the correct values for the build
-tree.  Thus, even a DCMTK build tree can be used by external projects that
-process these two files.
-
-Microsoft Windows with CMake
-----------------------------
+C.1 Microsoft Windows
+---------------------
 
 Using CMake is the only supported way to compile DCMTK for Windows.  For being
 able to do so, perform the following steps to install CMake on your machine:
@@ -515,9 +462,9 @@ When using Microsoft Visual C++, there are basically two ways to configure the
 support for the above mentioned external libraries (OpenSSL, zlib, libtiff,
 libpng and libxml2), which are described below.  Alternatively, the advanced
 option "DCMTK_USE_FIND_PACKAGE" can be enabled in order to use CMake's
-"find_package()" mechanism as on Unix-like systems (see section
-"Unix with CMake" below), e.g. for libraries provided by a package manager like
-vcpkg.  When using MinGW, this mechanism is used by default.
+"find_package()" mechanism as on Unix-like systems (see section C.2), e.g. for
+libraries provided by a package manager like vcpkg.  When using MinGW, this
+mechanism is used by default.
 
 a. Using the "DCMTK_SUPPORT_LIBRARIES_DIR" setting:
 
@@ -690,8 +637,9 @@ Known limitations of DCMTK on the Windows platform:
 - The dcmqrscp tool cannot spawn multiple processes.  Every association must be
   handled completely before a new association is possible.
 
-Unix with CMake
----------------
+
+C.2 Unix (or lookalikes)
+------------------------
 
 One key difference when using CMake for building on Unix-like systems is that we
 use the "find_package()" mechanism for all external libraries.  Most Unix-like
@@ -706,8 +654,7 @@ modified, e.g. "FindZLIB" to control which version of the zlib will be used,
 see: https://cmake.org/cmake/help/latest/module/FindZLIB.html .
 
 The typical way to build DCMTK on Unix-like systems with CMake is as follows (if
-not using the GUI, in that case see section "Microsoft Windows with CMake"
-above):
+not using the GUI, in that case see section C.1):
 
     mkdir dcmtk-3.7.1-build
     cd dcmtk-3.7.1-build
@@ -762,119 +709,294 @@ important variables are:
     in standard directories for headers and libraries.
 
 
-HTML DOCUMENTATION AND MAN PAGES
-================================
+C.3 Shared libraries
+--------------------
 
-Most DCMTK modules have been documented with Doxygen (www.doxygen.org), a free
-source code documentation system similar to Javadoc.  If Doxygen is installed, a
-hypertext documentation can be created.  When using CMake, build the target
-"DOXYGEN" (or "html", e.g. "make html" with the Makefile generator).  This
-requires the CMake option "DCMTK_WITH_DOXYGEN" (default: "ON"), which is turned
-off automatically if Doxygen is not found.  When using Autoconf, call
-"make html" in the "dcmtk-3.7.1" or "doxygen" directory.  Other output formats
-(e.g. LaTeX or compressed HTML help files) can be enabled by changing the
-configuration file "htmldocs.cfg" in the "doxygen" directory.
+The CMake build system allows for building shared libraries instead of static
+libraries.  On Windows systems, these are dynamic link libraries (.dll), on
+Unix systems shared objects (.so) and on macOS dynamic libraries (.dylib).  To
+enable this, set the "BUILD_SHARED_LIBS" option to "ON".
 
-Currently, dcmapps, dcmect, dcmfg, dcmiod, dcmimage, dcmimgle, dcmjpeg, dcmpmap,
-dcmpstat, dcmrt, dcmseg, dcmsign, dcmsr, dcmtls, dcmtract, dcmwlm, oficonv and
-ofstd are completely documented; dcmdata, dcmjpls, dcmnet, dcmqrdb and oflog
-are almost completely documented.  See FAQ entry: "Where is rest of the
-documentation?"
-
-On Unix platforms, man pages for all command line tools are installed during the
-"make install" step.  When using CMake, this is controlled by the option
-"DCMTK_ENABLE_MANPAGES", which is "ON" by default on all platforms except
-Windows.  In order to use them, just add the directory (e.g.
-"/usr/local/share/man") to the "MANPATH" environment variable and call
-"man dcmdump" to check whether it works.
-
-In order to generate plain text files from the man pages, build the target
-"man2text" (CMake) or call "make text" in the "doxygen" directory (Autoconf).
-The output files are stored in the subdirectory "man2text" of the "doxygen"
-directory (in the build directory when using CMake).
+Additionally, it is possible to produce a single shared library for the whole
+toolkit.  This mode is controlled by the "BUILD_SINGLE_SHARED_LIBRARY" option,
+which is marked as advanced and thus is hidden by default.  When building a
+single shared library, applications and tests cannot be built.  If you don't
+want the whole toolkit in a single shared library, the "DCMTK_MODULES" cache
+variable can be modified to select a subset of the available modules.
 
 
-DICOM DATA DICTIONARY
-=====================
+C.4 Default build type
+----------------------
 
-Almost all DCMTK tools and libraries require the so-called DICOM data dictionary
-(i.e. information from part 6 of the DICOM standard) to be available in order
-to map the Attribute Tags to their associated Value Representation (VR), Value
-Multiplicity (VM) and Attribute name (official keyword).  The data dictionary
-can either be loaded from file (default on Unix systems) or be built into the
-respective tool / dcmdata library (default on Windows systems).  The default
-behavior can be changed using appropriate configuration options.
+"CMAKE_BUILD_TYPE" is set to value "Release" if none is specified by the
+selected build file generator.  For those generators that support multiple
+configuration types (e.g. Debug, Release), "CMAKE_CONFIGURATION_TYPES" holds
+possible values.  For other generators, this value is empty, and the build type
+is selected during CMake configuration by "CMAKE_BUILD_TYPE".  Please note that
+Visual Studio ignores "CMAKE_BUILD_TYPE" and always starts off using "Debug", so
+you should best change it to "Release" manually before starting the build
+process.
 
-Details can be found in the documentation file at "dcmdata/docs/datadict.txt"
-(or "/usr/local/share/doc/dcmtk-<VERSION>/datadict.txt").
-
-
-OFICONV DATA FILES
-==================
-
-When oficonv is used to implement character set conversion (which is the
-default, starting with DCMTK 3.6.8), then a set of binary data files containing
-mapping tables are used during the conversion process.  By default, these are
-installed and expected in DCMTK's data directory (e.g.
-"/usr/local/share/dcmtk-<VERSION>") in the subdirectories "esdb" and "csmapper".
-The data path can be overridden at runtime by setting the environment variable
-"DCMICONVPATH" to point to a different directory.
-
-It is possible to embed the mapping tables into the oficonv library, in which
-case no external files are needed at runtime.  This can be enabled by setting
-the CMake variable "DCMTK_ENABLE_BUILTIN_OFICONV_DATA" to "ON" or by the
-configure option "--enable-builtin-oficonv" (Autoconf).  With CMake, this
-behavior is enabled by default when DCMTK is compiled into shared libraries
-(option "BUILD_SHARED_LIBS" set to "ON"), and disabled by default otherwise.
-Note that when using static libraries, the built-in mapping tables will increase
-the size of each executable by approx. 4 MBytes.
-
-The "DCMICONVPATH" environment variable is respected even when built-in mapping
-tables are available.  In this case, the files referred to by "DCMICONVPATH"
-override the built-in files, unless "DCMICONVPATH" points to DCMTK's default
-data path.
+To disable the "CMAKE_BUILD_TYPE" default value, set "CMAKE_BUILD_TYPE" to value
+"None" during CMake configuration, e.g. use "-DCMAKE_BUILD_TYPE:STRING=None"
+on the command line.  This may be useful if the compiler flags should be
+controlled manually (e.g. as defined in environment variables like "CXXFLAGS")
+and no CMake defaults related to the selected configuration type kick in.
 
 
-COMPILE-TIME FLAGS AND ENVIRONMENT VARIABLES
-============================================
+C.5 Cross compiling
+-------------------
 
-The behavior of several DCMTK tools and libraries can be modified by a number
-of compile-time flags (macros).  Those macros that are not automatically
-handled by the configure mechanism are documented in "config/docs/macros.txt"
-(or "/usr/local/share/doc/dcmtk-<VERSION>/macros.txt").
+The main challenge when cross-compiling DCMTK is that some of the feature tests
+performed by CMake require certain small test programs to be compiled and run,
+which does not work in a cross-compilation setting.  Starting with DCMTK 3.6.8,
+basic support for cross-compilation has been added.  This can be enabled by
+setting the CMake variable "DCMTK_NO_TRY_RUN":
 
-There is also a number of environment variables that affect DCMTK's behavior.
-These are documented in "config/docs/envvars.txt" (or "/usr/local/share/doc/
-dcmtk-<VERSION>/envvars.txt").
+  cmake -DDCMTK_NO_TRY_RUN:BOOL=TRUE [...] /path/to/dcmtk
 
+In this case, CMake expects all test results that are normally achieved by
+executing certain test programs to be provided by the user on the command line.
+In detail, these are the variables that need to be provided:
 
-RUNNING THE TEST SUITE
-======================
+  The following variables are only used when compiling with libiconv support
+  and can otherwise be set to default values:
+  - DCMTK_ICONV_FLAGS_ANALYZED: should always be set to TRUE
+  - DCMTK_FIXED_ICONV_CONVERSION_FLAGS: The output printed by the test program
+    "config/tests/iconv.cc", when run on the target platform.  This value is
+    only used when compiling with old libiconv versions (older than libiconv
+    1.8) and determines the iconv behavior when encountering illegal byte
+    sequences during a character set conversion.  Possible values are:
+    - "AbortTranscodingOnIllegalSequence" (use as default)
+    - "DiscardIllegalSequences"
+  - DCMTK_STDLIBC_ICONV_HAS_DEFAULT_ENCODING: true if the test program
+    "config/tests/lciconv.cc" exits with a return code of zero, false otherwise.
+    This test determines if libiconv has a default encoding, i.e. if
+    "iconv_open()" accepts "" as an argument.  Use FALSE as default.
 
-DCMTK comes with a test suite that verifies that the toolkit works as expected.
-The tests are contained in a module's "tests" subdirectory.  Some tests are
-marked as exhaustive and are only run if explicitly enabled, see below.
-
-When using Autoconf for building DCMTK, all tests can be run via "make check".
-If a test fails, make will stop and the failure reason of the test that failed
-should be visible.  Additionally, you may run the exhaustive unit tests by
-typing "make check-exhaustive".
-
-You can also run the test suite with CMake.  However, the steps needed for
-running the test suite depend on the generator used.  The Visual Studio
-generators will create a "RUN_TESTS" target.  Building this project will call
-CTest and run all tests.  When using the Makefile generator, "make test" runs
-the test suite.  Additionally, you may run the exhaustive unit tests by typing
-"make test-exhaustive".  Other generators should use a similar approach.
-
-For closer inspection, individual tests can be run directly.  The Makefiles
-will build the test runner for each module as "<module>/tests/tests".  CMake
-will add the module name as a prefix to this file's name, e.g. "ofstd_tests".
-For more information, call this program with the "--help" option.
+For further information on cross-compiling DCMTK, see:
+https://support.dcmtk.org/redmine/projects/dcmtk/wiki/Cross_Compiling
 
 
-ERROR DETECTION WITH SANITIZERS
-===============================
+C.6 Using DCMTK in other CMake projects
+---------------------------------------
+
+CMake can write files that describe the DCMTK build configuration
+("DCMTKConfig.cmake") as well as all targets (executables and libraries) that
+have been produced ("DCMTKTargets.cmake").  Those files can be utilized by
+external projects by using CMake's "find_package()" mechanism in "CONFIG" mode
+in order to adapt their own build configuration, and directly make use of all
+available target libraries and executables.
+
+These files are written during installation to the installation directory's
+subfolder "/cmake" on Windows systems, and "/lib/cmake/dcmtk" on Unix-like
+systems.  Additionally, these files are written to the main directory of
+CMake's build tree during the build, with all content (e.g. the include
+paths within "DCMTKConfig.cmake") pointing to the correct values for the build
+tree.  Thus, even a DCMTK build tree can be used by external projects that
+process these two files.
+
+
+D. BUILDING WITH AUTOCONF
+=========================
+
+Configuring a DCMTK build with GNU Autoconf has been deprecated and will be
+removed in a future release.  In the current release, the "configure" script in
+DCMTK's top-level main directory has been removed as the final warning for users
+of the Autoconf toolchain.  If you prefer to build DCMTK with Autoconf, however,
+this is still possible.
+
+
+D.1 Configuring, compiling and installing
+-----------------------------------------
+
+Perform the following steps from the top-level ("dcmtk-3.7.1") directory to
+compile and install the software:
+
+Step 0:
+    cd config
+    ./rootconf
+    cd ..
+
+Step 0 creates the configure script in DCMTK's top-level directory.
+
+Step 1:
+    ./configure --ignore-deprecation
+
+Step 1 executes the configure scripts in each subdirectory.  First, the system
+capabilities are examined and then Makefiles are generated.  By default,
+executables and other files will be installed (in Step 3) in the directory
+"/usr/local" in the corresponding subdirectories.  If you wish to use another
+install prefix you can use the "--prefix=<path>" option to configure.  E.g., if
+you wish to install underneath your home directory in "~/dicom" then you should
+start configure as:
+
+    ./configure --ignore-deprecation --prefix=$HOME/dicom
+
+Step 1 is also the place where support for the external libraries can be enabled
+or disabled.  By default, all libraries installed in the standard path are
+enabled automatically.  Use the "--without-openssl" switch to disable OpenSSL
+support.  The "--with-opensslinc" option allows for specifying the directory in
+which OpenSSL is installed.  This is usually the directory that has been used as
+"--prefix" when compiling and installing OpenSSL.
+
+For example, if you wish to enable the security enhancements, and OpenSSL is
+installed in "/usr/local/apps/openssl-4.0.3", you should start configure as:
+
+    ./configure --ignore-deprecation \
+                --with-opensslinc=/usr/local/apps/openssl-4.0.3
+
+Configure will assume that the OpenSSL include files are installed in
+"/usr/local/apps/openssl-4.0.3/include" and will expect the library in
+"/usr/local/apps/openssl-4.0.3/lib".  Appropriate options will be passed to
+the compiler and the linker.
+
+Support for zlib, libtiff, libpng, libxml2, libwrap, and/or libiconv can be
+enabled in a similar way (in case these libraries are not installed in the
+standard path), e.g.:
+
+    ./configure --ignore-deprecation \
+                --with-zlibinc=/usr/local/apps/zlib-1.3.2 \
+                --with-libtiffinc=/usr/local/apps/libtiff-4.7.2 \
+                --with-libpnginc=/usr/local/apps/libpng-1.6.59 \
+                --with-libxmlinc=/usr/local/apps/libxml2-2.15.4 \
+                --with-libwrapinc=/usr/local/apps/libwrap \
+                --with-libiconvinc=/usr/local/apps/libiconv-1.19
+
+Different configure options can be combined in any order.  "configure --help"
+will print a list of all existing configure options.  "configure --help=short"
+will display only those options that are specific to the DCMTK.  Useful
+configure options are:
+
+  --enable-debug          compile with debug code, don't optimize
+  --disable-debug         compile without debug code (default)
+  --enable-sanitizers     compile with ASan and UBSan (and LSan on Linux)
+  --disable-sanitizers    compile without sanitizers (default)
+  --enable-threads=TYPE   compile with MT support (posix/solaris/auto=default)
+  --disable-threads       compile without MT support
+  --enable-lfs=TYPE       compile with LFS support (lfs/lfs64/auto=default)
+  --disable-lfs           compile without LFS support
+  --enable-default-dict=TYPE  enable default dictionary and specify type
+                          (external=default/builtin)
+  --disable-default-dict  disable default dictionary
+  --enable-dcmdictpath    enable DCMDICTPATH environment variable (default)
+  --disable-dcmdictpath   disable DCMDICTPATH environment variable
+  --enable-private-tags   enable private tag dictionary
+  --disable-private-tags  don't enable private tag dictionary (default)
+  --disable-rpath         do not hardcode runtime library paths
+  --enable-charconv=TYPE  enable character set conversion support
+                          (libiconv/stdlibc/oficonv=default)
+  --disable-charconv      disable character set conversion support
+  --enable-builtin-oficonv
+                          enable builtin oficonv data files
+  --disable-builtin-oficonv
+                          disable builtin oficonv data files (default)
+
+Step 2:
+    make all
+
+Step 2 will build the libraries and executables.  If you run into problems see
+section D.2 "Solving configuration and compilation problems".
+
+Step 3:
+    make install
+
+Step 3 will install the executables and some support files (data dictionary,
+configuration and documentation files).  If you also wish to install the
+libraries and include files then use "make install-lib".  For the HTML
+documentation (see section F.2) use "make install-html" (requires Doxygen to be
+installed); "make install-all" installs all of the above.
+
+In case the files should be installed in a temporary directory, e.g. in order
+to create a distribution package, use "make install DESTDIR=<path>" to prepend
+"<path>" to the installation directories specified for configure.
+
+Step 4:
+    make distclean
+
+Step 4 will revert the source tree to the state prior to Step 1.  If you just
+want to get rid of object files and local executables use "make clean" instead.
+
+Note: In case you do not want to compile all modules, you can remove those
+modules from the text file "config/modules" prior to Step 1 and execute the
+following commands:
+
+    cd config
+    ./rootconf
+    cd ..
+
+This generates a new Makefile and configure script in the top-level toolkit
+directory.
+
+
+D.2 Solving configuration and compilation problems
+--------------------------------------------------
+
+The configure script might not be able to guess the correct compiler and
+compiler flags to use, e.g. if several compiler versions are installed and a
+specific one (such as "g++-15") should be used.
+
+You can set environment variables to initialize configure before it is called
+(before Step 1 above):
+
+  Set environment variable "CC" to the name of your C compiler.
+  Set environment variable "CFLAGS" to the compile flags of your C compiler.
+  Set environment variable "CXX" to the name of your C++ compiler.
+  Set environment variable "CXXFLAGS" to the compile flags of your C++ compiler.
+  Set environment variable "LDFLAGS" to your linker flags.
+  Set environment variable "CPPFLAGS" to your preprocessor flags.
+
+You do not need to specify all the above environment variables since the
+default settings are sensible for most Unix compilers.  Further influential
+environment variables are listed in the output of "configure --help".
+
+If the configure script fails you may have to change the configuration settings
+in the "config" directory.  See the "config/docs" directory for more
+information.
+
+See also the FAQ at https://forum.dcmtk.org/faq for more hints.
+
+
+E. BUILD OPTIONS
+================
+
+E.1 C++ language standard
+-------------------------
+
+DCMTK requires a C++11 compliant compiler, but can also be compiled with newer
+versions of the C++ standard.  When using CMake, the language version can be
+selected with the CMake variable "CMAKE_CXX_STANDARD".
+
+By default, DCMTK will compile with "CMAKE_CXX_STANDARD" set to "11" (CXX11).
+The user can choose to build with a newer C++ standard by setting
+"CMAKE_CXX_STANDARD" accordingly.  The following versions are supported:
+
+- 11 (CXX11)
+- 14 (CXX14)
+- 17 (CXX17)
+- 20 (CXX20)
+
+When using Autoconf, the configure script checks whether the compiler supports
+C++11 and always adds the corresponding compiler flag (e.g. "-std=c++11").  A
+newer language version can be selected by setting the environment variable
+"CXXFLAGS" accordingly (e.g. "-std=c++17"), since these flags are passed to the
+compiler after the one added by configure.
+
+Starting with DCMTK 3.7.1, compilation of DCMTK with C++98 is not supported
+anymore.  C++11 is the oldest supported language version.  Therefore, DCMTK
+always uses the STL (Standard Template Library) provided by the compiler /
+runtime environment, i.e. DCMTK's classes OFString, OFList, OFVector etc. are
+mapped to std::string, std::list, std::vector etc.  The historic fallback
+implementations of these classes have been removed.
+
+The choice of language version may affect some parts of DCMTK's API, making
+builds with different language versions potentially incompatible.  This language
+setting is, therefore, stored in "config/include/dcmtk/config/osconfig.h" and
+verified when compiling DCMTK itself or any program that includes it.
+
+
+E.2 Error detection with sanitizers
+-----------------------------------
 
 DCMTK can be built with AddressSanitizer (ASan), UndefinedBehaviorSanitizer
 (UBSan, not with MSVC) and, on Linux, LeakSanitizer (LSan) to turn the
@@ -965,191 +1087,119 @@ options of gcc are described in:
     https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html
 
 
-CROSS COMPILING WITH CMAKE
-==========================
+E.3 Compile-time flags and environment variables
+------------------------------------------------
 
-The main challenge when cross-compiling DCMTK is that some of the feature tests
-performed by CMake require certain small test programs to be compiled and run,
-which does not work in a cross-compilation setting.  Starting with DCMTK 3.6.8,
-basic support for cross-compilation has been added.  This can be enabled by
-setting the CMake variable "DCMTK_NO_TRY_RUN":
+The behavior of several DCMTK tools and libraries can be modified by a number
+of compile-time flags (macros).  Those macros that are not automatically
+handled by the configure mechanism are documented in the file "macros.txt",
+which can be found in the directory "config/docs" (after installation, in
+"/usr/local/share/doc/dcmtk-<VERSION>").
 
-  cmake -DDCMTK_NO_TRY_RUN:BOOL=TRUE [...] /path/to/dcmtk
-
-In this case, CMake expects all test results that are normally achieved by
-executing certain test programs to be provided by the user on the command line.
-In detail, these are the variables that need to be provided:
-
-  The following variables are only used when compiling with libiconv support
-  and can otherwise be set to default values:
-  - DCMTK_ICONV_FLAGS_ANALYZED: should always be set to TRUE
-  - DCMTK_FIXED_ICONV_CONVERSION_FLAGS: The output printed by the test program
-    "config/tests/iconv.cc", when run on the target platform.  This value is
-    only used when compiling with old libiconv versions (older than libiconv
-    1.8) and determines the iconv behavior when encountering illegal byte
-    sequences during a character set conversion.  Possible values are:
-    - "AbortTranscodingOnIllegalSequence" (use as default)
-    - "DiscardIllegalSequences"
-  - DCMTK_STDLIBC_ICONV_HAS_DEFAULT_ENCODING: true if the test program
-    "config/tests/lciconv.cc" exits with a return code of zero, false otherwise.
-    This test determines if libiconv has a default encoding, i.e. if
-    "iconv_open()" accepts "" as an argument.  Use FALSE as default.
-
-For further information on cross-compiling DCMTK, see:
-https://support.dcmtk.org/redmine/projects/dcmtk/wiki/Cross_Compiling
+There is also a number of environment variables that affect DCMTK's behavior.
+These are documented in the file "envvars.txt" in the directory "config/docs"
+(after installation, in "/usr/local/share/doc/dcmtk-<VERSION>").
 
 
-BUILDING (Unix with Autoconf)
-=============================
+F. AFTER BUILDING
+=================
 
-Configuring a DCMTK build with GNU Autoconf has been deprecated and will be
-removed in a future release.  In the current release, the "configure" script in
-DCMTK's top-level main directory has been removed as the final warning for users
-of the Autoconf toolchain.  If you prefer to build DCMTK with Autoconf, however,
-this is still possible.  Perform the following steps from the top-level
-("dcmtk-3.7.1") directory to compile and install the software:
+F.1 Running the test suite
+--------------------------
 
-Step 0:
-    cd config
-    ./rootconf
-    cd ..
+DCMTK comes with a test suite that verifies that the toolkit works as expected.
+The tests are contained in a module's "tests" subdirectory.  Some tests are
+marked as exhaustive and are only run if explicitly enabled, see below.
 
-Step 0 creates the configure script in DCMTK's top-level directory.
+When using Autoconf for building DCMTK, all tests can be run via "make check".
+If a test fails, make will stop and the failure reason of the test that failed
+should be visible.  Additionally, you may run the exhaustive unit tests by
+typing "make check-exhaustive".
 
-Step 1:
-    ./configure --ignore-deprecation
+You can also run the test suite with CMake.  However, the steps needed for
+running the test suite depend on the generator used.  The Visual Studio
+generators will create a "RUN_TESTS" target.  Building this project will call
+CTest and run all tests.  When using the Makefile generator, "make test" runs
+the test suite.  Additionally, you may run the exhaustive unit tests by typing
+"make test-exhaustive".  Other generators should use a similar approach.
 
-Step 1 executes the configure scripts in each subdirectory.  First, the system
-capabilities are examined and then Makefiles are generated.  By default,
-executables and other files will be installed (in Step 3) in the directory
-"/usr/local" in the corresponding subdirectories.  If you wish to use another
-install prefix you can use the "--prefix=<path>" option to configure.  E.g., if
-you wish to install underneath your home directory in "~/dicom" then you should
-start configure as:
+For closer inspection, individual tests can be run directly.  The Makefiles
+will build the test runner for each module as "<module>/tests/tests".  CMake
+will add the module name as a prefix to this file's name, e.g. "ofstd_tests".
+For more information, call this program with the "--help" option.
 
-    ./configure --ignore-deprecation --prefix=$HOME/dicom
 
-Step 1 is also the place where support for the external libraries can be enabled
-or disabled.  By default, all libraries installed in the standard path are
-enabled automatically.  Use the "--without-openssl" switch to disable OpenSSL
-support.  The "--with-opensslinc" option allows for specifying the directory in
-which OpenSSL is installed.  This is usually the directory that has been used as
-"--prefix" when compiling and installing OpenSSL.
+F.2 HTML documentation and man pages
+------------------------------------
 
-For example, if you wish to enable the security enhancements, and OpenSSL is
-installed in "/usr/local/apps/openssl-4.0.3", you should start configure as:
+Most DCMTK modules have been documented with Doxygen (www.doxygen.org), a free
+source code documentation system similar to Javadoc.  If Doxygen is installed,
+the HTML documentation can be created.  When using CMake, build the target
+"DOXYGEN" (or "html", e.g. "make html" with the Makefile generator).  This
+requires the CMake option "DCMTK_WITH_DOXYGEN" (default: "ON"), which is turned
+off automatically if Doxygen is not found.  When using Autoconf, call
+"make html" in the "dcmtk-3.7.1" or "doxygen" directory.  Other output formats
+(e.g. LaTeX or compressed HTML help files) can be enabled by changing the
+configuration file "htmldocs.cfg" in the "doxygen" directory.
 
-    ./configure --ignore-deprecation \
-                --with-opensslinc=/usr/local/apps/openssl-4.0.3
+Currently, dcmapps, dcmect, dcmfg, dcmiod, dcmimage, dcmimgle, dcmjpeg, dcmpmap,
+dcmpstat, dcmrt, dcmseg, dcmsign, dcmsr, dcmtls, dcmtract, dcmwlm, oficonv and
+ofstd are completely documented; dcmdata, dcmjpls, dcmnet, dcmqrdb and oflog
+are almost completely documented.  See FAQ entry: "Where is rest of the
+documentation?"
 
-Configure will assume that the OpenSSL include files are installed in
-"/usr/local/apps/openssl-4.0.3/include" and will expect the library in
-"/usr/local/apps/openssl-4.0.3/lib".  Appropriate options will be passed to
-the compiler and the linker.
+On Unix platforms, man pages for all command line tools are installed during the
+"make install" step.  When using CMake, this is controlled by the option
+"DCMTK_ENABLE_MANPAGES", which is "ON" by default on all platforms except
+Windows.  In order to use them, just add the directory (e.g.
+"/usr/local/share/man") to the "MANPATH" environment variable and call
+"man dcmdump" to check whether it works.
 
-Support for zlib, libtiff, libpng, libxml2, libwrap, and/or libiconv can be
-enabled in a similar way (in case these libraries are not installed in the
-standard path), e.g.:
+In order to generate plain text files from the man pages, build the target
+"man2text" (CMake) or call "make text" in the "doxygen" directory (Autoconf).
+The output files are stored in the subdirectory "man2text" of the "doxygen"
+directory (in the build directory when using CMake).
 
-    ./configure --ignore-deprecation \
-                --with-zlibinc=/usr/local/apps/zlib-1.3.2 \
-                --with-libtiffinc=/usr/local/apps/libtiff-4.7.2 \
-                --with-libpnginc=/usr/local/apps/libpng-1.6.59 \
-                --with-libxmlinc=/usr/local/apps/libxml2-2.15.4 \
-                --with-libwrapinc=/usr/local/apps/libwrap \
-                --with-libiconvinc=/usr/local/apps/libiconv-1.19
 
-Different configure options can be combined in any order.  "configure --help"
-will print a list of all existing configure options.  "configure --help=short"
-will display only those options that are specific to the DCMTK.  Useful
-configure options are:
+F.3 DICOM data dictionary
+-------------------------
 
-  --enable-debug          compile with debug code, don't optimize
-  --disable-debug         compile without debug code (default)
-  --enable-sanitizers     compile with ASan and UBSan (and LSan on Linux)
-  --disable-sanitizers    compile without sanitizers (default)
-  --enable-threads=TYPE   compile with MT support (posix/solaris/auto=default)
-  --disable-threads       compile without MT support
-  --enable-lfs=TYPE       compile with LFS support (lfs/lfs64/auto=default)
-  --disable-lfs           compile without LFS support
-  --enable-default-dict=TYPE  enable default dictionary and specify type
-                          (external=default/builtin)
-  --disable-default-dict  disable default dictionary
-  --enable-dcmdictpath    enable DCMDICTPATH environment variable (default)
-  --disable-dcmdictpath   disable DCMDICTPATH environment variable
-  --enable-private-tags   enable private tag dictionary
-  --disable-private-tags  don't enable private tag dictionary (default)
-  --disable-rpath         do not hardcode runtime library paths
-  --enable-charconv=TYPE  enable character set conversion support
-                          (libiconv/stdlibc/oficonv=default)
-  --disable-charconv      disable character set conversion support
-  --enable-builtin-oficonv
-                          enable builtin oficonv data files
-  --disable-builtin-oficonv
-                          disable builtin oficonv data files (default)
+Almost all DCMTK tools and libraries require the so-called DICOM data dictionary
+(i.e. information from part 6 of the DICOM standard) to be available in order
+to map the Attribute Tags to their associated Value Representation (VR), Value
+Multiplicity (VM) and Attribute name (official keyword).  The data dictionary
+can either be loaded from file (default on Unix systems) or be built into the
+respective tool / dcmdata library (default on Windows systems).  The default
+behavior can be changed using appropriate configuration options.
 
-Step 2:
-    make all
+Details can be found in the documentation file "datadict.txt" in the directory
+"dcmdata/docs" (after installation, in "/usr/local/share/doc/dcmtk-<VERSION>").
 
-Step 2 will build the libraries and executables.  If you run into problems see
-the section "Solving configuration and compilation problems" below.
 
-Step 3:
-    make install
+F.4 oficonv data files
+----------------------
 
-Step 3 will install the executables and some support files (data dictionary,
-configuration and documentation files).  If you also wish to install the
-libraries and include files then use "make install-lib".  For the HTML
-documentation (see above) use "make install-html" (requires Doxygen to be
-installed); "make install-all" installs all of the above.
+When oficonv is used to implement character set conversion (which is the
+default, starting with DCMTK 3.6.8), then a set of binary data files containing
+mapping tables are used during the conversion process.  By default, these are
+installed and expected in DCMTK's data directory (e.g.
+"/usr/local/share/dcmtk-<VERSION>") in the subdirectories "esdb" and "csmapper".
+The data path can be overridden at runtime by setting the environment variable
+"DCMICONVPATH" to point to a different directory.
 
-In case the files should be installed in a temporary directory, e.g. in order
-to create a distribution package, use "make install DESTDIR=<path>" to prepend
-"<path>" to the installation directories specified for configure.
+It is possible to embed the mapping tables into the oficonv library, in which
+case no external files are needed at runtime.  This can be enabled by setting
+the CMake variable "DCMTK_ENABLE_BUILTIN_OFICONV_DATA" to "ON" or by the
+configure option "--enable-builtin-oficonv" (Autoconf).  With CMake, this
+behavior is enabled by default when DCMTK is compiled into shared libraries
+(option "BUILD_SHARED_LIBS" set to "ON"), and disabled by default otherwise.
+Note that when using static libraries, the built-in mapping tables will increase
+the size of each executable by approx. 4 MBytes.
 
-Step 4:
-    make distclean
-
-Step 4 will revert the source tree to the state prior to Step 1.  If you just
-want to get rid of object files and local executables use "make clean" instead.
-
-Note: In case you do not want to compile all modules, you can remove those
-modules from the text file "config/modules" prior to Step 1 and execute the
-following commands:
-
-    cd config
-    ./rootconf
-    cd ..
-
-This generates a new Makefile and configure script in the top-level toolkit
-directory.
-
-Solving configuration and compilation problems
-----------------------------------------------
-
-The configure script might not be able to guess the correct compiler and
-compiler flags to use, e.g. if several compiler versions are installed and a
-specific one (such as "g++-15") should be used.
-
-You can set environment variables to initialize configure before it is called
-(before Step 1 above):
-
-  Set environment variable "CC" to the name of your C compiler.
-  Set environment variable "CFLAGS" to the compile flags of your C compiler.
-  Set environment variable "CXX" to the name of your C++ compiler.
-  Set environment variable "CXXFLAGS" to the compile flags of your C++ compiler.
-  Set environment variable "LDFLAGS" to your linker flags.
-  Set environment variable "CPPFLAGS" to your preprocessor flags.
-
-You do not need to specify all the above environment variables since the
-default settings are sensible for most Unix compilers.  Further influential
-environment variables are listed in the output of "configure --help".
-
-If the configure script fails you may have to change the configuration settings
-in the "config" directory.  See the "config/docs" directory for more
-information.
-
-See also the FAQ at https://forum.dcmtk.org/faq for more hints.
+The "DCMICONVPATH" environment variable is respected even when built-in mapping
+tables are available.  In this case, the files referred to by "DCMICONVPATH"
+override the built-in files, unless "DCMICONVPATH" points to DCMTK's default
+data path.
 
 ---------
 
