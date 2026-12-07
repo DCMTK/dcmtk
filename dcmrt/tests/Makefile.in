@@ -39,10 +39,10 @@ tests: $(test_objs)
 
 
 check: tests
-	DCMDICTPATH=../data/dicom.dic ./tests
+	DCMDICTPATH=../../dcmdata/data/dicom.dic ./tests
 
 check-exhaustive: tests
-	DCMDICTPATH=../data/dicom.dic ./tests -x
+	DCMDICTPATH=../../dcmdata/data/dicom.dic ./tests -x
 
 
 install: all
