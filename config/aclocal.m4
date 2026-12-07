@@ -225,70 +225,6 @@ fi
 ])
 
 
-dnl AC_CHECK_DECLARATION checks if a certain type is declared in the include
-dnl   files given as argument 2 or 3.
-dnl   Files given as argument 2 are included extern "C" in C++ mode,
-dnl   files given as argument 3 are included "as is".
-dnl   Header files are only included in the search if they
-dnl   have already been found using the AC_CHECK_HEADERS(header) macro.
-dnl
-dnl AC_CHECK_DECLARATION(FUNCTION, C-HEADER-FILE..., C++-HEADER-FILE..., ACTION-IF-FOUND [, ACTION-IF-NOT-FOUND])
-AC_DEFUN(AC_CHECK_DECLARATION,
-[
-AC_MSG_CHECKING([ifelse([$2 $3], , [predefined type $1], [ifelse([$2], , [declaration for $1 (in $3)], [ifelse([$3], , [declaration for $1 (in $2)], [declaration for $1 (in $2 $3)])])])])
-AH_TEMPLATE(AS_TR_CPP(HAVE_DECLARATION_$1), [Define if your system has a declaration for $1 in $2 $3.])
-ifelse([$2], , [ac_includes=""
-],
-[ac_includes=""
-for ac_header in $2
-do
-  ac_safe=`echo "$ac_header" | sed 'y%./+-%__p_%'`
-  if eval "test \"`echo '$''{'ac_cv_header_$ac_safe'}'`\" = yes"; then
-    ac_includes="$ac_includes
-#include<$ac_header>"
-  fi
-done
-])
-ifelse([$3], , [ac_cpp_includes=""
-],
-[ac_cpp_includes=""
-for ac_header in $3
-do
-  ac_safe=`echo "$ac_header" | sed 'y%./+-%__p_%'`
-  if eval "test \"`echo '$''{'ac_cv_header_$ac_safe'}'`\" = yes"; then
-    ac_cpp_includes="$ac_cpp_includes
-#include<$ac_header>"
-  fi
-done
-])
-[ac_cv_declaration=`echo 'ac_cv_declaration_$1' | tr ' :' '__'`
-]
-AC_CACHE_VAL($ac_cv_declaration,
-[AC_COMPILE_IFELSE(
-[AC_LANG_PROGRAM([[#ifdef __cplusplus
-extern "C" {
-#endif
-$ac_includes
-#ifdef __cplusplus
-}
-#endif
-$ac_cpp_includes
-$1 dummy;
-]
-], [])],eval "$ac_cv_declaration=yes", eval "$ac_cv_declaration=no")])dnl
-if eval "test \"\$$ac_cv_declaration\" = yes"; then
-  AC_MSG_RESULT(yes)
-  AC_DEFINE(AS_TR_CPP(HAVE_DECLARATION_$1))
-  ifelse([$4], , :, [$4])
-else
-  AC_MSG_RESULT(no)
-ifelse([$5], , , [$5
-])dnl
-fi
-unset ac_cv_declaration
-])
-
-
 dnl AC_CHECK_TRY_COMPILE Try to compile the given source and set define
 dnl   depending on the result. Additional includes are used if specified.
 dnl
@@ -302,46 +238,6 @@ AC_DEFUN(AC_CHECK_TRY_COMPILE,
      AC_DEFINE($2) ],
    [AC_MSG_RESULT(no)])
 ])
-
-
-dnl AC_TRY_COMPILE_AND_LINK compiles a Source file into an object file
-dnl  and links the object file. This can create a different behaviour
-dnl  than compiling and linking the object file directly (e.g.
-dnl  Sun C++ 3.0.1 with template functions)
-dnl
-dnl AC_TRY_COMPILE_AND_LINK(SOURCE, MAIN_BODY
-dnl                         [, ACTION-IF-FOUND [,ACTION-IF-NOT-FOUND]])
-AC_DEFUN(AC_TRY_COMPILE_AND_LINK,
-[ac_link_o='${CXX-g++} -o conftest $CXXFLAGS $CPPFLAGS $LDFLAGS conftest.o $LIBS 1>&AC_FD_CC'
-cat > conftest.$ac_ext <<EOF
-dnl This sometimes fails to find confdefs.h, for some reason.
-dnl [#]line __oline__ "[$]0"
-[#]line __oline__ "configure"
-#include "confdefs.h"
-[$1]
-int main() {
-[$2]
-; return 0; }
-EOF
-if AC_TRY_EVAL(ac_compile); then
-  if AC_TRY_EVAL(ac_link_o); then
-    ifelse([$3], , :, [rm -rf conftest*
-    $3])
-  else
-    echo "configure: failed link was:" >&AC_FD_CC
-    cat conftest.$ac_ext >&AC_FD_CC
-    ifelse([$4], , , [  rm -rf conftest*
-      $4
-    ])dnl
-  fi
-else
-  echo "configure: failed compile was:" >&AC_FD_CC
-  cat conftest.$ac_ext >&AC_FD_CC
-ifelse([$4], , , [  rm -rf conftest*
-  $4
-])dnl
-fi
-rm -f conftest*])
 
 
 dnl AC_CHECK_GNU_LIBTOOL checks whether libtool is GNU libtool.
@@ -583,23 +479,6 @@ int main()
 ])
 if test $ac_cv_my_c_rightshift_unsigned = yes ; then
   AC_DEFINE(C_RIGHTSHIFT_UNSIGNED)
-fi
-])
-
-
-dnl AC_CXX_STATIC_ASSERT checks if the compiler supports static_assert.
-dnl
-AC_DEFUN([AC_CXX_STATIC_ASSERT],
-[AH_TEMPLATE(HAVE_STATIC_ASSERT, [Define if the compiler supports static_assert.])
-AC_CACHE_CHECK(whether the compiler supports static_assert,
-ac_cv_cxx_static_assert,
-[AC_LANG_PUSH([C++])
- AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <cassert>]],[[static_assert(true, "good")]])],
- ac_cv_cxx_static_assert=yes, ac_cv_cxx_static_assert=no)
- AC_LANG_POP([C++])
-])
-if test "$ac_cv_cxx_static_assert" = yes; then
-  AC_DEFINE(HAVE_STATIC_ASSERT)
 fi
 ])
 
@@ -993,28 +872,6 @@ AC_DEFUN([AC_CHECK_SYNC_FN],
     if test "$dcmtk_have_sync_fn" = yes; then
         AC_MSG_RESULT([yes])
         AC_DEFINE($2,[1],[Define if $1 is available.])
-    else
-        AC_MSG_RESULT([no])
-    fi
-])
-
-AC_DEFUN([AC_CHECK_ITERATOR_CATEGORY],
-[
-    AC_MSG_CHECKING([whether iterator category $1 is declared])
-    AC_COMPILE_IFELSE(
-    [
-        AC_LANG_SOURCE(
-        [
-            #include <iterator>
-            int main(){typedef std::$1_iterator_tag category;return 0;}
-        ])
-    ],
-    [dcmtk_have_iter_cat=[yes]],
-    [dcmtk_have_iter_cat=[no]]
-    )
-    if test "$dcmtk_have_iter_cat" = yes; then
-        AC_MSG_RESULT([yes])
-        AC_DEFINE($2,[1],[Define if the $1 iterator category is supported.])
     else
         AC_MSG_RESULT([no])
     fi

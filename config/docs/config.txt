@@ -62,13 +62,13 @@ Configuration files in config/:
 
 configure.in    to specify configurations for "osconfig.h" and "Makefile.def"
 aclocal.m4      to define new tests for "configure"
-general.m4      common configurations for "configure" und "confmod"
+general.m4      common configurations for "configure" and "confmod"
 confmod.in      to specify tests for "confmod" (the modules)
 
 For "confmod.in" see "modules.txt".
 
-Do not edit these files unless you really know what you do.  Consult the
-autoconf manual (in emacs and on paper).
+Do not edit these files unless you really know what you are doing.  Consult
+the GNU Autoconf manual.
 
 
 configure.in aclocal.m4
@@ -85,7 +85,7 @@ You can change configurations for different operating systems or compilers in
 these files.  Please consider the Autoconf manual.  This part describes changes
 to the normal Autoconf tests:
 
-Additional tests are defined in "aclocal.m4":
+Additional tests are defined in "aclocal.m4", for example:
 
 AC_CHECK_GXXLIB:
 
@@ -104,20 +104,13 @@ Examples:
      AC_CHECK_PROTOTYPE(setsockopt, sys/types.h sys/socket.h)
      AC_CHECK_PROTOTYPE(gethostid)
 
-AC_CHECK_DECLARATION:
-
-Checks if a certain type is declared in the #include files given as argument 2.
-Example:
-  in configure.in:
-     AC_CHECK_DECLARATION(struct sembuf, sys/types.h sys/ipc.h sys/sem.h)
-
 
 general.m4
 ==========
 
-Contains configuration tests commonly used in the "configure" and the "modconf"
+Contains configuration tests commonly used in the "configure" and the "confmod"
 script.  "configure.in" and "confmod.in" use a special include command to get
-these configuration.  You can change or add configuration tests for the
+these configurations.  You can change or add configuration tests for the
 "config" directory and the modules' Makefiles in/to "general.m4".
 
 

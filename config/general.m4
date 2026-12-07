@@ -1,4 +1,4 @@
-dnl This file is includes into configure.in
+dnl This file is included into configure.in and confmod.in
 
 dnl Get configuration directory
 AC_PROG_MAKE_SET
