@@ -166,6 +166,8 @@ OFTEST(oflog_async_appender)
         OFCHECK_EQUAL(count, 10);
     } else
         OFCHECK_FAIL("Could not create temporary file: " << tempFile.getStatus().text());
+#else
+    OFTEST_LOG_SKIPPED("thread");
 #endif
 }
 
@@ -218,7 +220,8 @@ OFTEST(oflog_daily_rolling_file_appender)
             OFCHECK(appender.next(HOURLY, t4) == t4 + Time(30 * 60));
             const Time t5 = localTime(2026, 10, 25, 2, 30, 0, 0 /* no DST */);
             OFCHECK(appender.next(HOURLY, t5) == t5 + Time(30 * 60));
-        }
+        } else
+            OFTEST_LOG_PARTIALLY_SKIPPED_BECAUSE("time zone database not available");
         if (oldTZ != NULL)
             setenv("TZ", savedTZ.c_str(), 1 /* overwrite */);
         else

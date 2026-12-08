@@ -94,7 +94,7 @@ OFTEST(dcmsr_createTreeNodesInThreads)
     }
     OFCHECK_EQUAL(errors, 0);
 #else
-    DCMSR_WARN("DCMTK compiled without thread support, unit test dcmsr_createTreeNodesInThreads skipped");
+    OFTEST_LOG_SKIPPED("thread");
 #endif /* WITH_THREADS */
 }
 

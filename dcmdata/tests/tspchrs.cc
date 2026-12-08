@@ -90,7 +90,7 @@ OFTEST(dcmdata_specificCharacterSet_1)
         OFCHECK(converter.selectCharacterSet("ISO_IR 192", "ISO 2022 IR 100\\ISO 2022 IR 126").bad());
     } else {
         // in case there is no conversion library, report a warning but do not fail
-        DCMDATA_WARN("Cannot test DcmSpecificCharacterSet since the underlying character set conversion library is not available");
+        OFTEST_LOG_SKIPPED("character set conversion");
     }
 }
 
@@ -117,7 +117,7 @@ OFTEST(dcmdata_specificCharacterSet_2)
         OFCHECK(converter.convertString("Some Text", resultStr).bad());
     } else {
         // in case there is no conversion library, report a warning but do not fail
-        DCMDATA_WARN("Cannot test DcmSpecificCharacterSet since the underlying character set conversion library is not available");
+        OFTEST_LOG_SKIPPED("character set conversion");
     }
 }
 
@@ -182,7 +182,7 @@ OFTEST(dcmdata_specificCharacterSet_3)
         OFCHECK(converter.convertString("Yamada^Tarou=\033$B;3ED\033(B^\033$BB@O:\033(B=\033$B$d$^$@\033(B^\033$B$?$m$&\033(B", resultStr, delimiters).bad());
     } else {
         // in case there is no conversion library, report a warning but do not fail
-        DCMDATA_WARN("Cannot test DcmSpecificCharacterSet since the underlying character set conversion library is not available");
+        OFTEST_LOG_SKIPPED("character set conversion");
     }
 }
 
@@ -229,6 +229,6 @@ OFTEST(dcmdata_specificCharacterSet_4)
         }
     } else {
         // in case there is no conversion library, report a warning but do not fail
-        DCMDATA_WARN("Cannot test DcmSpecificCharacterSet since the underlying character set conversion library is not available");
+        OFTEST_LOG_SKIPPED("character set conversion");
     }
 }

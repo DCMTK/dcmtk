@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2011-2022, OFFIS e.V.
+ *  Copyright (C) 2011-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -87,7 +87,8 @@ OFTEST(ofstd_OFCharacterEncoding_1)
                              | OFCharacterEncoding::DiscardIllegalSequences);
         charEnc.clear();
         OFCHECK(charEnc.convertString("Simple Text", resultStr).bad());
-    }
+    } else
+        OFTEST_LOG_SKIPPED("character set conversion");
 }
 
 
@@ -112,7 +113,8 @@ OFTEST(ofstd_OFCharacterEncoding_2)
         OFCHECK_EQUAL(resultStr3, "J\366rg");
         OFCHECK(charEnc.convertString(resultStr2, resultStr4).good());
         OFCHECK_EQUAL(resultStr4, "J\351r\364me");
-    }
+    } else
+        OFTEST_LOG_SKIPPED("character set conversion");
 }
 
 
@@ -130,7 +132,8 @@ OFTEST(ofstd_OFCharacterEncoding_3)
         OFCHECK(charEnc.selectEncoding("ISO-8859-1", "UTF-8").good());
         OFCHECK(charEnc.convertString(OFString(hugeStr, sizeof(hugeStr)), resultStr).good());
         OFCHECK_EQUAL(resultStr.length(), 6400);
-    }
+    } else
+        OFTEST_LOG_SKIPPED("character set conversion");
 }
 
 
@@ -163,7 +166,8 @@ OFTEST(ofstd_OFCharacterEncoding_4)
             OFCHECK_EQUAL(resultStr, "J\"org");
 #endif
         }
-    }
+    } else
+        OFTEST_LOG_SKIPPED("character set conversion");
 }
 
 
@@ -195,7 +199,8 @@ OFTEST(ofstd_OFCharacterEncoding_5)
             OFCHECK(charEnc.setConversionFlags(OFCharacterEncoding::AbortTranscodingOnIllegalSequence).good());
             OFCHECK(charEnc.convertString("J\366rg", resultStr).bad());
         }
-    }
+    } else
+        OFTEST_LOG_SKIPPED("character set conversion");
 }
 
 
@@ -218,7 +223,8 @@ OFTEST(ofstd_OFCharacterEncoding_6)
         OFCHECK_EQUAL(charEnc.countCharactersInUTF8String("Jerome"), 6);
         // final test: empty string
         OFCHECK_EQUAL(charEnc.countCharactersInUTF8String(""), 0);
-    }
+    } else
+        OFTEST_LOG_SKIPPED("character set conversion");
 }
 
 

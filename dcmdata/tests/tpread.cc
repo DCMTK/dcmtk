@@ -335,6 +335,8 @@ OFTEST(dcmdata_partialElementAccess)
 #ifdef WITH_ZLIB
     cond = dfile.saveFile("test_df.dcm", EXS_DeflatedLittleEndianExplicit);
     if (cond.bad()) { OFCHECK_FAIL(cond.text()); }
+#else
+    OFTEST_LOG_PARTIALLY_SKIPPED("zlib");
 #endif
 
     OFLOG_DEBUG(tstpreadLogger, "Opening test files");

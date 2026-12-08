@@ -96,5 +96,7 @@ OFTEST(oflog_semaphore)
     } else
         OFCHECK_FAIL("Could not create helper thread");
     sigaction(SIGUSR1, &oldAction, NULL);
+#elif defined(DCMTK_LOG4CPLUS_SINGLE_THREADED)
+    OFTEST_LOG_SKIPPED("thread");
 #endif
 }

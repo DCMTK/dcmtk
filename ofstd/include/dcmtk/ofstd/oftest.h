@@ -61,6 +61,12 @@ static OFLogger testLogger = OFLog::getLogger("dcmtk.test");
 
 #endif
 
+// output a warning in the same format as the other warnings of the test
+// framework, i.e. independent of the current log level (always visible)
+#define OFTEST_LOG_WARN(msg) do { \
+    CERR << "WARNING: " << msg << OFendl; \
+} while (0)
+
 /** @file oftest.h
  *  @brief simple framework for writing and running test cases
  */
@@ -566,5 +572,33 @@ public: \
     } while (0)
 
 ///@}
+
+/** Report that the current test case is skipped because DCMTK was compiled
+ *  without support for a particular feature. The message is output as a
+ *  warning in the form "DCMTK compiled without FEATURE support, unit test NAME
+ *  skipped". Can only be used inside OFTEST().
+ *  @param feature name of the feature that is not supported, e.g. "thread"
+ */
+#define OFTEST_LOG_SKIPPED(feature) \
+    OFTEST_LOG_WARN("DCMTK compiled without " << feature << " support, unit test " << getTestName() << " skipped")
+
+/** Report that parts of the current test case are skipped because DCMTK was
+ *  compiled without support for a particular feature. The message is output
+ *  as a warning in the form "DCMTK compiled without FEATURE support, unit test
+ *  NAME partially skipped". Can only be used inside OFTEST().
+ *  @param feature name of the feature that is not supported, e.g. "zlib"
+ */
+#define OFTEST_LOG_PARTIALLY_SKIPPED(feature) \
+    OFTEST_LOG_PARTIALLY_SKIPPED_BECAUSE("DCMTK compiled without " << feature << " support")
+
+/** Report that parts of the current test case are skipped for the given
+ *  reason, e.g. because a required resource is not available at run time.
+ *  The message is output as a warning in the form "REASON, unit test NAME
+ *  partially skipped". Can only be used inside OFTEST().
+ *  @param reason string describing why parts of the test case are skipped,
+ *    e.g. "time zone database not available"
+ */
+#define OFTEST_LOG_PARTIALLY_SKIPPED_BECAUSE(reason) \
+    OFTEST_LOG_WARN(reason << ", unit test " << getTestName() << " partially skipped")
 
 #endif

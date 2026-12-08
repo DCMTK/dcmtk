@@ -448,13 +448,22 @@ OFTEST_FLAGS(dcmtls_scp_pool_tls, EF_None)
 
 #if (!defined(WITH_THREADS)) || (!defined(WITH_OPENSSL))
 
+// name of the feature that is not supported (for the warning message)
+#ifndef WITH_THREADS
+static const char *missingFeature = "thread";
+#else
+static const char *missingFeature = "OpenSSL";
+#endif
+
 // Dummy versions of the test cases. Needed to prevent ctest test failures.
 OFTEST(dcmtls_scp_tls)
 {
+    OFTEST_LOG_SKIPPED(missingFeature);
 }
 
 OFTEST(dcmtls_scp_pool_tls)
 {
+    OFTEST_LOG_SKIPPED(missingFeature);
 }
 
 // This dummy function creates a dependency on libdcmnet that is required when compiling
