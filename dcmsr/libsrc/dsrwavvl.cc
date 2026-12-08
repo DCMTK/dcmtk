@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2024, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -290,7 +290,7 @@ OFCondition DSRWaveformReferenceValue::checkSOPClassUID(const OFString &sopClass
             (sopClassUID != UID_BodyPositionWaveformStorage) &&
             (sopClassUID != UID_General32BitECGWaveformStorage))
         {
-            REPORT_WARNING("Invalid or unknown waveform SOP class referenced from WAVEFORM content item")
+            REPORT_WARNING("Invalid or unknown waveform SOP Class referenced from WAVEFORM content item")
             result = SR_EC_InvalidValue;
         }
     }

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2011-2019, OFFIS e.V.
+ *  Copyright (C) 2011-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -239,8 +239,8 @@ OFCondition DSRReferencedInstanceList::addItem(const OFString &sopClassUID,
                 result = EC_MemoryExhausted;
             }
         } else {
-            DCMSR_WARN("SOP instance " << instanceUID
-                << " already exists in ReferencedInstanceSequence ... overwriting");
+            DCMSR_WARN("SOP Instance \"" << instanceUID
+                << "\" already exists in ReferencedInstanceSequence ... overwriting");
             /* gotoItem() was successful, set item pointer */
             item = *Iterator;
         }

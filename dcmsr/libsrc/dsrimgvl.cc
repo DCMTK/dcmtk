@@ -714,7 +714,7 @@ OFCondition DSRImageReferenceValue::checkSOPClassUID(const OFString &sopClassUID
         /* check for all valid/known SOP classes (according to DICOM PS 3.6) */
         if (!dcmIsImageStorageSOPClassUID(sopClassUID.c_str()) && !isSegmentationObject(sopClassUID))
         {
-            REPORT_WARNING("Invalid or unknown image SOP class referenced from IMAGE content item")
+            REPORT_WARNING("Invalid or unknown image SOP Class referenced from IMAGE content item")
             result = SR_EC_InvalidValue;
         }
     }
@@ -731,7 +731,7 @@ OFCondition DSRImageReferenceValue::checkPresentationState(const DSRCompositeRef
     {
         if (DSRTypes::sopClassUIDToPresentationStateType(referenceValue.getSOPClassUID()) == DSRTypes::PT_invalid)
         {
-            REPORT_WARNING("Invalid or unknown presentation state SOP class referenced from IMAGE content item")
+            REPORT_WARNING("Invalid or unknown presentation state SOP Class referenced from IMAGE content item")
             result = SR_EC_InvalidValue;
         }
     }
@@ -748,7 +748,7 @@ OFCondition DSRImageReferenceValue::checkRealWorldValueMapping(const DSRComposit
     {
         if (referenceValue.getSOPClassUID() != UID_RealWorldValueMappingStorage)
         {
-            REPORT_WARNING("Invalid or unknown real world value mapping SOP class referenced from IMAGE content item")
+            REPORT_WARNING("Invalid or unknown Real World Value Mapping SOP Class referenced from IMAGE content item")
             result = SR_EC_InvalidValue;
         }
     }
