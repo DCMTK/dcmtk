@@ -97,6 +97,7 @@ static Time localTime(int year, int month, int day, int hour, int minute, int se
 }
 
 
+#ifndef _WIN32
 // helper function that reads the content of a file
 static STD_NAMESPACE string readFile(const OFString &filename)
 {
@@ -105,6 +106,7 @@ static STD_NAMESPACE string readFile(const OFString &filename)
     STD_NAMESPACE getline(file, content, '\0');
     return content;
 }
+#endif
 
 
 OFTEST(oflog_appender_close)
