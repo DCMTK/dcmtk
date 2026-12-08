@@ -510,11 +510,7 @@ OFString SiCertificate::getCertCurveName()
       result = groupname;
 #else
       /* code for older OpenSSL versions */
-#ifndef HAVE_OPENSSL_PROTOTYPE_EVP_PKEY_GET0_EC_KEY
-      EC_KEY *eckey = EVP_PKEY_get1_EC_KEY(pkey);
-#else
       const EC_KEY *eckey = EVP_PKEY_get0_EC_KEY(pkey);
-#endif
       if (eckey)
       {
         // access EC group within EC key
@@ -529,9 +525,6 @@ OFString SiCertificate::getCertCurveName()
           }
           else result = "unnamed curve";
         }
-#ifndef HAVE_OPENSSL_PROTOTYPE_EVP_PKEY_GET0_EC_KEY
-        EC_KEY_free(eckey);
-#endif
       }
 #endif /* HAVE_OPENSSL_PROTOTYPE_EVP_PKEY_GET_GROUP_NAME */
 
