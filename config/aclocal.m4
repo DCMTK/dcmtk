@@ -164,8 +164,8 @@ dnl   compiled. It is assumed that successfully compiling means that the
 dnl   specified function is available in the header file(s) given as argument 3.
 dnl   The name of the external library has to be specified as argument 2 but is
 dnl   only used to generate the name of the define in osconfig.h.in.  The header
-dnl   files are only included in the search if they have already been found
-dnl   using the AC_CHECK_HEADERS(header) macro.
+dnl   files are always included, i.e. they do not have to be checked for using
+dnl   the AC_CHECK_HEADERS(header) macro before.
 dnl
 dnl AC_CHECK_EXT_LIB_COMPILES(FUNCTION, LIBRARY, HEADER-FILE..., CODE, ACTION-IF-FOUND [, ACTION-IF-NOT-FOUND])
 AC_DEFUN(AC_CHECK_EXT_LIB_COMPILES,

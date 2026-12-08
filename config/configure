@@ -9973,45 +9973,15 @@ fi
 
 if test "$OPENSSL_WORKS" = "yes"; then
 
-ac_fn_cxx_check_header_compile "$LINENO" "openssl/asn1.h" "ac_cv_header_openssl_asn1_h" "$ac_includes_default"
-if test "x$ac_cv_header_openssl_asn1_h" = xyes
-then :
-  printf "%s\n" "#define HAVE_OPENSSL_ASN1_H 1" >>confdefs.h
-
-fi
-
-ac_fn_cxx_check_header_compile "$LINENO" "openssl/dh.h" "ac_cv_header_openssl_dh_h" "$ac_includes_default"
-if test "x$ac_cv_header_openssl_dh_h" = xyes
-then :
-  printf "%s\n" "#define HAVE_OPENSSL_DH_H 1" >>confdefs.h
-
-fi
-
 ac_fn_cxx_check_header_compile "$LINENO" "openssl/evp.h" "ac_cv_header_openssl_evp_h" "$ac_includes_default"
 if test "x$ac_cv_header_openssl_evp_h" = xyes
 then :
-  printf "%s\n" "#define HAVE_OPENSSL_EVP_H 1" >>confdefs.h
 
 fi
 
 ac_fn_cxx_check_header_compile "$LINENO" "openssl/ssl.h" "ac_cv_header_openssl_ssl_h" "$ac_includes_default"
 if test "x$ac_cv_header_openssl_ssl_h" = xyes
 then :
-  printf "%s\n" "#define HAVE_OPENSSL_SSL_H 1" >>confdefs.h
-
-fi
-
-ac_fn_cxx_check_header_compile "$LINENO" "openssl/ts.h" "ac_cv_header_openssl_ts_h" "$ac_includes_default"
-if test "x$ac_cv_header_openssl_ts_h" = xyes
-then :
-  printf "%s\n" "#define HAVE_OPENSSL_TS_H 1" >>confdefs.h
-
-fi
-
-ac_fn_cxx_check_header_compile "$LINENO" "openssl/x509.h" "ac_cv_header_openssl_x509_h" "$ac_includes_default"
-if test "x$ac_cv_header_openssl_x509_h" = xyes
-then :
-  printf "%s\n" "#define HAVE_OPENSSL_X509_H 1" >>confdefs.h
 
 fi
 

@@ -351,18 +351,9 @@ typedef unsigned short ushort;
 /* Define to 1 if the system has the type `off64_t'. */
 #undef HAVE_OFF64_T
 
-/* Define to 1 if you have the <openssl/asn1.h> header file. */
-#undef HAVE_OPENSSL_ASN1_H
-
 /* Define if OpenSSL provides the new typedef EVP_MD_CTX defined as struct
    evp_md_ctx_st. */
 #undef HAVE_OPENSSL_DECLARATION_NEW_EVP_MD_CTX
-
-/* Define to 1 if you have the <openssl/dh.h> header file. */
-#undef HAVE_OPENSSL_DH_H
-
-/* Define to 1 if you have the <openssl/evp.h> header file. */
-#undef HAVE_OPENSSL_EVP_H
 
 /* Define if OpenSSL provides a prototype for EVP_PKEY_get_group_name in
    <openssl/evp.h>. */
@@ -413,15 +404,6 @@ typedef unsigned short ushort;
 
 /* Define to 1 if you have the <openssl/provider.h> header file. */
 #undef HAVE_OPENSSL_PROVIDER_H
-
-/* Define to 1 if you have the <openssl/ssl.h> header file. */
-#undef HAVE_OPENSSL_SSL_H
-
-/* Define to 1 if you have the <openssl/ts.h> header file. */
-#undef HAVE_OPENSSL_TS_H
-
-/* Define to 1 if you have the <openssl/x509.h> header file. */
-#undef HAVE_OPENSSL_X509_H
 
 /* Define if passwd::pw_gecos is available. */
 #undef HAVE_PASSWD_GECOS

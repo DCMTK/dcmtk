@@ -935,12 +935,9 @@ AS_HELP_STRING([--without-openssl], [don't include OpenSSL support])],
 
 if test "$OPENSSL_WORKS" = "yes"; then
 
-AC_CHECK_HEADERS(openssl/asn1.h)
-AC_CHECK_HEADERS(openssl/dh.h)
-AC_CHECK_HEADERS(openssl/evp.h)
-AC_CHECK_HEADERS(openssl/ssl.h)
-AC_CHECK_HEADERS(openssl/ts.h)
-AC_CHECK_HEADERS(openssl/x509.h)
+dnl the following header files are only checked for AC_CHECK_EXT_LIB_PROTOTYPE
+AC_CHECK_HEADER(openssl/evp.h)
+AC_CHECK_HEADER(openssl/ssl.h)
 AC_CHECK_HEADERS(openssl/provider.h)
 
 dnl test presence of functions, constants and macros needed for the dcmtls module
