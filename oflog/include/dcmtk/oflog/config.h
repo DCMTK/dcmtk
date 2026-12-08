@@ -100,22 +100,9 @@
 
 // C++11 stuff
 
-#if ! defined (__has_feature)
-//! __has_feature(X) is Clangs way for testing features.
-//! Define it to 0 if it does not exist.
-#  define __has_feature(X) 0
-#endif
+#define DCMTK_LOG4CPLUS_HAVE_RVALUE_REFS
 
-#if defined (_MSC_VER) || defined (__GXX_EXPERIMENTAL_CXX0X__)
-#  define DCMTK_LOG4CPLUS_HAVE_modern_cxx_support
-#endif
-
-#if defined (DCMTK_LOG4CPLUS_HAVE_modern_cxx_support) \
-    || __has_feature (cxx_rvalue_references)
-#  define DCMTK_LOG4CPLUS_HAVE_RVALUE_REFS
-#endif
-
-#if ! defined (DCMTK_OFLOG_UNICODE) && defined (__GNUC__) && __GNUC__ >= 3
+#if ! defined (DCMTK_OFLOG_UNICODE) && defined (__GNUC__)
 #  define DCMTK_LOG4CPLUS_FORMAT_ATTRIBUTE(archetype, format_index, first_arg_index) \
     __attribute__ ((format (archetype, format_index, first_arg_index)))
 #else
@@ -123,7 +110,7 @@
     /* empty */
 #endif
 
-#if defined (__GNUC__) && __GNUC__ >= 3
+#if defined (__GNUC__)
 #  define DCMTK_LOG4CPLUS_ATTRIBUTE_NORETURN __attribute__ ((__noreturn__))
 #  define DCMTK_LOG4CPLUS_ATTRIBUTE_PURE __attribute__ ((__pure__))
 #  define DCMTK_LOG4CPLUS_BUILTIN_EXPECT(exp, c) __builtin_expect ((exp), (c))
@@ -136,12 +123,7 @@
 #define DCMTK_LOG4CPLUS_LIKELY(cond) DCMTK_LOG4CPLUS_BUILTIN_EXPECT(!! (cond), 1)
 #define DCMTK_LOG4CPLUS_UNLIKELY(cond) DCMTK_LOG4CPLUS_BUILTIN_EXPECT(!! (cond), 0)
 
-#if defined (_MSC_VER)                                             \
-    || (defined (__COMO__) && __COMO_VERSION__ >= 400) /* ??? */   \
-    || (defined (__DMC__) && __DMC__ >= 0x700) /* ??? */           \
-    || (defined (__clang__) && __clang_major__ >= 3)               \
-    || (defined (__GNUC__) && (__GNUC__ >= 4                       \
-            || (__GNUC__ == 3 && __GNUC_MINOR__ >= 4)))
+#if defined (_MSC_VER) || defined (__clang__) || defined (__GNUC__)
 #  define DCMTK_LOG4CPLUS_HAVE_PRAGMA_ONCE
 #  pragma once
 #endif
