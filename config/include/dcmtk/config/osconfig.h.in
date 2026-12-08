@@ -320,34 +320,6 @@ typedef int pid_t;
 typedef long ssize_t;
 #endif
 
-/* Define `uchar' to `unsigned char' if <sys/types.h> does not define. */
-#undef HAVE_NO_TYPEDEF_UCHAR
-
-#ifdef HAVE_NO_TYPEDEF_UCHAR
-typedef unsigned char uchar;
-#endif
-
-/* Define `uint' to `unsigned int' if <sys/types.h> does not define. */
-#undef HAVE_NO_TYPEDEF_UINT
-
-#ifdef HAVE_NO_TYPEDEF_UINT
-typedef unsigned int uint;
-#endif
-
-/* Define `ulong' to `unsigned long' if <sys/types.h> does not define. */
-#undef HAVE_NO_TYPEDEF_ULONG
-
-#ifdef HAVE_NO_TYPEDEF_ULONG
-typedef unsigned long ulong;
-#endif
-
-/* Define `ushort' to `unsigned short' if <sys/types.h> does not define. */
-#undef HAVE_NO_TYPEDEF_USHORT
-
-#ifdef HAVE_NO_TYPEDEF_USHORT
-typedef unsigned short ushort;
-#endif
-
 /* Define to 1 if the system has the type `off64_t'. */
 #undef HAVE_OFF64_T
 

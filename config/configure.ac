@@ -227,14 +227,9 @@ dnl ----------------------------------------------------------
 AC_MY_C_RIGHTSHIFT_UNSIGNED
 
 dnl --------------------------------------------------------
-dnl Check some typedefs versus definitions in <sys/types.h>,
-dnl needed for JasPer support
+dnl Check for some types and compiler features
 dnl --------------------------------------------------------
 
-AC_TYPEDEF(uchar, unsigned char)
-AC_TYPEDEF(ushort, unsigned short)
-AC_TYPEDEF(uint, unsigned int)
-AC_TYPEDEF(ulong, unsigned long)
 AC_CHECK_TYPES(long long)
 AC_CHECK_TYPES(unsigned long long)
 CHECK_VLA
