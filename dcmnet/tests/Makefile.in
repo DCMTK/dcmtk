@@ -16,12 +16,11 @@ oficonvdir = $(top_srcdir)/../oficonv
 ofstddir = $(top_srcdir)/../ofstd
 oflogdir = $(top_srcdir)/../oflog
 dcmdatadir = $(top_srcdir)/../dcmdata
-dcmtlsdir = $(top_srcdir)/../dcmtls
 
 LOCALINCLUDES = -I$(ofstddir)/include -I$(oflogdir)/include \
-	-I$(dcmdatadir)/include -I$(dcmtlsdir)/include
+	-I$(dcmdatadir)/include
 LIBDIRS = -L$(top_srcdir)/libsrc -L$(ofstddir)/libsrc -L$(oflogdir)/libsrc \
-	-L$(dcmdatadir)/libsrc -L$(dcmtlsdir)/libsrc -L$(oficonvdir)/libsrc
+	-L$(dcmdatadir)/libsrc -L$(oficonvdir)/libsrc
 LOCALLIBS = -ldcmnet -ldcmdata -loflog -lofstd -loficonv $(ZLIBLIBS) \
 	$(TCPWRAPPERLIBS) $(CHARCONVLIBS) $(MATHLIBS)
 
