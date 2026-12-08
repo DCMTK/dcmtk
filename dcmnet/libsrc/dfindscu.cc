@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2024, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -254,6 +254,9 @@ OFCondition DcmFindSCU::performQuery(
 {
     T_ASC_Association *assoc = NULL;
     T_ASC_Parameters *params = NULL;
+    /* make sure that the association parameters and the association are */
+    /* freed on every return path below, i.e. also in case of an error. */
+    DcmAssociationGuard assocGuard(params, assoc);
     DIC_NODENAME peerHost;
     OFString temp_str;
     OFString outputFilename;
@@ -293,7 +296,6 @@ OFCondition DcmFindSCU::performQuery(
     if (cond.bad())
     {
         DCMNET_ERROR("Setting Transport Layer Type Failed: " << DimseCondition::dump(temp_str, cond));
-        (void) ASC_destroyAssociationParameters(&params);
         return cond;
     }
 
@@ -308,7 +310,6 @@ OFCondition DcmFindSCU::performQuery(
     if (cond.bad())
     {
         DCMNET_ERROR("Adding Presentation Contexts Failed: " << DimseCondition::dump(temp_str, cond));
-        (void) ASC_destroyAssociationParameters(&params);
         return cond;
     }
 
@@ -329,11 +330,9 @@ OFCondition DcmFindSCU::performQuery(
             ASC_getRejectParameters(params, &rej);
 
             DCMNET_ERROR("Association Rejected:" << OFendl << ASC_printRejectParameters(temp_str, &rej));
-            (void) ASC_destroyAssociation(&assoc); // this also destroys the T_ASC_Parameters structure
             return cond;
         } else {
             DCMNET_ERROR("Association Request Failed: " << DimseCondition::dump(temp_str, cond));
-            (void) ASC_destroyAssociation(&assoc); // this also destroys the T_ASC_Parameters structure
             return cond;
         }
     }
@@ -346,7 +345,6 @@ OFCondition DcmFindSCU::performQuery(
     if (ASC_countAcceptedPresentationContexts(params) == 0)
     {
         DCMNET_ERROR("No Acceptable Presentation Contexts");
-        (void) ASC_destroyAssociation(&assoc); // this also destroys the T_ASC_Parameters structure
         return NET_EC_NoAcceptablePresentationContexts;
     }
 
@@ -407,7 +405,6 @@ OFCondition DcmFindSCU::performQuery(
             cond = ASC_abortAssociation(assoc);
             if (cond.bad()) {
                 DCMNET_ERROR("Association Abort Failed: " << DimseCondition::dump(temp_str, cond));
-                (void) ASC_destroyAssociation(&assoc); // this also destroys the T_ASC_Parameters structure
                 return cond;
             }
         } else {
@@ -417,7 +414,6 @@ OFCondition DcmFindSCU::performQuery(
             if (cond.bad())
             {
                 DCMNET_ERROR("Association Release Failed: " << DimseCondition::dump(temp_str, cond));
-                (void) ASC_destroyAssociation(&assoc); // this also destroys the T_ASC_Parameters structure
                 return cond;
             }
         }
@@ -429,7 +425,6 @@ OFCondition DcmFindSCU::performQuery(
         cond = ASC_abortAssociation(assoc);
         if (cond.bad()) {
             DCMNET_ERROR("Association Abort Failed: " << DimseCondition::dump(temp_str, cond));
-            (void) ASC_destroyAssociation(&assoc); // this also destroys the T_ASC_Parameters structure
             return cond;
         }
     }
@@ -442,14 +437,13 @@ OFCondition DcmFindSCU::performQuery(
         cond = ASC_abortAssociation(assoc);
         if (cond.bad()) {
             DCMNET_ERROR("Association Abort Failed: " << DimseCondition::dump(temp_str, cond));
-            (void) ASC_destroyAssociation(&assoc); // this also destroys the T_ASC_Parameters structure
             return cond;
         }
     }
 
     /* destroy the association, i.e. free memory of T_ASC_Association* structure. This */
     /* call is the counterpart of ASC_requestAssociation(...) which was called above. */
-    cond = ASC_destroyAssociation(&assoc);
+    cond = assocGuard.cleanup();
     if (cond.bad())
     {
         DCMNET_ERROR("Destroying Association Failed: " << DimseCondition::dump(temp_str, cond));

@@ -158,10 +158,10 @@ int main(int argc, char *argv[])
   OFList<OFString> sopClassUIDList;    // the list of SOP classes
   OFList<OFString> sopInstanceUIDList; // the list of SOP instances
 
-  T_ASC_Network *net;
-  T_ASC_Parameters *params;
+  T_ASC_Network *net = NULL;
+  T_ASC_Parameters *params = NULL;
   DIC_NODENAME peerHost;
-  T_ASC_Association *assoc;
+  T_ASC_Association *assoc = NULL;
   DcmAssociationConfiguration asccfg;  // handler for association configuration profiles
   DcmTLSOptions tlsOptions(NET_REQUESTOR);
   DcmUserIdentityOptions userIdentOptions;
@@ -656,6 +656,10 @@ int main(int argc, char *argv[])
     } codecCleanupGuard;
 #endif
 
+    /* make sure that the network, the association parameters and the association */
+    /* are freed on every return path below, i.e. also in case of an error. */
+    DcmAssociationGuard assocGuard(net, params, assoc);
+
     /* initialize network, i.e. create an instance of T_ASC_Network*. */
     OFCondition cond = ASC_initializeNetwork(NET_REQUESTOR, 0, opt_acse_timeout, &net);
     if (cond.bad()) {
@@ -767,8 +771,6 @@ int main(int argc, char *argv[])
       OFLOG_FATAL(storescuLogger, DimseCondition::dump(temp_str, cond));
       OFLOG_INFO(storescuLogger, "Aborting Association");
       ASC_abortAssociation(assoc);
-      ASC_destroyAssociation(&assoc);
-      ASC_dropNetwork(&net);
       return 1;
     }
     /* dump general information concerning the establishment of the network connection if required */
@@ -832,16 +834,10 @@ int main(int argc, char *argv[])
       return 1;
     }
 
-    /* destroy the association, i.e. free memory of T_ASC_Association* structure. This */
-    /* call is the counterpart of ASC_requestAssociation(...) which was called above. */
-    cond = ASC_destroyAssociation(&assoc);
-    if (cond.bad()) {
-      OFLOG_FATAL(storescuLogger, DimseCondition::dump(temp_str, cond));
-      return 1;
-    }
-    /* drop the network, i.e. free memory of T_ASC_Network* structure. This call */
-    /* is the counterpart of ASC_initializeNetwork(...) which was called above. */
-    cond = ASC_dropNetwork(&net);
+    /* destroy the association and drop the network, i.e. free memory of the */
+    /* T_ASC_Association* and T_ASC_Network* structures. This call is the counterpart */
+    /* of ASC_requestAssociation(...) and ASC_initializeNetwork(...) called above. */
+    cond = assocGuard.cleanup();
     if (cond.bad()) {
       OFLOG_FATAL(storescuLogger, DimseCondition::dump(temp_str, cond));
       return 1;

@@ -87,6 +87,8 @@ OFTEST_REGISTER(dcmnet_scu_incrementalLoadThreshold_getset);
 OFTEST_REGISTER(dcmnet_scp_assocRQ_zeroTransferSyntax_no_leak);
 OFTEST_REGISTER(dcmnet_receiveAssociation_early_close_no_socket_leak);
 OFTEST_REGISTER(dcmnet_receiveAssociation_fails_without_association_request);
+OFTEST_REGISTER(dcmnet_associationGuard_failed_request);
+OFTEST_REGISTER(dcmnet_associationGuard_accepted_association);
 
 #endif // WITH_THREADS
 

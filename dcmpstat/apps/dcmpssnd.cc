@@ -683,6 +683,10 @@ int main(int argc, char *argv[])
     DIC_NODENAME peerHost;
     T_ASC_Association *assoc=NULL;
 
+    /* make sure that the network, the association parameters and the association */
+    /* are freed on every return path below, i.e. also in case of an error. */
+    DcmAssociationGuard assocGuard(net, params, assoc);
+
     OFCondition cond = ASC_initializeNetwork(NET_REQUESTOR, 0, 30, &net);
     if (cond.bad())
     {
@@ -906,18 +910,8 @@ int main(int argc, char *argv[])
         if (messageClient) messageClient->notifyConnectionAborted(DVPSIPCMessage::statusError, "Storage SCU failed, aborting association");
     }
 
-    cond = ASC_destroyAssociation(&assoc);
-    if (cond.bad())
-    {
-      OFLOG_ERROR(dcmpssndLogger, DimseCondition::dump(temp_str, cond));
-      if (messageClient)
-      {
-        messageClient->notifyApplicationTerminates(DVPSIPCMessage::statusError);
-        delete messageClient;
-      }
-      return 1;
-    }
-    cond = ASC_dropNetwork(&net);
+    /* destroy the association and drop the network */
+    cond = assocGuard.cleanup();
     if (cond.bad())
     {
       OFLOG_ERROR(dcmpssndLogger, DimseCondition::dump(temp_str, cond));

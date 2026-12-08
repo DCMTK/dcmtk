@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2005-2024, OFFIS e.V.
+ *  Copyright (C) 2005-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -60,9 +60,9 @@ int main( int argc, char *argv[] )
   const char *opt_peerTitle = PEERAPPLICATIONTITLE;
   const char *opt_ourTitle = APPLICATIONTITLE;
   OFCmdUnsignedInt opt_maxReceivePDULength = ASC_DEFAULTMAXPDU;
-  T_ASC_Network *net;
-  T_ASC_Parameters *params;
-  T_ASC_Association *assoc;
+  T_ASC_Network *net = NULL;
+  T_ASC_Parameters *params = NULL;
+  T_ASC_Association *assoc = NULL;
   DIC_NODENAME peerHost;
   char rcsid[] = "$dcmtk: " OFFIS_CONSOLE_APPLICATION " v"  OFFIS_DCMTK_VERSION " " OFFIS_DCMTK_RELEASEDATE " $";
   const char* transferSyntaxes[] = { UID_LittleEndianImplicitTransferSyntax, UID_LittleEndianExplicitTransferSyntax, UID_BigEndianExplicitTransferSyntax };
@@ -155,12 +155,16 @@ int main( int argc, char *argv[] )
   if( !dcmDataDict.isDictionaryLoaded() )
     OFLOG_WARN(termscuLogger, "no data dictionary loaded, check environment variable: " << DCM_DICT_ENVIRONMENT_VARIABLE);
 
+  // make sure that the network, the association parameters and the association
+  // are freed on every return path below, i.e. also in case of an error
+  DcmAssociationGuard assocGuard( net, params, assoc );
+
   // initialize network
   OFCondition cond = ASC_initializeNetwork( NET_REQUESTOR, 0, 30, &net );
   if( cond.bad() )
   {
     OFLOG_FATAL(termscuLogger, DimseCondition::dump(temp_str, cond));
-    exit( 1 );
+    return( 1 );
   }
 
   // initialize asscociation parameters
@@ -168,7 +172,7 @@ int main( int argc, char *argv[] )
   if( cond.bad() )
   {
     OFLOG_FATAL(termscuLogger, DimseCondition::dump(temp_str, cond));
-    exit( 1 );
+    return( 1 );
   }
 
   // set this application's title and the called application's title in the params structure
@@ -200,7 +204,7 @@ int main( int argc, char *argv[] )
   if( cond.bad() )
   {
     OFLOG_FATAL(termscuLogger, DimseCondition::dump(temp_str, cond));
-    exit(1);
+    return( 1 );
   }
 
   // dump presentation contexts
@@ -218,12 +222,12 @@ int main( int argc, char *argv[] )
       T_ASC_RejectParameters rej;
       ASC_getRejectParameters( params, &rej );
       OFLOG_FATAL(termscuLogger, "Association Rejected: " << OFendl << ASC_printRejectParameters(temp_str, &rej));
-      exit( 1 );
+      return( 1 );
     }
     else
     {
       OFLOG_FATAL(termscuLogger, "Association Request Failed: " << DimseCondition::dump(temp_str, cond));
-      exit( 1 );
+      return( 1 );
     }
   }
 
@@ -235,7 +239,7 @@ int main( int argc, char *argv[] )
   if( ASC_countAcceptedPresentationContexts( params ) == 0 )
   {
     OFLOG_FATAL(termscuLogger, "No Acceptable Presentation Contexts");
-    exit( 1 );
+    return( 1 );
   }
 
   // actually, the execution should never get to this point, because when the
@@ -261,23 +265,15 @@ int main( int argc, char *argv[] )
   if( cond.bad() )
   {
     OFLOG_FATAL(termscuLogger, "Association Release Failed: " << DimseCondition::dump(temp_str, cond));
-    exit( 1 );
+    return( 1 );
   }
 
-  // destroy the association
-  cond = ASC_destroyAssociation( &assoc );
+  // destroy the association and drop the network
+  cond = assocGuard.cleanup();
   if( cond.bad() )
   {
     OFLOG_FATAL(termscuLogger, DimseCondition::dump(temp_str, cond));
-    exit( 1 );
-  }
-
-  // drop the network
-  cond = ASC_dropNetwork( &net );
-  if( cond.bad() )
-  {
-    OFLOG_FATAL(termscuLogger, DimseCondition::dump(temp_str, cond));
-    exit( 1 );
+    return( 1 );
   }
 
   OFStandard::shutdownNetwork();

@@ -2331,3 +2331,42 @@ void ASC_setParentProcessMode(T_ASC_Association *association)
 {
   if (association) DUL_setParentProcessMode(association->DULassociation);
 }
+
+
+DcmAssociationGuard::DcmAssociationGuard(T_ASC_Parameters *&params,
+                                         T_ASC_Association *&assoc)
+  : net_(NULL)
+  , params_(params)
+  , assoc_(assoc)
+{
+}
+
+DcmAssociationGuard::DcmAssociationGuard(T_ASC_Network *&net,
+                                         T_ASC_Parameters *&params,
+                                         T_ASC_Association *&assoc)
+  : net_(&net)
+  , params_(params)
+  , assoc_(assoc)
+{
+}
+
+DcmAssociationGuard::~DcmAssociationGuard()
+{
+    (void) cleanup();
+}
+
+OFCondition DcmAssociationGuard::cleanup()
+{
+    if (assoc_ != NULL)
+    {
+        /* an association owns its parameters and destroys them as well, so
+         * make sure that we do not free them a second time below */
+        if (params_ == assoc_->params) params_ = NULL;
+        (void) ASC_destroyAssociation(&assoc_);
+    }
+    /* parameters that have never been passed on to an association */
+    if (params_ != NULL) (void) ASC_destroyAssociationParameters(&params_);
+
+    if (net_ != NULL) return ASC_dropNetwork(net_);
+    return EC_Normal;
+}

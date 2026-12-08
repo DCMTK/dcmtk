@@ -377,6 +377,11 @@ OFCondition DcmQueryRetrieveMoveContext::buildSubAssociation(T_DIMSE_C_MoveRQ *r
             ASC_setIncrementalLoadThreshold(subAssoc, options_.incrementalLoadThreshold_);
         assocStarted = OFTrue;
     }
+    else if ((subAssoc == NULL) && (params != NULL)) {
+        /* the association parameters have not been passed on to an association
+         * (which would destroy them later on), so they have to be freed here */
+        ASC_destroyAssociationParameters(&params);
+    }
 
     return cond;
 }

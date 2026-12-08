@@ -231,6 +231,15 @@ main(int argc, char *argv[])
   DcmTLSOptions tlsOptions(NET_ACCEPTORREQUESTOR);
   DcmUserIdentityOptions userIdentOptions;
 
+  // RAII guard: free the override keys accumulated from --key options
+  // on every return path, i.e. also in case of an error
+  struct OverrideKeysGuard {
+      ~OverrideKeysGuard() {
+          delete overrideKeys;
+          overrideKeys = NULL;
+      }
+  } overrideKeysGuard;
+
   OFStandard::initializeNetwork();
 
   char tempstr[20];
@@ -831,6 +840,10 @@ main(int argc, char *argv[])
 #endif
 #endif
 
+    /* make sure that the network, the association parameters and the association */
+    /* are freed on every return path below, i.e. also in case of an error. */
+    DcmAssociationGuard assocGuard(net, params, assoc);
+
     /* network for move request and responses */
     T_ASC_NetworkRole role = (opt_retrievePort > 0) ? NET_ACCEPTORREQUESTOR : NET_REQUESTOR;
     OFCondition cond = ASC_initializeNetwork(role, OFstatic_cast(int, opt_retrievePort), opt_acse_timeout, &net);
@@ -851,7 +864,7 @@ main(int argc, char *argv[])
     cond = ASC_createAssociationParameters(&params, opt_maxPDU, dcmConnectionTimeout.get());
     if (cond.bad()) {
         OFLOG_FATAL(movescuLogger, DimseCondition::dump(temp_str, cond));
-        exit(EXITCODE_CANNOT_CREATE_ASSOC_PARAMETERS);
+        return EXITCODE_CANNOT_CREATE_ASSOC_PARAMETERS;
     }
     ASC_setAPTitles(params, opt_ourTitle, opt_peerTitle, NULL);
 
@@ -886,7 +899,7 @@ main(int argc, char *argv[])
         querySyntax[opt_queryModel].moveSyntax);
     if (cond.bad()) {
         OFLOG_FATAL(movescuLogger, DimseCondition::dump(temp_str, cond));
-        exit(EXITCODE_CANNOT_CREATE_ASSOC_PARAMETERS);
+        return EXITCODE_CANNOT_CREATE_ASSOC_PARAMETERS;
     }
 
     OFLOG_DEBUG(movescuLogger, "Request Parameters:" << OFendl << ASC_dumpParameters(temp_str, params, ASC_ASSOC_RQ));
@@ -901,11 +914,11 @@ main(int argc, char *argv[])
             ASC_getRejectParameters(params, &rej);
             OFLOG_FATAL(movescuLogger, "Association Rejected:");
             OFLOG_FATAL(movescuLogger, ASC_printRejectParameters(temp_str, &rej));
-            exit(EXITCODE_CANNOT_NEGOTIATE_ASSOCIATION);
+            return EXITCODE_CANNOT_NEGOTIATE_ASSOCIATION;
         } else {
             OFLOG_FATAL(movescuLogger, "Association Request Failed:");
             OFLOG_FATAL(movescuLogger, DimseCondition::dump(temp_str, cond));
-            exit(EXITCODE_CANNOT_NEGOTIATE_ASSOCIATION);
+            return EXITCODE_CANNOT_NEGOTIATE_ASSOCIATION;
         }
     }
     /* what has been accepted/refused ? */
@@ -913,7 +926,7 @@ main(int argc, char *argv[])
 
     if (ASC_countAcceptedPresentationContexts(params) == 0) {
         OFLOG_FATAL(movescuLogger, "No Acceptable Presentation Contexts");
-        exit(EXITCODE_NO_PRESENTATION_CONTEXT);
+        return EXITCODE_NO_PRESENTATION_CONTEXT;
     }
 
     /* check user identity response (if applicable) */
@@ -922,9 +935,7 @@ main(int argc, char *argv[])
         OFLOG_FATAL(movescuLogger, DimseCondition::dump(temp_str, cond));
         OFLOG_INFO(movescuLogger, "Aborting Association");
         ASC_abortAssociation(assoc);
-        ASC_destroyAssociation(&assoc);
-        ASC_dropNetwork(&net);
-        exit(EXITCODE_CANNOT_NEGOTIATE_ASSOCIATION);
+        return EXITCODE_CANNOT_NEGOTIATE_ASSOCIATION;
     }
 
     OFLOG_INFO(movescuLogger, "Association Accepted (Max Send PDV: " << assoc->sendPDVLength << ")");
@@ -960,7 +971,7 @@ main(int argc, char *argv[])
             cond = ASC_abortAssociation(assoc);
             if (cond.bad()) {
                 OFLOG_FATAL(movescuLogger, "Association Abort Failed: " << DimseCondition::dump(temp_str, cond));
-                exit(EXITCODE_CANNOT_CLOSE_ASSOCIATION);
+                return EXITCODE_CANNOT_CLOSE_ASSOCIATION;
             }
         } else {
             /* release association */
@@ -970,7 +981,7 @@ main(int argc, char *argv[])
             {
                 OFLOG_FATAL(movescuLogger, "Association Release Failed:");
                 OFLOG_FATAL(movescuLogger, DimseCondition::dump(temp_str, cond));
-                exit(EXITCODE_CANNOT_CLOSE_ASSOCIATION);
+                return EXITCODE_CANNOT_CLOSE_ASSOCIATION;
             }
         }
     }
@@ -981,7 +992,7 @@ main(int argc, char *argv[])
         cond = ASC_abortAssociation(assoc);
         if (cond.bad()) {
             OFLOG_FATAL(movescuLogger, "Association Abort Failed: " << DimseCondition::dump(temp_str, cond));
-            exit(EXITCODE_CANNOT_CLOSE_ASSOCIATION);
+            return EXITCODE_CANNOT_CLOSE_ASSOCIATION;
         }
     }
     else if (cond == DUL_PEERABORTEDASSOCIATION)
@@ -995,19 +1006,15 @@ main(int argc, char *argv[])
         cond = ASC_abortAssociation(assoc);
         if (cond.bad()) {
             OFLOG_FATAL(movescuLogger, "Association Abort Failed: " << DimseCondition::dump(temp_str, cond));
-            exit(EXITCODE_CANNOT_CLOSE_ASSOCIATION);
+            return EXITCODE_CANNOT_CLOSE_ASSOCIATION;
         }
     }
 
-    cond = ASC_destroyAssociation(&assoc);
+    /* destroy the association and drop the network */
+    cond = assocGuard.cleanup();
     if (cond.bad()) {
         OFLOG_FATAL(movescuLogger, DimseCondition::dump(temp_str, cond));
-        exit(EXITCODE_CANNOT_CLOSE_ASSOCIATION);
-    }
-    cond = ASC_dropNetwork(&net);
-    if (cond.bad()) {
-        OFLOG_FATAL(movescuLogger, DimseCondition::dump(temp_str, cond));
-        exit(EXITCODE_CANNOT_CLOSE_ASSOCIATION);
+        return EXITCODE_CANNOT_CLOSE_ASSOCIATION;
     }
 
     OFStandard::shutdownNetwork();
@@ -1017,10 +1024,6 @@ main(int argc, char *argv[])
         // failure to write back the random seed is a warning, not an error
         OFLOG_WARN(movescuLogger, DimseCondition::dump(temp_str, cond));
     }
-
-    /* free the override keys accumulated from --key options */
-    delete overrideKeys;
-    overrideKeys = NULL;
 
     return cmove_status_code;
 }

@@ -881,4 +881,77 @@ ascRole2dulRole(const T_ASC_SC_ROLE role);
 
 DCMTK_DCMNET_EXPORT void
 destroyDULParamPresentationContextList(LST_HEAD ** lst);
+
+
+/** Helper class that frees the structures of an association requestor, i.e.
+ *  the association parameters, the association and (optionally) the network,
+ *  when it goes out of scope (RAII). This makes sure that the structures are
+ *  also freed on all error paths of a function without calling
+ *  ASC_destroyAssociation() etc. on each of them.
+ *  The class does not own the structures but refers to the pointer variables
+ *  of the caller, which are used with the ASC functions as usual. These
+ *  variables have to be initialized (usually with NULL) before the guard is
+ *  created and they have to outlive the guard.
+ *  @note As long as the guard exists, the association should be destroyed by
+ *    calling cleanup() and not by calling ASC_destroyAssociation() directly,
+ *    since the latter also frees the association parameters but leaves the
+ *    caller's pointer to them dangling. Furthermore, the destructor is not
+ *    called if a program is terminated with exit().
+ */
+class DCMTK_DCMNET_EXPORT DcmAssociationGuard
+{
+public:
+
+    /** constructor for a caller that does not want the network to be dropped,
+     *  e.g. since it is used for further associations
+     *  @param params reference to the pointer to the association parameters
+     *  @param assoc reference to the pointer to the association
+     */
+    DcmAssociationGuard(T_ASC_Parameters *&params,
+                        T_ASC_Association *&assoc);
+
+    /** constructor for a caller that also owns the network, e.g. a command
+     *  line tool that uses the network only for this association. In
+     *  addition to the association and its parameters, cleanup() (and
+     *  therefore the destructor) also drops the network.
+     *  @param net reference to the pointer to the network
+     *  @param params reference to the pointer to the association parameters
+     *  @param assoc reference to the pointer to the association
+     */
+    DcmAssociationGuard(T_ASC_Network *&net,
+                        T_ASC_Parameters *&params,
+                        T_ASC_Association *&assoc);
+
+    /** destructor, calls cleanup()
+     */
+    ~DcmAssociationGuard();
+
+    /** destroy the association (which also closes its transport connection
+     *  without sending any further PDU), free the association parameters and
+     *  drop the network, as far as they exist. The pointer variables of the
+     *  caller are set to NULL, i.e. it is safe to call this method more than
+     *  once. Calling it explicitly allows for checking the result and for
+     *  determining the point in time at which the structures are freed.
+     *  @return EC_Normal if successful, an error code otherwise
+     */
+    OFCondition cleanup();
+
+private:
+
+    /// private undefined copy constructor
+    DcmAssociationGuard(const DcmAssociationGuard&);
+
+    /// private undefined copy assignment operator
+    DcmAssociationGuard& operator=(const DcmAssociationGuard&);
+
+    /// pointer to the caller's network pointer, NULL if not to be dropped
+    T_ASC_Network **net_;
+
+    /// reference to the caller's pointer to the association parameters
+    T_ASC_Parameters *&params_;
+
+    /// reference to the caller's pointer to the association
+    T_ASC_Association *&assoc_;
+};
+
 #endif

@@ -431,4 +431,114 @@ OFTEST(dcmnet_receiveAssociation_fails_without_association_request)
     dcmDisableGethostbyaddr.set(oldLookup);
 }
 
+
+/* Create association parameters that propose the Verification SOP Class to
+ * the given port on the local host.
+ *
+ * @param  params  receives the association parameters
+ * @param  port    port number of the peer
+ * @return status of the ASC functions called
+ */
+static OFCondition create_echo_params(T_ASC_Parameters *&params, Uint16 port)
+{
+    OFCondition result = ASC_createAssociationParameters(&params, ASC_DEFAULTMAXPDU, 5 /* seconds */);
+    if (result.good())
+    {
+        char peer[32];
+        OFStandard::snprintf(peer, sizeof(peer), "127.0.0.1:%u", OFstatic_cast(unsigned int, port));
+        const char *xfer = UID_LittleEndianImplicitTransferSyntax;
+        ASC_setAPTitles(params, "GUARD_SCU", "RECV_SCP", NULL);
+        ASC_setPresentationAddresses(params, "127.0.0.1", peer);
+        result = ASC_addPresentationContext(params, 1, UID_VerificationSOPClass, &xfer, 1);
+    }
+    return result;
+}
+
+
+/* DcmAssociationGuard has to free the structures of an association requestor
+ * that never got an association: association parameters that have not been
+ * passed on to an association at all, and the structures that are left over
+ * after an association request has failed (here: nobody listens on the port).
+ * This is the situation in which the command line tools used to return without
+ * any cleanup (DCMTK issue #390). That nothing is leaked or freed twice is
+ * asserted by the sanitizers (build with DCMTK_WITH_SANITIZERS=ON); the
+ * OFCHECKs make sure that the caller's pointers are reset.
+ */
+OFTEST(dcmnet_associationGuard_failed_request)
+{
+    OFStandard::initializeNetwork();
+    T_ASC_Network *net = NULL;
+    T_ASC_Parameters *params = NULL;
+    T_ASC_Association *assoc = NULL;
+
+    // association parameters only, freed by the destructor
+    {
+        DcmAssociationGuard guard(params, assoc);
+        OFCHECK(create_echo_params(params, 104).good());
+        OFCHECK(params != NULL);
+    }
+    OFCHECK(params == NULL);
+    OFCHECK(assoc == NULL);
+
+    // let the OS choose a free port and close it again, so that the
+    // connection to this port is refused
+    OFCHECK(ASC_initializeNetwork(NET_ACCEPTOR, 0, 5, &net).good());
+    if (net != NULL)
+    {
+        const Uint16 port = OFstatic_cast(Uint16, net->acceptorPort);
+        OFCHECK(ASC_dropNetwork(&net).good());
+
+        DcmAssociationGuard guard(net, params, assoc);
+        OFCHECK(ASC_initializeNetwork(NET_REQUESTOR, 0, 5, &net).good());
+        OFCHECK(create_echo_params(params, port).good());
+        OFCHECK(ASC_requestAssociation(net, params, &assoc).bad());
+        // the association structure exists and owns the parameters
+        OFCHECK(assoc != NULL);
+
+        // explicit cleanup, the following calls (including the one in the
+        // destructor) must not do any harm
+        OFCHECK(guard.cleanup().good());
+        OFCHECK(net == NULL);
+        OFCHECK(params == NULL);
+        OFCHECK(assoc == NULL);
+        OFCHECK(guard.cleanup().good());
+    }
+}
+
+
+/* DcmAssociationGuard also has to free an association that has been accepted
+ * by the peer but that is neither released nor aborted by the requestor, as
+ * it happens if a function returns early because of an error. The network is
+ * not passed to the guard here and must therefore stay untouched.
+ */
+OFTEST(dcmnet_associationGuard_accepted_association)
+{
+    OFStandard::initializeNetwork();
+
+    OneShotReceiverSCP scp;
+    scp.start();
+
+    T_ASC_Network *net = NULL;
+    T_ASC_Parameters *params = NULL;
+    T_ASC_Association *assoc = NULL;
+    OFCHECK(ASC_initializeNetwork(NET_REQUESTOR, 0, 5, &net).good());
+    {
+        DcmAssociationGuard guard(params, assoc);
+        OFCHECK(create_echo_params(params, scp.m_portNum).good());
+        OFCHECK(ASC_requestAssociation(net, params, &assoc).good());
+        OFCHECK(assoc != NULL);
+        if (assoc != NULL)
+            OFCHECK(ASC_countAcceptedPresentationContexts(assoc->params) == 1);
+    }
+    OFCHECK(params == NULL);
+    OFCHECK(assoc == NULL);
+    OFCHECK(net != NULL);
+    OFCHECK(ASC_dropNetwork(&net).good());
+
+    // The guard has closed the transport connection, which ends the
+    // association on the SCP side as well.
+    const int joinResult = scp.join();
+    OFCHECK(joinResult != OFThread::busy);
+}
+
 #endif // WITH_THREADS

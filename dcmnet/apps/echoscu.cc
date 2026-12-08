@@ -153,10 +153,10 @@ main(int argc, char *argv[])
   OFCmdSignedInt   opt_socket_timeout      = 60;
   DcmTLSOptions    tlsOptions(NET_REQUESTOR);
   DcmUserIdentityOptions userIdentOptions;
-  T_ASC_Network *net;
-  T_ASC_Parameters *params;
+  T_ASC_Network *net = NULL;
+  T_ASC_Parameters *params = NULL;
   DIC_NODENAME peerHost;
-  T_ASC_Association *assoc;
+  T_ASC_Association *assoc = NULL;
   OFString temp_str;
 
   OFStandard::initializeNetwork();
@@ -330,25 +330,29 @@ main(int argc, char *argv[])
             << DCM_DICT_ENVIRONMENT_VARIABLE);
     }
 
+    /* make sure that the network, the association parameters and the association */
+    /* are freed on every return path below, i.e. also in case of an error. */
+    DcmAssociationGuard assocGuard(net, params, assoc);
+
     /* initialize network, i.e. create an instance of T_ASC_Network*. */
     OFCondition cond = ASC_initializeNetwork(NET_REQUESTOR, 0, opt_acse_timeout, &net);
     if (cond.bad()) {
         OFLOG_FATAL(echoscuLogger, DimseCondition::dump(temp_str, cond));
-        exit(1);
+        return 1;
     }
 
     /* initialize association parameters, i.e. create an instance of T_ASC_Parameters*. */
     cond = ASC_createAssociationParameters(&params, opt_maxReceivePDULength, dcmConnectionTimeout.get());
     if (cond.bad()) {
         OFLOG_FATAL(echoscuLogger, DimseCondition::dump(temp_str, cond));
-        exit(1);
+        return 1;
     }
 
     /* create a secure transport layer if requested and OpenSSL is available */
     cond = tlsOptions.createTransportLayer(net, params, app, cmd);
     if (cond.bad()) {
         OFLOG_FATAL(echoscuLogger, DimseCondition::dump(temp_str, cond));
-        exit(1);
+        return 1;
     }
 
 #ifdef WITH_OPENSSL
@@ -413,7 +417,7 @@ main(int argc, char *argv[])
     /* configure user identity negotiation (if requested) */
     cond = userIdentOptions.configureUserIdentityRequest(params);
     if (cond.bad())
-        exit(1);
+        return 1;
 
     /* Set the presentation contexts which will be negotiated */
     /* when the network connection will be established */
@@ -426,7 +430,7 @@ main(int argc, char *argv[])
         if (cond.bad())
         {
             OFLOG_FATAL(echoscuLogger, DimseCondition::dump(temp_str, cond));
-            exit(1);
+            return 1;
         }
     }
 
@@ -444,10 +448,10 @@ main(int argc, char *argv[])
 
             ASC_getRejectParameters(params, &rej);
             OFLOG_FATAL(echoscuLogger, "Association Rejected:" << OFendl << ASC_printRejectParameters(temp_str, &rej));
-            exit(1);
+            return 1;
         } else {
             OFLOG_FATAL(echoscuLogger, "Association Request Failed: " << DimseCondition::dump(temp_str, cond));
-            exit(1);
+            return 1;
         }
     }
 
@@ -458,7 +462,7 @@ main(int argc, char *argv[])
     /* If there are none, finish the execution */
     if (ASC_countAcceptedPresentationContexts(params) == 0) {
         OFLOG_FATAL(echoscuLogger, "No Acceptable Presentation Contexts");
-        exit(1);
+        return 1;
     }
 
     /* check user identity response (if applicable) */
@@ -467,9 +471,7 @@ main(int argc, char *argv[])
         OFLOG_FATAL(echoscuLogger, DimseCondition::dump(temp_str, cond));
         OFLOG_INFO(echoscuLogger, "Aborting Association");
         ASC_abortAssociation(assoc);
-        ASC_destroyAssociation(&assoc);
-        ASC_dropNetwork(&net);
-        exit(1);
+        return 1;
     }
 
     /* dump general information concerning the establishment of the network connection if required */
@@ -488,7 +490,7 @@ main(int argc, char *argv[])
             if (cond.bad())
             {
                 OFLOG_FATAL(echoscuLogger, "Association Abort Failed: " << DimseCondition::dump(temp_str, cond));
-                exit(1);
+                return 1;
             }
         } else {
             /* release association */
@@ -497,7 +499,7 @@ main(int argc, char *argv[])
             if (cond.bad())
             {
                 OFLOG_FATAL(echoscuLogger, "Association Release Failed: " << DimseCondition::dump(temp_str, cond));
-                exit(1);
+                return 1;
             }
         }
     }
@@ -509,7 +511,7 @@ main(int argc, char *argv[])
         result = EXITCODE_ASSOCIATION_ABORTED;// return an error code at the end of main
         if (cond.bad()) {
             OFLOG_FATAL(echoscuLogger, "Association Abort Failed: " << DimseCondition::dump(temp_str, cond));
-            exit(1);
+            return 1;
         }
     }
     else if (cond == DUL_PEERABORTEDASSOCIATION)
@@ -524,24 +526,17 @@ main(int argc, char *argv[])
         result = EXITCODE_ASSOCIATION_ABORTED; // return an error code at the end of main
         if (cond.bad()) {
             OFLOG_FATAL(echoscuLogger, "Association Abort Failed: " << DimseCondition::dump(temp_str, cond));
-            exit(1);
+            return 1;
         }
     }
 
-    /* destroy the association, i.e. free memory of T_ASC_Association* structure. This */
-    /* call is the counterpart of ASC_requestAssociation(...) which was called above. */
-    cond = ASC_destroyAssociation(&assoc);
+    /* destroy the association and drop the network, i.e. free memory of the */
+    /* T_ASC_Association* and T_ASC_Network* structures. This call is the counterpart */
+    /* of ASC_requestAssociation(...) and ASC_initializeNetwork(...) called above. */
+    cond = assocGuard.cleanup();
     if (cond.bad()) {
         OFLOG_FATAL(echoscuLogger, DimseCondition::dump(temp_str, cond));
-        exit(1);
-    }
-
-    /* drop the network, i.e. free memory of T_ASC_Network* structure. This call */
-    /* is the counterpart of ASC_initializeNetwork(...) which was called above. */
-    cond = ASC_dropNetwork(&net);
-    if (cond.bad()) {
-        OFLOG_FATAL(echoscuLogger, DimseCondition::dump(temp_str, cond));
-        exit(1);
+        return 1;
     }
 
     OFStandard::shutdownNetwork();
