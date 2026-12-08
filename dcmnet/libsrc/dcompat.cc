@@ -102,13 +102,6 @@ BEGIN_EXTERN_C
 #endif
 END_EXTERN_C
 
-/*
- * On DEC alpha the linker moans if a library is empty.
- * So define a dummy variable.
- */
-char dcompat_functionDefinedOnlyToStopLinkerMoaning;
-
-
 #ifndef HAVE_FLOCK
 
 #ifdef _WIN32
@@ -218,17 +211,7 @@ int dcmtk_flock(int fd, int operation)
 	cmd = F_SETLKW;
     }
 
-#if SIZEOF_VOID_P == SIZEOF_INT
-  /* some systems, e.g. NeXTStep, need the third argument
-   * for fcntl calls to be casted to int. Other systems,
-   * e.g. OSF1-Alpha, won't accept this because int and struct flock *
-   * have different sizes. The workaround used here is to use a typecast to int
-   * if sizeof(void *) == sizeof(int) and leave it away otherwise.
-   */
-    result = fcntl(fd, cmd, (int)(&fl));
-#else
     result = fcntl(fd, cmd, &fl);
-#endif
 
     return result;
 }

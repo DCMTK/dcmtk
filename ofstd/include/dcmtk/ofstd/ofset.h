@@ -51,8 +51,7 @@ template <class T> class OFSet
       }
 
 
-      /** This function is a workaround for avoiding a compiler warning on
-       *  Solaris 2.5.1 using compiler SC 2.0.1.
+      /** Initializes all elements of the internal array with NULL.
        */
     void init()
       {

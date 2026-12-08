@@ -88,10 +88,10 @@ BEGIN_EXTERN_C
 #include <sys/select.h>
 #endif
 #ifdef HAVE_NETINET_IN_SYSTM_H
-#include <netinet/in_systm.h>   /* prerequisite for netinet/in.h on NeXT */
+#include <netinet/in_systm.h>
 #endif
 #ifdef HAVE_NETINET_IN_H
-#include <netinet/in.h>         /* prerequisite for netinet/tcp.h on NeXT */
+#include <netinet/in.h>
 #endif
 #ifdef HAVE_NETINET_TCP_H
 #include <netinet/tcp.h>        /* for TCP_NODELAY */

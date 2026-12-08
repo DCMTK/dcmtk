@@ -781,9 +781,6 @@ if(HAVE_PTHREAD_RWLOCK)
   if(APPLE)
     add_definitions(-D_XOPEN_SOURCE_EXTENDED -D_BSD_SOURCE -D_BSD_COMPAT -D_OSF_SOURCE)
   endif()
-  if(CMAKE_SYSTEM_NAME MATCHES "^IRIX")
-    add_definitions(-D_XOPEN_SOURCE_EXTENDED -D_BSD_SOURCE -D_BSD_COMPAT)
-  endif()
 endif()
 
 # add libpthread to THREAD_LIBS. This is needed in WITH_THREADS mode,

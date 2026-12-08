@@ -137,9 +137,6 @@ BEGIN_EXTERN_C
 #ifdef HAVE_FNMATCH_H
 #include <fnmatch.h>     /* for fnmatch() */
 #endif
-#ifdef HAVE_IEEEFP_H
-#include <ieeefp.h>      /* for finite() on Solaris 2.5.1 */
-#endif
 #ifdef HAVE_SYS_UTSNAME_H
 #include <sys/utsname.h>
 #endif

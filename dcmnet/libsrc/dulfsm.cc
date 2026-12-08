@@ -82,10 +82,10 @@
 
 BEGIN_EXTERN_C
 #ifdef HAVE_NETINET_IN_SYSTM_H
-#include <netinet/in_systm.h>   /* prerequisite for netinet/in.h on NeXT */
+#include <netinet/in_systm.h>
 #endif
 #ifdef HAVE_NETINET_IN_H
-#include <netinet/in.h>         /* prerequisite for netinet/tcp.h on NeXT */
+#include <netinet/in.h>
 #endif
 #ifdef HAVE_NETINET_TCP_H
 #include <netinet/tcp.h>        /* for TCP_NODELAY */
@@ -2536,9 +2536,7 @@ requestAssociationTCP(PRIVATE_NETWORKKEY ** network,
             int socketError = 0;
             socklen_t socketErrorLen = sizeof(socketError);
 
-            // Solaris 2.5.1 expects a char * as argument 4 of getsockopt. Most other
-            // platforms expect void *, so casting to a char * should be safe.
-            getsockopt(s, SOL_SOCKET, SO_ERROR, (char *)(&socketError), &socketErrorLen);
+            getsockopt(s, SOL_SOCKET, SO_ERROR, &socketError, &socketErrorLen);
             if (socketError)
             {
                 // asynchronous error on our socket, bail out.

@@ -135,7 +135,7 @@
 /* These should be defined somewhere more general */
 typedef unsigned char T_Byte;
 typedef unsigned short T_Length;
-typedef char T_ASSOC_UID[DUL_LEN_UID + 4]; // T_UID is a macro on OSF/1
+typedef char T_ASSOC_UID[DUL_LEN_UID + 4];
 typedef char T_TITLE[DUL_LEN_TITLE + 4];
 typedef T_Byte *T_Data;
 

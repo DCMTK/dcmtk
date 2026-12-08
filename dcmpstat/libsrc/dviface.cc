@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2025, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -251,8 +251,7 @@ DVInterface::~DVInterface()
     if (pHandle) releaseDatabase();
     // refresh database index file access time
     if (!databaseIndexFile.empty())
-        // cast to char* required for gcc 2.5.8 on NeXTSTEP
-        utime(OFconst_cast(char *, databaseIndexFile.c_str()), NULL);
+        utime(databaseIndexFile.c_str(), NULL);
 }
 
 
