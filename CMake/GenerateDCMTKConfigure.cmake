@@ -888,44 +888,6 @@ endfunction()
 
 DCMTK_CHECK_ENABLE_LFS()
 
-# Check for alignment query / specifier support
-DCMTK_TRY_COMPILE(HAVE_GNU_ALIGNOF "__alignof__ is supported"
-    "int main()
-{
-    char c[__alignof__(int)];
-    return 0;
-}")
-
-DCMTK_TRY_COMPILE(HAVE_MS_ALIGNOF "__alignof is supported"
-    "int main()
-{
-    char c[__alignof(int)];
-    return 0;
-}")
-
-DCMTK_TRY_COMPILE(HAVE_ATTRIBUTE_ALIGNED "__attribute__((aligned)) is supported"
-    "int main()
-{
-    __attribute__((aligned(4))) char c[16];
-    return 0;
-}")
-
-DCMTK_TRY_COMPILE(ATTRIBUTE_ALIGNED_SUPPORTS_TEMPLATES "__attribute__((aligned)) supports templates"
-    "template<typename T>
-struct test { typedef T type __attribute__((aligned(4))); };
-int main()
-{
-    test<char>::type i;
-    return 0;
-}")
-
-DCMTK_TRY_COMPILE(HAVE_DECLSPEC_ALIGN "__declspec(align) is supported"
-    "int main()
-{
-    __declspec(align(4)) char c[16];
-    return 0;
-}")
-
 DCMTK_TRY_COMPILE(HAVE_DEFAULT_CONSTRUCTOR_DETECTION_VIA_SFINAE "the compiler supports default constructor detection via SFINAE"
     "struct no_type {};
 struct yes_type {double d;};

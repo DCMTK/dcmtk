@@ -37,9 +37,6 @@
 #define HAVE_STL_VECTOR 1
 
 
-/* Define if __attribute__((aligned)) supports templates. */
-#undef ATTRIBUTE_ALIGNED_SUPPORTS_TEMPLATES
-
 /* Define the canonical host system type as a string constant. */
 #undef CANONICAL_HOST_TYPE
 
@@ -110,9 +107,6 @@
 
 /* Define to 1 if you have the `atoll' function. */
 #undef HAVE_ATOLL
-
-/* Define if __attribute__((aligned)) is available. */
-#undef HAVE_ATTRIBUTE_ALIGNED
 
 /* Define if the compiler supports __attribute__((deprecated)). */
 #undef HAVE_ATTRIBUTE_DEPRECATED
@@ -230,9 +224,6 @@
 
 /* Define to 1 if you have the `gmtime_r' function. */
 #undef HAVE_GMTIME_R
-
-/* Define if __alignof__ is available. */
-#undef HAVE_GNU_ALIGNOF
 
 /* Define to 1 if you have the <grp.h> header file. */
 #undef HAVE_GRP_H

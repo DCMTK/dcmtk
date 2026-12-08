@@ -675,21 +675,6 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 # endif
 #endif
 
-/* Define if the compiler supports __alignof__ */
-#cmakedefine HAVE_GNU_ALIGNOF @HAVE_GNU_ALIGNOF@
-
-/* Define if the compiler supports __alignof */
-#cmakedefine HAVE_MS_ALIGNOF @HAVE_MS_ALIGNOF@
-
-/* Define if the compiler supports __attribute__((aligned)) */
-#cmakedefine HAVE_ATTRIBUTE_ALIGNED @HAVE_ATTRIBUTE_ALIGNED@
-
-/* Define if __attribute__((aligned)) supports templates */
-#cmakedefine ATTRIBUTE_ALIGNED_SUPPORTS_TEMPLATES @ATTRIBUTE_ALIGNED_SUPPORTS_TEMPLATES@
-
-/* Define if the compiler supports __declspec(align) */
-#cmakedefine HAVE_DECLSPEC_ALIGN @HAVE_DECLSPEC_ALIGN@
-
 /* Define if the compiler supports default constructor detection via SFINAE */
 #cmakedefine HAVE_DEFAULT_CONSTRUCTOR_DETECTION_VIA_SFINAE @HAVE_DEFAULT_CONSTRUCTOR_DETECTION_VIA_SFINAE@
 
@@ -977,17 +962,21 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
  */
 
 #if defined(POISON_DEPRECATED_FEATURE_MACROS) && defined(__GNUC__)
+#pragma GCC poison ATTRIBUTE_ALIGNED_SUPPORTS_TEMPLATES
 #pragma GCC poison C_INLINE
+#pragma GCC poison HAVE_ATTRIBUTE_ALIGNED
 #pragma GCC poison HAVE_BCMP
 #pragma GCC poison HAVE_BCOPY
 #pragma GCC poison HAVE_CONTIGUOUS_ITERATOR_CATEGORY
 #pragma GCC poison HAVE_DECLARATION_FP_EXCEPT_T
 #pragma GCC poison HAVE_DECLARATION_STD__IOS_BASE__OPENMODE
+#pragma GCC poison HAVE_DECLSPEC_ALIGN
 #pragma GCC poison HAVE_DOPRNT
 #pragma GCC poison HAVE_EMPTY_ARGC_ARGV
 #pragma GCC poison HAVE_FINITE
 #pragma GCC poison HAVE_FSTREAM_H
 #pragma GCC poison HAVE_GETRUSAGE
+#pragma GCC poison HAVE_GNU_ALIGNOF
 #pragma GCC poison HAVE_INDEX
 #pragma GCC poison HAVE_INTP_ACCEPT
 #pragma GCC poison HAVE_INTP_GETSOCKOPT
@@ -1002,6 +991,7 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 #pragma GCC poison HAVE_LONGLONG
 #pragma GCC poison HAVE_MALLOC_H
 #pragma GCC poison HAVE_MEMORY_H
+#pragma GCC poison HAVE_MS_ALIGNOF
 #pragma GCC poison HAVE_NDIR_H
 #pragma GCC poison HAVE_NEW_H
 #pragma GCC poison HAVE_OLD_READDIR_R
@@ -1034,17 +1024,21 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 #endif
 
 #if !defined(POISON_DEPRECATED_FEATURE_MACROS) || !defined(__GNUC__)
+/* #undef ATTRIBUTE_ALIGNED_SUPPORTS_TEMPLATES */
 /* #undef C_INLINE */
+/* #undef HAVE_ATTRIBUTE_ALIGNED */
 /* #undef HAVE_BCMP */
 /* #undef HAVE_BCOPY */
 /* #undef HAVE_CONTIGUOUS_ITERATOR_CATEGORY */
 /* #undef HAVE_DECLARATION_FP_EXCEPT_T */
 /* #undef HAVE_DECLARATION_STD__IOS_BASE__OPENMODE */
+/* #undef HAVE_DECLSPEC_ALIGN */
 /* #undef HAVE_DOPRNT */
 /* #undef HAVE_EMPTY_ARGC_ARGV */
 /* #undef HAVE_FINITE */
 /* #undef HAVE_FSTREAM_H */
 /* #undef HAVE_GETRUSAGE */
+/* #undef HAVE_GNU_ALIGNOF */
 /* #undef HAVE_INDEX */
 /* #undef HAVE_INTP_ACCEPT */
 /* #undef HAVE_INTP_GETSOCKOPT */
@@ -1059,6 +1053,7 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 /* #undef HAVE_LONGLONG */
 /* #undef HAVE_MALLOC_H */
 /* #undef HAVE_MEMORY_H */
+/* #undef HAVE_MS_ALIGNOF */
 /* #undef HAVE_NDIR_H */
 /* #undef HAVE_NEW_H */
 /* #undef HAVE_OLD_READDIR_R */
