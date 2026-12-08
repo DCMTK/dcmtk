@@ -84,20 +84,12 @@
 #define DCMTK_LOG4CPLUS_HAVE_WCHAR_H
 
 /* */
-#define DCMTK_LOG4CPLUS_HAVE_LIMITS_H
-
-/* */
 #ifdef HAVE_FTIME
 #define DCMTK_LOG4CPLUS_HAVE_FTIME
 #endif
 
 /* */
 #define DCMTK_LOG4CPLUS_HAVE_GETADDRINFO
-
-/* */
-#ifdef HAVE_GETHOSTBYNAME_R
-#define DCMTK_LOG4CPLUS_HAVE_GETHOSTBYNAME_R
-#endif
 
 /* */
 #define DCMTK_LOG4CPLUS_HAVE_GETPID
@@ -153,9 +145,6 @@
 #endif
 
 /* */
-#define DCMTK_LOG4CPLUS_HAVE_STAT
-
-/* */
 #ifdef WITH_THREADS
 #define DCMTK_LOG4CPLUS_USE_PTHREADS
 #else
@@ -170,11 +159,6 @@
 /* Define for C99 compilers/standard libraries that support more than just the
    "C" locale. */
 #undef DCMTK_LOG4CPLUS_WORKING_C_LOCALE
-
-/* Defined for --enable-debugging builds. */
-#ifdef DEBUG
-#define DCMTK_LOG4CPLUS_DEBUGGING
-#endif
 
 /* These are not needed since config.h uses DCMTK_DECL_EXPORT/IMPORT directly */
 #if 0
@@ -278,12 +262,6 @@
 #ifdef HAVE___func___MACRO
 #define DCMTK_LOG4CPLUS_HAVE_FUNC_SYMBOL
 #endif
-
-/* Define to 1 if you have the `mbstowcs' function. */
-#define DCMTK_LOG4CPLUS_HAVE_MBSTOWCS
-
-/* Define to 1 if you have the `wcstombs' function. */
-#define DCMTK_LOG4CPLUS_HAVE_WCSTOMBS
 
 /* Define to 1 if you have Linux style syscall(SYS_gettid). */
 #if defined(HAVE_SYS_SYSCALL_H) && defined(HAVE_SYS_GETTID)
