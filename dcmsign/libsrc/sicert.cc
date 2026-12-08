@@ -499,35 +499,37 @@ OFString SiCertificate::getCertCurveName()
   if (x509)
   {
     EVP_PKEY *pkey = X509_extract_key(x509);
-    if (pkey && EVP_PKEY_type(EVP_PKEY_id(pkey)) == EVP_PKEY_EC)
+    if (pkey)
     {
-      // we have an elliptic curve.
-#ifdef HAVE_OPENSSL_PROTOTYPE_EVP_PKEY_GET_GROUP_NAME
-      /* code for OpenSSL 3.0 and newer */
-      char groupname[100];
-      groupname[0] = '\0';
-      EVP_PKEY_get_group_name(pkey, groupname, 100,  NULL);
-      result = groupname;
-#else
-      /* code for older OpenSSL versions */
-      const EC_KEY *eckey = EVP_PKEY_get0_EC_KEY(pkey);
-      if (eckey)
+      if (EVP_PKEY_type(EVP_PKEY_id(pkey)) == EVP_PKEY_EC)
       {
-        // access EC group within EC key
-        const EC_GROUP *ecgroup = EC_KEY_get0_group(eckey);
-        if (ecgroup)
+        // we have an elliptic curve.
+#ifdef HAVE_OPENSSL_PROTOTYPE_EVP_PKEY_GET_GROUP_NAME
+        /* code for OpenSSL 3.0 and newer */
+        char groupname[100];
+        groupname[0] = '\0';
+        EVP_PKEY_get_group_name(pkey, groupname, 100,  NULL);
+        result = groupname;
+#else
+        /* code for older OpenSSL versions */
+        const EC_KEY *eckey = EVP_PKEY_get0_EC_KEY(pkey);
+        if (eckey)
         {
-          // check if we have a named curve
-          int nid = EC_GROUP_get_curve_name(ecgroup);
-          if (nid > 0)
+          // access EC group within EC key
+          const EC_GROUP *ecgroup = EC_KEY_get0_group(eckey);
+          if (ecgroup)
           {
-            result = OBJ_nid2sn(nid);
+            // check if we have a named curve
+            int nid = EC_GROUP_get_curve_name(ecgroup);
+            if (nid > 0)
+            {
+              result = OBJ_nid2sn(nid);
+            }
+            else result = "unnamed curve";
           }
-          else result = "unnamed curve";
         }
-      }
 #endif /* HAVE_OPENSSL_PROTOTYPE_EVP_PKEY_GET_GROUP_NAME */
-
+      }
       EVP_PKEY_free(pkey);
     }
   }
