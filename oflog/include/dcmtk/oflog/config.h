@@ -36,8 +36,6 @@
 
 #if defined (_WIN32)
 #  include "dcmtk/oflog/config/win32.h"
-#elif (defined(__MWERKS__) && defined(__MACOS__))
-#  include "dcmtk/oflog/config/macosx.h"
 #else
 #  include "dcmtk/oflog/config/defines.h"
 #endif
