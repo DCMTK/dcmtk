@@ -311,7 +311,7 @@
             (\
                 __GNUC_MINOR__ > MINOR ||\
                 (\
-                    __GNUC_MINOR == MINOR &&\
+                    __GNUC_MINOR__ == MINOR &&\
                     __GNUC_PATCHLEVEL__ >= PATCH\
                 )\
             )\
