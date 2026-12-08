@@ -451,9 +451,6 @@
 /* Define if we are compiling with libiconv support. */
 #cmakedefine WITH_LIBICONV
 
-/* Define if the C standard library has iconv builtin. */
-#cmakedefine WITH_STDLIBC_ICONV
-
 /* character set conversion constants. */
 #define DCMTK_CHARSET_CONVERSION_ICONV 2
 #define DCMTK_CHARSET_CONVERSION_STDLIBC_ICONV 3
@@ -1013,6 +1010,7 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 #pragma GCC poison INCLUDE_MATH_H_AS_CXX
 #pragma GCC poison RETSIGTYPE
 #pragma GCC poison TM_IN_SYS_TIME
+#pragma GCC poison WITH_STDLIBC_ICONV
 #endif
 
 #if !defined(POISON_DEPRECATED_FEATURE_MACROS) || !defined(__GNUC__)
@@ -1079,6 +1077,7 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 /* #undef INCLUDE_MATH_H_AS_CXX */
 /* #undef RETSIGTYPE */
 /* #undef TM_IN_SYS_TIME */
+/* #undef WITH_STDLIBC_ICONV */
 /* #undef __CHAR_UNSIGNED__ */
 #define SIZEOF_DOUBLE 8
 #define SIZEOF_FLOAT 4

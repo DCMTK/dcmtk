@@ -745,9 +745,6 @@ typedef long ssize_t;
 /* Define if we are compiling with libsndfile support. */
 #undef WITH_SNDFILE
 
-/* Define if the C standard library has iconv builtin. */
-#undef WITH_STDLIBC_ICONV
-
 /* Define if we are compiling with libwrap (TCP wrapper) support. */
 #undef WITH_TCPWRAPPER
 

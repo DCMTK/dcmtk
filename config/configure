@@ -11255,7 +11255,6 @@ rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
 LIBS="$SAVELIBS"
 
 
-
 WITH_STDLIBC_ICONV=no
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the C standard library provides iconv functionality" >&5
 printf %s "checking whether the C standard library provides iconv functionality... " >&6; }
@@ -11275,8 +11274,6 @@ _ACEOF
 if ac_fn_cxx_try_link "$LINENO"
 then :
   WITH_STDLIBC_ICONV=yes
-     printf "%s\n" "#define WITH_STDLIBC_ICONV 1" >>confdefs.h
-
 fi
 rm -f core conftest.err conftest.$ac_objext conftest.beam \
     conftest$ac_exeext conftest.$ac_ext

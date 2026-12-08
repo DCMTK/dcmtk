@@ -1291,14 +1291,12 @@ dnl -------------------------------------------------------
 dnl Check for iconv inside C standard library
 dnl -------------------------------------------------------
 
-AH_TEMPLATE(WITH_STDLIBC_ICONV, [Define if the C standard library has iconv builtin.])
 WITH_STDLIBC_ICONV=no
 AC_MSG_CHECKING(whether the C standard library provides iconv functionality)
 SAVELIBS="$LIBS"
 LIBS=""
 AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <iconv.h>]], [[iconv_t cd=iconv_open("","");iconv(cd,0,0,0,0);iconv_close(cd);]])],
-    [WITH_STDLIBC_ICONV=yes
-     AC_DEFINE(WITH_STDLIBC_ICONV)])
+    [WITH_STDLIBC_ICONV=yes])
 AC_MSG_RESULT($WITH_STDLIBC_ICONV)
 LIBS="$SAVELIBS"
 
