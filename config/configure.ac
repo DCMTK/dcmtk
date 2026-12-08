@@ -500,7 +500,6 @@ AC_CHECK_HEADERS(alloca.h)
 AC_CHECK_HEADERS(arpa/inet.h)
 AC_CHECK_HEADERS(fnmatch.h)
 AC_CHECK_HEADERS(grp.h)
-AC_CHECK_HEADERS(ieeefp.h)
 AC_CHECK_HEADERS(io.h)
 AC_CHECK_HEADERS(iostream)
 AC_CHECK_HEADERS(libc.h)
@@ -769,7 +768,6 @@ dnl the acconfig.h file.  This is because the macros are specific to the
 dnl DCMTK project and are not supported by GNU autoheader.
 
 AC_CHECK_PROTOTYPE(_stricmp, string.h)
-AC_CHECK_PROTOTYPE(flock, sys/file.h)
 AC_CHECK_PROTOTYPE(gethostbyname_r, libc.h unistd.h stdlib.h netdb.h)
 AC_CHECK_PROTOTYPE(gethostbyaddr_r, libc.h unistd.h stdlib.h netdb.h)
 AC_CHECK_PROTOTYPE(gethostid, libc.h unistd.h stdlib.h netdb.h)
@@ -780,7 +778,6 @@ fi
 AC_CHECK_PROTOTYPE(gettimeofday, sys/time.h unistd.h)
 AC_CHECK_PROTOTYPE(strcasecmp, string.h)
 AC_CHECK_PROTOTYPE(vsnprintf, stdio.h stdarg.h)
-AC_CHECK_PROTOTYPE(waitpid, sys/wait.h sys/time.h sys/resource.h)
 
 
 dnl -------------------------------------------------------

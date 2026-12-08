@@ -132,15 +132,7 @@ END_EXTERN_C
 #endif
 #endif
 
-#ifdef HAVE_PROTOTYPE_FLOCK
-#define dcmtk_flock flock
-#endif
-
-#ifndef HAVE_PROTOTYPE_FLOCK
 #ifdef HAVE_FLOCK
-BEGIN_EXTERN_C
-DCMTK_DCMNET_EXPORT int flock(int fd, int operation);
-END_EXTERN_C
 #define dcmtk_flock flock
 #else
 /*
@@ -156,18 +148,6 @@ END_EXTERN_C
 DCMTK_DCMNET_EXPORT int dcmtk_flock(int fd, int operation);
 
 #endif /* !HAVE_FLOCK */
-#endif
-
-#ifndef HAVE_PROTOTYPE_WAITPID
-#ifdef HAVE_WAITPID
-/* it is in the libraries but we have no prototype */
-BEGIN_EXTERN_C
-DCMTK_DCMNET_EXPORT int waitpid(pid_t pid, int *statusp, int options);
-END_EXTERN_C
-#else
-/* don't know how to emulate */
-#endif
-#endif
 
 #ifdef _WIN32
 /* windows defines access but not the constants */

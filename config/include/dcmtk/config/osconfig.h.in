@@ -225,9 +225,6 @@
 /* Define to 1 if you have the <grp.h> header file. */
 #undef HAVE_GRP_H
 
-/* Define to 1 if you have the <ieeefp.h> header file. */
-#undef HAVE_IEEEFP_H
-
 /* Define to 1 if the system has the type `int64_t'. */
 #undef HAVE_INT64_T
 
@@ -374,9 +371,6 @@ typedef long ssize_t;
 /* Define to 1 if you have the `popen' function. */
 #undef HAVE_POPEN
 
-/* Define if your system has a prototype for flock in sys/file.h. */
-#undef HAVE_PROTOTYPE_FLOCK
-
 /* Define if your system has a prototype for gethostbyaddr_r in libc.h
    unistd.h stdlib.h netdb.h. */
 #undef HAVE_PROTOTYPE_GETHOSTBYADDR_R
@@ -407,10 +401,6 @@ typedef long ssize_t;
 
 /* Define if your system has a prototype for vsnprintf in stdio.h stdarg.h. */
 #undef HAVE_PROTOTYPE_VSNPRINTF
-
-/* Define if your system has a prototype for waitpid in sys/wait.h sys/time.h
-   sys/resource.h. */
-#undef HAVE_PROTOTYPE_WAITPID
 
 /* Define if your system has a prototype for _stricmp in string.h. */
 #undef HAVE_PROTOTYPE__STRICMP
