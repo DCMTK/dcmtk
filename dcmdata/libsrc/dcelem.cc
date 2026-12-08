@@ -69,19 +69,17 @@ DcmElement::DcmElement(const DcmElement &elem)
 {
     if (elem.fValue)
     {
-        DcmVR vr(elem.getVR());
-        const unsigned short pad = (vr.isaString()) ? OFstatic_cast(unsigned short, 1) : OFstatic_cast(unsigned short, 0);
-
         // The next lines are a special version of newValueField().
-        // newValueField() cannot be used because it is virtual and it does
-        // not allocate enough bytes for strings. The number of pad bytes
-        // is added to the Length for this purpose.
+        // newValueField() cannot be used because it is virtual. An additional
+        // byte is always allocated and set to 0, since string values have to
+        // be terminated even if the VR of the tag is not a string VR (e.g. if
+        // no data dictionary is loaded or for an unknown private element).
         if (getLengthField() & 1)
         {
-            // we want to use a non-throwing new here if available
+            // we want to use a non-throwing new here if available.
             // If the allocation fails, we report an EC_MemoryExhausted error
             // back to the caller.
-            fValue = new (std::nothrow) Uint8[getLengthField() + 1 + pad];    // protocol error: odd value length
+            fValue = new (std::nothrow) Uint8[getLengthField() + 2];    // protocol error: odd value length
 
             if (fValue)
                 fValue[getLengthField()] = 0;
@@ -92,17 +90,17 @@ DcmElement::DcmElement(const DcmElement &elem)
             // we want to use a non-throwing new here if available.
             // If the allocation fails, we report an EC_MemoryExhausted error
             // back to the caller.
-            fValue = new (std::nothrow) Uint8[getLengthField() + pad];
+            fValue = new (std::nothrow) Uint8[getLengthField() + 1];
         }
 
         if (!fValue)
             errorFlag = EC_MemoryExhausted;
 
-        if (pad && fValue)
+        if (fValue)
             fValue[getLengthField()] = 0;
 
         if (fValue)
-            memcpy(fValue, elem.fValue, size_t(getLengthField() + pad));
+            memcpy(fValue, elem.fValue, size_t(getLengthField()));
     }
 
     if (elem.fLoadValue)
@@ -129,20 +127,18 @@ DcmElement &DcmElement::operator=(const DcmElement &obj)
 
     if (obj.fValue)
     {
-        DcmVR vr(obj.getVR());
-        const unsigned short pad = (vr.isaString()) ? OFstatic_cast(unsigned short, 1) : OFstatic_cast(unsigned short, 0);
-
         // The next lines are a special version of newValueField().
-        // newValueField() cannot be used because it is virtual and it does
-        // not allocate enough bytes for strings. The number of pad bytes
-        // is added to the Length for this purpose.
+        // newValueField() cannot be used because it is virtual. An additional
+        // byte is always allocated and set to 0, since string values have to
+        // be terminated even if the VR of the tag is not a string VR (e.g. if
+        // no data dictionary is loaded or for an unknown private element).
 
         if (getLengthField() & 1)
         {
             // we want to use a non-throwing new here if available.
             // If the allocation fails, we report an EC_MemoryExhausted error
             // back to the caller.
-            fValue = new (std::nothrow) Uint8[getLengthField() + 1 + pad];    // protocol error: odd value length
+            fValue = new (std::nothrow) Uint8[getLengthField() + 2];    // protocol error: odd value length
             if (fValue)
                 fValue[getLengthField()] = 0;
             setLengthField(getLengthField() + 1);              // make Length even
@@ -152,16 +148,16 @@ DcmElement &DcmElement::operator=(const DcmElement &obj)
             // we want to use a non-throwing new here if available.
             // If the allocation fails, we report an EC_MemoryExhausted error
             // back to the caller.
-            fValue = new (std::nothrow) Uint8[getLengthField() + pad];
+            fValue = new (std::nothrow) Uint8[getLengthField() + 1];
         }
 
         if (!fValue)
             errorFlag = EC_MemoryExhausted;
 
-        if (pad && fValue)
+        if (fValue)
             fValue[getLengthField()] = 0;
         if (fValue)
-            memcpy(fValue, obj.fValue, size_t(getLengthField()+pad));
+            memcpy(fValue, obj.fValue, size_t(getLengthField()));
     }
 
     if (obj.fLoadValue)
@@ -310,12 +306,14 @@ OFCondition DcmElement::detachValueField(OFBool copy)
             if (l_error.good())
             {
                 Uint8 * newValue;
-                // we want to use a non-throwing new here if available
-                newValue = new (std::nothrow) Uint8[getLengthField()];
+                // we want to use a non-throwing new here if available.
+                // An additional byte is allocated for the terminating null character of strings.
+                newValue = new (std::nothrow) Uint8[getLengthField() + 1];
 
                 if (newValue)
                 {
                     memcpy(newValue, fValue, size_t(getLengthField()));
+                    newValue[getLengthField()] = 0;
                     fValue = newValue;
                 } else {
                     /* the copy could not be created, so return an error */
