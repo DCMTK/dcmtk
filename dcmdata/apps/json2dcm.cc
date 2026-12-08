@@ -289,17 +289,17 @@ void generateUIDs(DcmItem *dataset, OFBool overwriteUIDs, E_FileWriteMode& write
     char uid[100];
     if (overwriteUIDs || !dataset->tagExistsWithValue(DCM_StudyInstanceUID))
     {
-        OFLOG_INFO(json2dcmLogger, "generating new Study Instance UID");
+        OFLOG_INFO(json2dcmLogger, "generating new value for StudyInstanceUID");
         dataset->putAndInsertString(DCM_StudyInstanceUID, dcmGenerateUniqueIdentifier(uid, SITE_STUDY_UID_ROOT));
     }
     if (overwriteUIDs || !dataset->tagExistsWithValue(DCM_SeriesInstanceUID))
     {
-        OFLOG_INFO(json2dcmLogger, "generating new Series Instance UID");
+        OFLOG_INFO(json2dcmLogger, "generating new value for SeriesInstanceUID");
         dataset->putAndInsertString(DCM_SeriesInstanceUID, dcmGenerateUniqueIdentifier(uid, SITE_SERIES_UID_ROOT));
     }
     if (overwriteUIDs || !dataset->tagExistsWithValue(DCM_SOPInstanceUID))
     {
-        OFLOG_INFO(json2dcmLogger, "generating new SOP Instance UID");
+        OFLOG_INFO(json2dcmLogger, "generating new value for SOPInstanceUID");
         dataset->putAndInsertString(DCM_SOPInstanceUID, dcmGenerateUniqueIdentifier(uid, SITE_INSTANCE_UID_ROOT));
 
         /* make sure that the file meta information is updated correspondingly */
