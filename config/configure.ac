@@ -1057,8 +1057,9 @@ dnl -------------------------------------------------------
 
 AC_MY_LIB_PATH([libpng])
 
-dnl perform check for <libpng/png.h> only after we have evaluated --with-libpnginc
-AC_CHECK_HEADERS(libpng/png.h)
+dnl perform check for <libpng/png.h> only after we have evaluated --with-libpnginc,
+dnl and only if <png.h> is not available (prefer the header file from that directory)
+AC_CHECK_HEADER(png.h, [], [AC_CHECK_HEADERS(libpng/png.h)])
 
 PNGLIBS=""
 AC_MSG_CHECKING(whether to include libpng support)

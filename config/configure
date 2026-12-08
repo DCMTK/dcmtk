@@ -10956,10 +10956,17 @@ esac
 fi
 
 
-ac_fn_cxx_check_header_compile "$LINENO" "libpng/png.h" "ac_cv_header_libpng_png_h" "$ac_includes_default"
+ac_fn_cxx_check_header_compile "$LINENO" "png.h" "ac_cv_header_png_h" "$ac_includes_default"
+if test "x$ac_cv_header_png_h" = xyes
+then :
+
+else $as_nop
+  ac_fn_cxx_check_header_compile "$LINENO" "libpng/png.h" "ac_cv_header_libpng_png_h" "$ac_includes_default"
 if test "x$ac_cv_header_libpng_png_h" = xyes
 then :
   printf "%s\n" "#define HAVE_LIBPNG_PNG_H 1" >>confdefs.h
+
+fi
 
 fi
 
