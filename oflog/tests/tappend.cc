@@ -196,21 +196,29 @@ OFTEST(oflog_daily_rolling_file_appender)
         // the start of a period is not part of the previous period
         OFCHECK(appender.next(DAILY, localTime(2026, 3, 16, 0, 0, 0)) == localTime(2026, 3, 17, 0, 0, 0));
 #ifndef _WIN32
-        // daylight saving time (in Germany from 2026-03-29 to 2026-10-25),
-        // has no effect if the time zone database is not available
+        // daylight saving time (in Germany from 2026-03-29 to 2026-10-25)
         const char *oldTZ = getenv("TZ");
         const OFString savedTZ = (oldTZ != NULL) ? oldTZ : "";
         setenv("TZ", "Europe/Berlin", 1 /* overwrite */);
         tzset();
+        // these checks also succeed if the time zone database is not available
         OFCHECK(appender.next(DAILY, localTime(2026, 3, 29, 0, 0, 0)) == localTime(2026, 3, 30, 0, 0, 0));
         OFCHECK(appender.next(DAILY, localTime(2026, 10, 25, 12, 0, 0)) == localTime(2026, 10, 26, 0, 0, 0));
         OFCHECK(appender.next(MONTHLY, localTime(2026, 6, 15, 12, 0, 0)) == localTime(2026, 7, 1, 0, 0, 0));
-        OFCHECK(appender.next(HOURLY, localTime(2026, 3, 29, 1, 30, 0)) == localTime(2026, 3, 29, 3, 0, 0));
-        // the hour from 2:00 to 3:00 is repeated when daylight saving time ends
-        const Time t4 = localTime(2026, 10, 25, 2, 30, 0, 1 /* DST */);
-        OFCHECK(appender.next(HOURLY, t4) == t4 + Time(30 * 60));
-        const Time t5 = localTime(2026, 10, 25, 2, 30, 0, 0 /* no DST */);
-        OFCHECK(appender.next(HOURLY, t5) == t5 + Time(30 * 60));
+        // all other checks require the time zone database (e.g. package "tzdata"),
+        // otherwise the local time is UTC and there is no daylight saving time
+        struct tm summer;
+        localTime(2026, 7, 1, 12, 0, 0).localtime(&summer);
+        if (summer.tm_isdst > 0)
+        {
+            // the hour from 2:00 to 3:00 is skipped when daylight saving time starts
+            OFCHECK(appender.next(HOURLY, localTime(2026, 3, 29, 1, 30, 0)) == localTime(2026, 3, 29, 3, 0, 0));
+            // the hour from 2:00 to 3:00 is repeated when daylight saving time ends
+            const Time t4 = localTime(2026, 10, 25, 2, 30, 0, 1 /* DST */);
+            OFCHECK(appender.next(HOURLY, t4) == t4 + Time(30 * 60));
+            const Time t5 = localTime(2026, 10, 25, 2, 30, 0, 0 /* no DST */);
+            OFCHECK(appender.next(HOURLY, t5) == t5 + Time(30 * 60));
+        }
         if (oldTZ != NULL)
             setenv("TZ", savedTZ.c_str(), 1 /* overwrite */);
         else
