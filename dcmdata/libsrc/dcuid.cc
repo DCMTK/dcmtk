@@ -37,11 +37,7 @@ BEGIN_EXTERN_C
 #endif
 #include <sys/types.h>
 #ifdef HAVE_SYS_SOCKET_H
-#ifndef DCOMPAT_SYS_SOCKET_H_
-#define DCOMPAT_SYS_SOCKET_H_
-/* some systems don't protect sys/socket.h (e.g. DEC Ultrix) */
 #include <sys/socket.h>
-#endif
 #endif
 #ifdef HAVE_NETINET_IN_H
 #include <netinet/in.h>
@@ -51,13 +47,6 @@ BEGIN_EXTERN_C
 #endif
 #ifdef HAVE_NETDB_H
 #include <netdb.h>
-#endif
-
-#ifndef HAVE_WINDOWS_H
-#ifndef HAVE_PROTOTYPE_GETTIMEOFDAY
- /* Ultrix has gettimeofday() but no prototype in the header files */
- int gettimeofday(struct timeval *tp, void *);
-#endif
 #endif
 
 #ifdef __QNXNTO__

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2022-2025, OFFIS e.V.
+ *  Copyright (C) 2022-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -50,11 +50,7 @@ BEGIN_EXTERN_C
 #endif
 
 #ifdef HAVE_SYS_SOCKET_H
-#ifndef DCOMPAT_SYS_SOCKET_H_
-#define DCOMPAT_SYS_SOCKET_H_
-/* some systems don't protect sys/socket.h (e.g. DEC Ultrix) */
 #include <sys/socket.h>
-#endif
 #endif
 
 #ifdef HAVE_SYS_UN_H

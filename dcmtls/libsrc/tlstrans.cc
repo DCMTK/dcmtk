@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2025, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -49,7 +49,6 @@ END_EXTERN_C
 #include "dcmtk/ofstd/ofbmanip.h"
 #include "dcmtk/dcmtls/tlstrans.h"
 #include "dcmtk/dcmtls/tlslayer.h"
-#include "dcmtk/dcmnet/dcompat.h"    /* to make sure we have a select prototype */
 #include "dcmtk/dcmnet/diutil.h"
 #include "dcmtk/dcmtls/tlscond.h"
 

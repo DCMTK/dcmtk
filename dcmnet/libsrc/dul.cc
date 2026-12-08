@@ -84,7 +84,6 @@ BEGIN_EXTERN_C
 #include <sys/time.h>
 #endif
 #include <sys/types.h>
-/* sys/socket.h included via "dcmtk/ofstd/ofsockad.h" - needed for Ultrix */
 #ifdef HAVE_SYS_SELECT_H
 #include <sys/select.h>
 #endif

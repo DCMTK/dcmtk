@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2025, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were partly developed by
@@ -98,11 +98,7 @@ BEGIN_EXTERN_C
 #endif
 #include <sys/types.h>
 #ifdef HAVE_SYS_SOCKET_H
-#ifndef DCOMPAT_SYS_SOCKET_H_
-#define DCOMPAT_SYS_SOCKET_H_
-/* some systems don't protect sys/socket.h (e.g. DEC Ultrix) */
 #include <sys/socket.h>
-#endif
 #endif
 #ifdef HAVE_NETINET_IN_H
 #include <netinet/in.h>

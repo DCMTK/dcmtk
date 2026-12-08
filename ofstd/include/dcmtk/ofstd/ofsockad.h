@@ -37,11 +37,7 @@ END_EXTERN_C
 BEGIN_EXTERN_C
 #include <sys/types.h>
 #ifdef HAVE_SYS_SOCKET_H
-/* some systems (such as DEC Ultrix) don't protect <sys/socket.h> from double inclusion */
-#ifndef DCOMPAT_SYS_SOCKET_H_
-#define DCOMPAT_SYS_SOCKET_H_
 #include <sys/socket.h>
-#endif
 #endif
 #ifdef HAVE_NETINET_IN_H
 #include <netinet/in.h>
