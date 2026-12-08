@@ -9979,6 +9979,12 @@ then :
 
 fi
 
+ac_fn_cxx_check_header_compile "$LINENO" "openssl/rand.h" "ac_cv_header_openssl_rand_h" "$ac_includes_default"
+if test "x$ac_cv_header_openssl_rand_h" = xyes
+then :
+
+fi
+
 ac_fn_cxx_check_header_compile "$LINENO" "openssl/ssl.h" "ac_cv_header_openssl_ssl_h" "$ac_includes_default"
 if test "x$ac_cv_header_openssl_ssl_h" = xyes
 then :

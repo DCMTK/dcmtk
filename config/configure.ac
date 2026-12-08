@@ -937,6 +937,7 @@ if test "$OPENSSL_WORKS" = "yes"; then
 
 dnl the following header files are only checked for AC_CHECK_EXT_LIB_PROTOTYPE
 AC_CHECK_HEADER(openssl/evp.h)
+AC_CHECK_HEADER(openssl/rand.h)
 AC_CHECK_HEADER(openssl/ssl.h)
 AC_CHECK_HEADERS(openssl/provider.h)
 
