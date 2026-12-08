@@ -295,7 +295,6 @@ protected:
 private:
 
   // Forward declarations
-  template<typename PixelType> class GetPixelDataVisitor;
   struct SetImagePixelModuleVisitor;
   struct WriteVisitor;
   struct GetFramesVisitor;
