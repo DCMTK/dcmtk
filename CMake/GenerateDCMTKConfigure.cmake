@@ -287,7 +287,6 @@ endif()
 
   CHECK_INCLUDE_FILE_CXX("alloca.h" HAVE_ALLOCA_H)
   CHECK_INCLUDE_FILE_CXX("arpa/inet.h" HAVE_ARPA_INET_H)
-  CHECK_INCLUDE_FILE_CXX("cstdint" HAVE_CSTDINT)
   CHECK_INCLUDE_FILE_CXX("dirent.h" HAVE_DIRENT_H)
   CHECK_INCLUDE_FILE_CXX("err.h" HAVE_ERR_H)
   CHECK_INCLUDE_FILE_CXX("fnmatch.h" HAVE_FNMATCH_H)
@@ -306,7 +305,6 @@ endif()
   CHECK_INCLUDE_FILE_CXX("strings.h" HAVE_STRINGS_H)
   CHECK_INCLUDE_FILE_CXX("synch.h" HAVE_SYNCH_H)
   CHECK_INCLUDE_FILE_CXX("sys/dir.h" HAVE_SYS_DIR_H)
-  CHECK_INCLUDE_FILE_CXX("sys/errno.h" HAVE_SYS_ERRNO_H)
   CHECK_INCLUDE_FILE_CXX("sys/file.h" HAVE_SYS_FILE_H)
   CHECK_INCLUDE_FILE_CXX("sys/mman.h" HAVE_SYS_MMAN_H)
   CHECK_INCLUDE_FILE_CXX("sys/msg.h" HAVE_SYS_MSG_H)
@@ -486,11 +484,8 @@ endif()
   set(CXXHEADERS ${CXXHEADERS} cstdio)
   set(CXXHEADERS ${CXXHEADERS} cstdarg)
   set(CXXHEADERS ${CXXHEADERS} cstddef)
+  set(CXXHEADERS ${CXXHEADERS} cstdint)
   set(CXXHEADERS ${CXXHEADERS} iostream)
-
-  if(HAVE_CSTDINT)
-    set(CXXHEADERS ${CXXHEADERS} cstdint)
-  endif()
 
   # On Windows check_function_exists fails due to symbol name mangling; use
   # check_symbol_exists instead. Defined with DCMTK_ prefix to avoid
@@ -569,7 +564,6 @@ endif()
   CHECK_FUNCTIONWITHHEADER_EXISTS("getgrnam_r((char*)0,(group*)0,(char*)0,0,(group**)0)" "${HEADERS}" HAVE_GETGRNAM_R)
   CHECK_FUNCTIONWITHHEADER_EXISTS("getpwnam_r((char*)0,(passwd*)0,(char*)0,0,(passwd**)0)" "${HEADERS}" HAVE_GETPWNAM_R)
   CHECK_FUNCTIONWITHHEADER_EXISTS("readdir_r((DIR*)0,(dirent*)0,(dirent**)0)" "${HEADERS}" HAVE_READDIR_R)
-  CHECK_FUNCTIONWITHHEADER_EXISTS("readdir_r((DIR*)0,(dirent*)0)" "${HEADERS}" HAVE_OLD_READDIR_R)
   CHECK_FUNCTIONWITHHEADER_EXISTS("&passwd::pw_gecos" "${HEADERS}" HAVE_PASSWD_GECOS)
   CHECK_FUNCTIONWITHHEADER_EXISTS("TryAcquireSRWLockShared((PSRWLOCK)0)" "${HEADERS}" HAVE_PROTOTYPE_TRYACQUIRESRWLOCKSHARED)
 
@@ -580,9 +574,6 @@ endif()
   CHECK_FUNCTIONWITHHEADER_EXISTS("unsigned long long definition" "${HEADERS}" HAVE_UNSIGNED_LONG_LONG)
   CHECK_FUNCTIONWITHHEADER_EXISTS("int64_t definition" "${HEADERS}" HAVE_INT64_T)
   CHECK_FUNCTIONWITHHEADER_EXISTS("uint64_t definition" "${HEADERS}" HAVE_UINT64_T)
-
-  # char16_t is supported since C++11, should be available
-  CHECK_FUNCTIONWITHHEADER_EXISTS("char16_t definition" "${HEADERS}" HAVE_CHAR16_T)
 
   # File access stuff
   # fpos64_t and off64_t are not available in the C++ headers

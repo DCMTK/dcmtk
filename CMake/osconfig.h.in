@@ -71,9 +71,6 @@
 /* Define to 1 if you have the `atoll' function. */
 #cmakedefine HAVE_ATOLL @HAVE_ATOLL@
 
-/* Define to 1 if you have the <cstdint> header file. */
-#cmakedefine HAVE_CSTDINT @HAVE_CSTDINT@
-
 /* Define to 1 if you have the `cuserid' function. */
 #cmakedefine HAVE_CUSERID @HAVE_CUSERID@
 
@@ -765,6 +762,7 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 #pragma GCC poison HAVE_CONST_CAST
 #pragma GCC poison HAVE_CSTDARG
 #pragma GCC poison HAVE_CSTDDEF
+#pragma GCC poison HAVE_CSTDINT
 #pragma GCC poison HAVE_CSTDIO
 #pragma GCC poison HAVE_CTYPE_H
 #pragma GCC poison HAVE_CXX_VOLATILE
@@ -875,6 +873,7 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 #define HAVE_CONST_CAST 1
 #define HAVE_CSTDARG 1
 #define HAVE_CSTDDEF 1
+#define HAVE_CSTDINT 1
 #define HAVE_CSTDIO 1
 #define HAVE_CTYPE_H 1
 #define HAVE_CXX_VOLATILE 1
