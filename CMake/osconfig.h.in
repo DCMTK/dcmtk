@@ -394,7 +394,7 @@
 #cmakedefine HAVE_VLA @HAVE_VLA@
 
 /* Define to the address where bug reports for this package should be sent. */
-/* #undef PACKAGE_BUGREPORT */
+#define PACKAGE_BUGREPORT "@DCMTK_PACKAGE_BUGREPORT@"
 
 /* Define to the full name of this package. */
 #define PACKAGE_NAME "@DCMTK_PACKAGE_NAME@"
@@ -409,7 +409,10 @@
 #define DEFAULT_SUPPORT_DATA_DIR "@DCMTK_DEFAULT_SUPPORT_DATA_DIR@"
 
 /* Define to the one symbol short name of this package. */
-/* #undef PACKAGE_TARNAME */
+#define PACKAGE_TARNAME "@DCMTK_PACKAGE_TARNAME@"
+
+/* Define to the home page for this package. */
+#define PACKAGE_URL "@DCMTK_PACKAGE_URL@"
 
 /* Define to the date of this package. */
 #define PACKAGE_DATE "@DCMTK_PACKAGE_DATE@"

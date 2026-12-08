@@ -53,16 +53,16 @@ set(DCMTK_BUILD_VERSION 1)
 # so this particular version number is increased for each snapshot or release.
 set(DCMTK_ABI_VERSION 21)
 
-# Package "release" settings (some are currently unused and, therefore, disabled)
+# Package "release" settings
 set(DCMTK_PACKAGE_NAME "dcmtk")
 set(DCMTK_PACKAGE_DATE "DEV")
 set(DCMTK_PACKAGE_VERSION "${DCMTK_MAJOR_VERSION}.${DCMTK_MINOR_VERSION}.${DCMTK_BUILD_VERSION}")
 set(DCMTK_PACKAGE_VERSION_NUMBER ${DCMTK_MAJOR_VERSION}${DCMTK_MINOR_VERSION}${DCMTK_BUILD_VERSION})
 set(DCMTK_PACKAGE_VERSION_SUFFIX "+")
-#set(DCMTK_PACKAGE_TARNAME "dcmtk-${DCMTK_PACKAGE_VERSION}")
-#set(DCMTK_PACKAGE_STRING "dcmtk ${DCMTK_PACKAGE_VERSION}")
-#set(DCMTK_PACKAGE_BUGREPORT "bugs@dcmtk.org")
-#set(DCMTK_PACKAGE_URL "http://www.dcmtk.org/")
+set(DCMTK_PACKAGE_TARNAME "dcmtk-${DCMTK_PACKAGE_VERSION}")
+set(DCMTK_PACKAGE_STRING "dcmtk ${DCMTK_PACKAGE_VERSION}")
+set(DCMTK_PACKAGE_BUGREPORT "bugs@dcmtk.org")
+set(DCMTK_PACKAGE_URL "https://www.dcmtk.org/")
 
 option(DCMTK_LINK_STATIC "Statically link all libraries and tools with the runtime and third party libraries." OFF)
 # Modify linker flags and libraries for static builds if enabled by the user
