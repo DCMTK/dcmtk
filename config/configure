@@ -5855,15 +5855,6 @@ printf "%s\n" "#define HAVE_LONG_LONG 1" >>confdefs.h
 
 fi
 
-ac_fn_c_check_type "$LINENO" "unsigned long long" "ac_cv_type_unsigned_long_long" "$ac_includes_default"
-if test "x$ac_cv_type_unsigned_long_long" = xyes
-then :
-
-printf "%s\n" "#define HAVE_UNSIGNED_LONG_LONG 1" >>confdefs.h
-
-
-fi
-
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether variable-length arrays are supported" >&5
 printf %s "checking whether variable-length arrays are supported... " >&6; }
 
@@ -5936,15 +5927,6 @@ if test "x$ac_cv_type_int64_t" = xyes
 then :
 
 printf "%s\n" "#define HAVE_INT64_T 1" >>confdefs.h
-
-
-fi
-
-ac_fn_c_check_type "$LINENO" "uint64_t" "ac_cv_type_uint64_t" "$ac_includes_default"
-if test "x$ac_cv_type_uint64_t" = xyes
-then :
-
-printf "%s\n" "#define HAVE_UINT64_T 1" >>confdefs.h
 
 
 fi

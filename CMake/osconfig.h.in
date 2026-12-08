@@ -537,10 +537,8 @@
 #endif
 
 #cmakedefine HAVE_LONG_LONG
-#cmakedefine HAVE_UNSIGNED_LONG_LONG
 
 #cmakedefine HAVE_INT64_T @HAVE_INT64_T@
-#cmakedefine HAVE_UINT64_T @HAVE_UINT64_T@
 
  /* Additional settings for Borland C++ Builder */
 
@@ -850,6 +848,8 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 #pragma GCC poison HAVE_TUPLE
 #pragma GCC poison HAVE_TYPENAME
 #pragma GCC poison HAVE_TYPE_TRAITS
+#pragma GCC poison HAVE_UINT64_T
+#pragma GCC poison HAVE_UNSIGNED_LONG_LONG
 #pragma GCC poison HAVE_VPRINTF
 #pragma GCC poison HAVE_VSNPRINTF
 #pragma GCC poison HAVE_WCHAR_H
@@ -961,6 +961,8 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 #define HAVE_TUPLE 1
 #define HAVE_TYPENAME 1
 #define HAVE_TYPE_TRAITS 1
+#define HAVE_UINT64_T 1
+#define HAVE_UNSIGNED_LONG_LONG 1
 #define HAVE_VPRINTF 1
 #define HAVE_VSNPRINTF 1
 #define HAVE_WCHAR_H 1

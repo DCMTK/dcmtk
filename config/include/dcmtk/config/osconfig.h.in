@@ -565,9 +565,6 @@ typedef long ssize_t;
 /* Define to 1 if you have the <thread.h> header file. */
 #undef HAVE_THREAD_H
 
-/* Define to 1 if the system has the type `uint64_t'. */
-#undef HAVE_UINT64_T
-
 /* Define to 1 if you have the `uname' function. */
 #undef HAVE_UNAME
 
@@ -576,9 +573,6 @@ typedef long ssize_t;
 
 /* Define to 1 if you have the <unix.h> header file. */
 #undef HAVE_UNIX_H
-
-/* Define to 1 if the system has the type `unsigned long long'. */
-#undef HAVE_UNSIGNED_LONG_LONG
 
 /* Define to 1 if you have the `usleep' function. */
 #undef HAVE_USLEEP

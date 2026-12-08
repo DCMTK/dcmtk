@@ -231,7 +231,6 @@ dnl Check for some types and compiler features
 dnl --------------------------------------------------------
 
 AC_CHECK_TYPES(long long)
-AC_CHECK_TYPES(unsigned long long)
 CHECK_VLA
 
 dnl File access stuff
@@ -242,7 +241,6 @@ dnl stdint.h is only defined in ANSI C, not in C++
 AC_CHECK_HEADERS(stdint.h)
 
 AC_CHECK_TYPES(int64_t)
-AC_CHECK_TYPES(uint64_t)
 
 dnl -------------------------------------------------------
 dnl Check for libc library functions

@@ -571,9 +571,7 @@ endif()
   # Even if not functions but types are looked for, the script works fine.
   # "definition" is an (exchangeable) identifier that is needed for successful compile test
   CHECK_FUNCTIONWITHHEADER_EXISTS("long long definition" "${HEADERS}" HAVE_LONG_LONG)
-  CHECK_FUNCTIONWITHHEADER_EXISTS("unsigned long long definition" "${HEADERS}" HAVE_UNSIGNED_LONG_LONG)
   CHECK_FUNCTIONWITHHEADER_EXISTS("int64_t definition" "${HEADERS}" HAVE_INT64_T)
-  CHECK_FUNCTIONWITHHEADER_EXISTS("uint64_t definition" "${HEADERS}" HAVE_UINT64_T)
 
   # File access stuff
   # fpos64_t and off64_t are not available in the C++ headers
