@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2025, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -30,6 +30,9 @@ BEGIN_EXTERN_C
 #ifdef HAVE_SYS_SOCKET_H
 #include <sys/socket.h>
 #endif
+#ifdef HAVE_STRINGS_H
+#include <strings.h>     /* for strncasecmp() */
+#endif
 END_EXTERN_C
 
 #ifdef HAVE_WINDOWS_H
@@ -39,15 +42,6 @@ END_EXTERN_C
 #elif defined(HAVE_WINSOCK_H)
 #include <winsock.h>  /* include winsock.h directly i.e. on MacOS */
 #endif /* HAVE_WINDOWS_H */
-
-#ifndef HAVE_WINDOWS_H
-/* some Unix operating systems do not define a prototype for strncasecmp
- * although the function is known.
- */
-#ifndef HAVE_PROTOTYPE_STRNCASECMP
-extern "C" int strncasecmp(const char *s1, const char *s2, size_t n);
-#endif
-#endif
 
 /* keywords for configuration file */
 

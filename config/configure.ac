@@ -779,8 +779,6 @@ AC_CHECK_CHARP_STRERROR_R(string.h)
 fi
 AC_CHECK_PROTOTYPE(gettimeofday, sys/time.h unistd.h)
 AC_CHECK_PROTOTYPE(strcasecmp, string.h)
-AC_CHECK_PROTOTYPE(strncasecmp, string.h)
-AC_CHECK_PROTOTYPE(usleep, libc.h unistd.h stdlib.h)
 AC_CHECK_PROTOTYPE(vsnprintf, stdio.h stdarg.h)
 AC_CHECK_PROTOTYPE(waitpid, sys/wait.h sys/time.h sys/resource.h)
 

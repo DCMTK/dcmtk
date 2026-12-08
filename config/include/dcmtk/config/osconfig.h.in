@@ -405,13 +405,6 @@ typedef long ssize_t;
 /* Define if your system has a prototype for strerror_r in string.h. */
 #undef HAVE_PROTOTYPE_STRERROR_R
 
-/* Define if your system has a prototype for strncasecmp in string.h. */
-#undef HAVE_PROTOTYPE_STRNCASECMP
-
-/* Define if your system has a prototype for usleep in libc.h unistd.h
-   stdlib.h. */
-#undef HAVE_PROTOTYPE_USLEEP
-
 /* Define if your system has a prototype for vsnprintf in stdio.h stdarg.h. */
 #undef HAVE_PROTOTYPE_VSNPRINTF
 
