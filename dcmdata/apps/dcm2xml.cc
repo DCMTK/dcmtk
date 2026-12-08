@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2002-2025, OFFIS e.V.
+ *  Copyright (C) 2002-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -24,6 +24,7 @@
 
 #include "dcmtk/dcmdata/dctk.h"
 #include "dcmtk/dcmdata/cmdlnarg.h"
+#include "dcmtk/dcmdata/dctagnam.h"
 #include "dcmtk/ofstd/ofstd.h"
 #include "dcmtk/ofstd/ofstream.h"
 #include "dcmtk/ofstd/ofconapp.h"
@@ -89,8 +90,8 @@ static OFCondition checkCharacterSet(const char *ifname,
             else {
                 if (!csetString.empty())
                 {
-                    OFLOG_WARN(dcm2xmlLogger, OFFIS_CONSOLE_APPLICATION << ": SpecificCharacterSet (0008,0005) "
-                        << "value '" << csetString << "' not supported ... quoting non-ASCII characters");
+                    OFLOG_WARN(dcm2xmlLogger, OFFIS_CONSOLE_APPLICATION << ": " << DcmTagWithName(DCM_SpecificCharacterSet)
+                        << " value \"" << csetString << "\" not supported ... quoting non-ASCII characters");
 #ifdef DCMTK_ENABLE_CHARSET_CONVERSION
                     OFLOG_DEBUG(dcm2xmlLogger, "using option --convert-to-utf8 to convert the DICOM file to "
                         "UTF-8 encoding might also help to solve this problem more appropriately");
@@ -119,15 +120,15 @@ static OFCondition checkCharacterSet(const char *ifname,
                             /* for now, we assume that everything is ok */
                             result = EC_Normal;
                         } else {
-                            OFLOG_ERROR(dcm2xmlLogger, OFFIS_CONSOLE_APPLICATION << ": SpecificCharacterSet (0008,0005) element "
-                                << "absent (at all levels of the data set) but extended characters used in file: " << ifname);
+                            OFLOG_ERROR(dcm2xmlLogger, OFFIS_CONSOLE_APPLICATION << ": " << DcmTagWithName(DCM_SpecificCharacterSet)
+                                << " element absent (at all levels of the data set) but extended characters used in file: " << ifname);
                             OFLOG_DEBUG(dcm2xmlLogger, "try using option --charset-assume to manually specify an appropriate character set");
                             result = makeOFCondition(OFM_dcmdata, EC_CODE_CannotSelectCharacterSet, OF_error, "Missing Specific Character Set");
                         }
                     } else {
                         /* the dataset contains non-ASCII characters that really should not be there */
-                        OFLOG_ERROR(dcm2xmlLogger, OFFIS_CONSOLE_APPLICATION << ": SpecificCharacterSet (0008,0005) element "
-                            << "absent (at the main level of the data set) but extended characters used in file: " << ifname);
+                        OFLOG_ERROR(dcm2xmlLogger, OFFIS_CONSOLE_APPLICATION << ": " << DcmTagWithName(DCM_SpecificCharacterSet)
+                            << " element absent (at the main level of the data set) but extended characters used in file: " << ifname);
                         OFLOG_DEBUG(dcm2xmlLogger, "use option --charset-assume to manually specify an appropriate character set");
                         result = makeOFCondition(OFM_dcmdata, EC_CODE_CannotSelectCharacterSet, OF_error, "Missing Specific Character Set");
                     }
@@ -179,13 +180,14 @@ static OFCondition checkCharacterSet(const char *ifname,
                     else if (csetString == "ISO_IR 203")
                         encString = "ISO-8859-15";
                     else {
-                        OFLOG_FATAL(dcm2xmlLogger, OFFIS_CONSOLE_APPLICATION << ": Character set '"
-                            << defaultCharset << "' specified with option --charset-assume not supported");
+                        OFLOG_FATAL(dcm2xmlLogger, OFFIS_CONSOLE_APPLICATION << ": Character set \""
+                            << defaultCharset << "\" specified with option --charset-assume not supported");
                         result = makeOFCondition(OFM_dcmdata, EC_CODE_CannotSelectCharacterSet, OF_error, "Cannot select character set");
                     }
                     if (result.good() && !isDICOMDIR)
                     {
-                        OFLOG_INFO(dcm2xmlLogger, "inserting SpecificCharacterSet (0008,0005) element with value '" << csetString << "'");
+                        OFLOG_INFO(dcm2xmlLogger, "inserting " << DcmTagWithName(DCM_SpecificCharacterSet) << " element with value \""
+                            << csetString << "\"");
                         /* insert the SpecificCharacterSet (0008,0005) element with new value */
                         result = dset->putAndInsertOFStringArray(DCM_SpecificCharacterSet, csetString);
                     }
@@ -194,8 +196,8 @@ static OFCondition checkCharacterSet(const char *ifname,
                 if (defaultCharset != NULL)
                 {
                     /* use "debug" instead of "warn" in order to avoid too much output in default mode */
-                    OFLOG_DEBUG(dcm2xmlLogger, "ignoring character set '" << defaultCharset
-                        << "' specified with option --charset-assume since it is not needed for this data set");
+                    OFLOG_DEBUG(dcm2xmlLogger, "ignoring character set \"" << defaultCharset
+                        << "\" specified with option --charset-assume since it is not needed for this data set");
                 }
                 /* by default, we use UTF-8 encoding */
                 encString = "UTF-8";
@@ -220,7 +222,8 @@ static OFCondition convertCharacterSet(const char *ifname,
         /* convert all DICOM strings to UTF-8 (if requested) */
         if (convertToUTF8)
         {
-            OFLOG_INFO(dcm2xmlLogger, "converting all element values that are affected by SpecificCharacterSet (0008,0005) to UTF-8");
+            OFLOG_INFO(dcm2xmlLogger, "converting all element values that are affected by "
+                << DcmTagWithName(DCM_SpecificCharacterSet) << " to UTF-8");
             /* expect that SpecificCharacterSet contains the correct value (defined term) */
             result = dfile.convertToUTF8();
             if (result.good())
@@ -239,7 +242,7 @@ static OFCondition convertCharacterSet(const char *ifname,
                 if (dfile.getDataset()->tagExistsWithValue(DCM_SpecificCharacterSet, OFTrue /*searchIntoSub*/))
                 {
                     OFLOG_WARN(dcm2xmlLogger, OFFIS_CONSOLE_APPLICATION << ": this is a DICOMDIR file, which can contain more than one "
-                        << "SpecificCharacterSet (0008,0005) element ... using option --convert-to-utf8 is strongly recommended");
+                        << DcmTagWithName(DCM_SpecificCharacterSet) << " element ... using option --convert-to-utf8 is strongly recommended");
                 }
             }
             /* no error */

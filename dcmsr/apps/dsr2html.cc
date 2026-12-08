@@ -68,7 +68,7 @@ static OFCondition checkCharacterSet(const char *ifname,
                 if (!csetString.empty())
                 {
                     OFLOG_WARN(dsr2htmlLogger, OFFIS_CONSOLE_APPLICATION << ": " << DcmTagWithName(DCM_SpecificCharacterSet)
-                        << " value '" << csetString << "' not supported ... quoting non-ASCII characters");
+                        << " value \"" << csetString << "\" not supported ... quoting non-ASCII characters");
 #ifdef DCMTK_ENABLE_CHARSET_CONVERSION
                     OFLOG_DEBUG(dsr2htmlLogger, "using option --convert-to-utf8 to convert the DICOM file to "
                         "UTF-8 encoding might also help to solve this problem more appropriately");
@@ -85,7 +85,7 @@ static OFCondition checkCharacterSet(const char *ifname,
                 {
                     /* the dataset contains non-ASCII characters that really should not be there */
                     OFLOG_ERROR(dsr2htmlLogger, OFFIS_CONSOLE_APPLICATION << ": " << DcmTagWithName(DCM_SpecificCharacterSet)
-                        << " element absent (on the main data set level) but extended characters used in file: " << ifname);
+                        << " element absent (at the main level of the data set) but extended characters used in file: " << ifname);
                     OFLOG_DEBUG(dsr2htmlLogger, "use option --charset-assume to manually specify an appropriate character set");
                     result = makeOFCondition(OFM_dcmdata, EC_CODE_CannotSelectCharacterSet, OF_error, "Missing Specific Character Set");
                 } else {
@@ -115,11 +115,12 @@ static OFCondition checkCharacterSet(const char *ifname,
                     /* then, check whether the character set is actually supported */
                     if (DSRTypes::definedTermToCharacterSet(csetString) == DSRTypes::CS_invalid)
                     {
-                        OFLOG_FATAL(dsr2htmlLogger, OFFIS_CONSOLE_APPLICATION << ": Character set '"
-                            << defaultCharset << "' specified with option --charset-assume not supported");
+                        OFLOG_FATAL(dsr2htmlLogger, OFFIS_CONSOLE_APPLICATION << ": Character set \""
+                            << defaultCharset << "\" specified with option --charset-assume not supported");
                         result = makeOFCondition(OFM_dcmdata, EC_CODE_CannotSelectCharacterSet, OF_error, "Cannot select character set");
                     } else {
-                        OFLOG_INFO(dsr2htmlLogger, "inserting " << DcmTagWithName(DCM_SpecificCharacterSet) << " element with value '" << csetString << "'");
+                        OFLOG_INFO(dsr2htmlLogger, "inserting " << DcmTagWithName(DCM_SpecificCharacterSet) << " element with value \""
+                            << csetString << "\"");
                         /* insert the SpecificCharacterSet (0008,0005) element with new value */
                         result = dset->putAndInsertOFStringArray(DCM_SpecificCharacterSet, csetString);
                     }
@@ -128,8 +129,8 @@ static OFCondition checkCharacterSet(const char *ifname,
                 if (defaultCharset != NULL)
                 {
                     /* use "debug" instead of "warn" in order to avoid too much output in default mode */
-                    OFLOG_DEBUG(dsr2htmlLogger, "ignoring character set '" << defaultCharset
-                        << "' specified with option --charset-assume since it is not needed for this data set");
+                    OFLOG_DEBUG(dsr2htmlLogger, "ignoring character set \"" << defaultCharset
+                        << "\" specified with option --charset-assume since it is not needed for this data set");
                 }
                 /* no error */
                 result = EC_Normal;

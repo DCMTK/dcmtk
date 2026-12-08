@@ -23,6 +23,7 @@
 
 #include "dcmtk/dcmdata/dctk.h"
 #include "dcmtk/dcmdata/cmdlnarg.h"
+#include "dcmtk/dcmdata/dctagnam.h"
 
 #include "dcmtk/dcmdata/dcjson.h"
 #include "dcmtk/ofstd/ofstream.h"
@@ -79,8 +80,8 @@ static OFCondition checkAndConvertCharacterSet(const char* ifname,
             if (opt_defaultCharset != NULL)
             {
                 /* use "debug" instead of "warn" in order to avoid too much output in default mode */
-                OFLOG_DEBUG(dcm2jsonLogger, "ignoring character set '" << opt_defaultCharset
-                    << "' specified with option --charset-assume since it is not needed for this data set");
+                OFLOG_DEBUG(dcm2jsonLogger, "ignoring character set \"" << opt_defaultCharset
+                    << "\" specified with option --charset-assume since it is not needed for this data set");
             }
             /* no error */
             result = EC_Normal;
@@ -101,16 +102,16 @@ static OFCondition checkAndConvertCharacterSet(const char* ifname,
                             result = EC_Normal;
                         }
                         else {
-                            OFLOG_ERROR(dcm2jsonLogger, OFFIS_CONSOLE_APPLICATION << ": SpecificCharacterSet (0008,0005) element "
-                                << "absent (at all levels of the data set) but extended characters used in file: " << ifname);
+                            OFLOG_ERROR(dcm2jsonLogger, OFFIS_CONSOLE_APPLICATION << ": " << DcmTagWithName(DCM_SpecificCharacterSet)
+                                << " element absent (at all levels of the data set) but extended characters used in file: " << ifname);
                             OFLOG_DEBUG(dcm2jsonLogger, "try using option --charset-assume to manually specify an appropriate character set");
                             result = makeOFCondition(OFM_dcmdata, EC_CODE_CannotSelectCharacterSet, OF_error, "Missing Specific Character Set");
                         }
                     }
                     else {
                         /* the dataset contains non-ASCII characters that really should not be there */
-                        OFLOG_ERROR(dcm2jsonLogger, OFFIS_CONSOLE_APPLICATION << ": SpecificCharacterSet (0008,0005) element "
-                            << "absent (at the main level of the data set) but extended characters used in file: " << ifname);
+                        OFLOG_ERROR(dcm2jsonLogger, OFFIS_CONSOLE_APPLICATION << ": " << DcmTagWithName(DCM_SpecificCharacterSet)
+                            << " element absent (at the main level of the data set) but extended characters used in file: " << ifname);
                         OFLOG_DEBUG(dcm2jsonLogger, "use option --charset-assume to manually specify an appropriate character set");
                         result = makeOFCondition(OFM_dcmdata, EC_CODE_CannotSelectCharacterSet, OF_error, "Missing Specific Character Set");
                     }
@@ -153,13 +154,14 @@ static OFCondition checkAndConvertCharacterSet(const char* ifname,
                         && originalCharset != "ISO_IR 148"
                         && originalCharset != "ISO_IR 203")
                     {
-                        OFLOG_FATAL(dcm2jsonLogger, OFFIS_CONSOLE_APPLICATION << ": Character set '"
-                            << opt_defaultCharset << "' specified with option --charset-assume not supported");
+                        OFLOG_FATAL(dcm2jsonLogger, OFFIS_CONSOLE_APPLICATION << ": Character set \""
+                            << opt_defaultCharset << "\" specified with option --charset-assume not supported");
                         result = makeOFCondition(OFM_dcmdata, EC_CODE_CannotSelectCharacterSet, OF_error, "Cannot select character set");
                     }
                     if (result.good() && !isDICOMDIR)
                     {
-                        OFLOG_INFO(dcm2jsonLogger, "inserting SpecificCharacterSet (0008,0005) element with value '" << originalCharset << "'");
+                        OFLOG_INFO(dcm2jsonLogger, "inserting " << DcmTagWithName(DCM_SpecificCharacterSet) << " element with value \""
+                            << originalCharset << "\"");
                         /* insert the SpecificCharacterSet (0008,0005) element with new value */
                         result = dset->putAndInsertOFStringArray(DCM_SpecificCharacterSet, originalCharset);
                     }
@@ -170,8 +172,8 @@ static OFCondition checkAndConvertCharacterSet(const char* ifname,
                 if (opt_defaultCharset != NULL)
                 {
                     /* use "debug" instead of "warn" in order to avoid too much output in default mode */
-                    OFLOG_DEBUG(dcm2jsonLogger, "ignoring character set '" << opt_defaultCharset
-                        << "' specified with option --charset-assume since it is not needed for this data set");
+                    OFLOG_DEBUG(dcm2jsonLogger, "ignoring character set \"" << opt_defaultCharset
+                        << "\" specified with option --charset-assume since it is not needed for this data set");
                 }
                 /* no error */
                 result = EC_Normal;
@@ -198,7 +200,7 @@ static OFCondition checkAndConvertCharacterSet(const char* ifname,
                 result = dset->putAndInsertOFStringArray(DCM_SpecificCharacterSet, originalCharset, OFTrue);
                 if (result.bad())
                 {
-                    OFLOG_ERROR(dcm2jsonLogger, result.text() << ": unable to set original character set: " << originalCharset);
+                    OFLOG_ERROR(dcm2jsonLogger, result.text() << ": unable to set original character set \"" << originalCharset << "\"");
                 }
             }
         }
