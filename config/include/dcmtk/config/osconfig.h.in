@@ -237,12 +237,6 @@
 /* Define to 1 if you have the <grp.h> header file. */
 #undef HAVE_GRP_H
 
-/* Define to 1 if you have the `htonl' function. */
-#undef HAVE_HTONL
-
-/* Define to 1 if you have the `htons' function. */
-#undef HAVE_HTONS
-
 /* Define to 1 if you have the <ieeefp.h> header file. */
 #undef HAVE_IEEEFP_H
 
@@ -353,12 +347,6 @@ typedef unsigned long ulong;
 #ifdef HAVE_NO_TYPEDEF_USHORT
 typedef unsigned short ushort;
 #endif
-
-/* Define to 1 if you have the `ntohl' function. */
-#undef HAVE_NTOHL
-
-/* Define to 1 if you have the `ntohs' function. */
-#undef HAVE_NTOHS
 
 /* Define to 1 if the system has the type `off64_t'. */
 #undef HAVE_OFF64_T

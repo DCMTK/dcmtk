@@ -278,7 +278,6 @@ dnl Check for header files and functions needed by oflog
 dnl -------------------------------------------------------
 
 AC_CHECK_FUNCS(ftime gmtime_r localtime_r lstat nanosleep fcntl)
-AC_CHECK_FUNCS(htons htonl ntohs ntohl)
 AC_CHECK_HEADERS(netinet/in.h)
 AC_CHECK_HEADERS(syslog.h)
 

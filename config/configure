@@ -6499,31 +6499,6 @@ then :
 
 fi
 
-ac_fn_c_check_func "$LINENO" "htons" "ac_cv_func_htons"
-if test "x$ac_cv_func_htons" = xyes
-then :
-  printf "%s\n" "#define HAVE_HTONS 1" >>confdefs.h
-
-fi
-ac_fn_c_check_func "$LINENO" "htonl" "ac_cv_func_htonl"
-if test "x$ac_cv_func_htonl" = xyes
-then :
-  printf "%s\n" "#define HAVE_HTONL 1" >>confdefs.h
-
-fi
-ac_fn_c_check_func "$LINENO" "ntohs" "ac_cv_func_ntohs"
-if test "x$ac_cv_func_ntohs" = xyes
-then :
-  printf "%s\n" "#define HAVE_NTOHS 1" >>confdefs.h
-
-fi
-ac_fn_c_check_func "$LINENO" "ntohl" "ac_cv_func_ntohl"
-if test "x$ac_cv_func_ntohl" = xyes
-then :
-  printf "%s\n" "#define HAVE_NTOHL 1" >>confdefs.h
-
-fi
-
 ac_fn_c_check_header_compile "$LINENO" "netinet/in.h" "ac_cv_header_netinet_in_h" "$ac_includes_default"
 if test "x$ac_cv_header_netinet_in_h" = xyes
 then :

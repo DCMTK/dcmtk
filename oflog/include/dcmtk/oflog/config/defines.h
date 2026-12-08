@@ -128,16 +128,6 @@
 #endif
 
 /* */
-#ifdef HAVE_HTONL
-#define DCMTK_LOG4CPLUS_HAVE_HTONL
-#endif
-
-/* */
-#ifdef HAVE_HTONS
-#define DCMTK_LOG4CPLUS_HAVE_HTONS
-#endif
-
-/* */
 #ifdef HAVE_LOCALTIME_R
 #define DCMTK_LOG4CPLUS_HAVE_LOCALTIME_R
 #endif
@@ -160,16 +150,6 @@
 /* */
 #ifdef HAVE_FLOCK
 #define DCMTK_LOG4CPLUS_HAVE_FLOCK
-#endif
-
-/* */
-#ifdef HAVE_NTOHL
-#define DCMTK_LOG4CPLUS_HAVE_NTOHL
-#endif
-
-/* */
-#ifdef HAVE_NTOHS
-#define DCMTK_LOG4CPLUS_HAVE_NTOHS
 #endif
 
 /* */
