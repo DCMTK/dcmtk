@@ -1273,8 +1273,7 @@ OFCondition DcmItem::readTagAndLength(DcmInputStream &inStream,
         {
             DCMDATA_WARN("DcmItem: Element " << newTag.getTagName() << " " << newTag
                 << " larger (" << valueLength << ") than remaining bytes ("
-                /* need to cast remainingItemBytes to unsigned long because VC6 cannot print offile_off_t (int64_t). */
-                << OFstatic_cast(unsigned long, remainingItemBytes) << ") of surrounding item");
+                << remainingItemBytes << ") of surrounding item");
             l_error = EC_ElemLengthLargerThanItem;
         }
     }

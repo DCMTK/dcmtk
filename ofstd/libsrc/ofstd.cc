@@ -327,25 +327,7 @@ int OFStandard::snprintf(char *str, size_t size, const char *format, ...)
 
 int OFStandard::vsnprintf(char *str, size_t size, const char *format, va_list ap)
 {
-#ifdef _MSC_VER
-#if _MSC_VER < 1900
-    // Visual Studio versions 2005 to 2013 do not have a C99 compliant
-    // vsnprintf(), but they have _snprintf(), which can be used to emulate it.
-    int count = -1;
-
-    if (size != 0)
-        count = _vsnprintf_s(str, size, _TRUNCATE, format, ap);
-    if (count == -1)
-        count = _vscprintf(format, ap);
-
-    return count;
-#else /* _MSC_VER < 1900 */
-    // Visual Studio 2015 and newer has a C99 compliant vsnprintf().
     return ::vsnprintf(str, size, format, ap);
-#endif /* _MSC_VER < 1900 */
-#else /* _MSC_VER */
-    return ::vsnprintf(str, size, format, ap);
-#endif /* _MSC_VER */
 }
 
 #ifdef HAVE_PROTOTYPE_STRERROR_R

@@ -1169,8 +1169,7 @@ void I2DJpegSource::debugDumpJPEGFileMap() const
         DCMDATA_LIBI2D_DEBUG("I2DJpegSource:   Byte Position: 0x"
                              << STD_NAMESPACE hex << STD_NAMESPACE setw(8)
                              << STD_NAMESPACE setfill('0')
-                             /* need to cast bytePos to unsigned long to keep VC6 happy */
-                             << OFstatic_cast(unsigned long, (*it)->bytePos)
+                             << (*it)->bytePos
                              << " | Marker: " << jpegMarkerToString((*it)->marker, m_isJPEGLS));
         it++;
     }

@@ -132,9 +132,6 @@ public:
       T_ASC_Association* m_assoc;
   };
 
-  // Needed to keep MS VC6 happy
-  friend class DcmBaseSCPWorker;
-
   /** Virtual destructor, frees internal memory. Note that the destructor
    *  blocks until listen() has returned (see stopAfterCurrentAssociations())
    *  and all worker threads have finished their associations.
