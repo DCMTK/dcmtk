@@ -76,19 +76,20 @@ template <class T> class OFOrderedSet : public OFSet<T>
        */
     const OFOrderedSet<T> &operator=( const OFOrderedSet<T> &src )
       {
-        return( assign( src ) );
+        if( this != &src )
+          OFSet<T>::operator=( src );
+
+        return( *this );
       }
 
 
-      /** This function is a workaround for avoiding a compiler warning on
-       *  Solaris 2.5.1 using compiler SC 2.0.1.
+      /** Assigns the values of another set (same as operator=).
+       *  @param src Source object whose values will be assigned to this.
+       *  @return Reference to this.
        */
     const OFOrderedSet<T> &assign( const OFOrderedSet<T> &src )
       {
-        if( this != &src )
-          this->operator=( src );
-
-        return( *this );
+        return( operator=( src ) );
       }
 
 

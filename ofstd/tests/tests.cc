@@ -57,6 +57,7 @@ OFTEST_REGISTER(ofstd_OFList_1);
 OFTEST_REGISTER(ofstd_OFList_2);
 OFTEST_REGISTER(ofstd_OFList_splice);
 OFTEST_REGISTER(ofstd_OFMap);
+OFTEST_REGISTER(ofstd_OFOrderedSet);
 OFTEST_REGISTER(ofstd_OFStack);
 OFTEST_REGISTER(ofstd_OFStandard_isReadWriteable);
 OFTEST_REGISTER(ofstd_OFStandard_getFileSize);
@@ -103,6 +104,7 @@ OFTEST_REGISTER(ofstd_OFUUID_timestamp);
 #ifdef WITH_THREADS
 OFTEST_REGISTER(ofstd_OFUUID_threads);
 #endif // WITH_THREADS
+OFTEST_REGISTER(ofstd_OFUnorderedSet);
 OFTEST_REGISTER(ofstd_OFVector);
 OFTEST_REGISTER(ofstd_atof);
 OFTEST_REGISTER(ofstd_base64_1);
