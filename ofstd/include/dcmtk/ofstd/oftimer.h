@@ -26,6 +26,7 @@
 #include "dcmtk/config/osconfig.h"
 
 #include "dcmtk/ofstd/ofstream.h"
+#include "dcmtk/ofstd/oftypes.h"
 #include "dcmtk/ofstd/ofdefine.h"
 
 // include this file in doxygen documentation
@@ -39,7 +40,9 @@
  *---------------------*/
 
 /** A class for measurement of time.
- *  Timer intervals are represented as floating point values of seconds.
+ *  The time is measured with a monotonic clock, i.e. it is not affected by changes of
+ *  the system time (e.g. by the user or by time synchronization). Internally, the time
+ *  is stored as an integer value in microseconds.
  */
 class DCMTK_OFSTD_EXPORT OFTimer
 {
@@ -54,32 +57,31 @@ class DCMTK_OFSTD_EXPORT OFTimer
      */
     void reset();
 
-    /** get elapsed time.
-     *  i.e. difference between current and start time
+    /** get elapsed time in seconds.
+     *  This is the difference between the current and the start time.
      *
-     ** @return elapsed time in seconds
+     ** @return elapsed time in seconds (as a floating point value)
      */
     double getDiff() const;
 
-    /** get difference between current time and specified time
+    /** get elapsed time in microseconds.
+     *  This is the difference between the current and the start time.
      *
-     ** @param  start  reference time (in seconds)
-     *
-     ** @return difference between the two times (in seconds)
+     ** @return elapsed time in microseconds (as an integer value)
      */
-    static double getDiff(double start);
-
-    /** get current time
-     *
-     ** @return current time in seconds
-     */
-    static double getTime();
+    Uint64 getElapsedTime() const;
 
 
  private:
 
-    /// reference/start time
-    double Start;
+    /** get current time of the monotonic clock
+     *
+     ** @return number of microseconds since an unspecified point in time
+     */
+    static Uint64 getTime();
+
+    /// reference/start time (in microseconds since an unspecified point in time)
+    Uint64 Start;
 };
 
 

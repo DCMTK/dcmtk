@@ -18,6 +18,7 @@ DCMTK_ADD_TEST_EXECUTABLE(ofstd_tests
   toffile.cc
   tofstd.cc
   toftime.cc
+  toftimer.cc
   toption.cc
   tstack.cc
   tstl.cc

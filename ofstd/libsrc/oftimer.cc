@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1999-2012, OFFIS e.V.
+ *  Copyright (C) 1999-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -25,12 +25,7 @@
 #include "dcmtk/ofstd/oftimer.h"
 #include "dcmtk/ofstd/ofcast.h"
 
-#ifdef HAVE_WINDOWS_H
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#else /* UNIX */
-#include <sys/time.h>
-#endif
+#include <chrono>
 
 
 /*------------------*
@@ -51,41 +46,41 @@ void OFTimer::reset()
 
 double OFTimer::getDiff() const
 {
+    // convert microseconds to seconds
+    return OFstatic_cast(double, getElapsedTime()) / 1000000;
+}
+
+
+Uint64 OFTimer::getElapsedTime() const
+{
+    // the monotonic clock never decreases, so there is no underflow
     return getTime() - Start;
 }
 
 
-double OFTimer::getDiff(double start)
+Uint64 OFTimer::getTime()
 {
-    return getTime() - start;
-}
-
-
-double OFTimer::getTime()
-{
-#ifdef HAVE_WINDOWS_H
-    // according to MSDN: "The resolution of the GetTickCount function is limited to the resolution
-    // of the system timer, which is typically in the range of 10 milliseconds to 16 milliseconds."
-    return OFstatic_cast(double, GetTickCount()) / 1000;
-#else
-    timeval c_time;
-    gettimeofday(&c_time, NULL);
-    return OFstatic_cast(double, c_time.tv_sec) + OFstatic_cast(double, c_time.tv_usec) / 1000000;
-#endif
+    // use a monotonic clock that is not affected by changes of the system time
+    const STD_NAMESPACE chrono::microseconds time = STD_NAMESPACE chrono::duration_cast<STD_NAMESPACE chrono::microseconds>(STD_NAMESPACE chrono::steady_clock::now().time_since_epoch());
+    return OFstatic_cast(Uint64, time.count());
 }
 
 
 STD_NAMESPACE ostream &operator<<(STD_NAMESPACE ostream &stream, const OFTimer &timer)
 {
-    const double timeDiff = timer.getDiff();
-    // output time difference in units depending on the value range
-    if ((timeDiff < 1) && (timeDiff > -1))
-        stream << (timeDiff * 1000) << " ms";
-    else if ((timeDiff < 60) && (timeDiff > -60))
-        stream << timeDiff << " s";
-    else if ((timeDiff < 3600) && (timeDiff > -3600))
-        stream << (timeDiff / 60) << " min";
+    const Uint64 second = 1000000;  // in microseconds
+    const Uint64 minute = 60 * second;
+    const Uint64 hour = 60 * minute;
+    const Uint64 elapsed = timer.getElapsedTime();
+    const double value = OFstatic_cast(double, elapsed);
+    // output elapsed time in units depending on the value range
+    if (elapsed < second)
+        stream << (value / 1000) << " ms";
+    else if (elapsed < minute)
+        stream << (value / second) << " s";
+    else if (elapsed < hour)
+        stream << (value / minute) << " min";
     else
-        stream << (timeDiff / 3600) << " h";
+        stream << (value / hour) << " h";
     return stream;
 }
