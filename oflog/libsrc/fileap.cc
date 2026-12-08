@@ -35,10 +35,6 @@
 #include <cstdio>
 #include <stdexcept>
 
-#if defined (HAVE_CLASSIC_BORLAND_COMPILER)
-// For _wrename() and _wremove() on Windows.
-#  include <stdio.h>
-#endif
 #include <cerrno>
 #ifdef DCMTK_LOG4CPLUS_HAVE_ERRNO_H
 #include <errno.h>

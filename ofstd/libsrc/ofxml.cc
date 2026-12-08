@@ -23,8 +23,10 @@
  *  - replaced C-style casts by DCMTK's cast macros (e.g. OFstatic_cast)
  *  - fixed various compiler warnings and portability issues (e.g. unused
  *    parameters, explicit comparisons in loop conditions, renamed parameter
- *    "isDeclaration", re-entrant use of wcsrtombs(), workarounds for MinGW,
- *    Solaris and Borland compilers)
+ *    "isDeclaration", re-entrant use of wcsrtombs(), workarounds for MinGW
+ *    and Solaris compilers)
+ *  - removed the workaround for the classic Borland compiler (stricmp() and
+ *    strnicmp() instead of _stricmp() and _strnicmp())
  *  - XMLParserBase64Tool::encode() accepts a const input buffer, decode()
  *    returns a static empty buffer instead of a string literal
  *  - XMLNode::parseFile() handles ftell() returning an error (-1)
@@ -353,14 +355,9 @@ char myIsTextWideChar(const void * /*b*/, int /*len*/) { return FALSE; }
         }
         static inline FILE *xfopen(XMLCSTR filename,XMLCSTR mode) { return fopen(filename,mode); }
         static inline int xstrlen(XMLCSTR c)   { return OFstatic_cast(int, strlen(c)); }
-        // DCMTK: use this macro for detecting a classic Borland compiler
-        #ifdef HAVE_CLASSIC_BORLAND_COMPILER
-            static inline int xstrnicmp(XMLCSTR c1, XMLCSTR c2, int l) { return strnicmp(c1,c2,l);}
-            static inline int xstricmp(XMLCSTR c1, XMLCSTR c2) { return stricmp(c1,c2); }
-        #else
-            static inline int xstrnicmp(XMLCSTR c1, XMLCSTR c2, int l) { return _strnicmp(c1,c2,l);}
-            static inline int xstricmp(XMLCSTR c1, XMLCSTR c2) { return _stricmp(c1,c2); }
-        #endif
+        // DCMTK: removed workaround for classic Borland compiler
+        static inline int xstrnicmp(XMLCSTR c1, XMLCSTR c2, int l) { return _strnicmp(c1,c2,l);}
+        static inline int xstricmp(XMLCSTR c1, XMLCSTR c2) { return _stricmp(c1,c2); }
         static inline int xstrncmp(XMLCSTR c1, XMLCSTR c2, int l) { return strncmp(c1,c2,l);}
         static inline XMLSTR xstrstr(XMLCSTR c1, XMLCSTR c2) { return OFconst_cast(XMLSTR, strstr(c1,c2)); }
     #endif

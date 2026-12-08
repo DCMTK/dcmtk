@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2025, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -152,7 +152,6 @@ void OFConsole::mergeStderrStdout()
         }
     }
 
-#ifndef HAVE_CLASSIC_BORLAND_COMPILER  /* setvbuf on stdout/stderr does not work with Borland C++ */
     /* set stdout and stderr to unbuffered mode */
     if (setvbuf(stdout, NULL, _IONBF, 0 ) != 0 )
     {
@@ -164,7 +163,6 @@ void OFConsole::mergeStderrStdout()
         OFConsole::instance().lockCerr() << "Unable to switch stderr to unbuffered mode" << OFendl;
         OFConsole::instance().unlockCerr();
     }
-#endif /* HAVE_CLASSIC_BORLAND_COMPILER */
 }
 
 
@@ -179,7 +177,6 @@ void OFConsole::unmergeStderrStdout()
             OFConsole::instance().unlockCerr();
         }
 
-#ifndef HAVE_CLASSIC_BORLAND_COMPILER
         /* switch stdout to buffered mode */
         if (setvbuf(stdout, NULL, _IOFBF, BUFSIZ ) != 0 )
         {
@@ -187,7 +184,6 @@ void OFConsole::unmergeStderrStdout()
             OFConsole::instance().unlockCerr();
 
         }
-#endif /* HAVE_CLASSIC_BORLAND_COMPILER */
     }
 }
 

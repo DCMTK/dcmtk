@@ -60,7 +60,7 @@
 #ifndef WAI_NOINLINE
 #if defined(_MSC_VER)
 #define WAI_NOINLINE __declspec(noinline)
-#elif defined(__GNUC__)
+#elif defined(__GNUC__) || defined(__clang__)
 #define WAI_NOINLINE __attribute__((noinline))
 #else
 #error unsupported compiler

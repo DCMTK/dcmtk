@@ -232,12 +232,7 @@ splitFields(const char* line, char* fields[], int maxFields, char splitChar)
     size_t len;
 
     do {
-#ifdef HAVE_CLASSIC_BORLAND_COMPILER
-        // Borland Builder expects a non-const argument
-        p = strchr(OFconst_cast(char *, line), splitChar);
-#else
         p = strchr(line, splitChar);
-#endif
         if (p == NULL) {
             len = strlen(line);
         } else {
