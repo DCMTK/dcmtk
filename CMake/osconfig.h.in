@@ -134,9 +134,6 @@
 /* Define to 1 if you have the `getpwnam' function. */
 #cmakedefine HAVE_GETPWNAM @HAVE_GETPWNAM@
 
-/* Define to 1 if you have the `gettimeofday' function. */
-#cmakedefine HAVE_GETTIMEOFDAY @HAVE_GETTIMEOFDAY@
-
 /* Define to 1 if you have the `getuid' function. */
 #cmakedefine HAVE_GETUID @HAVE_GETUID@
 
@@ -287,12 +284,6 @@
 
 /* Define if __sync_sub_and_fetch is available */
 #cmakedefine HAVE_SYNC_SUB_AND_FETCH @HAVE_SYNC_SUB_AND_FETCH@
-
-/* Define if InterlockedIncrement is available */
-#cmakedefine HAVE_INTERLOCKED_INCREMENT @HAVE_INTERLOCKED_INCREMENT@
-
-/* Define if InterlockedDecrement is available */
-#cmakedefine HAVE_INTERLOCKED_DECREMENT @HAVE_INTERLOCKED_DECREMENT@
 
 /* Define if passwd::pw_gecos is available */
 #cmakedefine HAVE_PASSWD_GECOS @HAVE_PASSWD_GECOS@
@@ -678,9 +669,6 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 /* Define if the compiler supports default constructor detection via SFINAE */
 #cmakedefine HAVE_DEFAULT_CONSTRUCTOR_DETECTION_VIA_SFINAE @HAVE_DEFAULT_CONSTRUCTOR_DETECTION_VIA_SFINAE@
 
-/* Define if we are cross compiling */
-#cmakedefine DCMTK_CROSS_COMPILING @DCMTK_CROSS_COMPILING@
-
 /* The path on the Android device that should be used for temporary files */
 #cmakedefine ANDROID_TEMPORARY_FILES_LOCATION "@ANDROID_TEMPORARY_FILES_LOCATION@"
 
@@ -964,6 +952,7 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 #if defined(POISON_DEPRECATED_FEATURE_MACROS) && defined(__GNUC__)
 #pragma GCC poison ATTRIBUTE_ALIGNED_SUPPORTS_TEMPLATES
 #pragma GCC poison C_INLINE
+#pragma GCC poison DCMTK_CROSS_COMPILING
 #pragma GCC poison HAVE_ATTRIBUTE_ALIGNED
 #pragma GCC poison HAVE_BCMP
 #pragma GCC poison HAVE_BCOPY
@@ -976,8 +965,11 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 #pragma GCC poison HAVE_FINITE
 #pragma GCC poison HAVE_FSTREAM_H
 #pragma GCC poison HAVE_GETRUSAGE
+#pragma GCC poison HAVE_GETTIMEOFDAY
 #pragma GCC poison HAVE_GNU_ALIGNOF
 #pragma GCC poison HAVE_INDEX
+#pragma GCC poison HAVE_INTERLOCKED_DECREMENT
+#pragma GCC poison HAVE_INTERLOCKED_INCREMENT
 #pragma GCC poison HAVE_INTP_ACCEPT
 #pragma GCC poison HAVE_INTP_GETSOCKOPT
 #pragma GCC poison HAVE_IOMANIP_H
@@ -1026,6 +1018,7 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 #if !defined(POISON_DEPRECATED_FEATURE_MACROS) || !defined(__GNUC__)
 /* #undef ATTRIBUTE_ALIGNED_SUPPORTS_TEMPLATES */
 /* #undef C_INLINE */
+/* #undef DCMTK_CROSS_COMPILING */
 /* #undef HAVE_ATTRIBUTE_ALIGNED */
 /* #undef HAVE_BCMP */
 /* #undef HAVE_BCOPY */
@@ -1038,8 +1031,11 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 /* #undef HAVE_FINITE */
 /* #undef HAVE_FSTREAM_H */
 /* #undef HAVE_GETRUSAGE */
+/* #undef HAVE_GETTIMEOFDAY */
 /* #undef HAVE_GNU_ALIGNOF */
 /* #undef HAVE_INDEX */
+/* #undef HAVE_INTERLOCKED_DECREMENT */
+/* #undef HAVE_INTERLOCKED_INCREMENT */
 /* #undef HAVE_INTP_ACCEPT */
 /* #undef HAVE_INTP_GETSOCKOPT */
 /* #undef HAVE_IOMANIP_H */

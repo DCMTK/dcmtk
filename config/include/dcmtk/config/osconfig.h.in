@@ -216,9 +216,6 @@
 /* Define to 1 if you have the `getpwnam_r' function. */
 #undef HAVE_GETPWNAM_R
 
-/* Define to 1 if you have the `gettimeofday' function. */
-#undef HAVE_GETTIMEOFDAY
-
 /* Define to 1 if you have the `getuid' function. */
 #undef HAVE_GETUID
 
@@ -293,9 +290,6 @@
 
 /* Define to 1 if you have the <netinet/tcp.h> header file. */
 #undef HAVE_NETINET_TCP_H
-
-/* Define to 1 if you have the <new> header file. */
-#undef HAVE_NEW
 
 /* Define `pid_t' to `int' if <sys/types.h> does not define. */
 #undef HAVE_NO_TYPEDEF_PID_T
