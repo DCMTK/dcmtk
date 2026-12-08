@@ -29,7 +29,7 @@
 #include "dcmtk/ofstd/oftest.h"
 #include "dcmtk/ofstd/ofvector.h"
 #include "dcmtk/dcmdata/dcdeftag.h"
-#include "dcmtk/dcmdata/dcdict.h"
+#include "dcmtk/dcmdata/dctest.h" /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/dcmdata/dcfilefo.h"
 #include "dcmtk/dcmdata/dcitem.h"
 #include "dcmtk/dcmdata/dcsequen.h"
@@ -193,11 +193,8 @@ static OFCondition splitBuffer(const Uint16 rows,
 // where frames are stored without padding between them.
 OFTEST(dcmfg_concatenation_creator_short_pixdata)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     // Dataset with Pixel Data attribute announcing 25 frames with 64 bytes
     // each (8 bit) but providing only 2 bytes
@@ -264,11 +261,8 @@ OFTEST(dcmfg_concatenation_creator_short_pixdata)
 // pixel data bytes of such an instance is rounded up to the next full byte.
 OFTEST(dcmfg_concatenation_creator_1bit_partial_byte)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     // 20 frames with 9 bits each (180 bits, i.e. 23 bytes): the first instance
     // gets 16 frames (18 bytes), the last one 4 frames (36 bits, i.e. 5 bytes)
@@ -283,11 +277,8 @@ OFTEST(dcmfg_concatenation_creator_1bit_partial_byte)
 // frames are larger than Rows * Columns * Bits Allocated.
 OFTEST(dcmfg_concatenation_creator_unsupported)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     Uint8 pixData[1600];
     memset(pixData, 0, sizeof(pixData));
 
@@ -335,11 +326,8 @@ OFTEST(dcmfg_concatenation_creator_unsupported)
 // read from a file where Pixel Data is encoded with VR "UN".
 OFTEST(dcmfg_concatenation_creator_pixel_data_element)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     Uint8 pixData[1600];
     for (size_t n = 0; n < sizeof(pixData); n++)
     {
@@ -386,11 +374,8 @@ static DcmItem* createSourceDataset(const Uint32 numFrames, const Uint8 seed)
 // has already been configured for the former input.
 OFTEST(dcmfg_concatenation_creator_input_handling)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     // Dataset (with Pixel Data attribute) owned by the creator
     {
@@ -470,10 +455,7 @@ OFTEST(dcmfg_concatenation_creator_input_handling)
 // each must end up in 70 instances with unchanged pixel data.
 OFTEST(dcmfg_concatenation_creator_many_frames)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     OFCHECK(splitBuffer(1, 2, 8, 70000, 1000, 140000, 140000).good());
 }

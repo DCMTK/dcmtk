@@ -28,6 +28,7 @@
 #include "dcmtk/dcmdata/dcdatset.h"
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcuid.h"
+#include "dcmtk/dcmdata/dctest.h"     /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/dcmqrdb/dcmqrdbi.h"
 #include "dcmtk/dcmqrdb/dcmqrdbs.h"
 #include "dcmtk/dcmnet/dcmlayer.h"
@@ -122,6 +123,9 @@ static void fillIdentifier(DcmDataset& ds, const char *levelValue)
 
 OFTEST(dcmqrdb_oversizedQueryRetrieveLevel)
 {
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
     /* 60 bytes of 'a' -- longer than the 50-byte internal "level" buffer.
      * Before the fix this caused an out-of-bounds read+write while
      * upper-casing the (never NUL-terminated) buffer contents.
@@ -134,6 +138,9 @@ OFTEST(dcmqrdb_oversizedQueryRetrieveLevel)
 
 OFTEST(dcmqrdb_lowercaseQueryRetrieveLevel)
 {
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
     /* A regular, lower-case level must still be accepted: the handle
      * upper-cases it internally before comparing against "STUDY".
      */
@@ -156,6 +163,9 @@ OFTEST(dcmqrdb_lowercaseQueryRetrieveLevel)
  */
 OFTEST(dcmqrdb_invalidQueryRetrieveLevelFind)
 {
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
     /* create an empty index database in a temporary storage area */
     OFTempFile temp;
     OFString storageDir = createStorageDir(temp);
@@ -222,6 +232,9 @@ OFTEST(dcmqrdb_invalidQueryRetrieveLevelFind)
  */
 OFTEST(dcmqrdb_invalidQueryRetrieveLevelMove)
 {
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
     /* create an empty index database in a temporary storage area */
     OFTempFile temp;
     OFString storageDir = createStorageDir(temp);

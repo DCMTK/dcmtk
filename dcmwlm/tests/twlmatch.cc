@@ -29,6 +29,7 @@
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcfilefo.h"
 #include "dcmtk/dcmdata/dcitem.h"
+#include "dcmtk/dcmdata/dctest.h"    /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/dcmwlm/wldsfs.h"
 #include "dcmtk/dcmwlm/wltypdef.h"
 #include "dcmtk/ofstd/offile.h"
@@ -179,6 +180,9 @@ static void checkCodeItem(DcmItem* item, const OFString& codeValue,
 
 OFTEST(dcmwlm_vetmed_matching)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     // ----- Set up a temporary worklist database on disk. -----
     OFString tempBase;
     OFTempFile::getTempPath(tempBase);

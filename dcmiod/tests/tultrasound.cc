@@ -20,7 +20,7 @@
 #include "dcmtk/config/osconfig.h"
 
 #include "dcmtk/dcmdata/dcdeftag.h"
-#include "dcmtk/dcmdata/dcdict.h"
+#include "dcmtk/dcmdata/dctest.h"    /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/dcmdata/dcitem.h"
 #include "dcmtk/dcmiod/iodtypes.h"
 #include "dcmtk/dcmiod/modenhusimage.h"
@@ -32,11 +32,8 @@
 // Relationship (0020,9309), not Ultrasound Acquisition Geometry (0020,9307).
 OFTEST(dcmiod_usfor_volume_to_transducer_relationship)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, set " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     IODUSFoRModule mod;
     OFString value;
@@ -54,11 +51,8 @@ OFTEST(dcmiod_usfor_volume_to_transducer_relationship)
 // not Rescale Slope (0028,1053).
 OFTEST(dcmiod_enhus_rescale_intercept)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, set " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     OFshared_ptr<DcmItem> item(new DcmItem());
     OFCHECK(item->putAndInsertOFStringArray(DCM_RescaleSlope, "1").good());
@@ -75,11 +69,8 @@ OFTEST(dcmiod_enhus_rescale_intercept)
 // the misnamed set/getRecognizableVisibleFeatures().
 OFTEST(dcmiod_enhus_recognizable_visual_features)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, set " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     IODEnhUSImageModule mod;
     OFString value;
@@ -102,11 +93,8 @@ static OFVector<Float64> makeMatrix(const Float64 start)
 // (Image Type in the Enhanced US Image Module, PS3.3 C.8.24.3.2).
 OFTEST(dcmiod_enhus_set_image_type)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, set " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     IODEnhUSImageModule mod;
     OFString value;
@@ -119,11 +107,8 @@ OFTEST(dcmiod_enhus_set_image_type)
 // Calling setApexPosition() a second time must replace the first value.
 OFTEST(dcmiod_usfor_set_apex_position_twice)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, set " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     IODUSFoRModule mod;
     OFVector<Float64> value;
@@ -143,11 +128,8 @@ OFTEST(dcmiod_usfor_set_apex_position_twice)
 // Calling the mapping matrix setters a second time must replace the first value.
 OFTEST(dcmiod_usfor_set_mapping_matrices_twice)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, set " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     IODUSFoRModule mod;
     Float64 value = 0;
@@ -166,11 +148,8 @@ OFTEST(dcmiod_usfor_set_mapping_matrices_twice)
 // Calling setDepthsOfFocus() with a vector a second time must replace the first value.
 OFTEST(dcmiod_enhus_set_depths_of_focus_twice)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, set " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     IODEnhUSImageModule mod;
     OFVector<Float64> first;

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2022-2025, OFFIS e.V.
+ *  Copyright (C) 2022-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -23,18 +23,14 @@
 
 #include "dcmtk/dcmfg/fgbase.h"
 #include "dcmtk/ofstd/oftest.h"
-#include "dcmtk/dcmdata/dcdict.h"
+#include "dcmtk/dcmdata/dctest.h" /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/dcmdata/dcdeftag.h"
 
 
 OFTEST(dcmfg_fgbase_fgunknown)
 {
-    // Make sure data dictionary is loaded
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     FGUnknown fg(DCM_ScheduledProcedureStepSequence);
     DcmItem item;

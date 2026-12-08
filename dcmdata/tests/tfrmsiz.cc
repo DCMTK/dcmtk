@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2024-2025, OFFIS e.V.
+ *  Copyright (C) 2024-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -28,9 +28,13 @@
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcrlerp.h"
 #include "dcmtk/dcmdata/dcrledrg.h"
+#include "dcmtk/dcmdata/dctest.h"     /* for DCMDATA_REQUIRE_DICTIONARY() */
 
 OFTEST(dcmdata_uncompressedFrameSize)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     // prepare an uncompressed dataset with the attributes we need for this test
     DcmDataset dset;
     OFCHECK(dset.putAndInsertUint16(DCM_BitsAllocated, 8).good());

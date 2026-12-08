@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2024-2025, OFFIS e.V.
+ *  Copyright (C) 2024-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -22,7 +22,7 @@
 #include "dcmtk/config/osconfig.h" /* make sure OS specific configuration is included first */
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/oflog/oflog.h"
-#include "dcmtk/dcmdata/dcdict.h"
+#include "dcmtk/dcmdata/dctest.h" /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/dcmiod/modiccprofile.h"
 #include "dcmtk/ofstd/oftest.h"
 
@@ -37,23 +37,10 @@ static void checkReadWriteICCProfile(IODICCProfileModule& mod);
 static OFLogger tLog = OFLog::getLogger("dcmtk.test.ticcprofile");
 
 
-/** Make sure dictionary is loaded
- *  @return OFTrue if dictionary is loaded, OFFalse otherwise
- */
-static OFBool checkDictionary()
-{
-     // Make sure data dictionary is loaded
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return OFFalse;
-    }
-    return OFTrue;
-}
-
 OFTEST(dcmiod_icc_profile_module)
 {
-    OFCHECK(checkDictionary());
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     IODICCProfileModule mod;
 
     fillICCProfile(mod);

@@ -21,7 +21,7 @@
 
 #include "dcmtk/config/osconfig.h" /* make sure OS specific configuration is included first */
 
-#include "dcmtk/dcmdata/dcdict.h"
+#include "dcmtk/dcmdata/dctest.h" /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/dcmiod/iodimage.h"
 #include "dcmtk/dcmiod/modfloatingpointimagepixel.h"
 #include "dcmtk/dcmiod/modimagepixel.h"
@@ -36,11 +36,8 @@ OFTEST(dcmiod_imagepixel)
 
 OFTEST(dcmiod_double_float_pixel_padding)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, set " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     IODDoubleFloatingPointImagePixelModule module;
     Float64 value = 0.0;

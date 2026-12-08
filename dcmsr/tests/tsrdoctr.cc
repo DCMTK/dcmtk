@@ -39,7 +39,7 @@
 #include "dcmtk/dcmdata/dcbytstr.h"
 #include "dcmtk/dcmdata/dcdatset.h"
 #include "dcmtk/dcmdata/dcdeftag.h"
-#include "dcmtk/dcmdata/dcdict.h"
+#include "dcmtk/dcmdata/dctest.h"     /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/ofstd/oflimits.h"
 #include "dcmtk/ofstd/ofstream.h"
 
@@ -91,12 +91,8 @@ OFTEST(dcmsr_addContentItem_2)
 
 OFTEST(dcmsr_unknownValueType)
 {
-    /* make sure data dictionary is loaded */
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
 
     /* the unknown value type has an internal defined term */
     OFCHECK(DSRTypes::definedTermToValueType("") == DSRTypes::VT_invalid);
@@ -174,12 +170,8 @@ OFTEST(dcmsr_unknownValueType)
 
 OFTEST(dcmsr_readInternalValueTypes)
 {
-    /* make sure data dictionary is loaded */
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
 
     /* check which value types are internal ones */
     OFCHECK(DSRTypes::isInternalValueType(DSRTypes::VT_invalid));
@@ -308,12 +300,8 @@ OFTEST(dcmsr_includeTemplateAfterOverflow)
 
 OFTEST(dcmsr_readDocTreeAfterOverflow)
 {
-    /* make sure data dictionary is loaded */
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
 
     /* first, create an SR document with two content items:
      *   1    CONTAINER (root)
@@ -352,12 +340,8 @@ OFTEST(dcmsr_readDocTreeAfterOverflow)
 
 OFTEST(dcmsr_childNodesAfterReading)
 {
-    /* make sure data dictionary is loaded */
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
 
     /* first, create an SR document with some content items:
      *   1      CONTAINER (root)
@@ -423,12 +407,8 @@ OFTEST(dcmsr_childNodesAfterReading)
 
 OFTEST(dcmsr_readInvalidByReferenceRelationship)
 {
-    /* make sure data dictionary is loaded */
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
 
     /* first, create an SR document with a by-reference relationship:
      *   1      CONTAINER (root)
@@ -486,12 +466,8 @@ OFTEST(dcmsr_readInvalidByReferenceRelationship)
 
 OFTEST(dcmsr_readContentItemBeforeChildNodes)
 {
-    /* make sure data dictionary is loaded */
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
 
     /* first, create an SR document with a nested content item:
      *   1      CONTAINER (root)
@@ -529,12 +505,8 @@ OFTEST(dcmsr_readContentItemBeforeChildNodes)
 
 OFTEST(dcmsr_readAndSkipInvalidContentItems)
 {
-    /* make sure data dictionary is loaded */
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
 
     /* first, create an SR document with by-reference relationships:
      *   1      CONTAINER (root)
@@ -651,12 +623,8 @@ OFTEST(dcmsr_readAndSkipInvalidContentItems)
 
 OFTEST(dcmsr_skipContentItemAfterOverflow)
 {
-    /* make sure data dictionary is loaded */
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
 
     /* first, create an SR document with a by-reference relationship:
      *   1        CONTAINER (root)
@@ -750,12 +718,8 @@ OFTEST(dcmsr_copyContentItem)
 
 OFTEST(dcmsr_contentItemFlags)
 {
-    /* make sure data dictionary is loaded */
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
 
     /* first, check the flags of a single content item */
     DSRTextTreeNode node(DSRTypes::RT_contains);

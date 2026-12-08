@@ -30,7 +30,7 @@
 #include "dcmtk/ofstd/ofstring.h"
 #include "dcmtk/ofstd/ofstrutl.h"
 #include "dcmtk/ofstd/oftest.h"
-#include "dcmtk/dcmdata/dcdict.h"
+#include "dcmtk/dcmdata/dctest.h" /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/dcmdata/dcfilefo.h"
 #include "dcmtk/dcmdata/dcvrui.h"
 #include "dcmtk/dcmdata/dcdeftag.h"
@@ -47,12 +47,8 @@ static void check_dump(const OFString& expected, const OFString& output);
 
 OFTEST(dcmfg_concatenation_loader)
 {
-    // Make sure data dictionary is loaded
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     if (!OFStandard::dirExists(NEMA_ENHANCED_CT_DIR))
         return;
@@ -180,11 +176,8 @@ static OFCondition writeShortConcatInstance(const OFString& filename,
 // cleanly instead of reading (and copying) past the end of the pixel buffer.
 OFTEST(dcmfg_concatenation_loader_short_pixdata)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     // Path 1: 8-bit pixel data. Rows=Cols=100, BitsAllocated=8 -> 10000 bytes/frame.
     // NumberOfFrames=1000 announces ~10 MB, but only a single frame is present.

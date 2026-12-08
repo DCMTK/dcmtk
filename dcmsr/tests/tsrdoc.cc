@@ -29,7 +29,7 @@
 #include "dcmtk/dcmsr/dsriodcc.h"
 #include "dcmtk/dcmdata/dcdatset.h"
 #include "dcmtk/dcmdata/dcdeftag.h"
-#include "dcmtk/dcmdata/dcdict.h"
+#include "dcmtk/dcmdata/dctest.h"     /* for DCMDATA_REQUIRE_DICTIONARY() */
 
 
 OFTEST(dcmsr_setAndGetPatientData)
@@ -164,12 +164,8 @@ OFTEST(dcmsr_setDocumentTree)
 
 OFTEST(dcmsr_readCodingSchemeIdentificationWithWrongTag)
 {
-    /* make sure data dictionary is loaded */
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
 
     /* first, create a coding scheme identification and write it to a dataset */
     DSRCodingSchemeIdentificationList codingSchemes;

@@ -35,7 +35,7 @@
 #include "dcmtk/dcmfg/fgplanpo.h"
 #include "dcmtk/dcmiod/iodmacro.h"
 #include "dcmtk/dcmdata/dcxfer.h"
-#include "dcmtk/dcmdata/dcdict.h"
+#include "dcmtk/dcmdata/dctest.h" /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/ofstd/ofmem.h"
 #include "dcmtk/ofstd/oftempf.h"
 #include "dcmtk/ofstd/oftest.h"
@@ -86,12 +86,8 @@ static void checkPalette(DcmDataset* dset, const Uint8 bits_allocated);
 
 OFTEST(dcmseg_labelmap_8bit_mono2)
 {
-    // Make sure data dictionary is loaded
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     // Creation
     DcmSegmentation* seg = createLabelMap(8, DcmSegTypes::SLCM_MONOCHROME2);
@@ -137,12 +133,8 @@ OFTEST(dcmseg_labelmap_8bit_mono2)
 
 OFTEST_FLAGS(dcmseg_labelmap_16bit_mono2, EF_Slow)
 {
-    // Make sure data dictionary is loaded
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     // Creation
     DcmSegmentation* seg_object = createLabelMap(16, DcmSegTypes::SLCM_MONOCHROME2);
@@ -188,12 +180,8 @@ OFTEST_FLAGS(dcmseg_labelmap_16bit_mono2, EF_Slow)
 
 OFTEST(dcmseg_labelmap_8bit_palette)
 {
-    // Make sure data dictionary is loaded
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     // Creation
     DcmSegmentation* seg = createLabelMap(8, DcmSegTypes::SLCM_PALETTE);
@@ -241,12 +229,8 @@ OFTEST(dcmseg_labelmap_8bit_palette)
 
 OFTEST_FLAGS(dcmseg_labelmap_16bit_palette, EF_Slow)
 {
-    // Make sure data dictionary is loaded
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     // Creation
     DcmSegmentation* seg_object = createLabelMap(16, DcmSegTypes::SLCM_PALETTE);

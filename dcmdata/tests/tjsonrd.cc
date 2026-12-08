@@ -32,6 +32,7 @@
 #include "dcmtk/dcmdata/dcfilefo.h"
 #include "dcmtk/dcmdata/dcjsonrd.h"
 #include "dcmtk/dcmdata/dcsequen.h"
+#include "dcmtk/dcmdata/dctest.h"     /* for DCMDATA_REQUIRE_DICTIONARY() */
 
 
 /** Convert a JSON document with DcmJSONReader. Since the reader only reads
@@ -258,6 +259,9 @@ OFTEST(dcmdata_jsonReader_selectDataset)
  */
 OFTEST(dcmdata_jsonReader_emptyString)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     const char *documents[] =
     {
         // empty "InlineBinary" as the last attribute of an element

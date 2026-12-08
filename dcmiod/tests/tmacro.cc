@@ -23,6 +23,7 @@
 #include "dcmtk/ofstd/oftest.h"
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcuid.h"
+#include "dcmtk/dcmdata/dctest.h" /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/dcmiod/iodmacro.h"
 
 
@@ -70,6 +71,9 @@ OFTEST(dcmiod_content_identification_macro)
 
 OFTEST(dcmiod_image_sop_instance_reference_macro)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     ImageSOPInstanceReferenceMacro macro;
     OFCHECK(macro.setReferencedSOPClassUID(UID_CTImageStorage).good());
     OFCHECK(macro.setReferencedSOPInstanceUID("1.2.3.4").good());
@@ -124,6 +128,9 @@ OFTEST(dcmiod_image_sop_instance_reference_macro)
 
 OFTEST(dcmiod_mandatory_view_and_slice_progression_direction_macro)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     // The test creates and checks the following structure (PS3.3 Table 10-24):
     //
     // (item)

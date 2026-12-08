@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2008-2020, OFFIS e.V.
+ *  Copyright (C) 2008-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -24,6 +24,7 @@
 #include "dcmtk/ofstd/oftest.h"
 #include "dcmtk/dcmdata/dctk.h"
 #include "dcmtk/dcmdata/dcpath.h"
+#include "dcmtk/dcmdata/dctest.h"    /* for DCMDATA_REQUIRE_DICTIONARY() */
 
 
 static OFLogger tpathLogger = OFLog::getLogger("dcmtk.test.tpath");
@@ -152,12 +153,8 @@ static OFCondition testPathInsertionsWithWildcard(const OFString& path,
 
 OFTEST(dcmdata_pathAccess)
 {
-  /* make sure data dictionary is loaded */
-  if (!dcmDataDict.isDictionaryLoaded())
-  {
-    OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-    return;
-  }
+  /* check that the data dictionary is loaded (required by this test) */
+  DCMDATA_REQUIRE_DICTIONARY();
 
   DcmFileFormat dcmff;
   DcmDataset *dset = dcmff.getDataset();

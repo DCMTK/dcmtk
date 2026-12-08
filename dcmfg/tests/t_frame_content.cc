@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2019-2024, OFFIS e.V.
+ *  Copyright (C) 2019-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -24,7 +24,7 @@
 #include "dcmtk/dcmfg/fgfracon.h"
 #include "dcmtk/ofstd/ofcond.h"
 #include "dcmtk/ofstd/oftest.h"
-#include "dcmtk/dcmdata/dcdict.h"
+#include "dcmtk/dcmdata/dctest.h" /* for DCMDATA_REQUIRE_DICTIONARY() */
 
 static void init_template(OFString& fg_dump)
 {
@@ -84,12 +84,8 @@ static void check_frame_content_fg(FGFrameContent& fg)
 
 OFTEST(dcmfg_frame_content)
 {
-    // Make sure data dictionary is loaded
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     OFString fg_dump;
     init_template(fg_dump);

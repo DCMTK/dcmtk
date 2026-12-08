@@ -32,6 +32,7 @@
 #include "dcmtk/ofstd/ofrand.h"
 #include "dcmtk/dcmdata/dctk.h"
 #include "dcmtk/dcmdata/dcistrmh.h"
+#include "dcmtk/dcmdata/dctest.h"     /* for DCMDATA_REQUIRE_DICTIONARY() */
 
 
 static OFLogger tfhstrmLogger = OFLog::getLogger("dcmtk.test.tfhstrm");
@@ -175,6 +176,8 @@ static OFPair<bool, OFString> checkItem(DcmItem* ditem, Uint16 group, Uint8 numE
 
 /// Test case for intial and lazy loading on a single thread - without locking involved.
 OFTEST(dcmdata_fhstrm_single) {
+  // Check that the data dictionary is loaded (required by this test)
+  DCMDATA_REQUIRE_DICTIONARY();
 
   Uint8 numGroups = 32;
   Uint8 numElements = 255;
@@ -276,6 +279,8 @@ private:
 
 /// Test for lazy loading of DICOM sequence items on multiple threads after initial load
 OFTEST(dcmdata_fhstrm_lazy) {
+  // Check that the data dictionary is loaded (required by this test)
+  DCMDATA_REQUIRE_DICTIONARY();
 
   Uint8 numGroups = 32;
   Uint8 numElements = 255;
@@ -414,6 +419,8 @@ private:
 
 /// Test case for reading from the same DICOM file and file handle simultaneously on multiple threads
 OFTEST(dcmdata_fhstrm_multi) {
+  // Check that the data dictionary is loaded (required by this test)
+  DCMDATA_REQUIRE_DICTIONARY();
 
   Uint8 numGroups = 32;
   Uint8 numElements = 255;

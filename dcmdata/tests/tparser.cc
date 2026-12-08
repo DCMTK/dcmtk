@@ -29,6 +29,7 @@
 #include "dcmtk/dcmdata/dcpxitem.h"
 #include "dcmtk/dcmdata/dcistrmb.h"
 #include "dcmtk/dcmdata/dcostrmb.h"
+#include "dcmtk/dcmdata/dctest.h"     /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dctmacro.h"
 
 
@@ -468,60 +469,40 @@ static void testExplicitVRinDataset(OFBool useDictionaryVR, OFBool useDictionary
 
 OFTEST(dcmdata_parser_wrongExplicitVRinDataset_default)
 {
-    // Make sure data dictionary is loaded
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
 
     testExplicitVRinDataset(OFFalse, OFFalse);
 }
 
 OFTEST(dcmdata_parser_wrongExplicitVRinDataset_defaultVR_dictLen)
 {
-    // Make sure data dictionary is loaded
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
 
     testExplicitVRinDataset(OFFalse, OFTrue);
 }
 
 OFTEST(dcmdata_parser_wrongExplicitVRinDataset_dictVR_defaultLen)
 {
-    // Make sure data dictionary is loaded
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
 
     testExplicitVRinDataset(OFTrue, OFFalse);
 }
 
 OFTEST(dcmdata_parser_wrongExplicitVRinDataset_preferDataDict)
 {
-    // Make sure data dictionary is loaded
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
 
     testExplicitVRinDataset(OFTrue, OFTrue);
 }
 
 OFTEST(dcmdata_parser_undefinedLengthUNSequence)
 {
-    // Make sure data dictionary is loaded
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
 
     const Uint8 data[] = {
         // Sequence with undefined length and VR UN => gets read as implicit TS
@@ -775,6 +756,9 @@ OFTEST(dcmdata_parser_incrementalLoadThreshold_disabled)
 
 OFTEST(dcmdata_parser_incrementalBufferStreamRead)
 {
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
     /* Verify that a legitimate element whose declared length exceeds the
      * bytes currently available in a DcmInputBufferStream can be read
      * incrementally, as DCMTK network services (DIMSE) do when receiving
@@ -952,6 +936,9 @@ OFTEST(dcmdata_parser_manyFragmentsBufferStreamRead)
 #ifdef WITH_ZLIB
 OFTEST(dcmdata_parser_deflatedBufferStreamRead)
 {
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
     /* Verify that a legitimate deflated dataset that is completely available
      * in a DcmInputBufferStream (setEos() has been called) is parsed
      * correctly even when it contains an element that is larger than the

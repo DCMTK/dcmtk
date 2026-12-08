@@ -19,7 +19,7 @@
 
 #include "dcmtk/config/osconfig.h"
 
-#include "dcmtk/dcmdata/dcdict.h"
+#include "dcmtk/dcmdata/dctest.h"    /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/dcmdata/dcvrus.h"
 #include "dcmtk/dcmfg/fgrealworldvaluemapping.h"
 #include "dcmtk/ofstd/oftest.h"
@@ -29,11 +29,8 @@
 // (0040,9214)/(0040,9213), respectively.
 OFTEST(dcmfg_real_world_value_mapping_first_last_value_mapped)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, set " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     FGRealWorldValueMapping::RWVMItem item;
     Sint32 intValue = 0;

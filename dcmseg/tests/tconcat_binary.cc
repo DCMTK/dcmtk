@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2019-2025, OFFIS e.V.
+ *  Copyright (C) 2019-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -25,7 +25,7 @@
 #include "dcmtk/dcmfg/concatenationloader.h"
 #include "dcmtk/dcmseg/segdoc.h"
 #include "dcmtk/ofstd/oftest.h"
-#include "dcmtk/dcmdata/dcdict.h"
+#include "dcmtk/dcmdata/dctest.h" /* for DCMDATA_REQUIRE_DICTIONARY() */
 
 const OFString ATLAS_FILE          = "/home/michael/data/dcm/seg_atlas.dcm";
 const size_t NUM_FRAMES_PER_CONCAT = 24;
@@ -37,12 +37,8 @@ OFTEST(dcmseg_concat_binary)
         DCMSEG_DEBUG("Will not run dcmseg_concat_binary test, input file " << ATLAS_FILE << " missing");
         return;
     }
-    /* make sure data dictionary is loaded */
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK(dcmDataDict.isDictionaryLoaded());
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     // Loading
     DcmSegmentation* seg = NULL;

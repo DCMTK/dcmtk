@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2024-2025, OFFIS e.V.
+ *  Copyright (C) 2024-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -27,7 +27,7 @@
 #include <dcmtk/ofstd/oftempf.h>
 #include <dcmtk/ofstd/oftest.h>
 
-#include <dcmtk/dcmdata/dcdict.h>
+#include <dcmtk/dcmdata/dctest.h> /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include <dcmtk/dcmdata/dcfilefo.h>
 
 #include <dcmtk/dcmfg/fgctacquisitiondetails.h>
@@ -66,11 +66,8 @@ static void addDimensions(EctEnhancedCT *ct);
 
 OFTEST(dcmect_overflow)
 {
-    /* make sure data dictionary is loaded */
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK(dcmDataDict.isDictionaryLoaded());
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     // Creation
     EctEnhancedCT *ct = create();

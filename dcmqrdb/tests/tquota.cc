@@ -31,6 +31,7 @@
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcfilefo.h"
 #include "dcmtk/dcmdata/dcuid.h"
+#include "dcmtk/dcmdata/dctest.h"     /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/dcmqrdb/dcmqrdbi.h"
 #include "dcmtk/dcmqrdb/dcmqrdbs.h"
 #include "dcmtk/dcmnet/dcmlayer.h"
@@ -85,6 +86,9 @@ static OFBool storeInstance(
 
 OFTEST(dcmqrdb_quotaDeletesOnlySelectedStudy)
 {
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFTempFile temp;
     OFString storageDir = createStorageDir(temp);
     OFCHECK(!storageDir.empty());
@@ -131,6 +135,9 @@ OFTEST(dcmqrdb_quotaDeletesOnlySelectedStudy)
 
 OFTEST(dcmqrdb_quotaDeletesOldestImagesOfStudy)
 {
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFTempFile temp;
     OFString storageDir = createStorageDir(temp);
     OFCHECK(!storageDir.empty());
@@ -237,6 +244,9 @@ OFTEST(dcmqrdb_duplicateInstanceReplacesFile)
  */
 OFTEST(dcmqrdb_abandonedMoveRequest)
 {
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
     /* create an empty index database in a temporary storage area */
     OFTempFile temp;
     OFString storageDir = createStorageDir(temp);

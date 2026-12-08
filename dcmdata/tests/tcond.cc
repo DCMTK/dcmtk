@@ -84,6 +84,7 @@
 #include "dcmtk/dcmdata/dcvrov.h"    // OV
 #include "dcmtk/dcmdata/dcvrof.h"    // OF
 #include "dcmtk/dcmdata/dcvrod.h"    // OD
+#include "dcmtk/dcmdata/dctest.h"    // for DCMDATA_REQUIRE_DICTIONARY()
 
 #include "mdfdsman.h"  // located in dcmdata/apps
 #include "mdfconen.h"  // for MdfCondition class
@@ -322,6 +323,9 @@ static void checkAllOperators(MdfDatasetManager& mgr,
 
 OFTEST(dcmdata_condition_existence)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -356,6 +360,9 @@ OFTEST(dcmdata_condition_existence)
 
 OFTEST(dcmdata_condition_US)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -378,6 +385,9 @@ OFTEST(dcmdata_condition_US)
 
 OFTEST(dcmdata_condition_SS)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -400,6 +410,9 @@ OFTEST(dcmdata_condition_SS)
 
 OFTEST(dcmdata_condition_UL)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -418,6 +431,9 @@ OFTEST(dcmdata_condition_UL)
 
 OFTEST(dcmdata_condition_SL)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -437,6 +453,9 @@ OFTEST(dcmdata_condition_SL)
 
 OFTEST(dcmdata_condition_UV)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -456,6 +475,9 @@ OFTEST(dcmdata_condition_UV)
 
 OFTEST(dcmdata_condition_SV)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -474,6 +496,9 @@ OFTEST(dcmdata_condition_SV)
 
 OFTEST(dcmdata_condition_FL)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -492,6 +517,9 @@ OFTEST(dcmdata_condition_FL)
 
 OFTEST(dcmdata_condition_FD)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -550,6 +578,9 @@ OFTEST(dcmdata_condition_OW)
 
 OFTEST(dcmdata_condition_OL)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -570,6 +601,9 @@ OFTEST(dcmdata_condition_OL)
 
 OFTEST(dcmdata_condition_OV)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -589,6 +623,9 @@ OFTEST(dcmdata_condition_OV)
 
 OFTEST(dcmdata_condition_OF)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -608,6 +645,9 @@ OFTEST(dcmdata_condition_OF)
 
 OFTEST(dcmdata_condition_OD)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -660,6 +700,9 @@ OFTEST(dcmdata_condition_UN)
 
 OFTEST(dcmdata_condition_IS)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -707,6 +750,9 @@ OFTEST(dcmdata_condition_IS)
 
 OFTEST(dcmdata_condition_DS)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -741,6 +787,9 @@ OFTEST(dcmdata_condition_DS)
 
 OFTEST(dcmdata_condition_CS)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -763,6 +812,9 @@ OFTEST(dcmdata_condition_CS)
 
 OFTEST(dcmdata_condition_LO)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -781,6 +833,9 @@ OFTEST(dcmdata_condition_LO)
 
 OFTEST(dcmdata_condition_PN)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -801,6 +856,9 @@ OFTEST(dcmdata_condition_PN)
 
 OFTEST(dcmdata_condition_DA)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -819,6 +877,9 @@ OFTEST(dcmdata_condition_DA)
 
 OFTEST(dcmdata_condition_UI)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -854,6 +915,9 @@ OFTEST(dcmdata_condition_UI)
 
 OFTEST(dcmdata_condition_AT)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -882,6 +946,9 @@ OFTEST(dcmdata_condition_AT)
 
 OFTEST(dcmdata_condition_VM)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -917,6 +984,9 @@ OFTEST(dcmdata_condition_VM)
 
 OFTEST(dcmdata_condition_sequence_wildcard)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;
@@ -966,6 +1036,9 @@ OFTEST(dcmdata_condition_sequence_wildcard)
 
 OFTEST(dcmdata_condition_tagname)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     OFString tmpFile;
     OFCHECK(createTestFile(tmpFile).good());
     MdfDatasetManager mgr;

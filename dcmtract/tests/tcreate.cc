@@ -26,7 +26,7 @@
 #include "dcmtk/dcmdata/dcfilefo.h"
 #include "dcmtk/ofstd/oftest.h"
 #include "dcmtk/ofstd/oftempf.h"
-#include "dcmtk/dcmdata/dcdict.h"
+#include "dcmtk/dcmdata/dctest.h" /* for DCMDATA_REQUIRE_DICTIONARY() */
 
 static OFString EXPECTED_DUMP;
 
@@ -36,11 +36,8 @@ static void setGenericValues(TrcTractographyResults *ct);
 
 OFTEST(dcmtract_create)
 {
-    /* make sure data dictionary is loaded */
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK(dcmDataDict.isDictionaryLoaded());
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     // Creation
     TrcTractographyResults* tract(create());

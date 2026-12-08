@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2024-2025, OFFIS e.V.
+ *  Copyright (C) 2024-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -21,7 +21,7 @@
 
 #include "dcmtk/config/osconfig.h" /* make sure OS specific configuration is included first */
 #include "dcmtk/oflog/oflog.h"
-#include "dcmtk/dcmdata/dcdict.h"
+#include "dcmtk/dcmdata/dctest.h" /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/dcmiod/modpalettecolorlut.h"
 #include "dcmtk/ofstd/oftest.h"
 #include "dcmtk/ofstd/oflimits.h"
@@ -42,23 +42,10 @@ static void clear(IODPaletteColorLUTModule& mod);
 
 static OFLogger tLog = OFLog::getLogger("dcmtk.test.tpalette");
 
-/** Make sure dictionary is loaded
- *  @return OFTrue if dictionary is loaded, OFFalse otherwise
- */
-static OFBool checkDictionary()
-{
-     // Make sure data dictionary is loaded
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return OFFalse;
-    }
-    return OFTrue;
-}
-
 OFTEST(dcmiod_palette_color_lut_module)
 {
-    OFCHECK(checkDictionary());
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     IODPaletteColorLUTModule mod;
 
     // 16 Bit data
@@ -100,7 +87,8 @@ OFTEST(dcmiod_palette_color_lut_module)
 
 OFTEST(dcmiod_palette_color_lut_module_segmented)
 {
-    OFCHECK(checkDictionary());
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     IODPaletteColorLUTModule mod;
 
     // 16 Bit data
@@ -142,6 +130,8 @@ OFTEST(dcmiod_palette_color_lut_module_segmented)
 
 OFTEST(dcmiod_palette_color_lut_module_extra_checks)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     // 16 bit data with 8 bit descriptor fails
     IODPaletteColorLUTModule mod;
     unsigned long num_entries = 255;

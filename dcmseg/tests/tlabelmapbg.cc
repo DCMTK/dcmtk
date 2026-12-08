@@ -24,7 +24,7 @@
 
 #include "dcmtk/dcmdata/dcdatset.h"
 #include "dcmtk/dcmdata/dcdeftag.h"
-#include "dcmtk/dcmdata/dcdict.h"
+#include "dcmtk/dcmdata/dctest.h" /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/dcmdata/dcfilefo.h"
 #include "dcmtk/dcmdata/dcitem.h"
 #include "dcmtk/dcmdata/dcsequen.h"
@@ -51,16 +51,6 @@ static const size_t BG_PIXELS = BG_ROWS * BG_COLS;
 
 // All tests require the data dictionary. Fail (do not silently pass) when it is
 // missing, so a misconfigured environment cannot mask a regression.
-#define REQUIRE_DICT()                                                                  \
-    do                                                                                  \
-    {                                                                                   \
-        if (!dcmDataDict.isDictionaryLoaded())                                          \
-        {                                                                               \
-            OFCHECK_FAIL("no data dictionary loaded, set " DCM_DICT_ENVIRONMENT_VARIABLE); \
-            return;                                                                     \
-        }                                                                               \
-    } while (0)
-
 // -------------------------------------------------------------------------
 // Helpers
 // -------------------------------------------------------------------------
@@ -266,7 +256,8 @@ static OFBool injectSignedPPV(const OFString& fn, const Sint16 value)
 // Padding Value.
 OFTEST(dcmseg_labelmap_bg_implicit_add)
 {
-    REQUIRE_DICT();
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     DcmSegmentation* seg = createMiniLabelmap();
     OFCHECK(seg != NULL);
     if (!seg)
@@ -296,7 +287,8 @@ OFTEST(dcmseg_labelmap_bg_implicit_add)
 // Same as above but for a 16-bit labelmap with non-contiguous label values
 OFTEST(dcmseg_labelmap_bg_16bit)
 {
-    REQUIRE_DICT();
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     DcmSegmentation* seg = createMiniLabelmap(OFTrue /* 16 bit */);
     if (!seg)
         return;
@@ -323,7 +315,8 @@ OFTEST(dcmseg_labelmap_bg_16bit)
 // setBackgroundPixelValue() eagerly inserts the Background segment and yields PPV
 OFTEST(dcmseg_labelmap_bg_explicit)
 {
-    REQUIRE_DICT();
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     DcmSegmentation* seg = createMiniLabelmap();
     if (!seg)
         return;
@@ -351,7 +344,8 @@ OFTEST(dcmseg_labelmap_bg_explicit)
 // Only a single Background segment is kept: changing the value moves it
 OFTEST(dcmseg_labelmap_bg_single_invariant)
 {
-    REQUIRE_DICT();
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     DcmSegmentation* seg = createMiniLabelmap();
     if (!seg)
         return;
@@ -373,7 +367,8 @@ OFTEST(dcmseg_labelmap_bg_single_invariant)
 // Custom Segmented Property Type/Category codes for the Background segment
 OFTEST(dcmseg_labelmap_bg_custom_codes)
 {
-    REQUIRE_DICT();
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     DcmSegmentation* seg = createMiniLabelmap();
     if (!seg)
         return;
@@ -417,7 +412,8 @@ OFTEST(dcmseg_labelmap_bg_custom_codes)
 // Background segment is materialized.
 OFTEST(dcmseg_labelmap_bg_ppv_leads_addsegment)
 {
-    REQUIRE_DICT();
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     DcmSegmentation* seg = createMiniLabelmap(); // default mode BGH_AddSegment
     if (!seg)
         return;
@@ -440,7 +436,8 @@ OFTEST(dcmseg_labelmap_bg_ppv_leads_addsegment)
 // modified: the PPV is kept and a warning issued, no Background segment is added.
 OFTEST(dcmseg_labelmap_bg_ppv_leads_warn)
 {
-    REQUIRE_DICT();
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     DcmSegmentation* seg = createMiniLabelmap();
     if (!seg)
         return;
@@ -462,7 +459,8 @@ OFTEST(dcmseg_labelmap_bg_ppv_leads_warn)
 // BGH_Error: any uncovered pixel value makes writing fail
 OFTEST(dcmseg_labelmap_bg_mode_error)
 {
-    REQUIRE_DICT();
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     DcmSegmentation* seg = createMiniLabelmap();
     if (!seg)
         return;
@@ -479,7 +477,8 @@ OFTEST(dcmseg_labelmap_bg_mode_error)
 // BGH_AddSegment bails out with an error if a non-background value is uncovered
 OFTEST(dcmseg_labelmap_bg_nonzero_uncovered)
 {
-    REQUIRE_DICT();
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     DcmSegmentation* seg = createMiniLabelmap();
     if (!seg)
         return;
@@ -503,7 +502,8 @@ OFTEST(dcmseg_labelmap_bg_nonzero_uncovered)
 // two or more uncovered values fail.
 OFTEST(dcmseg_labelmap_bg_mode_warn)
 {
-    REQUIRE_DICT();
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     // (a) single uncovered value -> success, but no Background segment / no PPV
     {
         DcmSegmentation* seg = createMiniLabelmap();
@@ -542,7 +542,8 @@ OFTEST(dcmseg_labelmap_bg_mode_warn)
 // Round-trip: Pixel Padding Value survives save/load and is interpreted on read
 OFTEST(dcmseg_labelmap_bg_roundtrip)
 {
-    REQUIRE_DICT();
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     DcmSegmentation* seg = createMiniLabelmap();
     if (!seg)
         return;
@@ -584,7 +585,8 @@ OFTEST(dcmseg_labelmap_bg_roundtrip)
 // BGH_Ignore: more than one uncovered value is written anyway (with warnings)
 OFTEST(dcmseg_labelmap_bg_mode_ignore)
 {
-    REQUIRE_DICT();
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     DcmSegmentation* seg = createMiniLabelmap();
     if (!seg)
         return;
@@ -611,7 +613,8 @@ OFTEST(dcmseg_labelmap_bg_mode_ignore)
 // opt-in (BGH_AddSegment).
 OFTEST(dcmseg_labelmap_bg_foreign_roundtrip)
 {
-    REQUIRE_DICT();
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     // Build a foreign-style object: PPV=0 set directly, no Background segment,
     // value 0 present in the Pixel Data. BGH_Warn lets us write it as-is.
     DcmSegmentation* seg = createMiniLabelmap();
@@ -665,7 +668,8 @@ OFTEST(dcmseg_labelmap_bg_foreign_roundtrip)
 // Pixel Padding Value must not be written for non-Labelmap segmentations
 OFTEST(dcmseg_labelmap_bg_nonlabelmap_strip)
 {
-    REQUIRE_DICT();
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     IODGeneralEquipmentModule::EquipmentInfo eq("Open Connections", "OC SEG", "4711", "0.1");
     ContentIdentificationMacro ci("1", "LABEL", "DESCRIPTION", "Doe^John");
     DcmSegmentation* seg = NULL;
@@ -726,7 +730,8 @@ OFTEST(dcmseg_labelmap_bg_nonlabelmap_strip)
 // Padding Value element left from that write: the designated value leads.
 OFTEST(dcmseg_labelmap_bg_rewrite_no_stale_ppv)
 {
-    REQUIRE_DICT();
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     DcmSegmentation* seg = createMiniLabelmap();
     if (!seg)
         return;
@@ -757,7 +762,8 @@ OFTEST(dcmseg_labelmap_bg_rewrite_no_stale_ppv)
 // with a warning, not an error.
 OFTEST(dcmseg_labelmap_bg_ppv_nonbackground_segment)
 {
-    REQUIRE_DICT();
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     DcmSegmentation* seg = createMiniLabelmap();
     if (!seg)
         return;
@@ -780,7 +786,8 @@ OFTEST(dcmseg_labelmap_bg_ppv_nonbackground_segment)
 // negative value is removed.
 OFTEST(dcmseg_labelmap_bg_signed_ppv)
 {
-    REQUIRE_DICT();
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     // (a) non-negative SS -> converted to US and used as the background
     {
         DcmSegmentation* seg = createMiniLabelmap();
@@ -852,7 +859,8 @@ OFTEST(dcmseg_labelmap_bg_signed_ppv)
 // background must NOT delete that segment (never clobber a user segment).
 OFTEST(dcmseg_labelmap_bg_move_keeps_nonbackground_segment)
 {
-    REQUIRE_DICT();
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     // Build a file whose Pixel Padding Value designates a regular (Artery) segment.
     DcmSegmentation* seg = createMiniLabelmap();
     if (!seg)
@@ -892,7 +900,8 @@ OFTEST(dcmseg_labelmap_bg_move_keeps_nonbackground_segment)
 // Background segment's codes in place (no duplicate segment, codes updated).
 OFTEST(dcmseg_labelmap_bg_redesignate_refreshes_codes)
 {
-    REQUIRE_DICT();
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     DcmSegmentation* seg = createMiniLabelmap();
     if (!seg)
         return;
@@ -918,7 +927,8 @@ OFTEST(dcmseg_labelmap_bg_redesignate_refreshes_codes)
 // old one, count unchanged) instead of leaking it.
 OFTEST(dcmseg_labelmap_segment_replace)
 {
-    REQUIRE_DICT();
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
     DcmSegmentation* seg = createMiniLabelmap();
     if (!seg)
         return;

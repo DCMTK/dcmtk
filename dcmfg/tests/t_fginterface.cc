@@ -26,7 +26,7 @@
 #include "dcmtk/dcmfg/fgplanpo.h"
 #include "dcmtk/dcmfg/fgpixmsr.h"
 #include "dcmtk/ofstd/oftest.h"
-#include "dcmtk/dcmdata/dcdict.h"
+#include "dcmtk/dcmdata/dctest.h"    /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcsequen.h"
 
@@ -34,11 +34,8 @@
 
 OFTEST(dcmfg_fginterface_add_get)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     FGInterface fgi;
     OFCHECK(fgi.getNumberOfFrames() == 0);
@@ -87,11 +84,8 @@ OFTEST(dcmfg_fginterface_add_get)
 
 OFTEST(dcmfg_fginterface_shared)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     FGInterface fgi;
 
@@ -133,11 +127,8 @@ OFTEST(dcmfg_fginterface_shared)
 
 OFTEST(dcmfg_fginterface_delete_perframe)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     FGInterface fgi;
     FGFrameContent fc0, fc1, fc2;
@@ -163,11 +154,8 @@ OFTEST(dcmfg_fginterface_delete_perframe)
 
 OFTEST(dcmfg_fginterface_delete_frame)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     FGInterface fgi;
     FGFrameContent fc0, fc1;
@@ -194,11 +182,8 @@ OFTEST(dcmfg_fginterface_delete_frame)
 
 OFTEST(dcmfg_fginterface_out_of_order_insert)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     FGInterface fgi;
     FGFrameContent fc5, fc2, fc0;
@@ -230,11 +215,8 @@ OFTEST(dcmfg_fginterface_out_of_order_insert)
 
 OFTEST(dcmfg_fginterface_replace_perframe)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     FGInterface fgi;
     FGFrameContent fc_old, fc_new;
@@ -267,11 +249,8 @@ OFTEST(dcmfg_fginterface_replace_perframe)
 
 OFTEST(dcmfg_fginterface_write_read_roundtrip)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     FGInterface fgi;
     fgi.setCheckOnWrite(OFFalse); // skip consistency check for this unit test
@@ -333,11 +312,8 @@ OFTEST(dcmfg_fginterface_write_read_roundtrip)
 
 OFTEST(dcmfg_fginterface_clear)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     FGInterface fgi;
     FGFrameContent fc;
@@ -360,11 +336,8 @@ OFTEST(dcmfg_fginterface_clear)
 
 OFTEST(dcmfg_fginterface_convert_shared_to_perframe)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     FGInterface fgi;
 
@@ -425,11 +398,8 @@ OFTEST(dcmfg_fginterface_write_1based_frames)
     // (which includes a NULL slot at index 0) as the sequence item position,
     // causing findOrCreateSequenceItem() to create an extra empty item.
 
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     FGInterface fgi;
     fgi.setCheckOnWrite(OFFalse);

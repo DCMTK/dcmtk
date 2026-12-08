@@ -32,6 +32,7 @@
 #include "dcmtk/dcmdata/dcerror.h"
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcwcache.h"
+#include "dcmtk/dcmdata/dctest.h"     /* for DCMDATA_REQUIRE_DICTIONARY() */
 
 
 /** Helper: build a DcmDataset containing a chain of nested sequences to the
@@ -104,6 +105,9 @@ static OFCondition serializeAndParse(DcmDataset& srcDset, DcmDataset& dstDset,
 
 OFTEST(dcmdata_nestingDepthLimit_exceeded)
 {
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
     /* One level beyond the default limit (DCMTK_MAX_SEQUENCE_NESTING) must be rejected. */
     DcmDataset srcDset, dstDset;
     buildNestedDataset(DCMTK_MAX_SEQUENCE_NESTING + 1, srcDset);
@@ -119,6 +123,9 @@ OFTEST(dcmdata_nestingDepthLimit_exceeded)
 
 OFTEST(dcmdata_nestingDepthLimit_atLimit)
 {
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
     /* Exactly DCMTK_MAX_SEQUENCE_NESTING levels must still pass. */
     DcmDataset srcDset, dstDset;
     buildNestedDataset(DCMTK_MAX_SEQUENCE_NESTING, srcDset);
@@ -134,6 +141,9 @@ OFTEST(dcmdata_nestingDepthLimit_atLimit)
 
 OFTEST(dcmdata_nestingDepthLimit_wellBelow)
 {
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
     /* 5 levels of nesting (typical real-world depth) must parse fine. */
     DcmDataset srcDset, dstDset;
     buildNestedDataset(5, srcDset);
@@ -148,6 +158,9 @@ OFTEST(dcmdata_nestingDepthLimit_wellBelow)
 
 OFTEST(dcmdata_nestingDepthLimit_customLimit)
 {
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
     /* Test setMaxNestingDepth(): set the limit to 10.
      * 10 levels must succeed, 11 levels must fail. */
     DcmDataset srcDset, dstDset;
@@ -171,6 +184,9 @@ OFTEST(dcmdata_nestingDepthLimit_customLimit)
 
 OFTEST(dcmdata_nestingDepthLimit_disabled)
 {
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
     /* Test that setMaxNestingDepth(-1) disables the limit entirely.
      * Even 70 levels of nesting (above the default limit of 64)
      * must succeed.  We avoid going much higher because the
@@ -200,6 +216,9 @@ static OFCondition makeTempFile(OFString& tmpFile)
 
 OFTEST(dcmdata_nestingDepthLimit_datasetAPI)
 {
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
     /* Test DcmDataset::setMaxNestingDepth() with loadFile(). */
     DcmDataset srcDset;
     OFString tmpFile;
@@ -235,6 +254,9 @@ OFTEST(dcmdata_nestingDepthLimit_datasetAPI)
 
 OFTEST(dcmdata_nestingDepthLimit_fileFormatAPI)
 {
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
     /* Test DcmFileFormat::setMaxNestingDepth() with loadFile(). */
     DcmDataset srcDset;
     OFString tmpFile;

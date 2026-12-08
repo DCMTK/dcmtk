@@ -30,6 +30,7 @@
 #include "dcmtk/dcmdata/dcistrmb.h"
 #include "dcmtk/dcmdata/dcerror.h"
 #include "dcmtk/dcmdata/dcdeftag.h"
+#include "dcmtk/dcmdata/dctest.h"     /* for DCMDATA_REQUIRE_DICTIONARY() */
 
 
 /** Helper: write an Implicit VR LE element header for PatientName
@@ -176,6 +177,9 @@ static OFCondition makeTempFile(OFString& tmpFile)
 
 OFTEST(dcmdata_elementLengthLimit_datasetAPI)
 {
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
     /* Test DcmDataset::setMaxElementLength() with loadFile(). */
     DcmDataset srcDset;
     OFString tmpFile;
@@ -216,6 +220,9 @@ OFTEST(dcmdata_elementLengthLimit_datasetAPI)
 
 OFTEST(dcmdata_elementLengthLimit_fileFormatAPI)
 {
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
     /* Test DcmFileFormat::setMaxElementLength() with loadFile(). */
     DcmDataset srcDset;
     OFString tmpFile;

@@ -21,7 +21,7 @@
 
 #include "dcmtk/config/osconfig.h"
 
-#include "dcmtk/dcmdata/dcdict.h"
+#include "dcmtk/dcmdata/dctest.h"    /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmiod/iodmacro.h"
 #include "dcmtk/dcmseg/segdoc.h"
@@ -62,11 +62,8 @@ static DcmSegmentation* makeLabelmapSeg()
 // (1-based segment numbers)
 OFTEST(dcmseg_segments_add_get_binary)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     DcmSegmentation* seg = makeBinarySeg();
     OFCHECK(seg != NULL);
@@ -108,11 +105,8 @@ OFTEST(dcmseg_segments_add_get_binary)
 // Test addSegment / getSegment for labelmap (0-based segment numbers)
 OFTEST(dcmseg_segments_add_get_labelmap)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     DcmSegmentation* seg = makeLabelmapSeg();
     OFCHECK(seg != NULL);
@@ -149,11 +143,8 @@ OFTEST(dcmseg_segments_add_get_labelmap)
 // Test getSegmentNumber (reverse lookup: pointer -> number)
 OFTEST(dcmseg_segments_get_segment_number)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     DcmSegmentation* seg = makeBinarySeg();
     OFCHECK(seg != NULL);
@@ -194,11 +185,8 @@ OFTEST(dcmseg_segments_get_segment_number)
 // returns a correctly populated OFMap that reflects the internal vector state
 OFTEST(dcmseg_segments_compat_layer)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     DcmSegmentation* seg = makeBinarySeg();
     OFCHECK(seg != NULL);
@@ -239,11 +227,8 @@ OFTEST(dcmseg_segments_compat_layer)
 // Test the compat layer for labelmaps (0-based keys in the map)
 OFTEST(dcmseg_segments_compat_layer_labelmap)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     DcmSegmentation* seg = makeLabelmapSeg();
     OFCHECK(seg != NULL);
@@ -279,11 +264,8 @@ OFTEST(dcmseg_segments_compat_layer_labelmap)
 // Test adding many segments (exercises vector resizing)
 OFTEST(dcmseg_segments_many)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     DcmSegmentation* seg = makeBinarySeg();
     OFCHECK(seg != NULL);
@@ -317,11 +299,8 @@ OFTEST(dcmseg_segments_many)
 // Test sparse labelmap segment numbers (non-contiguous)
 OFTEST(dcmseg_segments_sparse_labelmap)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     DcmSegmentation* seg = makeLabelmapSeg();
     OFCHECK(seg != NULL);
@@ -372,11 +351,8 @@ OFTEST(dcmseg_segments_sparse_labelmap)
 // consistent results (compat map caching)
 OFTEST(dcmseg_segments_compat_caching)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     DcmSegmentation* seg = makeBinarySeg();
     OFCHECK(seg != NULL);

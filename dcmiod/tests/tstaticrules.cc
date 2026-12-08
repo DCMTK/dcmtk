@@ -24,6 +24,7 @@
 #include "dcmtk/config/osconfig.h" /* make sure OS specific configuration is included first */
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcitem.h"
+#include "dcmtk/dcmdata/dctest.h" /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/dcmiod/iodmacro.h"
 #include "dcmtk/dcmiod/iodrules.h"
 #include "dcmtk/ofstd/ofmem.h"
@@ -169,6 +170,9 @@ OFTEST(dcmiod_rule_active_on_write_flag)
  */
 OFTEST(dcmiod_rule_inactive_on_write_component)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     // (1) check() gate: an empty macro fails because both type-1 attributes are
     // absent; deactivating both rules makes check() pass.
     SOPInstanceReferenceMacro a;

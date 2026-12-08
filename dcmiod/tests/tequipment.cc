@@ -22,7 +22,7 @@
 #include "dcmtk/config/osconfig.h"
 
 #include "dcmtk/dcmdata/dcdeftag.h"
-#include "dcmtk/dcmdata/dcdict.h"
+#include "dcmtk/dcmdata/dctest.h"    /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/dcmdata/dcvr.h"
 #include "dcmtk/dcmiod/modequipment.h"
 #include "dcmtk/ofstd/oftest.h"
@@ -33,11 +33,8 @@
 // is the convenience predicate on top of it.
 OFTEST(dcmiod_equipment_pixel_padding_value_vr)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, set " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     IODGeneralEquipmentModule eq;
     DcmEVR vr = EVR_UN;
@@ -65,11 +62,8 @@ OFTEST(dcmiod_equipment_pixel_padding_value_vr)
 // (0008,1040), not Station Name (0008,1010).
 OFTEST(dcmiod_equipment_institutional_department_name)
 {
-    if (!dcmDataDict.isDictionaryLoaded())
-    {
-        OFCHECK_FAIL("no data dictionary loaded, set " DCM_DICT_ENVIRONMENT_VARIABLE);
-        return;
-    }
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
 
     IODGeneralEquipmentModule eq;
     OFString value;
