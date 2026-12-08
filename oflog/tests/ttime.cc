@@ -53,6 +53,13 @@ OFTEST(oflog_formatted_time)
     OFCHECK(t.getFormattedTime(DCMTK_LOG4CPLUS_TEXT("%%"), true /* gmtime */) == DCMTK_LOG4CPLUS_TEXT("%"));
     OFCHECK(t.getFormattedTime(DCMTK_LOG4CPLUS_TEXT(" "), true /* gmtime */) == DCMTK_LOG4CPLUS_TEXT(" "));
     OFCHECK(t.getFormattedTime(DCMTK_LOG4CPLUS_TEXT(""), true /* gmtime */).empty());
+}
+
+
+OFTEST(oflog_formatted_time_empty_result)
+{
+    // 1970-01-01 00:00:00 UTC
+    const Time t(0);
     // "%p" results in an empty string in some locales (e.g. German),
     // the check is skipped if none of these locales is available
     const char *oldLocale = setlocale(LC_TIME, NULL);

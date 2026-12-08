@@ -30,6 +30,7 @@ OFTEST_REGISTER(oflog_async_appender);
 OFTEST_REGISTER(oflog_daily_rolling_file_appender);
 OFTEST_REGISTER(oflog_filter_accept_on_match);
 OFTEST_REGISTER(oflog_formatted_time);
+OFTEST_REGISTER(oflog_formatted_time_empty_result);
 OFTEST_REGISTER(oflog_rolling_file_appender_lock_file);
 OFTEST_REGISTER(oflog_semaphore);
 OFTEST_REGISTER(oflog_snprintf_buf);
