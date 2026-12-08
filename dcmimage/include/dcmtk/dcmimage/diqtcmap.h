@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2002-2016, OFFIS e.V.
+ *  Copyright (C) 2002-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -25,11 +25,11 @@
 
 #include "dcmtk/config/osconfig.h"
 #include "dcmtk/dcmimage/diqttype.h"  /* for DcmQuantComponent */
-#include "dcmtk/dcmimgle/dcmimage.h"  /* gcc 3.4 needs this */
-#include "dcmtk/dcmimage/diqtstab.h"  /* gcc 3.4 needs this */
-#include "dcmtk/dcmimage/diqtpix.h"   /* gcc 3.4 needs this */
-#include "dcmtk/dcmimage/diqthash.h"  /* gcc 3.4 needs this */
-#include "dcmtk/dcmimage/diqtctab.h"  /* gcc 3.4 needs this */
+#include "dcmtk/dcmimgle/dcmimage.h"
+#include "dcmtk/dcmimage/diqtstab.h"
+#include "dcmtk/dcmimage/diqtpix.h"
+#include "dcmtk/dcmimage/diqthash.h"
+#include "dcmtk/dcmimage/diqtctab.h"
 
 class DicomImage;
 class DcmQuantColorHashTable;

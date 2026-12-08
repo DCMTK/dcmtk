@@ -44,7 +44,7 @@
 
 #define OFListRemoveIf(Predicate, T, c, pred) (c).remove_if((pred))
 
-// workaround for "implicit typename" warning on gcc 3.x
+// retained for compatibility with existing code
 #define OFLIST_TYPENAME OFTypename
 
 #endif

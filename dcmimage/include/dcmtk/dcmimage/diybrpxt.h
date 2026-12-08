@@ -27,7 +27,7 @@
 #include "dcmtk/ofstd/ofbmanip.h"
 
 #include "dcmtk/dcmimage/dicopxt.h"
-#include "dcmtk/dcmimgle/diinpx.h"  /* gcc 3.4 needs this */
+#include "dcmtk/dcmimgle/diinpx.h"
 
 
 /*---------------------*
