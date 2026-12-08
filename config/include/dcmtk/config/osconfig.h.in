@@ -120,18 +120,12 @@
 /* Define if the compiler supports __attribute__((deprecated("message"))). */
 #undef HAVE_ATTRIBUTE_DEPRECATED_MSG
 
-/* Define to 1 if the system has the type `char16_t'. */
-#undef HAVE_CHAR16_T
-
 /* Define if your system declares the return type of strerror_r as char *
    instead of int. */
 #undef HAVE_CHARP_STRERROR_R
 
 /* Define to 1 if you have the <cstddef> header file. */
 #undef HAVE_CSTDDEF
-
-/* Define to 1 if you have the <cstdint> header file. */
-#undef HAVE_CSTDINT
 
 /* Define to 1 if you have the `cuserid' function. */
 #undef HAVE_CUSERID

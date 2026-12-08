@@ -6102,13 +6102,6 @@ then :
 
 fi
 
-ac_fn_c_check_header_compile "$LINENO" "cstdint" "ac_cv_header_cstdint" "$ac_includes_default"
-if test "x$ac_cv_header_cstdint" = xyes
-then :
-  printf "%s\n" "#define HAVE_CSTDINT 1" >>confdefs.h
-
-fi
-
 
 ac_fn_c_check_type "$LINENO" "int64_t" "ac_cv_type_int64_t" "$ac_includes_default"
 if test "x$ac_cv_type_int64_t" = xyes
@@ -6124,16 +6117,6 @@ if test "x$ac_cv_type_uint64_t" = xyes
 then :
 
 printf "%s\n" "#define HAVE_UINT64_T 1" >>confdefs.h
-
-
-fi
-
-
-ac_fn_c_check_type "$LINENO" "char16_t" "ac_cv_type_char16_t" "$ac_includes_default"
-if test "x$ac_cv_type_char16_t" = xyes
-then :
-
-printf "%s\n" "#define HAVE_CHAR16_T 1" >>confdefs.h
 
 
 fi

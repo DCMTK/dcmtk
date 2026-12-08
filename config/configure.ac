@@ -245,12 +245,9 @@ AC_CHECK_TYPES(off64_t)
 
 dnl stdint.h is only defined in ANSI C, not in C++
 AC_CHECK_HEADERS(stdint.h)
-AC_CHECK_HEADERS(cstdint)
 
 AC_CHECK_TYPES(int64_t)
 AC_CHECK_TYPES(uint64_t)
-
-AC_CHECK_TYPES(char16_t)
 
 dnl -------------------------------------------------------
 dnl Check for libc library functions
