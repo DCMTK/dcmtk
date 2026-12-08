@@ -33,8 +33,10 @@
  *  @brief function for gathering command line arguments
  */
 
-/** this function is used on certain operating systems (in particular, classic MacOS)
- *  and allows command line arguments to be input from stdin.
+/** this function is called at the beginning of main() and prepares the command line
+ *  arguments and the standard output streams. Currently, the command line arguments
+ *  are not modified, and only on Windows, the standard output streams are changed
+ *  (depending on the compile-time settings).
  *  MT level: Thread unsafe!
  *  @param argc the argc parameter of main() is passed in this parameter
  *  @param argv the argv parameter of main() is passed in this parameter
@@ -44,8 +46,10 @@ DCMTK_DCMDATA_EXPORT void prepareCmdLineArgs(int& argc, char** argv, const char*
 
 #ifdef HAVE_WINDOWS_H
 
-/** this function is used on certain operating systems (in particular, classic MacOS)
- *  and allows command line arguments to be input from stdin.
+/** this function is called at the beginning of main() and prepares the command line
+ *  arguments and the standard output streams. Currently, the command line arguments
+ *  are not modified, and only on Windows, the standard output streams are changed
+ *  (depending on the compile-time settings).
  *  MT level: Thread unsafe!
  *  This is a Windows-specific version supporting the wide character encoding (UTF-16).
  *  @remark this method is only available if DCMTK is compiled on Windows

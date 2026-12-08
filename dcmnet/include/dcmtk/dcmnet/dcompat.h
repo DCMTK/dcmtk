@@ -88,8 +88,6 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>  /* for Windows defines */
-#elif defined(HAVE_WINSOCK_H)
-#include <winsock.h>  /* include winsock.h directly i.e. on MacOS */
 #endif
 
 BEGIN_EXTERN_C
@@ -131,13 +129,6 @@ END_EXTERN_C
 #include <io.h>
 #ifndef __CYGWIN__
 #include <sys/locking.h>
-#endif
-#endif
-
-#ifndef EINTR
-/* The WinSock header on Macintosh does not define an EINTR error code */
-#ifdef HAVE_WINSOCK_H
-#define EINTR WSAEINTR
 #endif
 #endif
 

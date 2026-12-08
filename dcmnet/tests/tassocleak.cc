@@ -42,8 +42,6 @@
 #ifdef HAVE_WINDOWS_H
 #include <winsock2.h>
 #include <ws2tcpip.h>
-#elif defined(HAVE_WINSOCK_H)
-#include <winsock.h>  /* include winsock.h directly i.e. on MacOS */
 #endif
 
 BEGIN_EXTERN_C

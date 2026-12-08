@@ -167,8 +167,6 @@ END_EXTERN_C
 #define F_OK 00 /* Existence only */
 #endif /* !R_OK */
 
-#elif defined(HAVE_WINSOCK_H)
-#include <winsock.h>  /* include winsock.h directly i.e. on MacOS */
 #endif /* HAVE_WINDOWS_H */
 
 #ifdef _WIN32

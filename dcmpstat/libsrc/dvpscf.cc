@@ -39,8 +39,6 @@ END_EXTERN_C
 #define WIN32_LEAN_AND_MEAN
 #include <winsock2.h>
 #include <windows.h>     /* for GetFileAttributes() */
-#elif defined(HAVE_WINSOCK_H)
-#include <winsock.h>  /* include winsock.h directly i.e. on MacOS */
 #endif /* HAVE_WINDOWS_H */
 
 /* keywords for configuration file */
