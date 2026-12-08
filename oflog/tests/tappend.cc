@@ -33,6 +33,7 @@
 #include "dcmtk/oflog/logger.h"
 #include "dcmtk/oflog/helpers/loglog.h"
 #include "dcmtk/oflog/helpers/property.h"
+#include "dcmtk/oflog/spi/logevent.h"
 
 #include <cstdlib>
 #include <ctime>

@@ -46,6 +46,7 @@
 
 #elif defined (DCMTK_LOG4CPLUS_SINGLE_THREADED)
 #  include "dcmtk/ofstd/ofvector.h"
+#  include <cstddef>
 
 #endif
 
