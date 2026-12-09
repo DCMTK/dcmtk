@@ -24,6 +24,7 @@
 #ifdef WITH_THREADS
 
 #include "dcmtk/ofstd/oftest.h"
+#include "dcmtk/dcmdata/dctest.h"     /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/ofstd/oftimer.h"
 #include "dcmtk/ofstd/ofrand.h"
 #include "dcmtk/dcmnet/scp.h"
@@ -236,6 +237,9 @@ void scu_sends_echo(
 // after current association
 OFTEST_FLAGS(dcmnet_scp_stop_after_current_association, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     // Configure SCP for Verification and start it. First we check that the
     // server does *not* return after association without configuring it
     // accordingly
@@ -333,6 +337,9 @@ OFTEST_FLAGS(dcmnet_scp_fail_on_disallowed_host, EF_Slow)
 // works and serves C-ECHO
 OFTEST_FLAGS(dcmnet_scp_builtin_verification_support, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     // Configure SCP and enable built-in Verification SOP Class Handler
     TestSCP scp;
     scp.setEnableVerification();
@@ -364,6 +371,9 @@ OFTEST_FLAGS(dcmnet_scp_builtin_verification_support, EF_Slow)
 // Check whether SCP stops after provided timeout
 OFTEST_FLAGS(dcmnet_scp_stop_after_timeout, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     // Configure SCP with Verification, and make sure it returns after
     // a timeout occurs, i.e. no connection is received. For testing, a connection
     // is performed, i.e. timeout occurs after that connection.
@@ -429,6 +439,9 @@ OFTEST_FLAGS(dcmnet_scp_no_stop_wo_request_noblock, EF_Slow)
 // Check whether SCP does not stop without request in blocking mode
 OFTEST_FLAGS(dcmnet_scp_no_stop_wo_request_block, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     // Configure SCP for Verification and to do not ask to exit for any reason
     TestSCP scp;
     DcmSCPConfig& config = scp.getConfig();
@@ -1059,6 +1072,9 @@ struct NCREATEFixture
 
 OFTEST_FLAGS(dcmnet_scu_sendNCREATERequest_succeeds_when_optional_createdinstance_is_null, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     NCREATEFixture fixture;
 
     Uint16 rspStatusCode = 0;
@@ -1085,6 +1101,9 @@ OFTEST_FLAGS(dcmnet_scu_sendNCREATERequest_fails_when_affectedsopinstance_is_emp
 
 OFTEST_FLAGS(dcmnet_scu_sendNCREATERequest_creates_instance_when_association_was_accepted, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     NCREATEFixture fixture;
 
     Uint16 rspStatusCode = 0;
@@ -1105,6 +1124,9 @@ OFTEST_FLAGS(dcmnet_scu_sendNCREATERequest_creates_instance_when_association_was
 
 OFTEST_FLAGS(dcmnet_scu_sendNCREATERequest_succeeds_and_sets_responsestatuscode_from_scp_when_scp_sets_error_status, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     NCREATEFixture fixture;
     Uint16 rspStatusCode = 0;
     OFCondition result = fixture.mppsSCU.sendNCREATERequest(fixture.presIDMpps, fixture.affectedSopInstanceUid, &fixture.reqDataset, fixture.createdInstance, rspStatusCode);
@@ -1147,6 +1169,9 @@ struct NSETFixture : NCREATEFixture
 
 OFTEST_FLAGS(dcmnet_scu_sendNSETRequest_fails_when_requestedsopinstance_is_empty, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     NSETFixture fixture;
 
     Uint16 rspStatusCode = 0;
@@ -1160,6 +1185,9 @@ OFTEST_FLAGS(dcmnet_scu_sendNSETRequest_fails_when_requestedsopinstance_is_empty
 
 OFTEST_FLAGS(dcmnet_scu_sendNSETRequest_succeeds_and_modifies_instance_when_scp_has_instance, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     NSETFixture fixture;
 
     Uint16 rspStatusCode = 0;
@@ -1197,6 +1225,9 @@ OFTEST_FLAGS(dcmnet_scu_sendNSETRequest_succeeds_and_modifies_instance_when_scp_
 
 OFTEST_FLAGS(dcmnet_scu_sendNSETRequest_succeeds_and_sets_responsestatuscode_from_scp_when_scp_sets_error_status, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     NSETFixture fixture;
 
     // In this test, the N-SET modification is to add modality to the message
@@ -1239,6 +1270,9 @@ struct NGETFixture : NCREATEFixture
 
 OFTEST_FLAGS(dcmnet_scu_sendNGETRequest_fails_when_requestedsopinstance_is_empty, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     NGETFixture fixture;
 
     Uint16 rspStatusCode = 0;
@@ -1253,6 +1287,9 @@ OFTEST_FLAGS(dcmnet_scu_sendNGETRequest_fails_when_requestedsopinstance_is_empty
 
 OFTEST_FLAGS(dcmnet_scu_sendNGETRequest_retrieves_all_attributes_when_list_is_empty, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     NGETFixture fixture;
 
     Uint16 rspStatusCode = 0;
@@ -1277,6 +1314,9 @@ OFTEST_FLAGS(dcmnet_scu_sendNGETRequest_retrieves_all_attributes_when_list_is_em
 
 OFTEST_FLAGS(dcmnet_scu_sendNGETRequest_retrieves_only_requested_attributes, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     NGETFixture fixture;
 
     Uint16 rspStatusCode = 0;
@@ -1304,6 +1344,9 @@ OFTEST_FLAGS(dcmnet_scu_sendNGETRequest_retrieves_only_requested_attributes, EF_
 
 OFTEST_FLAGS(dcmnet_scu_sendNGETRequest_sets_error_status_for_nonexistent_instance, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     NGETFixture fixture;
 
     Uint16 rspStatusCode = 0;
@@ -1364,6 +1407,9 @@ struct NACTIONFixture : NCREATEFixture
  */
 OFTEST_FLAGS(dcmnet_scu_sendACTIONRequest_fails_when_requestedsopinstance_is_empty, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     NACTIONFixture fixture;
 
     Uint16 rspStatusCode = 0;
@@ -1385,6 +1431,9 @@ OFTEST_FLAGS(dcmnet_scu_sendACTIONRequest_fails_when_requestedsopinstance_is_emp
  */
 OFTEST_FLAGS(dcmnet_scu_sendACTIONRequest_succeeds_when_scp_has_instance, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     NACTIONFixture fixture;
 
     Uint16 rspStatusCode = 0;
@@ -1409,6 +1458,9 @@ OFTEST_FLAGS(dcmnet_scu_sendACTIONRequest_succeeds_when_scp_has_instance, EF_Slo
  */
 OFTEST_FLAGS(dcmnet_scu_sendACTIONRequest_succeeds_without_dataset, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     NACTIONFixture fixture;
 
     Uint16 rspStatusCode = 0;
@@ -1429,6 +1481,9 @@ OFTEST_FLAGS(dcmnet_scu_sendACTIONRequest_succeeds_without_dataset, EF_Slow)
  */
 OFTEST_FLAGS(dcmnet_scu_sendACTIONRequest_sets_error_status_for_nonexistent_instance, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     NACTIONFixture fixture;
 
     Uint16 rspStatusCode = 0;
@@ -1565,6 +1620,9 @@ struct NestingTestSCP : TestSCP
 // received over the network
 OFTEST_FLAGS(dcmnet_scp_maxNestingDepth_rejects_deep, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     NestingTestSCP scp(3);
     scp.m_set_stop_after_assoc = OFTrue;
     scp.start();
@@ -1607,6 +1665,9 @@ OFTEST_FLAGS(dcmnet_scp_maxNestingDepth_rejects_deep, EF_Slow)
 // Test that SCP's nesting depth limit accepts data within the limit
 OFTEST_FLAGS(dcmnet_scp_maxNestingDepth_accepts_shallow, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     NestingTestSCP scp(3);
     scp.m_set_stop_after_assoc = OFTrue;
     scp.start();
@@ -1831,6 +1892,9 @@ static void runElementLengthTransfer(ElementLengthTestSCP& scp, Uint32 elementLe
 // the limit received over the network
 OFTEST_FLAGS(dcmnet_scp_maxElementLength_rejects_large, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     ElementLengthTestSCP scp(1024);
 
     // SCU sends a dataset with a 2048 byte element (exceeds limit 1024)
@@ -1844,6 +1908,9 @@ OFTEST_FLAGS(dcmnet_scp_maxElementLength_rejects_large, EF_Slow)
 // Test that SCP's element length limit accepts an element within the limit
 OFTEST_FLAGS(dcmnet_scp_maxElementLength_accepts_within, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     ElementLengthTestSCP scp(2048);
 
     // SCU sends a dataset with a 2048 byte element (exactly at the limit)

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2013-2025, OFFIS e.V.
+ *  Copyright (C) 2013-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -25,6 +25,7 @@
 #ifdef WITH_THREADS
 
 #include "dcmtk/ofstd/oftest.h"
+#include "dcmtk/dcmdata/dctest.h"     /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/dcmnet/scppool.h"
 #include "dcmtk/dcmnet/scpthrd.h"
 #include "dcmtk/dcmnet/scu.h"
@@ -120,6 +121,9 @@ protected:
  */
 OFTEST_FLAGS(dcmnet_scp_pool, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     TestPool pool;
     DcmSCPConfig& config = pool.getConfig();
 
@@ -270,6 +274,9 @@ private:
  */
 OFTEST_FLAGS(dcmnet_scp_pool_concurrency, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     const Uint16 port = 11113;
     TestPool pool;
     DcmSCPConfig& config = pool.getConfig();
@@ -396,6 +403,9 @@ protected:
  */
 OFTEST_FLAGS(dcmnet_scp_pool_error_resilience, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     const Uint16 port = 11114;
     FailingPool pool;
     DcmSCPConfig& config = pool.getConfig();

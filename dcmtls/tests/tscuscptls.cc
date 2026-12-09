@@ -25,6 +25,7 @@
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 
 #include "dcmtk/ofstd/oftest.h"
+#include "dcmtk/dcmdata/dctest.h"     /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/ofstd/oftimer.h"
 #include "dcmtk/ofstd/ofrand.h"
 #include "dcmtk/dcmnet/scp.h"
@@ -351,6 +352,9 @@ OFTEST_FLAGS(dcmtls_scp_tls, EF_None)
 // Test case that checks server scp tls connection
 OFTEST_FLAGS(dcmtls_scp_pool_tls, EF_None)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     /// Write key and cert files
     write_temp_key_cert_files();
 

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2019-2021, OFFIS e.V.
+ *  Copyright (C) 2019-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -25,6 +25,7 @@
 #include "dcmtk/dcmnet/scp.h"
 #include "dcmtk/dcmnet/scu.h"
 #include "dcmtk/ofstd/oftest.h"
+#include "dcmtk/dcmdata/dctest.h" /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/ofstd/oftimer.h"
 
 #include <cmath>
@@ -323,6 +324,9 @@ void scu_session(const OFString& called_ae_title, const OFString& sop_class)
 // Test case to check SCU session handling for C-FIND, C-MOVE and C-GET
 OFTEST_FLAGS(dcmnet_scu_session_handler, EF_Slow)
 {
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
     // Configure SCP and start it.
     SessionSCP scp;
     DcmSCPConfig& config = scp.getConfig();
