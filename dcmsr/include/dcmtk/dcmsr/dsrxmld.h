@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2003-2020, OFFIS e.V.
+ *  Copyright (C) 2003-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -289,7 +289,7 @@ class DCMTK_DCMSR_EXPORT DSRXMLDocument
     void printMissingAttributeError(const DSRXMLCursor &cursor,
                                     const char *name) const;
 
-  // --- static function ---
+  // --- static functions ---
 
     /** get the full path (incl.\ all predecessors) to the current node
      ** @param  cursor       cursor pointing to the relevant node
@@ -300,6 +300,23 @@ class DCMTK_DCMSR_EXPORT DSRXMLDocument
     static OFString &getFullNodePath(const DSRXMLCursor &cursor,
                                      OFString &stringValue,
                                      const OFBool omitCurrent = OFFalse);
+
+    /** get the line number of the current node in the XML document
+     ** @param  cursor  cursor pointing to the relevant node
+     ** @return line number of the current node (starting from 1), 0 if unknown or in case
+     *          of an invalid 'cursor'
+     */
+    static size_t getNodeLineNumber(const DSRXMLCursor &cursor);
+
+    /** get the location of the current node in the XML document, i.e.\ the full path
+     *  (in single quotes) and the line number (if known), e.g.\ "'/report/document' at
+     *  line 44"
+     ** @param  cursor       cursor pointing to the relevant node
+     *  @param  stringValue  reference to string object in which the result should be stored
+     ** @return resulting character string (see getFullNodePath() for details on the path)
+     */
+    static OFString &getNodeLocation(const DSRXMLCursor &cursor,
+                                     OFString &stringValue);
 
 
   private:

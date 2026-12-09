@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2003-2025, OFFIS e.V.
+ *  Copyright (C) 2003-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -141,8 +141,11 @@ OFCondition DSRXMLDocument::read(const OFString &filename,
 #if LIBXML_VERSION < 20703
     /* xmlParseFile() is deprecated in newer versions of libxml */
     Document = xmlParseFile(filename.c_str());
-#else
+#elif LIBXML_VERSION < 20900
     Document = xmlReadFile(filename.c_str(), NULL /*encoding*/, XML_PARSE_NONET);
+#else
+    /* also store line numbers greater than 65535 (used in log output) */
+    Document = xmlReadFile(filename.c_str(), NULL /*encoding*/, XML_PARSE_NONET | XML_PARSE_BIG_LINES);
 #endif
     if (Document != NULL)
     {
@@ -646,6 +649,47 @@ OFString &DSRXMLDocument::getFullNodePath(const DSRXMLCursor &,
 
 
 #ifdef WITH_LIBXML
+size_t DSRXMLDocument::getNodeLineNumber(const DSRXMLCursor &cursor)
+{
+    size_t lineNumber = 0;
+    if (cursor.Node != NULL)
+    {
+        const long result = xmlGetLineNo(cursor.Node);
+        /* -1 means that an error occurred */
+        if (result > 0)
+            lineNumber = OFstatic_cast(size_t, result);
+    }
+    return lineNumber;
+}
+#else /* WITH_LIBXML */
+size_t DSRXMLDocument::getNodeLineNumber(const DSRXMLCursor &)
+{
+    return 0;
+}
+#endif
+
+
+OFString &DSRXMLDocument::getNodeLocation(const DSRXMLCursor &cursor,
+                                          OFString &stringValue)
+{
+    OFString tmpString;
+    /* full path to the node (in single quotes) */
+    stringValue = "'";
+    stringValue += getFullNodePath(cursor, tmpString);
+    stringValue += "'";
+    /* line number of the node (if known) */
+    const size_t lineNumber = getNodeLineNumber(cursor);
+    if (lineNumber > 0)
+    {
+        char buffer[32];
+        stringValue += " at line ";
+        stringValue += numberToString(lineNumber, buffer, sizeof(buffer));
+    }
+    return stringValue;
+}
+
+
+#ifdef WITH_LIBXML
 DSRTypes::E_ValueType DSRXMLDocument::getValueTypeFromNode(const DSRXMLCursor &cursor) const
 {
     E_ValueType valueType = VT_invalid;
@@ -705,7 +749,7 @@ void DSRXMLDocument::printUnexpectedNodeWarning(const DSRXMLCursor &cursor) cons
 {
     /* report warning message */
     OFString tmpString;
-    DCMSR_WARN("Unexpected node '" << getFullNodePath(cursor, tmpString) << "', skipping");
+    DCMSR_WARN("Unexpected node " << getNodeLocation(cursor, tmpString) << ", skipping");
 }
 
 
@@ -716,7 +760,7 @@ void DSRXMLDocument::printMissingAttributeWarning(const DSRXMLCursor &cursor,
     if (name != NULL)
     {
         OFString tmpString;
-        DCMSR_WARN("XML attribute '" << name << "' missing/empty in " << getFullNodePath(cursor, tmpString));
+        DCMSR_WARN("XML attribute '" << name << "' missing/empty in " << getNodeLocation(cursor, tmpString));
     }
 }
 
@@ -728,7 +772,7 @@ void DSRXMLDocument::printMissingAttributeError(const DSRXMLCursor &cursor,
     if (name != NULL)
     {
         OFString tmpString;
-        DCMSR_ERROR("XML attribute '" << name << "' missing/empty in " << getFullNodePath(cursor, tmpString));
+        DCMSR_ERROR("XML attribute '" << name << "' missing/empty in " << getNodeLocation(cursor, tmpString));
     }
 }
 
@@ -740,6 +784,6 @@ void DSRXMLDocument::printGeneralNodeError(const DSRXMLCursor &cursor,
     if (result.bad())
     {
         OFString tmpString;
-        DCMSR_ERROR("Parsing node " << getFullNodePath(cursor, tmpString) << " (" << result.text() << ")");
+        DCMSR_ERROR("Parsing node " << getNodeLocation(cursor, tmpString) << " (" << result.text() << ")");
     }
 }
