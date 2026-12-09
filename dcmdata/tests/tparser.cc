@@ -933,9 +933,9 @@ OFTEST(dcmdata_parser_manyFragmentsBufferStreamRead)
 }
 
 
-#ifdef WITH_ZLIB
 OFTEST(dcmdata_parser_deflatedBufferStreamRead)
 {
+#ifdef WITH_ZLIB
     /* check that the data dictionary is loaded (required by this test) */
     DCMDATA_REQUIRE_DICTIONARY();
 
@@ -1002,8 +1002,10 @@ OFTEST(dcmdata_parser_deflatedBufferStreamRead)
     OFCHECK_EQUAL(readLen, elemLen);
     if (readData != NULL && readLen == elemLen)
         OFCHECK(memcmp(readData, elemData, elemLen) == 0);
-}
+#else
+    OFTEST_LOG_SKIPPED("zlib");
 #endif /* WITH_ZLIB */
+}
 
 OFTEST(dcmdata_parser_zeroLengthElementAtEndOfStream)
 {

@@ -491,6 +491,9 @@ public: \
     OFTest ## testName OFTest ## testName ## instance
 
 /** Register a test to the test manager.
+ *  Please note that the CMake build system parses the file tests.cc in order to
+ *  register all tests with CTest, ignoring any preprocessor conditions.
+ *  Therefore, OFTEST_REGISTER() should not be used conditionally.
  *  @param testName name of the test to register
  */
 #define OFTEST_REGISTER(testName) \
@@ -577,6 +580,10 @@ public: \
  *  without support for a particular feature. The message is output as a
  *  warning in the form "DCMTK compiled without FEATURE support, unit test NAME
  *  skipped". Can only be used inside OFTEST().
+ *  A test case that requires an optional feature should always be compiled and
+ *  registered, i.e. the preprocessor condition (e.g. "#ifdef WITH_ZLIB") should
+ *  be placed inside the test case, with this macro in the "#else" branch.
+ *  Otherwise, the test case would silently disappear from the list of tests.
  *  @param feature name of the feature that is not supported, e.g. "thread"
  */
 #define OFTEST_LOG_SKIPPED(feature) \

@@ -4,7 +4,11 @@
 # DCMTK_ADD_TESTS - function which registers all tests for a module
 # MODULE - name of the module that we are called for
 # ARGN - names of tests that should not be registered, e.g. because they are
-#        not compiled due to a preprocessor condition (optional)
+#        not compiled due to a preprocessor condition (optional). Currently,
+#        this is not used: a test that requires an optional feature should
+#        rather be registered in any case and report that it has been skipped
+#        if the feature is not available (see OFTEST_LOG_SKIPPED() and
+#        OFTEST_REGISTER() in ofstd/include/dcmtk/ofstd/oftest.h).
 #
 function(DCMTK_ADD_TESTS MODULE)
     if(BUILD_APPS AND DCMTK_RUN_CTEST_SCRIPT)
