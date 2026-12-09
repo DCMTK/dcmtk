@@ -596,9 +596,16 @@ OFCondition DSRDocument::read(DcmItem &dataset,
             VerificationFlagEnum = enumeratedValueToVerificationFlag(getStringValueFromElement(VerificationFlag, tmpString));
             if (VerificationFlagEnum == VF_invalid)
                 printUnknownValueWarningMessage(DCM_VerificationFlag, tmpString.c_str());
-            else if ((VerificationFlagEnum == VF_Unverified) && !VerifyingObserver.isEmpty())
-                DCMSR_WARN(DcmTagWithName(DCM_VerifyingObserverSequence) << " contains items although "
-                    << DcmTagWithName(DCM_VerificationFlag) << " is 'UNVERIFIED'");
+            else if ((VerificationFlagEnum == VF_Unverified) && obsSearchCond.good())
+            {
+                /* sequence should be absent (type 1C), check whether it is empty or not */
+                if (VerifyingObserver.isEmpty())
+                    DCMSR_WARN(DcmTagWithName(DCM_VerifyingObserverSequence) << " present but empty although "
+                        << DcmTagWithName(DCM_VerificationFlag) << " is 'UNVERIFIED'");
+                else
+                    DCMSR_WARN(DcmTagWithName(DCM_VerifyingObserverSequence) << " contains items although "
+                        << DcmTagWithName(DCM_VerificationFlag) << " is 'UNVERIFIED'");
+            }
             else if (VerificationFlagEnum == VF_Verified)
                 checkElementValue(VerifyingObserver, "1-n", "1", obsSearchCond, "SRDocumentGeneralModule");
         }
