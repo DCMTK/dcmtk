@@ -23,9 +23,9 @@ objs = tests.o oficonv_tests.o ticonv.o ticonv_iso8859.o ticonv_chinese.o \
 progs = tests
 
 
-# in order to avoid a cyclic dependency between ofstd and oficonv, we only compile
-# the binaries for the unit test here, but perform the linking step in ofstd/tests
-# when both libofstd.a and liboficonv.a are available
+# in order to avoid a cyclic dependency between oficonv and ofstd, we only
+# compile the object files for the unit test here, but perform the linking
+# step for "make check" when both liboficonv.a and libofstd.a are available
 
 all: $(objs)
 
