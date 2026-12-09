@@ -227,6 +227,9 @@ OFTEST(dcmsr_addContentItem_3)
     OFCHECK(tree.addContentItem(DSRTypes::RT_hasProperties, DSRTypes::VT_Code, DSRTypes::AM_belowCurrent) > 0);
     /* creating a loop (reference to ancestor) should fail */
     OFCHECK(tree.addByReferenceRelationship(DSRTypes::RT_inferredFrom, refTarget) == 0);
+    /* the same applies to a reference to the content item itself */
+    OFCHECK(tree.addByReferenceRelationship(DSRTypes::RT_inferredFrom, tree.getNodeID()) == 0);
+    OFCHECK_EQUAL(tree.countNodes(), 3);
 }
 
 

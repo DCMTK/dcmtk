@@ -635,14 +635,13 @@ DSRTypes::NodeID DSRDocumentSubTree::addByReferenceRelationship(const E_Relation
             /* goto specified target node (might be improved later on) */
             if (cursor.gotoNode(referencedNodeID) > 0)
             {
-                OFString sourceString;
-                OFString targetString;
-                getPosition(sourceString);
-                cursor.getPosition(targetString);
-                /* check whether target node is an ancestor of source node (prevent loops) */
-                if (validByReferenceRelationship(sourceString, targetString))
+                const DSRDocumentTreeNode *targetNode = cursor.getNode();
+                /* check whether target node is identical to or an ancestor of source node (prevent loops) */
+                const DSRTreeNode *ancestor = getNode();
+                while ((ancestor != NULL) && (ancestor != targetNode))
+                    ancestor = ancestor->getUp();
+                if (ancestor == NULL)
                 {
-                    const DSRDocumentTreeNode *targetNode = cursor.getNode();
                     const E_ValueType targetValueType = targetNode->getValueType();
                     /* check whether relationship is valid/allowed */
                     if (canAddByReferenceRelationship(relationshipType, targetValueType))
@@ -663,9 +662,11 @@ DSRTypes::NodeID DSRDocumentSubTree::addByReferenceRelationship(const E_Relation
                         }
                     }
                 } else {
+                    OFString sourceString;
+                    OFString targetString;
                     /* report a warning with some details to the debug logger */
                     DCMSR_DEBUG("Invalid by-reference relationship from content item \""
-                        << sourceString << "\" to \"" << targetString << "\" (loop check)");
+                        << getPosition(sourceString) << "\" to \"" << cursor.getPosition(targetString) << "\" (loop check)");
                 }
             } else {
                 /* report a warning with some details to the debug logger */
