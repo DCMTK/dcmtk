@@ -22,14 +22,123 @@
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 
 #include "dcmtk/ofstd/oftest.h"
+#include "dcmtk/dcmnet/scp.h"
+#include "dcmtk/dcmnet/scu.h"
+
+
+// Verifies that DcmSCU setConnectionTimeout no longer changes the global dcmConnectionTimeout parameter
+OFTEST(dcmnet_scu_setConnectionTimeout_does_not_change_global_dcmConnectionTimeout_parameter)
+{
+    const Sint32 globalTimeout = dcmConnectionTimeout.get();
+
+    DcmSCU scu;
+    scu.setConnectionTimeout(globalTimeout + 1);
+
+    OFCHECK(dcmConnectionTimeout.get() == globalTimeout);
+}
+
+
+// Verifies that DcmSCU getConnectionTimeout returns SCU connection timeout, not global timeout
+OFTEST(dcmnet_scu_getConnectionTimeout_returns_scu_tcp_connection_timeout)
+{
+    DcmSCU scu;
+    scu.setConnectionTimeout(42);
+
+    OFCHECK(scu.getConnectionTimeout() == 42);
+}
+
+
+// Test that setMaxNestingDepth/getMaxNestingDepth work on DcmSCP
+OFTEST(dcmnet_scp_maxNestingDepth_getset)
+{
+    DcmSCP scp;
+    // Default must be 0 (use compile-time default)
+    OFCHECK_EQUAL(scp.getMaxNestingDepth(), 0);
+    scp.setMaxNestingDepth(10);
+    OFCHECK_EQUAL(scp.getMaxNestingDepth(), 10);
+    scp.setMaxNestingDepth(-1);
+    OFCHECK_EQUAL(scp.getMaxNestingDepth(), -1);
+    scp.setMaxNestingDepth(0);
+    OFCHECK_EQUAL(scp.getMaxNestingDepth(), 0);
+}
+
+
+// Test that setMaxNestingDepth/getMaxNestingDepth work on DcmSCU
+OFTEST(dcmnet_scu_maxNestingDepth_getset)
+{
+    DcmSCU scu;
+    // Default must be 0 (use compile-time default)
+    OFCHECK_EQUAL(scu.getMaxNestingDepth(), 0);
+    scu.setMaxNestingDepth(5);
+    OFCHECK_EQUAL(scu.getMaxNestingDepth(), 5);
+    scu.setMaxNestingDepth(-1);
+    OFCHECK_EQUAL(scu.getMaxNestingDepth(), -1);
+    scu.setMaxNestingDepth(0);
+    OFCHECK_EQUAL(scu.getMaxNestingDepth(), 0);
+}
+
+
+// Test that setMaxElementLength/getMaxElementLength work on DcmSCP
+OFTEST(dcmnet_scp_maxElementLength_getset)
+{
+    DcmSCP scp;
+    // Default must be 0 (use compile-time default)
+    OFCHECK_EQUAL(scp.getMaxElementLength(), 0);
+    scp.setMaxElementLength(1024);
+    OFCHECK_EQUAL(scp.getMaxElementLength(), 1024);
+    scp.setMaxElementLength(0);
+    OFCHECK_EQUAL(scp.getMaxElementLength(), 0);
+}
+
+
+// Test that setMaxElementLength/getMaxElementLength work on DcmSCU
+OFTEST(dcmnet_scu_maxElementLength_getset)
+{
+    DcmSCU scu;
+    // Default must be 0 (use compile-time default)
+    OFCHECK_EQUAL(scu.getMaxElementLength(), 0);
+    scu.setMaxElementLength(2048);
+    OFCHECK_EQUAL(scu.getMaxElementLength(), 2048);
+    scu.setMaxElementLength(0);
+    OFCHECK_EQUAL(scu.getMaxElementLength(), 0);
+}
+
+
+// Test that setIncrementalLoadThreshold/getIncrementalLoadThreshold work on DcmSCP
+OFTEST(dcmnet_scp_incrementalLoadThreshold_getset)
+{
+    DcmSCP scp;
+    // Default must be 0 (use compile-time default)
+    OFCHECK_EQUAL(scp.getIncrementalLoadThreshold(), 0);
+    scp.setIncrementalLoadThreshold(1048576);
+    OFCHECK_EQUAL(scp.getIncrementalLoadThreshold(), 1048576);
+    scp.setIncrementalLoadThreshold(-1);
+    OFCHECK_EQUAL(scp.getIncrementalLoadThreshold(), -1);
+    scp.setIncrementalLoadThreshold(0);
+    OFCHECK_EQUAL(scp.getIncrementalLoadThreshold(), 0);
+}
+
+
+// Test that setIncrementalLoadThreshold/getIncrementalLoadThreshold work on DcmSCU
+OFTEST(dcmnet_scu_incrementalLoadThreshold_getset)
+{
+    DcmSCU scu;
+    // Default must be 0 (use compile-time default)
+    OFCHECK_EQUAL(scu.getIncrementalLoadThreshold(), 0);
+    scu.setIncrementalLoadThreshold(1048576);
+    OFCHECK_EQUAL(scu.getIncrementalLoadThreshold(), 1048576);
+    scu.setIncrementalLoadThreshold(-1);
+    OFCHECK_EQUAL(scu.getIncrementalLoadThreshold(), -1);
+    scu.setIncrementalLoadThreshold(0);
+    OFCHECK_EQUAL(scu.getIncrementalLoadThreshold(), 0);
+}
+
 
 #ifdef WITH_THREADS
 
 #include "dcmtk/dcmdata/dctest.h"     /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/ofstd/oftimer.h"
 #include "dcmtk/ofstd/ofrand.h"
-#include "dcmtk/dcmnet/scp.h"
-#include "dcmtk/dcmnet/scu.h"
 
 
 /** SCP derived from DcmSCP in order to test two types of virtual methods:
@@ -493,28 +602,6 @@ OFTEST_FLAGS(dcmnet_scp_no_term_notify_without_association, EF_Slow)
     OFCHECK(scp.m_notify_connection_timeout_result == OFTrue);
     OFCHECK(scp.m_notify_assoc_termination_result == OFFalse); // no notification
     OFCHECK(scp.m_listen_result == NET_EC_StopAfterConnectionTimeout); // SCP ran into timeout
-}
-
-
-// Verifies that DcmSCU setConnectionTimeout no longer changes the global dcmConnectionTimeout parameter
-OFTEST(dcmnet_scu_setConectionTimeout_does_not_change_global_dcmConnectionTimeout_parameter)
-{
-    const Sint32 globalTimeout = dcmConnectionTimeout.get();
-
-    DcmSCU scu;
-    scu.setConnectionTimeout(globalTimeout + 1);
-
-    OFCHECK(dcmConnectionTimeout.get() == globalTimeout);
-}
-
-
-// Verifies that DcmSCU getConnectionTimeout returns SCU connection timeout, not global timeout
-OFTEST(dcmnet_scu_getConectionTimeout_returns_scu_tcp_connection_timeout)
-{
-    DcmSCU scu;
-    scu.setConnectionTimeout(42);
-
-    OFCHECK(scu.getConnectionTimeout() == 42);
 }
 
 
@@ -1530,36 +1617,6 @@ OFTEST_FLAGS(dcmnet_scu_sendACTIONRequest_sets_error_status_for_nonexistent_inst
 }
 
 
-// Test that setMaxNestingDepth/getMaxNestingDepth work on DcmSCP
-OFTEST(dcmnet_scp_maxNestingDepth_getset)
-{
-    DcmSCP scp;
-    // Default must be 0 (use compile-time default)
-    OFCHECK_EQUAL(scp.getMaxNestingDepth(), 0);
-    scp.setMaxNestingDepth(10);
-    OFCHECK_EQUAL(scp.getMaxNestingDepth(), 10);
-    scp.setMaxNestingDepth(-1);
-    OFCHECK_EQUAL(scp.getMaxNestingDepth(), -1);
-    scp.setMaxNestingDepth(0);
-    OFCHECK_EQUAL(scp.getMaxNestingDepth(), 0);
-}
-
-
-// Test that setMaxNestingDepth/getMaxNestingDepth work on DcmSCU
-OFTEST(dcmnet_scu_maxNestingDepth_getset)
-{
-    DcmSCU scu;
-    // Default must be 0 (use compile-time default)
-    OFCHECK_EQUAL(scu.getMaxNestingDepth(), 0);
-    scu.setMaxNestingDepth(5);
-    OFCHECK_EQUAL(scu.getMaxNestingDepth(), 5);
-    scu.setMaxNestingDepth(-1);
-    OFCHECK_EQUAL(scu.getMaxNestingDepth(), -1);
-    scu.setMaxNestingDepth(0);
-    OFCHECK_EQUAL(scu.getMaxNestingDepth(), 0);
-}
-
-
 /** Helper: build a DcmDataset with nested sequences to a given depth.
  *  @param depth number of nesting levels
  *  @param dset  output dataset (cleared before use)
@@ -1741,62 +1798,6 @@ OFTEST_FLAGS(dcmnet_scp_maxNestingDepth_accepts_shallow, EF_Slow)
 }
 
 
-// Test that setMaxElementLength/getMaxElementLength work on DcmSCP
-OFTEST(dcmnet_scp_maxElementLength_getset)
-{
-    DcmSCP scp;
-    // Default must be 0 (use compile-time default)
-    OFCHECK_EQUAL(scp.getMaxElementLength(), 0);
-    scp.setMaxElementLength(1024);
-    OFCHECK_EQUAL(scp.getMaxElementLength(), 1024);
-    scp.setMaxElementLength(0);
-    OFCHECK_EQUAL(scp.getMaxElementLength(), 0);
-}
-
-
-// Test that setMaxElementLength/getMaxElementLength work on DcmSCU
-OFTEST(dcmnet_scu_maxElementLength_getset)
-{
-    DcmSCU scu;
-    // Default must be 0 (use compile-time default)
-    OFCHECK_EQUAL(scu.getMaxElementLength(), 0);
-    scu.setMaxElementLength(2048);
-    OFCHECK_EQUAL(scu.getMaxElementLength(), 2048);
-    scu.setMaxElementLength(0);
-    OFCHECK_EQUAL(scu.getMaxElementLength(), 0);
-}
-
-
-// Test that setIncrementalLoadThreshold/getIncrementalLoadThreshold work on DcmSCP
-OFTEST(dcmnet_scp_incrementalLoadThreshold_getset)
-{
-    DcmSCP scp;
-    // Default must be 0 (use compile-time default)
-    OFCHECK_EQUAL(scp.getIncrementalLoadThreshold(), 0);
-    scp.setIncrementalLoadThreshold(1048576);
-    OFCHECK_EQUAL(scp.getIncrementalLoadThreshold(), 1048576);
-    scp.setIncrementalLoadThreshold(-1);
-    OFCHECK_EQUAL(scp.getIncrementalLoadThreshold(), -1);
-    scp.setIncrementalLoadThreshold(0);
-    OFCHECK_EQUAL(scp.getIncrementalLoadThreshold(), 0);
-}
-
-
-// Test that setIncrementalLoadThreshold/getIncrementalLoadThreshold work on DcmSCU
-OFTEST(dcmnet_scu_incrementalLoadThreshold_getset)
-{
-    DcmSCU scu;
-    // Default must be 0 (use compile-time default)
-    OFCHECK_EQUAL(scu.getIncrementalLoadThreshold(), 0);
-    scu.setIncrementalLoadThreshold(1048576);
-    OFCHECK_EQUAL(scu.getIncrementalLoadThreshold(), 1048576);
-    scu.setIncrementalLoadThreshold(-1);
-    OFCHECK_EQUAL(scu.getIncrementalLoadThreshold(), -1);
-    scu.setIncrementalLoadThreshold(0);
-    OFCHECK_EQUAL(scu.getIncrementalLoadThreshold(), 0);
-}
-
-
 /** Helper: build a DcmDataset containing a single OB element of the
  *  given length (filled with 'A').
  *  @param length value length of the element in bytes
@@ -1964,8 +1965,6 @@ OFTEST_FLAGS(dcmnet_scp_stop_after_timeout, EF_Slow) { OFTEST_LOG_SKIPPED("threa
 OFTEST_FLAGS(dcmnet_scp_no_stop_wo_request_noblock, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
 OFTEST_FLAGS(dcmnet_scp_no_stop_wo_request_block, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
 OFTEST_FLAGS(dcmnet_scp_no_term_notify_without_association, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
-OFTEST(dcmnet_scu_setConectionTimeout_does_not_change_global_dcmConnectionTimeout_parameter) { OFTEST_LOG_SKIPPED("thread"); }
-OFTEST(dcmnet_scu_getConectionTimeout_returns_scu_tcp_connection_timeout) { OFTEST_LOG_SKIPPED("thread"); }
 OFTEST_FLAGS(dcmnet_scp_role_selection, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
 OFTEST_FLAGS(dcmnet_scu_sendNCREATERequest_succeeds_when_optional_createdinstance_is_null, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
 OFTEST_FLAGS(dcmnet_scu_sendNCREATERequest_fails_when_affectedsopinstance_is_empty, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
@@ -1982,14 +1981,8 @@ OFTEST_FLAGS(dcmnet_scu_sendACTIONRequest_fails_when_requestedsopinstance_is_emp
 OFTEST_FLAGS(dcmnet_scu_sendACTIONRequest_succeeds_when_scp_has_instance, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
 OFTEST_FLAGS(dcmnet_scu_sendACTIONRequest_succeeds_without_dataset, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
 OFTEST_FLAGS(dcmnet_scu_sendACTIONRequest_sets_error_status_for_nonexistent_instance, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
-OFTEST(dcmnet_scp_maxNestingDepth_getset) { OFTEST_LOG_SKIPPED("thread"); }
-OFTEST(dcmnet_scu_maxNestingDepth_getset) { OFTEST_LOG_SKIPPED("thread"); }
 OFTEST_FLAGS(dcmnet_scp_maxNestingDepth_rejects_deep, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
 OFTEST_FLAGS(dcmnet_scp_maxNestingDepth_accepts_shallow, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
-OFTEST(dcmnet_scp_maxElementLength_getset) { OFTEST_LOG_SKIPPED("thread"); }
-OFTEST(dcmnet_scu_maxElementLength_getset) { OFTEST_LOG_SKIPPED("thread"); }
-OFTEST(dcmnet_scp_incrementalLoadThreshold_getset) { OFTEST_LOG_SKIPPED("thread"); }
-OFTEST(dcmnet_scu_incrementalLoadThreshold_getset) { OFTEST_LOG_SKIPPED("thread"); }
 OFTEST_FLAGS(dcmnet_scp_maxElementLength_rejects_large, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
 OFTEST_FLAGS(dcmnet_scp_maxElementLength_accepts_within, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
 
