@@ -2542,6 +2542,10 @@ requestAssociationTCP(PRIVATE_NETWORKKEY ** network,
             if (socketError)
             {
                 // asynchronous error on our socket, bail out.
+                // Report the real connect() error (e.g. "Connection refused"),
+                // not the stale EINPROGRESS left over from the non-blocking connect()
+                errno = socketError;
+
                 (void) close(s);
                 (*association)->networkState = NETWORK_DISCONNECTED;
                 if ((*association)->connection) delete (*association)->connection;
