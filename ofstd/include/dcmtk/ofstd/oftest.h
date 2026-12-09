@@ -121,7 +121,7 @@ public:
 
     /** Mark this test case as skipped, e.g.\ because DCMTK was compiled without
      *  support for a required feature. Usually, this method is called by the
-     *  macro OFTEST_LOG_SKIPPED().
+     *  macro OFTEST_LOG_SKIPPED() or OFTEST_LOG_SKIPPED_BECAUSE().
      */
     void markSkipped() { skipped_ = OFTrue; }
 
@@ -647,8 +647,23 @@ public: \
  *  OFTEST_LOG_PARTIALLY_SKIPPED().
  *  @param feature name of the feature that is not supported, e.g. "thread"
  */
-#define OFTEST_LOG_SKIPPED(feature) do { \
-    OFTEST_LOG_WARN("DCMTK compiled without " << feature << " support, unit test " << getTestName() << " skipped"); \
+#define OFTEST_LOG_SKIPPED(feature) \
+    OFTEST_LOG_SKIPPED_BECAUSE("DCMTK compiled without " << feature << " support")
+
+/** Report that the current test case is skipped for the given reason,
+ *  e.g.\ because of a known problem on a particular platform. The message is
+ *  output as a warning in the form "REASON, unit test NAME skipped". Can only be
+ *  used inside OFTEST(). The test case is counted as skipped (instead of
+ *  succeeded), unless a check has failed.
+ *  Please note that CTest reports a test case that outputs this message as
+ *  "skipped", even if it failed. Therefore, this macro should only be used if
+ *  the test case does not perform any checks at all. Otherwise, use the macro
+ *  OFTEST_LOG_PARTIALLY_SKIPPED_BECAUSE().
+ *  @param reason string describing why the test case is skipped, e.g.
+ *    "strftime() might crash on this platform"
+ */
+#define OFTEST_LOG_SKIPPED_BECAUSE(reason) do { \
+    OFTEST_LOG_WARN(reason << ", unit test " << getTestName() << " skipped"); \
     markSkipped(); \
 } while (0)
 
@@ -662,7 +677,7 @@ public: \
     OFTEST_LOG_PARTIALLY_SKIPPED_BECAUSE("DCMTK compiled without " << feature << " support")
 
 /** Report that parts of the current test case are skipped for the given
- *  reason, e.g. because a required resource is not available at run time.
+ *  reason, e.g.\ because a required resource is not available at run time.
  *  The message is output as a warning in the form "REASON, unit test NAME
  *  partially skipped". Can only be used inside OFTEST().
  *  @param reason string describing why parts of the test case are skipped,

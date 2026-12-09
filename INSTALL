@@ -1213,12 +1213,13 @@ Please note that these targets do not build the test programs, i.e. DCMTK has
 to be built before, e.g. by typing "make".
 
 Tests that are not run are reported as skipped: exhaustive tests (unless they
-are explicitly enabled) and tests that require a feature that is not available,
-e.g. because DCMTK was compiled without zlib or thread support.  The test
-programs output a warning for each of these tests (or for all exhaustive tests
-at once) and report the number of skipped tests in their summary.  CTest 3.16
-or newer lists these tests as "Skipped".  The corresponding warnings can be
-found in the file "Testing/Temporary/LastTest.log" in the build directory.
+are explicitly enabled), tests that require a feature that is not available,
+e.g. because DCMTK was compiled without zlib or thread support, and tests that
+cannot be run on the current platform.  The test programs output a warning for
+each of these tests (or for all exhaustive tests at once) and report the number
+of skipped tests in their summary.  CTest 3.16 or newer lists these tests as
+"Skipped".  The corresponding warnings can be found in the file
+"Testing/Temporary/LastTest.log" in the build directory.
 
 For closer inspection, individual tests can be run directly.  The Makefiles
 will build the test runner for each module as "<module>/tests/tests".  CMake

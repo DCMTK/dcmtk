@@ -34,6 +34,7 @@
 using dcmtk::log4cplus::helpers::Time;
 
 
+#ifndef __NetBSD__
 // helper function that checks whether "%p" results in an empty string in the current locale
 static OFBool emptyAmPm()
 {
@@ -41,6 +42,7 @@ static OFBool emptyAmPm()
     const time_t t = 0;
     return strftime(buffer, sizeof(buffer), "%p", gmtime(&t)) == 0;
 }
+#endif
 
 
 OFTEST(oflog_formatted_time)
@@ -58,6 +60,7 @@ OFTEST(oflog_formatted_time)
 
 OFTEST(oflog_formatted_time_empty_result)
 {
+#ifndef __NetBSD__
     // 1970-01-01 00:00:00 UTC
     const Time t(0);
     // "%p" results in an empty string in some locales (e.g. German),
@@ -77,4 +80,8 @@ OFTEST(oflog_formatted_time_empty_result)
         }
     }
     setlocale(LC_TIME, savedLocale.c_str());
+#else
+    // this test crashed on NetBSD (presumably in strftime() for "%p" in a German locale)
+    OFTEST_LOG_SKIPPED_BECAUSE("strftime() might crash for \"%p\" on this platform");
+#endif
 }
