@@ -1174,7 +1174,8 @@ F.1 Running the test suite
 
 DCMTK comes with a test suite that verifies that the toolkit works as expected.
 The tests are contained in a module's "tests" subdirectory.  Some tests are
-marked as exhaustive and are only run if explicitly enabled, see below.
+slow and, therefore, marked as exhaustive.  They are only run if explicitly
+enabled, see below.
 
 When using Autoconf for building DCMTK, all tests can be run via "make check".
 If a test fails, make will stop and the failure reason of the test that failed
@@ -1187,6 +1188,16 @@ generators will create a "RUN_TESTS" target.  Building this project will call
 CTest and run all tests.  When using the Makefile generator, "make test" runs
 the test suite.  Additionally, you may run the exhaustive unit tests by typing
 "make test-exhaustive".  Other generators should use a similar approach.
+Please note that these targets do not build the test programs, i.e. DCMTK has
+to be built before, e.g. by typing "make".
+
+Tests that are not run are reported as skipped: exhaustive tests (unless they
+are explicitly enabled) and tests that require a feature that is not available,
+e.g. because DCMTK was compiled without zlib or thread support.  The test
+programs output a warning for each of these tests (or for all exhaustive tests
+at once) and report the number of skipped tests in their summary.  CTest 3.16
+or newer lists these tests as "Skipped".  The corresponding warnings can be
+found in the file "Testing/Temporary/LastTest.log" in the build directory.
 
 For closer inspection, individual tests can be run directly.  The Makefiles
 will build the test runner for each module as "<module>/tests/tests".  CMake
@@ -1279,4 +1290,4 @@ Have fun.
 M. Eichelberg, J. Riesmeier, M. Onken, T. Xu, H. Roesen
 DCMTK Development Team, Oldenburg, Germany.
 
-Last revised: 2026-12-07.
+Last revised: 2026-12-09.

@@ -95,6 +95,7 @@ public:
       : testName_(testName)
       , results_()
       , flags_(flag)
+      , skipped_(OFFalse)
     {
     }
 
@@ -103,11 +104,26 @@ public:
     {
     }
 
-    /// @return the flags of this test case
+    /** Get the flags of this test case.
+     *  @return the flags of this test case (see E_Flags)
+     */
     int flags() const { return flags_; }
 
-    /// @return the name of this test case
+    /** Get the name of this test case.
+     *  @return the name of this test case
+     */
     const OFString& getTestName() const { return testName_; }
+
+    /** Check whether this test case has been skipped when it was executed.
+     *  @return OFTrue if this test case has been skipped, OFFalse otherwise
+     */
+    OFBool skipped() const { return skipped_; }
+
+    /** Mark this test case as skipped, e.g.\ because DCMTK was compiled without
+     *  support for a required feature. Usually, this method is called by the
+     *  macro OFTEST_LOG_SKIPPED().
+     */
+    void markSkipped() { skipped_ = OFTrue; }
 
     /** Execute this test case.
      *  @return Reference to list of errors.
@@ -115,6 +131,7 @@ public:
     const TestResult& runAndReturn()
     {
         results_.clear();
+        skipped_ = OFFalse;
         run();
         return results_;
     }
@@ -165,6 +182,9 @@ private:
 
     /// Flags that this test has.
     const int flags_;
+
+    /// Has this test been skipped when it was executed?
+    OFBool skipped_;
 };
 
 /** The test manager singleton manages the list of available test cases
@@ -205,6 +225,7 @@ public:
     int runTests(const OFList<OFTestTest*>& tests, const char *module)
     {
         unsigned int numFailed = 0;
+        unsigned int numSkipped = 0;
         OFListConstIterator(OFTestTest*) it;
         OFString mod_str = module ? " for module '" + OFString(module) + "'" : "";
 
@@ -228,11 +249,17 @@ public:
                     CERR << *rit << OFendl;
                 }
             }
+            else if ((*it)->skipped())
+                numSkipped++;
         }
 
+        // tests that have been skipped are neither counted as succeeded nor as failed
         COUT << "Test results" << mod_str << ": "
-            << tests.size() - numFailed << " succeeded, "
-            << numFailed << " failed." << OFendl;
+            << tests.size() - numFailed - numSkipped << " succeeded, "
+            << numFailed << " failed";
+        // also count the slow tests that have not been run (see run())
+        numSkipped += numSlowTestsSkipped_;
+        COUT << ", " << numSkipped << " skipped." << OFendl;
 
         /* Only the lowest 8 bit of the exit code can be used! */
         if (numFailed > 254)
@@ -254,6 +281,7 @@ public:
     int run(int argc, char* argv[], const char* module)
     {
         OFList<OFTestTest*> testsToRun;
+        OFList<OFTestTest*> slowTests;
         OFBool listOnly = OFFalse;
         OFString rcsid;
 
@@ -316,8 +344,26 @@ public:
         if (cmd.findOption("--exhaustive")) exhaustive_ = OFTrue;
         if (cmd.findOption("--list")) listOnly = OFTrue;
 
-        if (!buildTestsToRun(cmd, testsToRun))
+        if (!buildTestsToRun(cmd, testsToRun, slowTests))
             return -1;
+
+        // report the slow tests that are not run (in non-exhaustive mode)
+        numSlowTestsSkipped_ = 0;
+        if (!listOnly && !slowTests.empty())
+        {
+            numSlowTestsSkipped_ = OFstatic_cast(unsigned int, slowTests.size());
+            if (cmd.getParamCount() > 0)
+            {
+                // tests have been selected explicitly, so report each of them
+                OFListIterator(OFTestTest*) it;
+                for (it = slowTests.begin(); it != slowTests.end(); ++it)
+                    OFTEST_LOG_WARN("slow unit test " << (*it)->getTestName() << " skipped, use option --exhaustive to run it");
+            }
+            else if (numSlowTestsSkipped_ == 1)
+                OFTEST_LOG_WARN("1 slow unit test skipped, use option --exhaustive to run it");
+            else
+                OFTEST_LOG_WARN(numSlowTestsSkipped_ << " slow unit tests skipped, use option --exhaustive to run them");
+        }
 
         if (testsToRun.empty())
         {
@@ -348,6 +394,7 @@ private:
       : tests_()
       , curTest_(NULL)
       , exhaustive_(OFFalse)
+      , numSlowTestsSkipped_(0)
 #ifdef OFTEST_OFSTD_ONLY
       , verbose_(OFFalse)
 #endif
@@ -363,9 +410,11 @@ private:
     /** Build a list of tests which should be executed from the command line.
      *  @param cmd command line arguments which should be parsed
      *  @param tests will be set to the list of tests to run
+     *  @param slowTests will be set to the list of slow tests that are not run
+     *    (in non-exhaustive mode)
      *  @return OFFalse if the command line could not be handled.
      */
-    OFBool buildTestsToRun(OFCommandLine& cmd, OFList<OFTestTest*>& tests) const
+    OFBool buildTestsToRun(OFCommandLine& cmd, OFList<OFTestTest*>& tests, OFList<OFTestTest*>& slowTests) const
     {
         const int paramCount = cmd.getParamCount();
         OFString paramString;
@@ -409,7 +458,10 @@ private:
             while (it != tests.end())
             {
                 if ((*it)->flags() & OFTestTest::EF_Slow)
+                {
+                    slowTests.push_back(*it);
                     it = tests.erase(it);
+                }
                 else
                     ++it;
             }
@@ -455,6 +507,9 @@ private:
 
     /// Should slow tests be run, too?
     OFBool exhaustive_;
+
+    /// Number of slow tests that have not been run (in non-exhaustive mode)
+    unsigned int numSlowTestsSkipped_;
 
 #ifdef OFTEST_OFSTD_ONLY
     /// Are we running in verbose mode? Only used if oflog is not available.
@@ -579,7 +634,8 @@ public: \
 /** Report that the current test case is skipped because DCMTK was compiled
  *  without support for a particular feature. The message is output as a
  *  warning in the form "DCMTK compiled without FEATURE support, unit test NAME
- *  skipped". Can only be used inside OFTEST().
+ *  skipped". Can only be used inside OFTEST(). The test case is counted as
+ *  skipped (instead of succeeded), unless a check has failed.
  *  A test case that requires an optional feature should always be compiled and
  *  registered, i.e. the preprocessor condition (e.g. "#ifdef WITH_ZLIB") should
  *  be placed inside the test case, with this macro in the "#else" branch (or the
@@ -591,8 +647,10 @@ public: \
  *  OFTEST_LOG_PARTIALLY_SKIPPED().
  *  @param feature name of the feature that is not supported, e.g. "thread"
  */
-#define OFTEST_LOG_SKIPPED(feature) \
-    OFTEST_LOG_WARN("DCMTK compiled without " << feature << " support, unit test " << getTestName() << " skipped")
+#define OFTEST_LOG_SKIPPED(feature) do { \
+    OFTEST_LOG_WARN("DCMTK compiled without " << feature << " support, unit test " << getTestName() << " skipped"); \
+    markSkipped(); \
+} while (0)
 
 /** Report that parts of the current test case are skipped because DCMTK was
  *  compiled without support for a particular feature. The message is output
