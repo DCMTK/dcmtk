@@ -166,12 +166,22 @@ OFCondition DSRDocumentTreeNode::print(STD_NAMESPACE ostream &stream,
 OFCondition DSRDocumentTreeNode::printExtended(STD_NAMESPACE ostream &stream,
                                                const size_t flags) const
 {
-    /* print observation date/time (optional) */
-    if (!ObservationDateTime.empty())
+    /* print observation date/time and UID (optional) */
+    const OFBool printUID = (flags & PF_printObservationUID) && !ObservationUID.empty();
+    if (!ObservationDateTime.empty() || printUID)
     {
-        OFString tmpString;
         DCMSR_PRINT_ANSI_ESCAPE_CODE(DCMSR_ANSI_ESCAPE_CODE_DELIMITER)
-        stream << " {" << dicomToReadableDateTime(ObservationDateTime, tmpString) << "}";
+        stream << " {";
+        if (!ObservationDateTime.empty())
+        {
+            OFString tmpString;
+            stream << dicomToReadableDateTime(ObservationDateTime, tmpString);
+            if (printUID)
+                stream << ", ";
+        }
+        if (printUID)
+            stream << ObservationUID;
+        stream << "}";
     }
     /* print annotation (optional) */
     if (hasAnnotation() && (flags & PF_printAnnotation))

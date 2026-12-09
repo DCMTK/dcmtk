@@ -73,6 +73,7 @@ OFTEST_REGISTER(dcmsr_copyContentItem);
 OFTEST_REGISTER(dcmsr_contentItemFlags);
 OFTEST_REGISTER(dcmsr_getCurrentNode);
 OFTEST_REGISTER(dcmsr_compareNodes);
+OFTEST_REGISTER(dcmsr_printObservationUID);
 OFTEST_REGISTER(dcmsr_gotoNodeByValue);
 OFTEST_REGISTER(dcmsr_gotoMatchingNode);
 OFTEST_REGISTER(dcmsr_gotoNamedNode);

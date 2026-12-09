@@ -873,3 +873,34 @@ OFTEST(dcmsr_compareNodes)
     OFCHECK(byRefNode2.updateReference(1, DSRTypes::VT_Num));
     OFCHECK(byRefNode1 == byRefNode2);
 }
+
+
+OFTEST(dcmsr_printObservationUID)
+{
+    DSRTextTreeNode node(DSRTypes::RT_contains, "some text");
+    /* nothing to print without observation date/time and UID */
+    OFOStringStream stream1;
+    OFCHECK(node.printExtended(stream1, DSRTypes::PF_printObservationUID).good());
+    OFSTRINGSTREAM_GETOFSTRING(stream1, string1)
+    OFCHECK_EQUAL(string1, "");
+    /* set observation UID only */
+    OFCHECK(node.setObservationUID("1.2.3.4").good());
+    OFOStringStream stream2;
+    OFCHECK(node.printExtended(stream2, 0 /*flags*/).good());
+    OFSTRINGSTREAM_GETOFSTRING(stream2, string2)
+    OFCHECK_EQUAL(string2, "");
+    OFOStringStream stream3;
+    OFCHECK(node.printExtended(stream3, DSRTypes::PF_printObservationUID).good());
+    OFSTRINGSTREAM_GETOFSTRING(stream3, string3)
+    OFCHECK_EQUAL(string3, " {1.2.3.4}");
+    /* set observation date/time in addition */
+    OFCHECK(node.setObservationDateTime("20261210123000").good());
+    OFOStringStream stream4;
+    OFCHECK(node.printExtended(stream4, 0 /*flags*/).good());
+    OFSTRINGSTREAM_GETOFSTRING(stream4, string4)
+    OFCHECK_EQUAL(string4, " {2026-12-10 12:30:00}");
+    OFOStringStream stream5;
+    OFCHECK(node.printExtended(stream5, DSRTypes::PF_printObservationUID).good());
+    OFSTRINGSTREAM_GETOFSTRING(stream5, string5)
+    OFCHECK_EQUAL(string5, " {2026-12-10 12:30:00, 1.2.3.4}");
+}

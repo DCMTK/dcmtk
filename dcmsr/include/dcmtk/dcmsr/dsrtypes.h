@@ -475,6 +475,9 @@ class DCMTK_DCMSR_EXPORT DSRTypes
     /// print text "empty code" for empty codes (instead of "invalid code")
     static const size_t PF_printEmptyCodes;
 
+    /// print observation UID of content items (if present)
+    static const size_t PF_printObservationUID;
+
     /// shortcut: print all codes (combines all PF_printXxxCodes flags, see above)
     static const size_t PF_printAllCodes;
     ///@}

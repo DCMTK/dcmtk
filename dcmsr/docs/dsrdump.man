@@ -182,6 +182,9 @@ printing values:
   +Pt   --print-template-id
           print template identification information
 
+  +Po   --print-observ-uid
+          print observation UID of content items
+
 enhanced encoding mode:
 
   +Pe   --indicate-enhanced

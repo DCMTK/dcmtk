@@ -165,6 +165,7 @@ int main(int argc, char *argv[])
         cmd.addOption("--print-invalid-codes",  "+Pi",  "print invalid codes (for debugging purposes)");
         cmd.addOption("--no-invalid-codes",     "-Pi",  "print text \"invalid code\" instead (default)");
         cmd.addOption("--print-template-id",    "+Pt",  "print template identification information");
+        cmd.addOption("--print-observ-uid",     "+Po",  "print observation UID of content items");
       cmd.addSubGroup("enhanced encoding mode:");
         cmd.addOption("--indicate-enhanced",    "+Pe",  "indicate that enhanced mode is used for codes");
         cmd.addOption("--no-enhanced-mode",     "-Pe",  "do not indicate enhanced mode (default)");
@@ -296,6 +297,9 @@ int main(int argc, char *argv[])
 
         if (cmd.findOption("--print-template-id"))
             opt_printFlags |= DSRTypes::PF_printTemplateIdentification;
+
+        if (cmd.findOption("--print-observ-uid"))
+            opt_printFlags |= DSRTypes::PF_printObservationUID;
 
         cmd.beginOptionBlock();
         if (cmd.findOption("--indicate-enhanced"))
