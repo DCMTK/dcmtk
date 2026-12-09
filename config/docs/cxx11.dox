@@ -8,6 +8,13 @@ setting (CMake) or the configure option \c --enable-cxx-standard (GNU Autoconf).
 DCMTK's \ref file_install "INSTALL" file describes the available C++ standard
 versions that are known to work for the given DCMTK version.
 
+<h1>CMake</h1>
+
+When using CMake, the C++ standard can be selected with the
+\c CMAKE_CXX_STANDARD setting (default: 11).  The \c CMAKE_CXX_EXTENSIONS
+setting specifies whether compiler-specific extensions are enabled (default:
+OFF), e.g. \c -std=gnu++11 instead of \c -std=c++11 for GCC and Clang.
+
 <h1>GNU Autoconf</h1>
 
 When using GNU Autoconf, the C++ standard can be selected with the configure

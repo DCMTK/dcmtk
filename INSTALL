@@ -711,6 +711,8 @@ important variables are:
     load the data dictionaries specified therein?  Default: ON.
   - DCMTK_WITH_THREADS: Build with support for multi-threading?  Default: ON.
   - CMAKE_CXX_STANDARD: C++ language version to be used.  Default: 11.
+  - CMAKE_CXX_EXTENSIONS: Enable compiler-specific extensions of the C++
+    standard (e.g. "-std=gnu++11" instead of "-std=c++11")?  Default: OFF.
   - OPENSSL_ROOT_DIR: Directory where OpenSSL is installed.  Default: search
     in standard directories for headers and libraries.
 
@@ -987,6 +989,7 @@ options), E.2 and E.3 (C++ standard and sanitizers) as well as F.2 to F.4
     CMAKE_INSTALL_PREFIX               --prefix=DIR               (1)
     CMAKE_BUILD_TYPE                   --enable-debug             Release (2)
     CMAKE_CXX_STANDARD                 --enable-cxx-standard=NN   11
+    CMAKE_CXX_EXTENSIONS               -                          OFF
     BUILD_SHARED_LIBS                  -                          OFF
     BUILD_SINGLE_SHARED_LIBRARY        -                          OFF
     BUILD_APPS                         -                          ON
@@ -1039,6 +1042,11 @@ The user can choose to build with a newer C++ standard by setting
 - 14 (CXX14)
 - 17 (CXX17)
 - 20 (CXX20)
+
+In addition, the CMake variable "CMAKE_CXX_EXTENSIONS" specifies whether
+compiler-specific extensions of the C++ standard are enabled.  By default, it is
+set to "OFF", so that the strict mode of the compiler is selected, e.g. GCC and
+Clang are called with "-std=c++11" instead of "-std=gnu++11".
 
 When using Autoconf, the language version can be selected with the configure
 option "--enable-cxx-standard" (e.g. "--enable-cxx-standard=17").  The same

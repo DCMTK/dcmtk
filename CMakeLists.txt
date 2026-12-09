@@ -9,6 +9,12 @@ else()
   set(CMAKE_CXX_STANDARD ${CMAKE_CXX_STANDARD} CACHE STRING "Set C++ standard to be used (11,14,17,20)")
 endif()
 mark_as_advanced(CMAKE_CXX_STANDARD)
+if(NOT DEFINED CMAKE_CXX_EXTENSIONS)
+  set(CMAKE_CXX_EXTENSIONS OFF CACHE BOOL "Enable compiler-specific extensions of the C++ standard")
+else()
+  set(CMAKE_CXX_EXTENSIONS ${CMAKE_CXX_EXTENSIONS} CACHE BOOL "Enable compiler-specific extensions of the C++ standard")
+endif()
+mark_as_advanced(CMAKE_CXX_EXTENSIONS)
 
 #-----------------------------------------------------------------------------
 # General project settings to configure DCMTK build process
