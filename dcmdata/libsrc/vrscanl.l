@@ -65,8 +65,8 @@ normalized-da-dub   {da_year_dub}{da_month}{da_day}
 normalized-tm       {tm_hour}({tm_minute}({tm_second}(\.[0-9]{1,6})?)?)?
 normalized-tm-old   {tm_hour}:{tm_minute}:{tm_second}\.[0-9]{6}
 normalized-ds       ([\-\+]?[0-9]*[\.]?[0-9]+)|([\-\+]?[0-9]+[\.]?[0-9]*)|([\-\+]?[0-9]*[\.]?[0-9]+[Ee][\+\-]?[0-9]+)|([\-\+]?[0-9]+[\.]?[0-9]*[Ee][\+\-]?[0-9]+)
-normalized-dt       {da_year}({da_month}({da_day}({normalized-tm}{dt_offset}?)?)?)?
-normalized-dt-dub   {da_year_dub}({da_month}({da_day}({normalized-tm}{dt_offset}?)?)?)?
+normalized-dt       {da_year}({da_month}({da_day}({normalized-tm})?)?)?{dt_offset}?
+normalized-dt-dub   {da_year_dub}({da_month}({da_day}({normalized-tm})?)?)?{dt_offset}?
 normalized-is       {is_positive}|{is_negative}
 normalized-ui       (([0-9]\.)|([1-9][0-9]+\.))*(([0-9])|([1-9][0-9]+))
 normalized-cs       [0-9A-Z _]+
