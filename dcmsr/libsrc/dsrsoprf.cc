@@ -135,7 +135,7 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::read(DcmItem &dataset,
                     }
                 } else {
                     /* report a warning message and ignore this entry */
-                    DCMSR_WARN("SOP Instance \"" << instanceUID << "\" already exists in reference list ... ignoring");
+                    DCMSR_WARN("SOP Instance \"" << instanceUID << "\" already exists in reference list, ignoring");
                 }
             }
         }
@@ -249,7 +249,7 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::readXML(const DSRXMLDocum
                         }
                     } else {
                         /* report a warning message and ignore this entry */
-                        DCMSR_WARN("SOP Instance \"" << instanceUID << "\" already exists in reference list ... ignoring");
+                        DCMSR_WARN("SOP Instance \"" << instanceUID << "\" already exists in reference list, ignoring");
                     }
                 }
                 /* proceed with next node */
@@ -258,7 +258,7 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::readXML(const DSRXMLDocum
         } while (cursor.valid());
         /* report a warning message if no "value" element found */
         if (result.bad())
-            DCMSR_WARN("Series \"" << SeriesUID << "\" empty in reference list ... ignoring");
+            DCMSR_WARN("Series \"" << SeriesUID << "\" empty in reference list, ignoring");
     }
     return result;
 }
@@ -587,7 +587,7 @@ OFCondition DSRSOPInstanceReferenceList::StudyStruct::readXML(const DSRXMLDocume
         }
         /* report a warning message if no "value" element found */
         if (result.bad())
-            DCMSR_WARN("Study \"" << StudyUID << "\" empty in reference list ... ignoring");
+            DCMSR_WARN("Study \"" << StudyUID << "\" empty in reference list, ignoring");
     }
     return result;
 }

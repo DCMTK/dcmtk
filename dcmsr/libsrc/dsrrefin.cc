@@ -240,7 +240,7 @@ OFCondition DSRReferencedInstanceList::addItem(const OFString &sopClassUID,
             }
         } else {
             DCMSR_WARN("SOP Instance \"" << instanceUID
-                << "\" already exists in ReferencedInstanceSequence ... overwriting");
+                << "\" already exists in ReferencedInstanceSequence, overwriting");
             /* gotoItem() was successful, set item pointer */
             item = *Iterator;
         }

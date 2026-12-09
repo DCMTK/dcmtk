@@ -1766,7 +1766,7 @@ OFCondition DSRDocument::renderHTML(STD_NAMESPACE ostream &stream,
                         stream << "//-->" << OFendl;
                         stream << "</style>" << OFendl;
                     } else
-                        DCMSR_WARN("Could not open CSS file \"" << styleSheet << "\" ... ignoring");
+                        DCMSR_WARN("Could not open CSS file \"" << styleSheet << "\", ignoring");
                 } else {
                     /* just add a reference to the CSS file (might be an URL) */
                     stream << "<link rel=\"stylesheet\" type=\"text/css\" href=\"" << styleSheet << "\"";

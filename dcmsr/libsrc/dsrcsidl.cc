@@ -289,7 +289,7 @@ OFCondition DSRCodingSchemeIdentificationList::addItem(const OFString &codingSch
             }
         } else {
             DCMSR_WARN("CodingSchemeDesignator \"" << codingSchemeDesignator
-                << "\" already exists in CodingSchemeIdentificationSequence ... overwriting");
+                << "\" already exists in CodingSchemeIdentificationSequence, overwriting");
             /* gotoItem() was successful, set item pointer */
             item = *Iterator;
         }
