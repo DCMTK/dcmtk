@@ -292,8 +292,22 @@ DSRXMLCursor DSRXMLDocument::getNamedNode(const DSRXMLCursor &cursor,
             if (required)
             {
                 OFString tmpString;
-                DCMSR_ERROR("Document of the wrong type, '" << name
-                    << "' expected at " << getFullNodePath(cursor, tmpString, OFTrue /*omitCurrent*/));
+                OFString location = "'";
+                location += getFullNodePath(cursor, tmpString, OFTrue /*omitCurrent*/);
+                location += "'";
+                /* line number of the parent node (if known), i.e. where the element is expected */
+                if ((cursor.Node != NULL) && (cursor.Node->parent != NULL))
+                {
+                    const long lineNumber = xmlGetLineNo(cursor.Node->parent);
+                    if (lineNumber > 0)
+                    {
+                        char buffer[32];
+                        location += " at line ";
+                        location += numberToString(OFstatic_cast(size_t, lineNumber), buffer, sizeof(buffer));
+                        location += " (or below)";
+                    }
+                }
+                DCMSR_ERROR("Required XML element '" << name << "' missing in " << location);
             }
         } else {
             /* return new node position */
@@ -326,8 +340,7 @@ DSRXMLCursor DSRXMLDocument::getNamedChildNode(const DSRXMLCursor &cursor,
     else if (required)
     {
         OFString tmpString;
-        DCMSR_ERROR("Document of the wrong type, '" << name
-            << "' expected at " << getFullNodePath(cursor, tmpString, OFFalse /*omitCurrent*/));
+        DCMSR_ERROR("Required XML element '" << name << "' missing in " << getNodeLocation(cursor, tmpString));
     }
     return result;
 }
@@ -378,13 +391,13 @@ OFCondition DSRXMLDocument::checkNode(const DSRXMLCursor &cursor,
             /* check whether node has expected name */
             if (xmlStrcmp(cursor.Node->name, OFreinterpret_cast(const xmlChar *, name)) != 0)
             {
-                DCMSR_ERROR("Document of the wrong type, was '" << OFreinterpret_cast(const char *, cursor.Node->name)
-                    << "', '" << name << "' expected");
+                OFString tmpString;
+                DCMSR_ERROR("Unexpected XML element " << getNodeLocation(cursor, tmpString) << ", '" << name << "' expected");
                 result = SR_EC_InvalidDocument;
             } else
                 result = EC_Normal;
         } else {
-            DCMSR_ERROR("Document of the wrong type, '" << name << "' expected");
+            DCMSR_ERROR("Missing XML element, '" << name << "' expected");
             result = EC_IllegalParameter;
         }
     }
@@ -750,6 +763,20 @@ void DSRXMLDocument::printUnexpectedNodeWarning(const DSRXMLCursor &cursor) cons
     /* report warning message */
     OFString tmpString;
     DCMSR_WARN("Unexpected node " << getNodeLocation(cursor, tmpString) << ", skipping");
+}
+
+
+void DSRXMLDocument::printUnknownAttributeValueWarning(const DSRXMLCursor &cursor,
+                                                       const char *name,
+                                                       const OFString &value) const
+{
+    /* report warning message (empty value has already been reported) */
+    if ((name != NULL) && !value.empty())
+    {
+        OFString tmpString;
+        DCMSR_WARN("Reading unknown/unsupported value \"" << value << "\" of XML attribute '" << name << "' in "
+            << getNodeLocation(cursor, tmpString));
+    }
 }
 
 

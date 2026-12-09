@@ -272,6 +272,29 @@ class DCMTK_DCMSR_EXPORT DSRXMLDocument
     void printGeneralNodeError(const DSRXMLCursor &cursor,
                                const OFCondition &result) const;
 
+    /** print warning message for unknown/unsupported value of an XML attribute.
+     *  Nothing is printed if the value is empty, since a missing or empty attribute
+     *  is already reported by getStringFromAttribute() (if required).
+     ** @param  cursor  cursor pointing to the relevant node
+     *  @param  name    name of the XML attribute
+     *  @param  value   value of the XML attribute that has been read
+     */
+    void printUnknownAttributeValueWarning(const DSRXMLCursor &cursor,
+                                           const char *name,
+                                           const OFString &value) const;
+
+  // --- static functions ---
+
+    /** get the location of the current node in the XML document, i.e.\ the full path
+     *  (in single quotes) and the line number (if known), e.g.\ "'/report/document' at
+     *  line 44"
+     ** @param  cursor       cursor pointing to the relevant node
+     *  @param  stringValue  reference to string object in which the result should be stored
+     ** @return resulting character string (see getFullNodePath() for details on the path)
+     */
+    static OFString &getNodeLocation(const DSRXMLCursor &cursor,
+                                     OFString &stringValue);
+
   protected:
 
     /** convert given string from 'libxml' format (UTF8) to current character set
@@ -307,16 +330,6 @@ class DCMTK_DCMSR_EXPORT DSRXMLDocument
      *          of an invalid 'cursor'
      */
     static size_t getNodeLineNumber(const DSRXMLCursor &cursor);
-
-    /** get the location of the current node in the XML document, i.e.\ the full path
-     *  (in single quotes) and the line number (if known), e.g.\ "'/report/document' at
-     *  line 44"
-     ** @param  cursor       cursor pointing to the relevant node
-     *  @param  stringValue  reference to string object in which the result should be stored
-     ** @return resulting character string (see getFullNodePath() for details on the path)
-     */
-    static OFString &getNodeLocation(const DSRXMLCursor &cursor,
-                                     OFString &stringValue);
 
 
   private:

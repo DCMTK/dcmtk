@@ -159,7 +159,7 @@ OFCondition DSRTemporalCoordinatesValue::readXML(const DSRXMLDocument &doc,
                 /* put value to the date/time list (tbd: convert from ISO 8601 format?) */
                 result = DateTimeList.putString(doc.getStringFromNodeContent(cursor, tmpString).c_str());
             } else {
-                DSRTypes::printUnknownValueWarningMessage("TCOORD data type", typeString.c_str());
+                doc.printUnknownAttributeValueWarning(cursor, "type", typeString);
                 result = SR_EC_InvalidValue;
             }
         }

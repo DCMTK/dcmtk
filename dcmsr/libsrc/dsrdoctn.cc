@@ -236,8 +236,10 @@ OFCondition DSRDocumentTreeNode::readXML(const DSRXMLDocument &doc,
         if (!doc.getStringFromAttribute(cursor, idAttr, "id", OFFalse /*encoding*/, OFFalse /*required*/).empty() &&
             (stringToNumber(idAttr.c_str()) != getNodeID()))
         {
+            OFString tmpString;
             /* create warning message */
-            DCMSR_WARN("XML attribute 'id' (" << idAttr << ") deviates from current node number (" << getNodeID() << ")");
+            DCMSR_WARN("Value of XML attribute 'id' (" << idAttr << ") in " << DSRXMLDocument::getNodeLocation(cursor, tmpString)
+                << " deviates from internal node ID (" << getNodeID() << ")");
         }
         /* template identification information expected "inside" content item */
         if (!(flags & XF_templateElementEnclosesItems))

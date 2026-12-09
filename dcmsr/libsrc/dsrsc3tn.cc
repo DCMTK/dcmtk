@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2010-2024, OFFIS e.V.
+ *  Copyright (C) 2010-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -163,7 +163,7 @@ OFCondition DSRSCoord3DTreeNode::readXMLContentItem(const DSRXMLDocument &doc,
             /* proceed reading the spatial coordinates */
             result = DSRSpatialCoordinates3DValue::readXML(doc, cursor, flags);
         } else
-            printUnknownValueWarningMessage("SCOORD3D type", tmpString.c_str());
+            doc.printUnknownAttributeValueWarning(cursor, "type", tmpString);
     }
     return result;
 }

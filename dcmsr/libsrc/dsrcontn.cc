@@ -162,7 +162,7 @@ OFCondition DSRContainerTreeNode::readXMLContentItem(const DSRXMLDocument &doc,
         ContinuityOfContent = enumeratedValueToContinuityOfContent(doc.getStringFromAttribute(cursor, tmpString, "flag"));
         if (ContinuityOfContent == COC_invalid)
         {
-            printUnknownValueWarningMessage("CONTAINER flag", tmpString.c_str());
+            doc.printUnknownAttributeValueWarning(cursor, "flag", tmpString);
             result = SR_EC_InvalidValue;
         } else
             result = EC_Normal;

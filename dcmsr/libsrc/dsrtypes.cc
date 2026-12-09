@@ -1761,9 +1761,9 @@ void DSRTypes::printUnknownValueWarningMessage(const char *valueName,
         message += valueName;
         if ((readValue != NULL) && (strlen(readValue) > 0))
         {
-            message += " (";
+            message += " value \"";
             message += readValue;
-            message += ")";
+            message += "\"";
         }
         DCMSR_WARN(message);
     }

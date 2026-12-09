@@ -831,8 +831,11 @@ OFCondition DSRDocument::readXML(const OFString &filename,
                     {
                         /* proceed with document header */
                         result = readXMLDocumentHeader(doc, cursor.gotoNext(), flags);
-                    } else
-                        DCMSR_ERROR("Unknown/Unsupported SOPClassUID");
+                    } else {
+                        OFString tmpString;
+                        DCMSR_ERROR("Unknown/unsupported value \"" << sopClassUID << "\" of XML attribute 'uid' in "
+                            << DSRXMLDocument::getNodeLocation(cursor, tmpString));
+                    }
                 }
             }
         }
@@ -858,15 +861,16 @@ OFCondition DSRDocument::readXMLDocumentHeader(DSRXMLDocument &doc,
                 /* use "charset" to decode special characters (has to be at the beginning) */
                 if (!doc.encodingHandlerValid())
                 {
-                    OFString tmpString;
+                    OFString tmpString, locString;
                     /* check for known character set */
                     setSpecificCharacterSet(doc.getStringFromNodeContent(cursor, tmpString));
                     if (tmpString.empty())
-                        DCMSR_WARN("Empty value for 'charset' ... ignoring");
+                        DCMSR_WARN("Empty XML element " << DSRXMLDocument::getNodeLocation(cursor, locString) << ", ignoring");
                     else {
                         const char *encString = characterSetToXMLName(SpecificCharacterSetEnum);
                         if ((strcmp(encString, "?") == 0) || doc.setEncodingHandler(encString).bad())
-                            DCMSR_WARN("Character set '" << tmpString << "' not supported");
+                            DCMSR_WARN("Reading unknown/unsupported value \"" << tmpString << "\" of XML element "
+                                << DSRXMLDocument::getNodeLocation(cursor, locString));
                     }
                 } else {
                     /* only one "charset" node allowed */
@@ -879,10 +883,12 @@ OFCondition DSRDocument::readXMLDocumentHeader(DSRXMLDocument &doc,
             }
             else if (doc.matchNode(cursor, "modality"))
             {
-                OFString tmpString;
+                OFString tmpString, locString;
                 /* compare the XML node content */
                 if (doc.getStringFromNodeContent(cursor, tmpString) != documentTypeToModality(getDocumentType()))
-                    DCMSR_WARN("Invalid value for 'modality' ... ignoring");
+                    DCMSR_WARN("Incorrect value \"" << tmpString << "\" of XML element "
+                        << DSRXMLDocument::getNodeLocation(cursor, locString) << ", '"
+                        << documentTypeToModality(getDocumentType()) << "' expected, ignoring");
             }
             else if (doc.matchNode(cursor, "device"))
             {
@@ -938,7 +944,7 @@ OFCondition DSRDocument::readXMLDocumentHeader(DSRXMLDocument &doc,
                     else
                         doc.printUnexpectedNodeWarning(cursor);
                 } else // none of the standard defined evidence types
-                    printUnknownValueWarningMessage("Evidence type", typeString.c_str());
+                    doc.printUnknownAttributeValueWarning(cursor, "type", typeString);
             }
             else if (doc.matchNode(cursor, "reference"))
             {
@@ -1170,7 +1176,7 @@ OFCondition DSRDocument::readXMLDocumentData(const DSRXMLDocument &doc,
                 /* Preliminary Flag */
                 PreliminaryFlagEnum = enumeratedValueToPreliminaryFlag(doc.getStringFromAttribute(cursor, tmpString, "flag"));
                 if (PreliminaryFlagEnum == PF_invalid)
-                    printUnknownValueWarningMessage("PreliminaryFlag", tmpString.c_str());
+                    doc.printUnknownAttributeValueWarning(cursor, "flag", tmpString);
             }
             else if (usesGeneralSRModules && doc.matchNode(cursor, "completion"))
             {
@@ -1183,7 +1189,7 @@ OFCondition DSRDocument::readXMLDocumentData(const DSRXMLDocument &doc,
                     if (childCursor.valid())
                         doc.getElementFromNodeContent(childCursor, CompletionFlagDescription, NULL /*name*/, OFTrue /*encoding*/);
                 } else
-                    printUnknownValueWarningMessage("CompletionFlag", tmpString.c_str());
+                    doc.printUnknownAttributeValueWarning(cursor, "flag", tmpString);
             }
             else if (usesGeneralSRModules && doc.matchNode(cursor, "verification"))
             {
@@ -1197,11 +1203,15 @@ OFCondition DSRDocument::readXMLDocumentData(const DSRXMLDocument &doc,
                     if (VerificationFlagEnum == VF_Unverified)
                     {
                         if (!VerifyingObserver.isEmpty())
-                            DCMSR_WARN("Verifying Observer(s) should not be present when VerificationFlag is 'UNVERIFIED'");
+                        {
+                            OFString locString;
+                            DCMSR_WARN("XML element " << DSRXMLDocument::getNodeLocation(cursor, locString)
+                                << " contains 'observer' elements although XML attribute 'flag' is 'UNVERIFIED'");
+                        }
                         result = EC_Normal;
                     }
                 } else
-                    printUnknownValueWarningMessage("VerificationFlag", tmpString.c_str());
+                    doc.printUnknownAttributeValueWarning(cursor, "flag", tmpString);
             }
             else if (usesGeneralSRModules && doc.matchNode(cursor, "predecessor"))
             {
