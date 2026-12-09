@@ -24,6 +24,9 @@
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 
 #include "dcmtk/ofstd/oftest.h"
+#include "dcmtk/ofstd/oftempf.h"
+#include "dcmtk/ofstd/ofstd.h"
+#include "dcmtk/ofstd/ofstream.h"
 
 #include "dcmtk/dcmsr/dsrdoc.h"
 #include "dcmtk/dcmsr/dsriodcc.h"
@@ -247,4 +250,34 @@ OFTEST(dcmsr_getRootTemplateIdentification)
     } else
         OFCHECK_FAIL("could not create constraint checker for Key Object Selection Document");
     delete checker;
+}
+
+
+OFTEST(dcmsr_readXMLWithEmptyPatientData)
+{
+#ifdef WITH_LIBXML
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    /* create a document without patient data */
+    DSRDocument doc(DSRTypes::DT_BasicTextSR);
+    OFCHECK(doc.getTree().addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container) > 0);
+    OFCHECK(doc.getTree().getCurrentContentItem().setConceptName(DSRCodedEntryValue("121060", "DCM", "History")).good());
+    /* write it to a temporary XML file (the "patient" element is empty) */
+    OFString filename;
+    if (OFTempFile::createFile(filename, NULL /*fd_out*/, O_RDWR, "" /*dir*/, "tsrdoc_" /*prefix*/, ".xml" /*postfix*/).good())
+    {
+        STD_NAMESPACE ofstream stream(filename.c_str());
+        OFCHECK(doc.writeXML(stream).good());
+        stream.close();
+        /* read the XML file into a new document */
+        DSRDocument newDoc;
+        OFCHECK(newDoc.readXML(filename).good());
+        OFCHECK_EQUAL(newDoc.getDocumentType(), DSRTypes::DT_BasicTextSR);
+        OFStandard::deleteFile(filename);
+    } else
+        OFCHECK_FAIL("cannot create temporary file");
+#else
+    OFTEST_LOG_SKIPPED("libxml");
+#endif
 }

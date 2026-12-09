@@ -964,11 +964,11 @@ OFCondition DSRDocument::readXMLPatientData(const DSRXMLDocument &doc,
                                             DSRXMLCursor cursor,
                                             const size_t /*flags*/)
 {
-    OFCondition result = SR_EC_InvalidDocument;
+    /* the "patient" element might be empty (all attributes are type 2) */
+    OFCondition result = EC_Normal;
     if (cursor.valid())
     {
         OFString tmpString;
-        result = EC_Normal;
         /* iterate over all nodes */
         while (cursor.valid())
         {
