@@ -63,7 +63,7 @@ OFTEST(ofstd_OFTime)
     OFCHECK(time2.setTime(12, 15, 00));
     OFCHECK_EQUAL(time2.getTimeInHours(), 12.25);
     OFCHECK(time2.setSecond(30.1234));
-    OFCHECK_EQUAL(time2.getSecond(), 30.1234);
+    OFCHECK_EQUAL(time2.getSecond(), OFstatic_cast(double, 30.1234));
     OFCHECK_EQUAL(time2.getIntSecond(), 30);
     OFCHECK(time2.setSecond(30.25));
     OFCHECK_EQUAL(time2.getFractionOfSecond(), 0.25);
@@ -510,7 +510,7 @@ OFTEST(ofstd_OFTime_setSecond)
     OFCHECK_EQUAL(time1.getMicroSecond(), 1000);
     OFCHECK(time1.setSecond(30.1234567));
     OFCHECK_EQUAL(time1.getMicroSecond(), 123457);
-    OFCHECK_EQUAL(time1.getSecond(), 30.123457);
+    OFCHECK_EQUAL(time1.getSecond(), OFstatic_cast(double, 30.123457));
     OFCHECK(time1.setSecond(0.0000004));
     OFCHECK(!time1.hasFractionOfSecond());
     /* the rounding never changes the integral part of the second value */
@@ -540,18 +540,18 @@ OFTEST(ofstd_OFTime_setTimeZone)
 
     /* the time zone is stored with a precision of one minute */
     OFCHECK(time1.setTimeZone(1.0125));
-    OFCHECK_EQUAL(time1.getTimeZone(), 1.0 + 1.0 / 60);
+    OFCHECK_EQUAL(time1.getTimeZone(), OFstatic_cast(double, 1.0 + 1.0 / 60));
     OFCHECK(time1.getISOFormattedTimeZone(tmpString));
     OFCHECK_EQUAL(tmpString, "+01:01");
     /* the same value is returned as for a parsed time zone */
     OFCHECK(time2.setISOFormattedTimeZone("+01:01"));
     OFCHECK_EQUAL(time1.getTimeZone(), time2.getTimeZone());
     OFCHECK(time2.setTimeZone(-11, 59));
-    OFCHECK_EQUAL(time2.getTimeZone(), -(11.0 + 59.0 / 60));
+    OFCHECK_EQUAL(time2.getTimeZone(), OFstatic_cast(double, -(11.0 + 59.0 / 60)));
     /* the minute value is checked separately (the current value is not changed) */
     OFCHECK(!time2.setTimeZone(1, 60));
     OFCHECK(!time2.setTimeZone(-1, 75));
-    OFCHECK_EQUAL(time2.getTimeZone(), -(11.0 + 59.0 / 60));
+    OFCHECK_EQUAL(time2.getTimeZone(), OFstatic_cast(double, -(11.0 + 59.0 / 60)));
     /* the time zone is checked after it has been rounded */
     OFCHECK(time1.setTimeZone(14.004));
     OFCHECK_EQUAL(time1.getTimeZone(), 14);

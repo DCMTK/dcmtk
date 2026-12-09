@@ -48,7 +48,7 @@ static void check_ct_acquisition_type_fg(FGCTAcquisitionType& fg)
     OFCHECK(val == "STATIONARY");
     Float64 f64;
     OFCHECK(fg.getTubeAngle(f64).good());
-    OFCHECK(f64 == 0.1234);
+    OFCHECK(f64 == OFstatic_cast(Float64, 0.1234));
     OFCHECK(fg.getConstantVolumeFlag(val).good());
     OFCHECK(val == "YES");
     OFCHECK(fg.getFluoroscopyFlag(val).good());

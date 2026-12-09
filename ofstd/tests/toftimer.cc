@@ -48,7 +48,7 @@ OFTEST(ofstd_OFTimer)
     const double diff = timer.getDiff();
     OFCHECK(elapsed >= 90000);
     OFCHECK(elapsed < 5000000);
-    OFCHECK(diff >= OFstatic_cast(double, elapsed) / 1000000);
+    OFCHECK(diff >= OFstatic_cast(double, elapsed / 1000000.0));
     OFCHECK(diff < 5);
     // after a reset, the elapsed time starts again from zero
     timer.reset();

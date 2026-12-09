@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2011-2024, OFFIS e.V.
+ *  Copyright (C) 2011-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -38,9 +38,9 @@ OFTEST(dcmdata_decimalString_1)
     OFCHECK_EQUAL(doubleVals[0], 1);
     OFCHECK_EQUAL(doubleVals[1], 2);
     OFCHECK_EQUAL(doubleVals[2], 3.5);
-    OFCHECK_EQUAL(doubleVals[3], -4.99);
-    OFCHECK_EQUAL(doubleVals[4], 500.005);
-    OFCHECK_EQUAL(doubleVals[5], 0.666);
+    OFCHECK_EQUAL(doubleVals[3], OFstatic_cast(Float64, -4.99));
+    OFCHECK_EQUAL(doubleVals[4], OFstatic_cast(Float64, 500.005));
+    OFCHECK_EQUAL(doubleVals[5], OFstatic_cast(Float64, 0.666));
 }
 
 OFTEST(dcmdata_decimalString_2)
@@ -54,9 +54,9 @@ OFTEST(dcmdata_decimalString_2)
     OFCHECK_EQUAL(doubleVals[0], 1);
     OFCHECK_EQUAL(doubleVals[1], 2);
     OFCHECK_EQUAL(doubleVals[2], 3.5);
-    OFCHECK_EQUAL(doubleVals[3], -4.99);
-    OFCHECK_EQUAL(doubleVals[4], 500.005);
-    OFCHECK_EQUAL(doubleVals[5], 0.666);
+    OFCHECK_EQUAL(doubleVals[3], OFstatic_cast(Float64, -4.99));
+    OFCHECK_EQUAL(doubleVals[4], OFstatic_cast(Float64, 500.005));
+    OFCHECK_EQUAL(doubleVals[5], OFstatic_cast(Float64, 0.666));
 }
 
 OFTEST(dcmdata_decimalString_3)
@@ -70,9 +70,9 @@ OFTEST(dcmdata_decimalString_3)
     OFCHECK_EQUAL(doubleVals[0], 1);
     OFCHECK_EQUAL(doubleVals[1], 2);
     OFCHECK_EQUAL(doubleVals[2], 3.5);
-    OFCHECK_EQUAL(doubleVals[3], -4.99);
-    OFCHECK_EQUAL(doubleVals[4], 500.005);
-    OFCHECK_EQUAL(doubleVals[5], 0.666);
+    OFCHECK_EQUAL(doubleVals[3], OFstatic_cast(Float64, -4.99));
+    OFCHECK_EQUAL(doubleVals[4], OFstatic_cast(Float64, 500.005));
+    OFCHECK_EQUAL(doubleVals[5], OFstatic_cast(Float64, 0.666));
 }
 
 OFTEST(dcmdata_decimalString_4)

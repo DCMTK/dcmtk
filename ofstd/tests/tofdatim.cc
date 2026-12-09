@@ -290,7 +290,7 @@ OFTEST(ofstd_OFDateTime_getSecondsSinceUnixEpoch)
     OFCHECK(dateTime.setISOFormattedDateTime("2000-12-31 12:15:30.1234 -02:30"));
     OFCHECK(dateTime.getSecondsSinceUnixEpoch(intSeconds, fraction));
     OFCHECK_EQUAL(intSeconds, 978273930);
-    OFCHECK_EQUAL(fraction, 0.1234);
+    OFCHECK_EQUAL(fraction, OFstatic_cast(double, 0.1234));
     /* time zone that is not exactly representable in hours (+01:10) */
     OFCHECK(dateTime.setISOFormattedDateTime("2000-01-01 01:10:00 +01:10"));
     OFCHECK(dateTime.getSecondsSinceUnixEpoch(intSeconds, fraction));

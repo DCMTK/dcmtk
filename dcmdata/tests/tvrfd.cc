@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2014, OFFIS e.V.
+ *  Copyright (C) 2014-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -41,23 +41,23 @@ OFTEST(dcmdata_floatingPointDouble)
     OFCHECK_EQUAL(floatDouble.getVM(), 4);
     /* check all set values */
     OFCHECK(floatDouble.getFloat64(value, 0).good());
-    OFCHECK_EQUAL(value, 1.1);
+    OFCHECK_EQUAL(value, OFstatic_cast(Float64, 1.1));
     OFCHECK(floatDouble.getFloat64(value, 1).good());
-    OFCHECK_EQUAL(value, 2.2);
+    OFCHECK_EQUAL(value, OFstatic_cast(Float64, 2.2));
     OFCHECK(floatDouble.getFloat64(value, 2).good());
-    OFCHECK_EQUAL(value, 3.3);
+    OFCHECK_EQUAL(value, OFstatic_cast(Float64, 3.3));
     OFCHECK(floatDouble.getFloat64(value, 3).good());
-    OFCHECK_EQUAL(value, 4.4);
+    OFCHECK_EQUAL(value, OFstatic_cast(Float64, 4.4));
     /* change existing values */
     OFCHECK(floatDouble.putFloat64(22.22, 1).good());
     OFCHECK(floatDouble.putFloat64(33.33, 2).good());
     /* check again all set values */
     OFCHECK(floatDouble.getFloat64(value, 0).good());
-    OFCHECK_EQUAL(value, 1.1);
+    OFCHECK_EQUAL(value, OFstatic_cast(Float64, 1.1));
     OFCHECK(floatDouble.getFloat64(value, 1).good());
-    OFCHECK_EQUAL(value, 22.22);
+    OFCHECK_EQUAL(value, OFstatic_cast(Float64, 22.22));
     OFCHECK(floatDouble.getFloat64(value, 2).good());
-    OFCHECK_EQUAL(value, 33.33);
+    OFCHECK_EQUAL(value, OFstatic_cast(Float64, 33.33));
     OFCHECK(floatDouble.getFloat64(value, 3).good());
-    OFCHECK_EQUAL(value, 4.4);
+    OFCHECK_EQUAL(value, OFstatic_cast(Float64, 4.4));
 }

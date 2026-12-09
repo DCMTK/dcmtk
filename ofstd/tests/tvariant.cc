@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2016-2017, OFFIS e.V.
+ *  Copyright (C) 2016-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -55,7 +55,7 @@ struct double_visitor
     {
         // Avoid compiler warning on unused parameter
         (void)d;
-        return d == 27.912456f;
+        return d == OFstatic_cast(float, 27.912456f);
     }
 
     bool operator()( int i )
@@ -95,7 +95,7 @@ OFTEST(ofstd_variant)
 
     OFCHECK( !OFget<bool>( &v0 ) );
     OFCHECK( OFget<float>( &v0 ) );
-    OFCHECK( *OFget<float>( &v0 ) == 3.1415f );
+    OFCHECK( *OFget<float>( &v0 ) == OFstatic_cast(float, 3.1415f) );
     OFCHECK( OFget<int>( &v1 ) );
     OFCHECK( *OFget<int>( &v1 ) == 7 );
 
