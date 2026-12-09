@@ -19,6 +19,7 @@ DCMTK_ADD_TEST_EXECUTABLE(dcmdata_tests
   tparser.cc
   tpath.cc
   tpread.cc
+  trledec.cc
   tsequen.cc
   tspchrs.cc
   tstrval.cc

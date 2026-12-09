@@ -41,6 +41,7 @@ OFTEST_REGISTER(dcmdata_personName);
 OFTEST_REGISTER(dcmdata_uniqueIdentifier_1);
 OFTEST_REGISTER(dcmdata_uniqueIdentifier_2);
 OFTEST_REGISTER(dcmdata_otherLong);
+OFTEST_REGISTER(dcmdata_rleDecoderNoOp);
 OFTEST_REGISTER(dcmdata_other64bitVeryLong);
 OFTEST_REGISTER(dcmdata_signed64bitVeryLong);
 OFTEST_REGISTER(dcmdata_unsigned64bitVeryLong);
