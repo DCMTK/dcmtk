@@ -1112,9 +1112,16 @@ OFTEST_FLAGS(dcmnet_scu_sendNCREATERequest_creates_instance_when_association_was
     OFCHECK_MSG(result.good(), result.text());
     OFCHECK_MSG(rspStatusCode == STATUS_N_Success, OFString("Status code is: ") + DU_ncreateStatusString(rspStatusCode));
 
-    OFString receivedSopInstanceUid;
-    OFCHECK(fixture.createdInstance->findAndGetOFString(DCM_SOPInstanceUID, receivedSopInstanceUid).good());
-    OFCHECK(receivedSopInstanceUid == fixture.affectedSopInstanceUid);
+    if (fixture.createdInstance != NULL)
+    {
+        OFString receivedSopInstanceUid;
+        OFCHECK(fixture.createdInstance->findAndGetOFString(DCM_SOPInstanceUID, receivedSopInstanceUid).good());
+        OFCHECK(receivedSopInstanceUid == fixture.affectedSopInstanceUid);
+    }
+    else
+    {
+        OFCHECK_FAIL("No attribute list received in N-CREATE response");
+    }
 
     OFMap<OFString, DcmDataset> instances = fixture.scp.m_managedSopInstances;
     OFCHECK(instances.find(fixture.affectedSopInstanceUid) != instances.end());
@@ -1196,6 +1203,7 @@ OFTEST_FLAGS(dcmnet_scu_sendNSETRequest_succeeds_and_modifies_instance_when_scp_
     OFCondition result = fixture.mppsSCU.sendNSETRequest(fixture.presIDMpps, fixture.affectedSopInstanceUid, &fixture.modificationList, fixture.modifiedAttributes, rspStatusCode);
     OFCHECK(result.good());
 
+    if (fixture.modifiedAttributes != OFnullptr)
     {
         // Inspect the attribute list received from the server to check that the modality was set by the N-SET request
         OFString modifiedModality;
@@ -1207,6 +1215,10 @@ OFTEST_FLAGS(dcmnet_scu_sendNSETRequest_succeeds_and_modifies_instance_when_scp_
         OFCHECK(fixture.modifiedAttributes->findAndGetOFString(DCM_SOPInstanceUID, modifiedSopInstanceUid).good());
         OFCHECK(modifiedSopInstanceUid == fixture.affectedSopInstanceUid);
     }
+    else
+    {
+        OFCHECK_FAIL("No attribute list received in N-SET response");
+    }
 
     {
         OFString modifiedModality;
@@ -1215,8 +1227,15 @@ OFTEST_FLAGS(dcmnet_scu_sendNSETRequest_succeeds_and_modifies_instance_when_scp_
         OFMap<OFString, DcmDataset> instances = fixture.scp.m_managedSopInstances;
         const OFMap<OFString, DcmDataset>::iterator instanceIt = instances.find(fixture.affectedSopInstanceUid);
 
-        OFCHECK(instanceIt->second.findAndGetOFString(DCM_Modality, modifiedModality).good());
-        OFCHECK(modifiedModality == "US");
+        if (instanceIt != instances.end())
+        {
+            OFCHECK(instanceIt->second.findAndGetOFString(DCM_Modality, modifiedModality).good());
+            OFCHECK(modifiedModality == "US");
+        }
+        else
+        {
+            OFCHECK_FAIL("Instance not found in SCP");
+        }
     }
 
     fixture.scp.m_set_stop_after_assoc = OFTrue;
@@ -1298,15 +1317,21 @@ OFTEST_FLAGS(dcmnet_scu_sendNGETRequest_retrieves_all_attributes_when_list_is_em
                                                          tagList, fixture.retrievedAttributes, rspStatusCode);
     OFCHECK_MSG(result.good(), result.text());
     OFCHECK_MSG(rspStatusCode == STATUS_N_Success, OFString("Status code is: ") + DU_ngetStatusString(rspStatusCode));
-    OFCHECK(fixture.retrievedAttributes != OFnullptr);
 
-    OFString retrievedSopInstanceUid;
-    OFCHECK(fixture.retrievedAttributes->findAndGetOFString(DCM_SOPInstanceUID, retrievedSopInstanceUid).good());
-    OFCHECK(retrievedSopInstanceUid == fixture.affectedSopInstanceUid);
+    if (fixture.retrievedAttributes != OFnullptr)
+    {
+        OFString retrievedSopInstanceUid;
+        OFCHECK(fixture.retrievedAttributes->findAndGetOFString(DCM_SOPInstanceUID, retrievedSopInstanceUid).good());
+        OFCHECK(retrievedSopInstanceUid == fixture.affectedSopInstanceUid);
 
-    OFString retrievedStudyUid;
-    OFCHECK(fixture.retrievedAttributes->findAndGetOFString(DCM_StudyInstanceUID, retrievedStudyUid).good());
-    OFCHECK(retrievedStudyUid == "3.3.3.3");
+        OFString retrievedStudyUid;
+        OFCHECK(fixture.retrievedAttributes->findAndGetOFString(DCM_StudyInstanceUID, retrievedStudyUid).good());
+        OFCHECK(retrievedStudyUid == "3.3.3.3");
+    }
+    else
+    {
+        OFCHECK_FAIL("No attribute list received in N-GET response");
+    }
 
     fixture.scp.m_set_stop_after_assoc = OFTrue;
     OFCHECK_MSG((result = fixture.mppsSCU.releaseAssociation()).good(), result.text());
@@ -1327,16 +1352,22 @@ OFTEST_FLAGS(dcmnet_scu_sendNGETRequest_retrieves_only_requested_attributes, EF_
                                                          tagList, fixture.retrievedAttributes, rspStatusCode);
     OFCHECK_MSG(result.good(), result.text());
     OFCHECK_MSG(rspStatusCode == STATUS_N_Success, OFString("Status code is: ") + DU_ngetStatusString(rspStatusCode));
-    OFCHECK(fixture.retrievedAttributes != OFnullptr);
 
-    // The requested attribute must be present
-    OFString retrievedStudyUid;
-    OFCHECK(fixture.retrievedAttributes->findAndGetOFString(DCM_StudyInstanceUID, retrievedStudyUid).good());
-    OFCHECK(retrievedStudyUid == "3.3.3.3");
+    if (fixture.retrievedAttributes != OFnullptr)
+    {
+        // The requested attribute must be present
+        OFString retrievedStudyUid;
+        OFCHECK(fixture.retrievedAttributes->findAndGetOFString(DCM_StudyInstanceUID, retrievedStudyUid).good());
+        OFCHECK(retrievedStudyUid == "3.3.3.3");
 
-    // An attribute that was not requested must be absent
-    OFString retrievedSopInstanceUid;
-    OFCHECK(fixture.retrievedAttributes->findAndGetOFString(DCM_SOPInstanceUID, retrievedSopInstanceUid).bad());
+        // An attribute that was not requested must be absent
+        OFString retrievedSopInstanceUid;
+        OFCHECK(fixture.retrievedAttributes->findAndGetOFString(DCM_SOPInstanceUID, retrievedSopInstanceUid).bad());
+    }
+    else
+    {
+        OFCHECK_FAIL("No attribute list received in N-GET response");
+    }
 
     fixture.scp.m_set_stop_after_assoc = OFTrue;
     OFCHECK_MSG((result = fixture.mppsSCU.releaseAssociation()).good(), result.text());
