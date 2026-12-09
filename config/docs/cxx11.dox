@@ -21,6 +21,8 @@ When using GNU Autoconf, the C++ standard can be selected with the configure
 option \c --enable-cxx-standard (e.g. \c --enable-cxx-standard=17, default: 11).
 The configure script adds the corresponding compiler flag (e.g. \c -std=c++17)
 and stops with an error message if the compiler does not support the selected
-version.  See DCMTK's \ref file_install "INSTALL" file for details.
+version.  Compiler-specific extensions are disabled by default and can be
+enabled with the configure option \c --enable-cxx-extensions (e.g.
+\c -std=gnu++17).  See DCMTK's \ref file_install "INSTALL" file for details.
 
 */

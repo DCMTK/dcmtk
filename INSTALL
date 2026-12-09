@@ -901,6 +901,9 @@ configure options are:
                           disable builtin oficonv data files (default)
   --enable-cxx-standard=VERSION
                           use C++ language version (11/14/17/20, default: 11)
+  --enable-cxx-extensions enable C++ language extensions (e.g. gnu++11)
+  --disable-cxx-extensions
+                          disable C++ language extensions (default)
 
 Step 2:
     make all
@@ -989,7 +992,7 @@ options), E.2 and E.3 (C++ standard and sanitizers) as well as F.2 to F.4
     CMAKE_INSTALL_PREFIX               --prefix=DIR               (1)
     CMAKE_BUILD_TYPE                   --enable-debug             Release (2)
     CMAKE_CXX_STANDARD                 --enable-cxx-standard=NN   11
-    CMAKE_CXX_EXTENSIONS               -                          OFF
+    CMAKE_CXX_EXTENSIONS               --enable-cxx-extensions    OFF / no
     BUILD_SHARED_LIBS                  -                          OFF
     BUILD_SINGLE_SHARED_LIBRARY        -                          OFF
     BUILD_APPS                         -                          ON
@@ -1057,6 +1060,13 @@ not support this version, configure stops with an error message.  Selecting a
 newer language version via the environment variable "CXXFLAGS" (e.g.
 "-std=c++17") is still possible, but this setting is then not stored in the
 configuration header file (see below).
+
+As with CMake, configure selects the strict mode of the compiler by default
+(e.g. "-std=c++17" instead of "-std=gnu++17"), i.e. compiler-specific extensions
+of the C++ standard are disabled.  The extensions can be enabled with the
+configure option "--enable-cxx-extensions".  If the compiler does not support
+the extended mode for the selected version (e.g. "-std=gnu++17"), configure
+stops with an error message.
 
 Starting with DCMTK 3.7.1, compilation of DCMTK with C++98 is not supported
 anymore.  C++11 is the oldest supported language version.  Therefore, DCMTK

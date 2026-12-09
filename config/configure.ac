@@ -1478,23 +1478,56 @@ AC_ARG_ENABLE(cxx-standard,
 [ CXX_STANDARD=11 ])
 AC_MSG_RESULT([C++$CXX_STANDARD])
 
+AC_MSG_CHECKING(whether to enable compiler-specific C++ language extensions)
+AC_ARG_ENABLE(cxx-extensions,
+[AS_HELP_STRING([--enable-cxx-extensions], [enable C++ language extensions (e.g. gnu++11)])
+AS_HELP_STRING([--disable-cxx-extensions], [disable C++ language extensions (default)])],
+[ case "$enableval" in
+    yes|no)
+      CXX_EXTENSIONS=$enableval
+      ;;
+    *)
+      AC_MSG_RESULT(invalid)
+      AC_MSG_ERROR([invalid value "$enableval" for --enable-cxx-extensions (use yes or no)])
+      ;;
+  esac ],
+[ CXX_EXTENSIONS=no ])
+AC_MSG_RESULT([$CXX_EXTENSIONS])
+
 dnl check whether the compiler supports the selected version (with the
-dnl required compiler flag) and define HAVE_CXX11 etc. up to this version
+dnl required compiler flag, either with or without language extensions)
+dnl and define HAVE_CXX11 etc. up to this version
 case "$CXX_STANDARD" in
   11)
-    AX_CXX_COMPILE_STDCXX([11], [noext], [mandatory])
+    if test "$CXX_EXTENSIONS" = "yes"; then
+      AX_CXX_COMPILE_STDCXX([11], [ext], [mandatory])
+    else
+      AX_CXX_COMPILE_STDCXX([11], [noext], [mandatory])
+    fi
     ;;
   14)
-    AX_CXX_COMPILE_STDCXX([14], [noext], [mandatory])
+    if test "$CXX_EXTENSIONS" = "yes"; then
+      AX_CXX_COMPILE_STDCXX([14], [ext], [mandatory])
+    else
+      AX_CXX_COMPILE_STDCXX([14], [noext], [mandatory])
+    fi
     AC_DEFINE(HAVE_CXX11)
     ;;
   17)
-    AX_CXX_COMPILE_STDCXX([17], [noext], [mandatory])
+    if test "$CXX_EXTENSIONS" = "yes"; then
+      AX_CXX_COMPILE_STDCXX([17], [ext], [mandatory])
+    else
+      AX_CXX_COMPILE_STDCXX([17], [noext], [mandatory])
+    fi
     AC_DEFINE(HAVE_CXX11)
     AC_DEFINE(HAVE_CXX14)
     ;;
   20)
-    AX_CXX_COMPILE_STDCXX([20], [noext], [mandatory])
+    if test "$CXX_EXTENSIONS" = "yes"; then
+      AX_CXX_COMPILE_STDCXX([20], [ext], [mandatory])
+    else
+      AX_CXX_COMPILE_STDCXX([20], [noext], [mandatory])
+    fi
     AC_DEFINE(HAVE_CXX11)
     AC_DEFINE(HAVE_CXX14)
     AC_DEFINE(HAVE_CXX17)
