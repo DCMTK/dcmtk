@@ -579,20 +579,20 @@ OFCondition DSRDocument::read(DcmItem &dataset,
         /* not all SR IODs contain the SR Document General Module */
         if (usesSRDocumentGeneralModule(documentType))
         {
-            /* get and check PreliminaryFlag (if present) */
+            /* get and check Preliminary Flag (if present) */
             if (!PreliminaryFlag.isEmpty())
             {
                 PreliminaryFlagEnum = enumeratedValueToPreliminaryFlag(getStringValueFromElement(PreliminaryFlag, tmpString));
                 if (PreliminaryFlagEnum == PF_invalid)
                     printUnknownValueWarningMessage(DCM_PreliminaryFlag, tmpString.c_str());
             }
-            /* get and check CompletionFlag */
+            /* get and check Completion Flag */
             CompletionFlagEnum = enumeratedValueToCompletionFlag(getStringValueFromElement(CompletionFlag, tmpString));
             if (CompletionFlagEnum == CF_invalid)
                 printUnknownValueWarningMessage(DCM_CompletionFlag, tmpString.c_str());
             else if ((documentType == DT_XRayRadiationDoseSR) && (CompletionFlagEnum != CF_Complete))
                 DCMSR_WARN("Invalid value for " << DcmTagWithName(DCM_CompletionFlag) << ", should be 'COMPLETE' for X-Ray Radiation Dose SR");
-            /* get and check VerificationFlag / VerifyingObserverSequence */
+            /* get and check Verification Flag / Verifying Observer Sequence */
             VerificationFlagEnum = enumeratedValueToVerificationFlag(getStringValueFromElement(VerificationFlag, tmpString));
             if (VerificationFlagEnum == VF_invalid)
                 printUnknownValueWarningMessage(DCM_VerificationFlag, tmpString.c_str());
@@ -611,7 +611,7 @@ OFCondition DSRDocument::read(DcmItem &dataset,
         }
         getStringValueFromElement(SpecificCharacterSet, tmpString, -1 /* all components */);
         SpecificCharacterSetEnum = definedTermToCharacterSet(tmpString);
-        /* check SpecificCharacterSet */
+        /* check Specific Character Set */
         if ((SpecificCharacterSetEnum == CS_invalid) && !tmpString.empty())
             printUnknownValueWarningMessage(DCM_SpecificCharacterSet, tmpString.c_str());
 
@@ -3093,13 +3093,13 @@ OFCondition DSRDocument::verifyDocument(const OFString &observerName,
                     DcmItem *ditem = new DcmItem();
                     if (ditem != NULL)
                     {
-                        /* write VerifyingObserverName */
+                        /* write Verifying Observer Name */
                         putStringValueToDataset(*ditem, DCM_VerifyingObserverName, observerName);
-                        /* write VerifyingObserverIdentificationCodeSequence (might be empty, type 2) */
+                        /* write Verifying Observer Identification Code Sequence (might be empty, type 2) */
                         observerCode.writeSequence(*ditem, DCM_VerifyingObserverIdentificationCodeSequence);
-                        /* write VerifyingOrganization */
+                        /* write Verifying Organization */
                         putStringValueToDataset(*ditem, DCM_VerifyingOrganization, organization);
-                        /* write VerificationDateTime */
+                        /* write Verification DateTime */
                         if (dateTime.empty())
                         {
                             OFString tmpString;
@@ -3110,7 +3110,7 @@ OFCondition DSRDocument::verifyDocument(const OFString &observerName,
                             putStringValueToDataset(*ditem, DCM_VerificationDateTime, dateTime);
                         /* insert items into sequence */
                         VerifyingObserver.insert(ditem);
-                        /* set VerificationFlag to VERIFIED */
+                        /* set Verification Flag to VERIFIED */
                         VerificationFlagEnum = VF_Verified;
                         /* reset FinalizedFlag */
                         FinalizedFlag = OFFalse;

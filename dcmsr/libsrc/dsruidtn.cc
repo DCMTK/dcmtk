@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2024, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -100,7 +100,7 @@ OFBool DSRUIDRefTreeNode::isNotEqual(const DSRDocumentTreeNode &node) const
 
 OFBool DSRUIDRefTreeNode::isValid() const
 {
-    /* ConceptNameCodeSequence required */
+    /* Concept Name Code Sequence required */
     return DSRDocumentTreeNode::isValid() && getConceptName().isValid() && hasValidValue();
 }
 

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2024, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -90,7 +90,7 @@ OFBool DSRCodeTreeNode::isNotEqual(const DSRDocumentTreeNode &node) const
 
 OFBool DSRCodeTreeNode::isValid() const
 {
-    /* ConceptNameCodeSequence required */
+    /* Concept Name Code Sequence required */
     return DSRDocumentTreeNode::isValid() && getConceptName().isValid() && hasValidValue();
 }
 
@@ -159,14 +159,14 @@ OFCondition DSRCodeTreeNode::writeXML(STD_NAMESPACE ostream &stream,
 OFCondition DSRCodeTreeNode::readContentItem(DcmItem &dataset,
                                              const size_t flags)
 {
-    /* read ConceptCodeSequence */
+    /* read Concept Code Sequence */
     return DSRCodedEntryValue::readSequence(dataset, DCM_ConceptCodeSequence, "1" /*type*/, flags);
 }
 
 
 OFCondition DSRCodeTreeNode::writeContentItem(DcmItem &dataset) const
 {
-    /* write ConceptCodeSequence */
+    /* write Concept Code Sequence */
     return DSRCodedEntryValue::writeSequence(dataset, DCM_ConceptCodeSequence);
 }
 

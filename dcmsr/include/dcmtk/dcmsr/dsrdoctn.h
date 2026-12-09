@@ -249,8 +249,9 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
                                    const char *urlPrefix = NULL) const;
 
     /** check whether content item is digitally signed.
-     *  A content item is signed if the DigitalSignaturesSequence exists.  This sequence is read
-     *  from the dataset if present and the 'signature' flag for the 'read' method is turned on.
+     *  A content item is signed if the Digital Signatures Sequence exists.  This sequence is
+     *  read from the dataset if present and the 'signature' flag for the 'read' method is
+     *  turned on.
      ** @return OFTrue if content item is signed, OFFalse otherwise
      */
     inline OFBool isSigned()
@@ -507,8 +508,8 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
                                                   const OFBool check = OFTrue);
 
     /** remove digital signatures from content item.
-     *  This method clears the MACParametersSequence and the DigitalSignaturesSequence for
-     *  the current content item which have been filled during reading.
+     *  This method clears the MAC Parameters Sequence and the Digital Signatures Sequence
+     *  for the current content item which have been filled during reading.
      */
     void removeSignatures();
 
@@ -873,11 +874,11 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
     /// observation unique identifier (VR=UI, optional)
     OFString           ObservationUID;
 
-    /// template identifier (VR=CS, mandatory in ContentTemplateSequence)
+    /// template identifier (VR=CS, mandatory in Content Template Sequence)
     OFString           TemplateIdentifier;
-    /// mapping resource (VR=CS, mandatory in ContentTemplateSequence)
+    /// mapping resource (VR=CS, mandatory in Content Template Sequence)
     OFString           MappingResource;
-    /// mapping resource UID (VR=UI, optional in ContentTemplateSequence)
+    /// mapping resource UID (VR=UI, optional in Content Template Sequence)
     OFString           MappingResourceUID;
 
     /// MAC parameters sequence (VR=SQ, optional)

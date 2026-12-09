@@ -114,7 +114,7 @@ OFBool DSRTemporalCoordinatesValue::isShort(const size_t flags) const
 OFCondition DSRTemporalCoordinatesValue::print(STD_NAMESPACE ostream &stream,
                                                const size_t flags) const
 {
-    /* TemporalRangeType */
+    /* Temporal Range Type */
     stream << "(" << DSRTypes::temporalRangeTypeToEnumeratedValue(TemporalRangeType);
     /* print data */
     stream << ",";
@@ -171,7 +171,7 @@ OFCondition DSRTemporalCoordinatesValue::readXML(const DSRXMLDocument &doc,
 OFCondition DSRTemporalCoordinatesValue::writeXML(STD_NAMESPACE ostream &stream,
                                                   const size_t flags) const
 {
-    /* TemporalRangeType is written in TreeNode class */
+    /* Temporal Range Type is written in TreeNode class */
     if ((flags & DSRTypes::XF_writeEmptyTags) || !SamplePositionList.isEmpty() ||
          !TimeOffsetList.isEmpty() || !DateTimeList.isEmpty())
     {
@@ -200,13 +200,13 @@ OFCondition DSRTemporalCoordinatesValue::writeXML(STD_NAMESPACE ostream &stream,
 OFCondition DSRTemporalCoordinatesValue::read(DcmItem &dataset,
                                               const size_t flags)
 {
-    /* read TemporalRangeType */
+    /* read Temporal Range Type */
     OFString tmpString;
     OFCondition result = DSRTypes::getAndCheckStringValueFromDataset(dataset, DCM_TemporalRangeType, tmpString, "1", "1", "TCOORD content item");
     if (result.good())
     {
         TemporalRangeType = DSRTypes::enumeratedValueToTemporalRangeType(tmpString);
-        /* check TemporalRangeType */
+        /* check Temporal Range Type */
         if (TemporalRangeType == DSRTypes::TRT_invalid)
             DSRTypes::printUnknownValueWarningMessage(DCM_TemporalRangeType, tmpString.c_str());
         /* first read data (all three lists) */
@@ -222,7 +222,7 @@ OFCondition DSRTemporalCoordinatesValue::read(DcmItem &dataset,
 
 OFCondition DSRTemporalCoordinatesValue::write(DcmItem &dataset) const
 {
-    /* write TemporalRangeType */
+    /* write Temporal Range Type */
     OFCondition result = DSRTypes::putStringValueToDataset(dataset, DCM_TemporalRangeType, DSRTypes::temporalRangeTypeToEnumeratedValue(TemporalRangeType));
     if (result.good())
     {
@@ -245,7 +245,7 @@ OFCondition DSRTemporalCoordinatesValue::renderHTML(STD_NAMESPACE ostream &docSt
                                                     size_t &annexNumber,
                                                     const size_t flags) const
 {
-    /* render TemporalRangeType */
+    /* render Temporal Range Type */
     docStream << DSRTypes::temporalRangeTypeToReadableName(TemporalRangeType);
     /* render data */
     if (!isShort(flags))

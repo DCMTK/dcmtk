@@ -163,9 +163,9 @@ OFCondition DSRWaveformReferenceValue::writeXML(STD_NAMESPACE ostream &stream,
 OFCondition DSRWaveformReferenceValue::readItem(DcmItem &dataset,
                                                 const size_t flags)
 {
-    /* read ReferencedSOPClassUID and ReferencedSOPInstanceUID */
+    /* read Referenced SOP Class UID and Referenced SOP Instance UID */
     OFCondition result = DSRCompositeReferenceValue::readItem(dataset, flags);
-    /* read ReferencedWaveformChannels (conditional) */
+    /* read Referenced Waveform Channels (conditional) */
     if (result.good())
     {
         ChannelList.read(dataset, flags);
@@ -178,9 +178,9 @@ OFCondition DSRWaveformReferenceValue::readItem(DcmItem &dataset,
 
 OFCondition DSRWaveformReferenceValue::writeItem(DcmItem &dataset) const
 {
-    /* write ReferencedSOPClassUID and ReferencedSOPInstanceUID */
+    /* write Referenced SOP Class UID and Referenced SOP Instance UID */
     OFCondition result = DSRCompositeReferenceValue::writeItem(dataset);
-    /* write ReferencedWaveformChannels (conditional) */
+    /* write Referenced Waveform Channels (conditional) */
     if (result.good())
     {
         if (!ChannelList.isEmpty())

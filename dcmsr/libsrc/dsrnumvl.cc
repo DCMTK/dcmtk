@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2025, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -148,7 +148,7 @@ OFBool DSRNumericMeasurementValue::isNotEqual(const DSRNumericMeasurementValue &
 
 OFBool DSRNumericMeasurementValue::isValid() const
 {
-    /* the MeasuredValueSequence can be empty (type 2) */
+    /* the Measured Value Sequence can be empty (type 2) */
     return (isEmpty() || (checkNumericValue(NumericValue).good() && checkMeasurementUnit(MeasurementUnit).good()))
         && checkNumericValueQualifier(ValueQualifier).good();
 }
@@ -156,14 +156,14 @@ OFBool DSRNumericMeasurementValue::isValid() const
 
 OFBool DSRNumericMeasurementValue::isEmpty() const
 {
-    /* the NumericValueQualifierCodeSequence is not checked */
+    /* the Numeric Value Qualifier Code Sequence is not checked */
     return NumericValue.empty() && MeasurementUnit.isEmpty();
 }
 
 
 OFBool DSRNumericMeasurementValue::isComplete() const
 {
-    /* the NumericValueQualifierCodeSequence is conditional (type 1C) */
+    /* the Numeric Value Qualifier Code Sequence is conditional (type 1C) */
     return (!NumericValue.empty() && MeasurementUnit.isComplete()) || ValueQualifier.isComplete();
 }
 
@@ -287,7 +287,7 @@ OFCondition DSRNumericMeasurementValue::readItem(DcmItem &dataset,
                                                  const size_t flags)
 {
     const OFBool acceptViolation = (flags & DSRTypes::RF_acceptInvalidContentItemValue) > 0;
-    /* read NumericValue */
+    /* read Numeric Value */
     OFCondition result = DSRTypes::getAndCheckStringValueFromDataset(dataset, DCM_NumericValue, NumericValue, "1", "1", "MeasuredValueSequence", acceptViolation);
     if (result.good())
     {
@@ -295,7 +295,7 @@ OFCondition DSRNumericMeasurementValue::readItem(DcmItem &dataset,
         DSRTypes::getAndCheckElementFromDataset(dataset, FloatingPointValue, "1", "1C", "MeasuredValueSequence");
         if (DSRTypes::getAndCheckElementFromDataset(dataset, RationalNumeratorValue, "1", "1C", "MeasuredValueSequence").good())
             DSRTypes::getAndCheckElementFromDataset(dataset, RationalDenominatorValue, "1", "1" /* was 1C */, "MeasuredValueSequence");
-        /* read MeasurementUnitsCodeSequence */
+        /* read Measurement Units Code Sequence */
         result = MeasurementUnit.readSequence(dataset, DCM_MeasurementUnitsCodeSequence, "1" /*type*/, flags);
     }
     return result;
@@ -304,13 +304,13 @@ OFCondition DSRNumericMeasurementValue::readItem(DcmItem &dataset,
 
 OFCondition DSRNumericMeasurementValue::writeItem(DcmItem &dataset) const
 {
-    /* write NumericValue */
+    /* write Numeric Value */
     OFCondition result = DSRTypes::putStringValueToDataset(dataset, DCM_NumericValue, NumericValue);
     /* write some optional attributes */
     DSRTypes::addElementToDataset(result, dataset, new DcmFloatingPointDouble(FloatingPointValue), "1", "1C", "MeasuredValueSequence");
     DSRTypes::addElementToDataset(result, dataset, new DcmSignedLong(RationalNumeratorValue), "1", "1C", "MeasuredValueSequence");
     DSRTypes::addElementToDataset(result, dataset, new DcmUnsignedLong(RationalDenominatorValue), "1", "1C", "MeasuredValueSequence");
-    /* write MeasurementUnitsCodeSequence */
+    /* write Measurement Units Code Sequence */
     if (result.good())
         result = MeasurementUnit.writeSequence(dataset, DCM_MeasurementUnitsCodeSequence);
     return result;
@@ -320,7 +320,7 @@ OFCondition DSRNumericMeasurementValue::writeItem(DcmItem &dataset) const
 OFCondition DSRNumericMeasurementValue::readSequence(DcmItem &dataset,
                                                      const size_t flags)
 {
-    /* read MeasuredValueSequence */
+    /* read Measured Value Sequence */
     DcmSequenceOfItems *dseq = NULL;
     OFCondition result = dataset.findAndGetSequence(DCM_MeasuredValueSequence, dseq);
     DSRTypes::checkElementValue(dseq, DCM_MeasuredValueSequence, "1", "2", result, "NUM content item");
@@ -339,7 +339,7 @@ OFCondition DSRNumericMeasurementValue::readSequence(DcmItem &dataset,
     }
     if (result.good())
     {
-        /* read NumericValueQualifierCodeSequence (conditional) */
+        /* read Numeric Value Qualifier Code Sequence (conditional) */
         ValueQualifier.readSequence(dataset, DCM_NumericValueQualifierCodeSequence, "1C" /*type*/, flags);
     }
     return result;
@@ -349,7 +349,7 @@ OFCondition DSRNumericMeasurementValue::readSequence(DcmItem &dataset,
 OFCondition DSRNumericMeasurementValue::writeSequence(DcmItem &dataset) const
 {
     OFCondition result = EC_MemoryExhausted;
-    /* write MeasuredValueSequence */
+    /* write Measured Value Sequence */
     DcmSequenceOfItems *dseq = new DcmSequenceOfItems(DCM_MeasuredValueSequence);
     if (dseq != NULL)
     {
@@ -378,7 +378,7 @@ OFCondition DSRNumericMeasurementValue::writeSequence(DcmItem &dataset) const
     }
     if (result.good())
     {
-        /* write NumericValueQualifierCodeSequence (conditional) */
+        /* write Numeric Value Qualifier Code Sequence (conditional) */
         if (!ValueQualifier.isEmpty())
             ValueQualifier.writeSequence(dataset, DCM_NumericValueQualifierCodeSequence);
     }

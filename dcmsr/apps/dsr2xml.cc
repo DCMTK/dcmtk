@@ -78,7 +78,7 @@ static OFCondition checkCharacterSet(const char *ifname,
             /* no error */
             result = EC_Normal;
         } else {
-            /* SpecificCharacterSet is not present in the dataset */
+            /* Specific Character Set is not present in the dataset */
             if (dset->containsExtendedCharacters(checkAllStrings))
             {
                 if (defaultCharset == NULL)
@@ -121,7 +121,7 @@ static OFCondition checkCharacterSet(const char *ifname,
                     } else {
                         OFLOG_INFO(dsr2xmlLogger, "inserting " << DcmTagWithName(DCM_SpecificCharacterSet) << " element with value \""
                             << csetString << "\"");
-                        /* insert the SpecificCharacterSet (0008,0005) element with new value */
+                        /* insert the Specific Character Set (0008,0005) element with new value */
                         result = dset->putAndInsertOFStringArray(DCM_SpecificCharacterSet, csetString);
                     }
                 }
@@ -153,7 +153,7 @@ static OFCondition convertCharacterSet(const char *ifname,
         if (convertToUTF8)
         {
             OFLOG_INFO(dsr2xmlLogger, "converting all element values that are affected by " << DcmTagWithName(DCM_SpecificCharacterSet) << " to UTF-8");
-            /* expect that SpecificCharacterSet contains the correct value (defined term) */
+            /* expect that Specific Character Set contains the correct value (defined term) */
             result = dfile.convertToUTF8();
             if (result.bad())
                 OFLOG_FATAL(dsr2xmlLogger, OFFIS_CONSOLE_APPLICATION << ": error (" << result.text() << ") converting file to UTF-8: " << ifname);

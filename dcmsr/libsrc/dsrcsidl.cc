@@ -113,7 +113,7 @@ OFCondition DSRCodingSchemeIdentificationList::read(DcmItem &dataset,
                     getAndCheckStringValueFromDataset(*ditem, DCM_CodingSchemeVersion, item->CodingSchemeVersion, "1", "3", "CodingSchemeIdentificationSequence");
                     getAndCheckStringValueFromDataset(*ditem, DCM_CodingSchemeResponsibleOrganization, item->CodingSchemeResponsibleOrganization, "1", "3", "CodingSchemeIdentificationSequence");
                     /* DCMTK versions from 2003 to 2014 (i.e. up to 3.6.0 and early snapshots of 3.6.1) erroneously
-                     * used ResponsibleOrganization (0010,2299) instead, so check for this attribute if necessary */
+                     * used Responsible Organization (0010,2299) instead, so check for this attribute if necessary */
                     if (item->CodingSchemeResponsibleOrganization.empty())
                     {
                         DCMSR_DEBUG("Checking for " << DcmTagWithName(DCM_ResponsibleOrganization)

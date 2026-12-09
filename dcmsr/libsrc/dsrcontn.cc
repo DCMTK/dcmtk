@@ -90,7 +90,7 @@ OFBool DSRContainerTreeNode::isNotEqual(const DSRDocumentTreeNode &node) const
 
 OFBool DSRContainerTreeNode::isValid() const
 {
-    /* ConceptNameCodeSequence required for root node container */
+    /* Concept Name Code Sequence required for root node container */
     return DSRDocumentTreeNode::isValid() && hasValidValue() &&
         ((getRelationshipType() != RT_isRoot) || getConceptName().isValid());
 }
@@ -127,12 +127,12 @@ OFCondition DSRContainerTreeNode::readContentItem(DcmItem &dataset,
                                                   const size_t /*flags*/)
 {
     OFString tmpString;
-    /* read ContinuityOfContent */
+    /* read Continuity of Content */
     OFCondition result = getAndCheckStringValueFromDataset(dataset, DCM_ContinuityOfContent, tmpString, "1", "1", "CONTAINER content item");
     if (result.good())
     {
         ContinuityOfContent = enumeratedValueToContinuityOfContent(tmpString);
-        /* check ContinuityOfContent value */
+        /* check Continuity of Content value */
         if (ContinuityOfContent == COC_invalid)
         {
             printUnknownValueWarningMessage(DCM_ContinuityOfContent, tmpString.c_str());
@@ -145,7 +145,7 @@ OFCondition DSRContainerTreeNode::readContentItem(DcmItem &dataset,
 
 OFCondition DSRContainerTreeNode::writeContentItem(DcmItem &dataset) const
 {
-    /* write ContinuityOfContent */
+    /* write Continuity of Content */
     return putStringValueToDataset(dataset, DCM_ContinuityOfContent, continuityOfContentToEnumeratedValue(ContinuityOfContent));
 }
 

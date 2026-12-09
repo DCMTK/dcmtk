@@ -101,7 +101,7 @@ OFBool DSRDateTreeNode::isNotEqual(const DSRDocumentTreeNode &node) const
 
 OFBool DSRDateTreeNode::isValid() const
 {
-    /* ConceptNameCodeSequence required */
+    /* Concept Name Code Sequence required */
     return DSRDocumentTreeNode::isValid() && getConceptName().isValid() && hasValidValue();
 }
 

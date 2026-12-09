@@ -1208,7 +1208,7 @@ OFCondition DSRTypes::getAndCheckElementFromDataset(DcmItem &dataset,
         {
             /* copy object from search stack */
             result = delem.copyFrom(*stack.top());
-            /* we need a reference to the original element in order to determine the SpecificCharacterSet */
+            /* we need a reference to the original element in order to determine the Specific Character Set */
             if (!checkElementValue(OFstatic_cast(DcmElement *, stack.top()), tagKey, vm, type, result, moduleName, acceptViolation))
                 result = SR_EC_InvalidValue;
         } else
@@ -1236,7 +1236,7 @@ OFCondition DSRTypes::getAndCheckStringValueFromDataset(DcmItem &dataset,
         if (stack.top()->isElement())
         {
             DcmElement *delem = OFstatic_cast(DcmElement *, stack.top());
-            /* we need a reference to the original element in order to determine the SpecificCharacterSet */
+            /* we need a reference to the original element in order to determine the Specific Character Set */
             if (!checkElementValue(delem, tagKey, vm, type, result, moduleName, acceptViolation))
                 result = SR_EC_InvalidValue;
             delem->getOFString(stringValue, 0);

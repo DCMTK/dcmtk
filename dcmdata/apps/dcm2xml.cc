@@ -103,7 +103,7 @@ static OFCondition checkCharacterSet(const char *ifname,
             /* no error */
             result = EC_Normal;
         } else {
-            /* SpecificCharacterSet is not present in the dataset */
+            /* Specific Character Set is not present in the dataset */
             if (dset->containsExtendedCharacters(checkAllStrings))
             {
                 OFString sopClass;
@@ -114,7 +114,7 @@ static OFCondition checkCharacterSet(const char *ifname,
                 {
                     if (isDICOMDIR)
                     {
-                        /* check for SpecificCharacterSet on any data set level */
+                        /* check for Specific Character Set on any data set level */
                         if (dset->tagExistsWithValue(DCM_SpecificCharacterSet, OFTrue /*searchIntoSub*/))
                         {
                             /* for now, we assume that everything is ok */
@@ -188,7 +188,7 @@ static OFCondition checkCharacterSet(const char *ifname,
                     {
                         OFLOG_INFO(dcm2xmlLogger, "inserting " << DcmTagWithName(DCM_SpecificCharacterSet) << " element with value \""
                             << csetString << "\"");
-                        /* insert the SpecificCharacterSet (0008,0005) element with new value */
+                        /* insert the Specific Character Set (0008,0005) element with new value */
                         result = dset->putAndInsertOFStringArray(DCM_SpecificCharacterSet, csetString);
                     }
                 }
@@ -224,7 +224,7 @@ static OFCondition convertCharacterSet(const char *ifname,
         {
             OFLOG_INFO(dcm2xmlLogger, "converting all element values that are affected by "
                 << DcmTagWithName(DCM_SpecificCharacterSet) << " to UTF-8");
-            /* expect that SpecificCharacterSet contains the correct value (defined term) */
+            /* expect that Specific Character Set contains the correct value (defined term) */
             result = dfile.convertToUTF8();
             if (result.good())
             {
@@ -238,7 +238,7 @@ static OFCondition convertCharacterSet(const char *ifname,
             if (dfile.getMetaInfo()->findAndGetOFString(DCM_MediaStorageSOPClassUID, sopClass).good() &&
                 (sopClass == UID_MediaStorageDirectoryStorage))
             {
-                /* ... with one or more SpecificCharacterSet elements */
+                /* ... with one or more Specific Character Set elements */
                 if (dfile.getDataset()->tagExistsWithValue(DCM_SpecificCharacterSet, OFTrue /*searchIntoSub*/))
                 {
                     OFLOG_WARN(dcm2xmlLogger, OFFIS_CONSOLE_APPLICATION << ": this is a DICOMDIR file, which can contain more than one "

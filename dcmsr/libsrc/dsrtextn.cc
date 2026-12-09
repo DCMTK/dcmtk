@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2024, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -102,7 +102,7 @@ OFBool DSRTextTreeNode::isNotEqual(const DSRDocumentTreeNode &node) const
 
 OFBool DSRTextTreeNode::isValid() const
 {
-    /* ConceptNameCodeSequence required */
+    /* Concept Name Code Sequence required */
     return DSRDocumentTreeNode::isValid() && getConceptName().isValid() && hasValidValue();
 }
 
@@ -152,14 +152,14 @@ OFCondition DSRTextTreeNode::writeXML(STD_NAMESPACE ostream &stream,
 OFCondition DSRTextTreeNode::readContentItem(DcmItem &dataset,
                                              const size_t flags)
 {
-    /* read TextValue */
+    /* read Text Value */
     return DSRStringValue::read(dataset, DCM_TextValue, flags);
 }
 
 
 OFCondition DSRTextTreeNode::writeContentItem(DcmItem &dataset) const
 {
-    /* write TextValue */
+    /* write Text Value */
     return DSRStringValue::write(dataset, DCM_TextValue);
 }
 
@@ -182,7 +182,7 @@ OFCondition DSRTextTreeNode::renderHTMLContentItem(STD_NAMESPACE ostream &docStr
     OFString htmlString;
     /* render ConceptName */
     OFCondition result = renderHTMLConceptName(docStream, flags);
-    /* render TextValue */
+    /* render Text Value */
     if (flags & HF_renderItemInline)
         docStream << "\"" << convertToHTMLString(getValue(), htmlString, flags) << "\"" << OFendl;
     else

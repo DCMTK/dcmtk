@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2024, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -170,9 +170,9 @@ OFCondition DSRCompositeReferenceValue::readItem(DcmItem &dataset,
                                                  const size_t flags)
 {
     const OFBool acceptViolation = (flags & DSRTypes::RF_acceptInvalidContentItemValue) > 0;
-    /* read ReferencedSOPClassUID */
+    /* read Referenced SOP Class UID */
     OFCondition result = DSRTypes::getAndCheckStringValueFromDataset(dataset, DCM_ReferencedSOPClassUID, SOPClassUID, "1", "1", "ReferencedSOPSequence", acceptViolation);
-    /* read ReferencedSOPInstanceUID */
+    /* read Referenced SOP Instance UID */
     if (result.good())
         result = DSRTypes::getAndCheckStringValueFromDataset(dataset, DCM_ReferencedSOPInstanceUID, SOPInstanceUID, "1", "1", "ReferencedSOPSequence", acceptViolation);
     return result;
@@ -181,9 +181,9 @@ OFCondition DSRCompositeReferenceValue::readItem(DcmItem &dataset,
 
 OFCondition DSRCompositeReferenceValue::writeItem(DcmItem &dataset) const
 {
-    /* write ReferencedSOPClassUID */
+    /* write Referenced SOP Class UID */
     OFCondition result = DSRTypes::putStringValueToDataset(dataset, DCM_ReferencedSOPClassUID, SOPClassUID);
-    /* write ReferencedSOPInstanceUID */
+    /* write Referenced SOP Instance UID */
     if (result.good())
         result = DSRTypes::putStringValueToDataset(dataset, DCM_ReferencedSOPInstanceUID, SOPInstanceUID);
     return result;

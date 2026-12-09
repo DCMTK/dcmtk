@@ -88,14 +88,14 @@ static OFCondition checkAndConvertCharacterSet(const char* ifname,
         }
         else
         {
-            /* SpecificCharacterSet is not present in the dataset */
+            /* Specific Character Set is not present in the dataset */
             if (dset->containsExtendedCharacters(opt_checkAllStrings))
             {
                 if (opt_defaultCharset == NULL)
                 {
                     if (isDICOMDIR)
                     {
-                        /* check for SpecificCharacterSet on any data set level */
+                        /* check for Specific Character Set on any data set level */
                         if (dset->tagExistsWithValue(DCM_SpecificCharacterSet, OFTrue /*searchIntoSub*/))
                         {
                             /* for now, we assume that everything is ok */
@@ -162,7 +162,7 @@ static OFCondition checkAndConvertCharacterSet(const char* ifname,
                     {
                         OFLOG_INFO(dcm2jsonLogger, "inserting " << DcmTagWithName(DCM_SpecificCharacterSet) << " element with value \""
                             << originalCharset << "\"");
-                        /* insert the SpecificCharacterSet (0008,0005) element with new value */
+                        /* insert the Specific Character Set (0008,0005) element with new value */
                         result = dset->putAndInsertOFStringArray(DCM_SpecificCharacterSet, originalCharset);
                     }
                 }

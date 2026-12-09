@@ -107,9 +107,9 @@ OFBool DSRSpatialCoordinatesValue::isShort(const size_t flags) const
 OFCondition DSRSpatialCoordinatesValue::print(STD_NAMESPACE ostream &stream,
                                               const size_t flags) const
 {
-    /* GraphicType */
+    /* Graphic Type */
     stream << "(" << DSRTypes::graphicTypeToEnumeratedValue(GraphicType);
-    /* GraphicData */
+    /* Graphic Data */
     if (!GraphicDataList.isEmpty())
     {
         stream << ",";
@@ -128,7 +128,7 @@ OFCondition DSRSpatialCoordinatesValue::readXML(const DSRXMLDocument &doc,
     if (cursor.valid())
     {
         cursor.gotoChild();
-        /* GraphicData (required) */
+        /* Graphic Data (required) */
         const DSRXMLCursor dataNode = doc.getNamedNode(cursor, "data");
         if (dataNode.valid())
         {
@@ -136,7 +136,7 @@ OFCondition DSRSpatialCoordinatesValue::readXML(const DSRXMLDocument &doc,
             /* put value to the graphic data list */
             result = GraphicDataList.putString(doc.getStringFromNodeContent(dataNode, tmpString).c_str());
         }
-        /* FiducialUID (optional) */
+        /* Fiducial UID (optional) */
         const DSRXMLCursor fiducialNode = doc.getNamedNode(cursor, "fiducial", OFFalse /*required*/);
         if (fiducialNode.valid())
             doc.getStringFromAttribute(fiducialNode, FiducialUID, "uid");
@@ -148,7 +148,7 @@ OFCondition DSRSpatialCoordinatesValue::readXML(const DSRXMLDocument &doc,
 OFCondition DSRSpatialCoordinatesValue::writeXML(STD_NAMESPACE ostream &stream,
                                                  const size_t flags) const
 {
-    /* GraphicType is written in TreeNode class */
+    /* Graphic Type is written in TreeNode class */
     if ((flags & DSRTypes::XF_writeEmptyTags) || !GraphicDataList.isEmpty())
     {
         stream << "<data>";
@@ -164,21 +164,21 @@ OFCondition DSRSpatialCoordinatesValue::writeXML(STD_NAMESPACE ostream &stream,
 OFCondition DSRSpatialCoordinatesValue::read(DcmItem &dataset,
                                              const size_t flags)
 {
-    /* read GraphicType */
+    /* read Graphic Type */
     OFString tmpString;
     OFCondition result = DSRTypes::getAndCheckStringValueFromDataset(dataset, DCM_GraphicType, tmpString, "1", "1", "SCOORD content item");
     if (result.good())
     {
         GraphicType = DSRTypes::enumeratedValueToGraphicType(tmpString);
-        /* check GraphicType */
+        /* check Graphic Type */
         if (GraphicType == DSRTypes::GT_invalid)
             DSRTypes::printUnknownValueWarningMessage(DCM_GraphicType, tmpString.c_str());
-        /* read GraphicData */
+        /* read Graphic Data */
         result = GraphicDataList.read(dataset, flags);
         /* read optional attributes */
         if (result.good())
             DSRTypes::getAndCheckStringValueFromDataset(dataset, DCM_FiducialUID, FiducialUID, "1", "3", "SCOORD content item");
-        /* check GraphicData and report warnings if any */
+        /* check Graphic Data and report warnings if any */
         checkGraphicData(GraphicType, GraphicDataList, OFTrue /*reportWarnings*/);
     }
     return result;
@@ -187,9 +187,9 @@ OFCondition DSRSpatialCoordinatesValue::read(DcmItem &dataset,
 
 OFCondition DSRSpatialCoordinatesValue::write(DcmItem &dataset) const
 {
-    /* write GraphicType */
+    /* write Graphic Type */
     OFCondition result = DSRTypes::putStringValueToDataset(dataset, DCM_GraphicType, DSRTypes::graphicTypeToEnumeratedValue(GraphicType));
-    /* write GraphicData */
+    /* write Graphic Data */
     if (result.good())
     {
         if (!GraphicDataList.isEmpty())
@@ -198,7 +198,7 @@ OFCondition DSRSpatialCoordinatesValue::write(DcmItem &dataset) const
     /* write optional attributes */
     if (result.good())
         DSRTypes::putStringValueToDataset(dataset, DCM_FiducialUID, FiducialUID, OFFalse /*allowEmpty*/);
-    /* check GraphicData and report warnings if any */
+    /* check Graphic Data and report warnings if any */
     checkGraphicData(GraphicType, GraphicDataList, OFTrue /*reportWarnings*/);
     return result;
 }
@@ -209,9 +209,9 @@ OFCondition DSRSpatialCoordinatesValue::renderHTML(STD_NAMESPACE ostream &docStr
                                                    size_t &annexNumber,
                                                    const size_t flags) const
 {
-    /* render GraphicType */
+    /* render Graphic Type */
     docStream << DSRTypes::graphicTypeToReadableName(GraphicType);
-    /* render GraphicData */
+    /* render Graphic Data */
     if (!isShort(flags))
     {
         const char *lineBreak = (flags & DSRTypes::HF_renderSectionTitlesInline) ? " " :

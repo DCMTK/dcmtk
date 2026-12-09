@@ -124,9 +124,9 @@ class DCMTK_DCMSR_EXPORT DSRDocument
      *  @param  flags    optional flag used to customize the reading process (see
      *                   DSRTypes::RF_xxx).  E.g. DSRTypes::RF_readDigitalSignatures indicates
      *                   whether to read the digital signatures from the dataset or not.  If set,
-     *                   the MACParametersSequence and the DigitalSignaturesSequence are read for
-     *                   the general document header (equivalent to top-level content item) and
-     *                   each content item of the document tree.
+     *                   the MAC Parameters Sequence and the Digital Signatures Sequence are read
+     *                   for the general document header (equivalent to top-level content item)
+     *                   and each content item of the document tree.
      *                   If not removed manually (with DSRDocumentTree::removeSignatures()),
      *                   the signatures are written back to the dataset when the write() method
      *                   is called.
@@ -160,8 +160,8 @@ class DCMTK_DCMSR_EXPORT DSRDocument
                                       const size_t flags = 0);
 
     /** write current SR document to DICOM dataset.
-     *  Please note that the ContentTemplateSequence for the root content item is not written
-     *  automatically for particular SOP Classes (e.g. Key Object Selection Document).
+     *  Please note that the Content Template Sequence for the root content item is not
+     *  written automatically for particular SOP Classes (e.g. Key Object Selection Document).
      *  Instead, the template identification has to be set manually for the root CONTAINER
      *  (see DSRDocumentTreeNode::setTemplateIdentification()).  This is because the template
      *  constraints cannot be checked yet.

@@ -114,13 +114,13 @@ OFBool DSRSpatialCoordinates3DValue::isShort(const size_t flags) const
 OFCondition DSRSpatialCoordinates3DValue::print(STD_NAMESPACE ostream &stream,
                                                 const size_t flags) const
 {
-    /* GraphicType */
+    /* Graphic Type */
     stream << "(" << DSRTypes::graphicType3DToEnumeratedValue(GraphicType);
-    /* ReferencedFrameOfReferenceUID */
+    /* Referenced Frame of Reference UID */
     stream << ",";
     if (flags & DSRTypes::PF_printSOPInstanceUID)
         stream << "\"" << FrameOfReferenceUID << "\"";
-    /* GraphicData */
+    /* Graphic Data */
     if (!GraphicDataList.isEmpty())
     {
         stream << ",";
@@ -139,17 +139,17 @@ OFCondition DSRSpatialCoordinates3DValue::readXML(const DSRXMLDocument &doc,
     if (cursor.valid())
     {
         cursor.gotoChild();
-        /* GraphicData (required) */
+        /* Graphic Data (required) */
         const DSRXMLCursor dataNode = doc.getNamedNode(cursor, "data");
         if (dataNode.valid())
         {
             OFString tmpString;
-            /* ReferencedFrameOfReferenceUID (required) */
+            /* Referenced Frame of Reference UID (required) */
             doc.getStringFromAttribute(dataNode, FrameOfReferenceUID, "uid");
             /* put value to the graphic data list */
             result = GraphicDataList.putString(doc.getStringFromNodeContent(dataNode, tmpString).c_str());
         }
-        /* FiducialUID (optional) */
+        /* Fiducial UID (optional) */
         const DSRXMLCursor fiducialNode = doc.getNamedNode(cursor, "fiducial", OFFalse /*required*/);
         if (fiducialNode.valid())
             doc.getStringFromAttribute(fiducialNode, FiducialUID, "uid");
@@ -161,7 +161,7 @@ OFCondition DSRSpatialCoordinates3DValue::readXML(const DSRXMLDocument &doc,
 OFCondition DSRSpatialCoordinates3DValue::writeXML(STD_NAMESPACE ostream &stream,
                                                    const size_t flags) const
 {
-    /* GraphicType is written in TreeNode class */
+    /* Graphic Type is written in TreeNode class */
     if ((flags & DSRTypes::XF_writeEmptyTags) || !GraphicDataList.isEmpty())
     {
         stream << "<data uid=\"" << FrameOfReferenceUID << "\">" << OFendl;
@@ -178,24 +178,24 @@ OFCondition DSRSpatialCoordinates3DValue::read(DcmItem &dataset,
                                                const size_t flags)
 {
     const OFBool acceptViolation = (flags & DSRTypes::RF_acceptInvalidContentItemValue) > 0;
-    /* read ReferencedFrameOfReferenceUID */
+    /* read Referenced Frame of Reference UID */
     OFString tmpString;
     OFCondition result = DSRTypes::getAndCheckStringValueFromDataset(dataset, DCM_ReferencedFrameOfReferenceUID, FrameOfReferenceUID, "1", "1", "SCOORD3D content item", acceptViolation);
-    /* read GraphicType */
+    /* read Graphic Type */
     if (result.good())
         result = DSRTypes::getAndCheckStringValueFromDataset(dataset, DCM_GraphicType, tmpString, "1", "1", "SCOORD3D content item");
     if (result.good())
     {
         GraphicType = DSRTypes::enumeratedValueToGraphicType3D(tmpString);
-        /* check GraphicType */
+        /* check Graphic Type */
         if (GraphicType == DSRTypes::GT3_invalid)
             DSRTypes::printUnknownValueWarningMessage(DCM_GraphicType, tmpString.c_str());
-        /* read GraphicData */
+        /* read Graphic Data */
         result = GraphicDataList.read(dataset, flags);
         /* read optional attributes */
         if (result.good())
             DSRTypes::getAndCheckStringValueFromDataset(dataset, DCM_FiducialUID, FiducialUID, "1", "3", "SCOORD3D content item");
-        /* check GraphicData and report warnings if any */
+        /* check Graphic Data and report warnings if any */
         checkGraphicData(GraphicType, GraphicDataList, OFTrue /*reportWarnings*/);
     }
     return result;
@@ -204,12 +204,12 @@ OFCondition DSRSpatialCoordinates3DValue::read(DcmItem &dataset,
 
 OFCondition DSRSpatialCoordinates3DValue::write(DcmItem &dataset) const
 {
-    /* write ReferencedFrameOfReferenceUID */
+    /* write Referenced Frame of Reference UID */
     OFCondition result = DSRTypes::putStringValueToDataset(dataset, DCM_ReferencedFrameOfReferenceUID, FrameOfReferenceUID);
-    /* write GraphicType */
+    /* write Graphic Type */
     if (result.good())
         DSRTypes::putStringValueToDataset(dataset, DCM_GraphicType, DSRTypes::graphicType3DToEnumeratedValue(GraphicType));
-    /* write GraphicData */
+    /* write Graphic Data */
     if (result.good())
     {
         if (!GraphicDataList.isEmpty())
@@ -218,7 +218,7 @@ OFCondition DSRSpatialCoordinates3DValue::write(DcmItem &dataset) const
     /* write optional attributes */
     if (result.good())
         DSRTypes::putStringValueToDataset(dataset, DCM_FiducialUID, FiducialUID, OFFalse /*allowEmpty*/);
-    /* check GraphicData and report warnings if any */
+    /* check Graphic Data and report warnings if any */
     checkGraphicData(GraphicType, GraphicDataList, OFTrue /*reportWarnings*/);
     return result;
 }
@@ -229,9 +229,9 @@ OFCondition DSRSpatialCoordinates3DValue::renderHTML(STD_NAMESPACE ostream &docS
                                                      size_t &annexNumber,
                                                      const size_t flags) const
 {
-    /* render GraphicType */
+    /* render Graphic Type */
     docStream << DSRTypes::graphicType3DToReadableName(GraphicType);
-    /* render GraphicData */
+    /* render Graphic Data */
     if (!isShort(flags))
     {
         const char *lineBreak = (flags & DSRTypes::HF_renderSectionTitlesInline) ? " " :

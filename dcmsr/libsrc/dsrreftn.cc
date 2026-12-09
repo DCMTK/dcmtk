@@ -129,7 +129,7 @@ OFBool DSRByReferenceTreeNode::isNotEqual(const DSRDocumentTreeNode &node) const
 
 OFBool DSRByReferenceTreeNode::isValid() const
 {
-    /* ConceptNameCodeSequence not allowed */
+    /* Concept Name Code Sequence not allowed */
     return DSRDocumentTreeNode::isValid() && getConceptName().isEmpty() && hasValidValue();
 }
 
@@ -209,7 +209,7 @@ OFCondition DSRByReferenceTreeNode::readContentItem(DcmItem &dataset,
     /* clear before reading */
     ReferencedContentItem.clear();
     updateReference(0, VT_invalid);
-    /* read ReferencedContentItemIdentifier */
+    /* read Referenced Content Item Identifier */
     OFCondition result = getAndCheckElementFromDataset(dataset, delem, "1-n", "1C", "by-reference relationship");
     if (result.good())
     {
@@ -286,7 +286,7 @@ OFCondition DSRByReferenceTreeNode::writeContentItem(DcmItem &dataset) const
             }
             i++;
         } while (posEnd != OFString_npos);
-        /* write ReferencedContentItemIdentifier */
+        /* write Referenced Content Item Identifier */
         addElementToDataset(result, dataset, new DcmUnsignedLong(delem), "1-n", "1", "by-reference relationship");
     }
     return result;

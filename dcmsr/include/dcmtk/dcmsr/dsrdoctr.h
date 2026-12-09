@@ -233,8 +233,8 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTree
     void unmarkAllContentItems();
 
     /** remove digital signatures from the document tree.
-     *  This method clears the MACParametersSequence and the DigitalSignaturesSequence for
-     *  all content items which have been filled during reading.
+     *  This method clears the MAC Parameters Sequence and the Digital Signatures Sequence
+     *  for all content items which have been filled during reading.
      */
     void removeSignatures();
 

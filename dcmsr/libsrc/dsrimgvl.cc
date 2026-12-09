@@ -342,19 +342,19 @@ OFCondition DSRImageReferenceValue::readItem(DcmItem &dataset,
 {
     /* be very careful, delete any previously created icon image (should never apply) */
     deleteIconImage();
-    /* read ReferencedSOPClassUID and ReferencedSOPInstanceUID */
+    /* read Referenced SOP Class UID and Referenced SOP Instance UID */
     OFCondition result = DSRCompositeReferenceValue::readItem(dataset, flags);
     if (result.good())
     {
-        /* read ReferencedFrameNumber (conditional) */
+        /* read Referenced Frame Number (conditional) */
         FrameList.read(dataset, flags);
-        /* read ReferencedSegmentNumber (conditional) */
+        /* read Referenced Segment Number (conditional) */
         SegmentList.read(dataset, flags);
-        /* read ReferencedSOPSequence (Presentation State, optional) */
+        /* read Referenced SOP Sequence (Presentation State, optional) */
         PresentationState.readSequence(dataset, DCM_ReferencedSOPSequence, "3" /*type*/, flags);
-        /* read ReferencedRealWorldValueMappingInstanceSequence (optional) */
+        /* read Referenced Real World Value Mapping Instance Sequence (optional) */
         RealWorldValueMapping.readSequence(dataset, DCM_ReferencedRealWorldValueMappingInstanceSequence, "3" /*type*/, flags);
-        /* read IconImageSequence (optional) */
+        /* read Icon Image Sequence (optional) */
         DcmSequenceOfItems *dseq = NULL;
         /* use local status variable since the sequence is optional */
         const OFCondition seqStatus = dataset.findAndGetSequence(DCM_IconImageSequence, dseq);
@@ -389,28 +389,28 @@ OFCondition DSRImageReferenceValue::readItem(DcmItem &dataset,
 
 OFCondition DSRImageReferenceValue::writeItem(DcmItem &dataset) const
 {
-    /* write ReferencedSOPClassUID and ReferencedSOPInstanceUID */
+    /* write Referenced SOP Class UID and Referenced SOP Instance UID */
     OFCondition result = DSRCompositeReferenceValue::writeItem(dataset);
-    /* write ReferencedFrameNumber or ReferencedSegmentNumber (conditional) */
+    /* write Referenced Frame Number or Referenced Segment Number (conditional) */
     if (result.good())
     {
         if (!FrameList.isEmpty())
             result = FrameList.write(dataset);
         else if (!SegmentList.isEmpty())
             result = SegmentList.write(dataset);
-        /* write ReferencedSOPSequence (Presentation State, optional) */
+        /* write Referenced SOP Sequence (Presentation State, optional) */
         if (result.good())
         {
             if (PresentationState.isValid())
                 result = PresentationState.writeSequence(dataset, DCM_ReferencedSOPSequence);
         }
-        /* write ReferencedRealWorldValueMappingInstanceSequence (optional) */
+        /* write Referenced Real World Value Mapping Instance Sequence (optional) */
         if (result.good())
         {
             if (RealWorldValueMapping.isValid())
                 result = RealWorldValueMapping.writeSequence(dataset, DCM_ReferencedRealWorldValueMappingInstanceSequence);
         }
-        /* write IconImageSequence (optional) */
+        /* write Icon Image Sequence (optional) */
         if (result.good() && (IconImage != NULL))
         {
             DcmItem *ditem = NULL;
@@ -424,7 +424,7 @@ OFCondition DSRImageReferenceValue::writeItem(DcmItem &dataset) const
                     /* write icon image to dataset */
                     if (IconImage->writeFrameToDataset(*ditem))
                     {
-                        /* delete unwanted element NumberOfFrames (0028,0008) */
+                        /* delete unwanted element Number of Frames (0028,0008) */
                         ditem->findAndDeleteElement(DCM_NumberOfFrames);
                     } else
                         result = EC_CorruptedData;
