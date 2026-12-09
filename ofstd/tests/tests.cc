@@ -101,9 +101,7 @@ OFTEST_REGISTER(ofstd_OFUUID_variant);
 OFTEST_REGISTER(ofstd_OFUUID_version);
 OFTEST_REGISTER(ofstd_OFUUID_monotonicity);
 OFTEST_REGISTER(ofstd_OFUUID_timestamp);
-#ifdef WITH_THREADS
 OFTEST_REGISTER(ofstd_OFUUID_threads);
-#endif // WITH_THREADS
 OFTEST_REGISTER(ofstd_OFUnorderedSet);
 OFTEST_REGISTER(ofstd_OFVector);
 OFTEST_REGISTER(ofstd_atof);
@@ -119,9 +117,7 @@ OFTEST_REGISTER(ofstd_markup_5);
 OFTEST_REGISTER(ofstd_markup_6);
 OFTEST_REGISTER(ofstd_testPaths_1);
 OFTEST_REGISTER(ofstd_testPaths_2);
-#ifdef WITH_THREADS
 OFTEST_REGISTER(ofstd_thread);
-#endif // WITH_THREADS
 #ifndef _XMLWIDECHAR
 OFTEST_REGISTER(ofstd_xmlParser);
 OFTEST_REGISTER(ofstd_xmlWriter);

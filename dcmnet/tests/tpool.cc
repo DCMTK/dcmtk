@@ -22,9 +22,10 @@
 
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 
+#include "dcmtk/ofstd/oftest.h"
+
 #ifdef WITH_THREADS
 
-#include "dcmtk/ofstd/oftest.h"
 #include "dcmtk/dcmdata/dctest.h"     /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/dcmnet/scppool.h"
 #include "dcmtk/dcmnet/scpthrd.h"
@@ -448,5 +449,12 @@ OFTEST_FLAGS(dcmnet_scp_pool_error_resilience, EF_Slow)
     // Note: the pool destructor runs at the end of this scope; before the
     // fix it would hang forever waiting for the stranded workers
 }
+
+#else // WITH_THREADS
+
+// without thread support, the tests only report that they have been skipped
+OFTEST_FLAGS(dcmnet_scp_pool, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scp_pool_concurrency, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scp_pool_error_resilience, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
 
 #endif // WITH_THREADS

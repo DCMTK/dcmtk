@@ -582,7 +582,8 @@ public: \
  *  skipped". Can only be used inside OFTEST().
  *  A test case that requires an optional feature should always be compiled and
  *  registered, i.e. the preprocessor condition (e.g. "#ifdef WITH_ZLIB") should
- *  be placed inside the test case, with this macro in the "#else" branch.
+ *  be placed inside the test case, with this macro in the "#else" branch (or the
+ *  test case should be defined a second time there, calling only this macro).
  *  Otherwise, the test case would silently disappear from the list of tests.
  *  @param feature name of the feature that is not supported, e.g. "thread"
  */

@@ -28,9 +28,10 @@
 
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 
+#include "dcmtk/ofstd/oftest.h"
+
 #ifdef WITH_THREADS
 
-#include "dcmtk/ofstd/oftest.h"
 #include "dcmtk/ofstd/ofstd.h"        /* for OFStandard::initializeNetwork() */
 #include "dcmtk/ofstd/ofthread.h"     /* for OFThread */
 #include "dcmtk/dcmnet/scp.h"
@@ -538,5 +539,14 @@ OFTEST(dcmnet_associationGuard_accepted_association)
     const int joinResult = scp.join();
     OFCHECK(joinResult != OFThread::busy);
 }
+
+#else // WITH_THREADS
+
+// without thread support, the tests only report that they have been skipped
+OFTEST(dcmnet_scp_assocRQ_zeroTransferSyntax_no_leak) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST(dcmnet_receiveAssociation_early_close_no_socket_leak) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST(dcmnet_receiveAssociation_fails_without_association_request) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST(dcmnet_associationGuard_failed_request) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST(dcmnet_associationGuard_accepted_association) { OFTEST_LOG_SKIPPED("thread"); }
 
 #endif // WITH_THREADS

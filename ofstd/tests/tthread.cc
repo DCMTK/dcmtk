@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2022, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -29,6 +29,8 @@
 #include "dcmtk/ofstd/ofstring.h"
 #include "dcmtk/ofstd/ofstd.h"
 #include "dcmtk/ofstd/ofdiag.h"
+
+#ifdef WITH_THREADS
 
 #define BAILOUT(msg) do { \
     OFCHECK_FAIL(msg); \
@@ -651,13 +653,19 @@ static void tsdata_test()
   delete tsdata;
 }
 
+#endif // WITH_THREADS
+
 
 OFTEST(ofstd_thread)
 {
+#ifdef WITH_THREADS
   // This makes sure tests are executed in the expected order
   mutex_test();
   semaphore_test(); // may assume that mutexes work correctly
   rwlock_test();    // may assume that mutexes and semaphores work correctly
   rwlocker_test();  // may assume that mutexes, semaphores and read/write locks work correctly
   tsdata_test();
+#else
+  OFTEST_LOG_SKIPPED("thread");
+#endif // WITH_THREADS
 }

@@ -21,9 +21,10 @@
 
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 
+#include "dcmtk/ofstd/oftest.h"
+
 #ifdef WITH_THREADS
 
-#include "dcmtk/ofstd/oftest.h"
 #include "dcmtk/dcmdata/dctest.h"     /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/ofstd/oftimer.h"
 #include "dcmtk/ofstd/ofrand.h"
@@ -1951,5 +1952,45 @@ OFTEST_FLAGS(dcmnet_scp_maxElementLength_accepts_within, EF_Slow)
     OFCHECK(scp.m_receiveResult.good());
 }
 
+
+#else // WITH_THREADS
+
+// without thread support, the tests only report that they have been skipped
+OFTEST_FLAGS(dcmnet_scp_stop_after_current_association, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scp_fail_on_invalid_association_configuration, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scp_fail_on_disallowed_host, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scp_builtin_verification_support, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scp_stop_after_timeout, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scp_no_stop_wo_request_noblock, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scp_no_stop_wo_request_block, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scp_no_term_notify_without_association, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST(dcmnet_scu_setConectionTimeout_does_not_change_global_dcmConnectionTimeout_parameter) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST(dcmnet_scu_getConectionTimeout_returns_scu_tcp_connection_timeout) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scp_role_selection, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scu_sendNCREATERequest_succeeds_when_optional_createdinstance_is_null, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scu_sendNCREATERequest_fails_when_affectedsopinstance_is_empty, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scu_sendNCREATERequest_creates_instance_when_association_was_accepted, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scu_sendNCREATERequest_succeeds_and_sets_responsestatuscode_from_scp_when_scp_sets_error_status, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scu_sendNSETRequest_fails_when_requestedsopinstance_is_empty, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scu_sendNSETRequest_succeeds_and_modifies_instance_when_scp_has_instance, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scu_sendNSETRequest_succeeds_and_sets_responsestatuscode_from_scp_when_scp_sets_error_status, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scu_sendNGETRequest_fails_when_requestedsopinstance_is_empty, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scu_sendNGETRequest_retrieves_all_attributes_when_list_is_empty, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scu_sendNGETRequest_retrieves_only_requested_attributes, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scu_sendNGETRequest_sets_error_status_for_nonexistent_instance, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scu_sendACTIONRequest_fails_when_requestedsopinstance_is_empty, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scu_sendACTIONRequest_succeeds_when_scp_has_instance, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scu_sendACTIONRequest_succeeds_without_dataset, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scu_sendACTIONRequest_sets_error_status_for_nonexistent_instance, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST(dcmnet_scp_maxNestingDepth_getset) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST(dcmnet_scu_maxNestingDepth_getset) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scp_maxNestingDepth_rejects_deep, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scp_maxNestingDepth_accepts_shallow, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST(dcmnet_scp_maxElementLength_getset) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST(dcmnet_scu_maxElementLength_getset) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST(dcmnet_scp_incrementalLoadThreshold_getset) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST(dcmnet_scu_incrementalLoadThreshold_getset) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scp_maxElementLength_rejects_large, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
+OFTEST_FLAGS(dcmnet_scp_maxElementLength_accepts_within, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
 
 #endif // WITH_THREADS

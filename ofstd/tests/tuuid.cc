@@ -299,10 +299,9 @@ OFTEST(ofstd_OFUUID_monotonicity)
   }
 }
 
-#ifdef WITH_THREADS
-
 OFTEST(ofstd_OFUUID_threads)
 {
+#ifdef WITH_THREADS
   // Verify that OFUUIDs created concurrently by several threads are unique.
   OFVector<char> uuids(THREAD_COUNT * OFUUIDS_PER_THREAD * CANONICAL_NOTATION_SIZE, '\0');
   OFUUIDThread threads[THREAD_COUNT];
@@ -325,9 +324,10 @@ OFTEST(ofstd_OFUUID_threads)
   // among 100000 OFUUIDs is about 1e-9.
   size_t const randomDuplicates = count_duplicates(uuids, 19, 17);
   OFCHECK_EQUAL(randomDuplicates, 0U);
-}
-
+#else
+  OFTEST_LOG_SKIPPED("thread");
 #endif // WITH_THREADS
+}
 
 
 OFTEST(ofstd_OFUUID_timestamp)

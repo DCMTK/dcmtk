@@ -20,11 +20,12 @@
 
 #include "dcmtk/config/osconfig.h" /* make sure OS specific configuration is included first */
 
+#include "dcmtk/ofstd/oftest.h"
+
 #ifdef WITH_THREADS
 
 #include "dcmtk/dcmnet/scp.h"
 #include "dcmtk/dcmnet/scu.h"
-#include "dcmtk/ofstd/oftest.h"
 #include "dcmtk/dcmdata/dctest.h" /* for DCMDATA_REQUIRE_DICTIONARY() */
 #include "dcmtk/ofstd/oftimer.h"
 
@@ -349,5 +350,10 @@ OFTEST_FLAGS(dcmnet_scu_session_handler, EF_Slow)
 
     // TODO: Test C-GET
 }
+
+#else // WITH_THREADS
+
+// without thread support, the tests only report that they have been skipped
+OFTEST_FLAGS(dcmnet_scu_session_handler, EF_Slow) { OFTEST_LOG_SKIPPED("thread"); }
 
 #endif // WITH_THREADS

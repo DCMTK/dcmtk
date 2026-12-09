@@ -36,7 +36,6 @@ OFTEST_REGISTER(dcmnet_userIdentityOptions_none);
 OFTEST_REGISTER(dcmnet_userIdentityOptions_identityFile);
 OFTEST_REGISTER(dcmnet_userIdentityOptions_checkResponse);
 
-#ifdef WITH_THREADS
 OFTEST_REGISTER(dcmnet_scp_pool);
 OFTEST_REGISTER(dcmnet_scp_pool_concurrency);
 OFTEST_REGISTER(dcmnet_scp_pool_error_resilience);
@@ -89,7 +88,5 @@ OFTEST_REGISTER(dcmnet_receiveAssociation_early_close_no_socket_leak);
 OFTEST_REGISTER(dcmnet_receiveAssociation_fails_without_association_request);
 OFTEST_REGISTER(dcmnet_associationGuard_failed_request);
 OFTEST_REGISTER(dcmnet_associationGuard_accepted_association);
-
-#endif // WITH_THREADS
 
 OFTEST_MAIN("dcmnet")
