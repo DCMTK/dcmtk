@@ -1,7 +1,6 @@
 #if defined(__clang__)
 /* no such warning in Clang */
-/* The next line is equivalent to #elif DCMTK_DIAGNOSTIC_MIN_GCC_VERSION(8,0,0) */
-#elif ( defined(__GNUC__) && (__GNUC__ >= 8 ) )
+#elif DCMTK_DIAGNOSTIC_MIN_GCC_VERSION(8,0,0)
 #pragma GCC diagnostic ignored "-Wclass-memaccess"
 #elif defined(_MSC_VER)
 /* no such warning in MSVC */

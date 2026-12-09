@@ -300,29 +300,32 @@
 #define DCMTK_DIAGNOSTIC_IGNORE_DEPRECATED_DECLARATIONS "dcmtk/ofstd/diag/deprecat.def"
 #define DCMTK_DIAGNOSTIC_IGNORE_MAYBE_UNINITIALIZED "dcmtk/ofstd/diag/mayuninit.def"
 
-// readable shorthands for compiler version checks
+// readable shorthands for compiler version checks (usable in "#if" without
+// any warning, since the expansion does not contain the operator "defined")
+#ifdef __GNUC__
 #define DCMTK_DIAGNOSTIC_MIN_GCC_VERSION(MAJOR, MINOR, PATCH)\
 (\
-    defined(__GNUC__) &&\
+    __GNUC__ > MAJOR ||\
     (\
-        __GNUC__ > MAJOR ||\
+        __GNUC__ == MAJOR &&\
         (\
-            __GNUC__ == MAJOR &&\
+            __GNUC_MINOR__ > MINOR ||\
             (\
-                __GNUC_MINOR__ > MINOR ||\
-                (\
-                    __GNUC_MINOR__ == MINOR &&\
-                    __GNUC_PATCHLEVEL__ >= PATCH\
-                )\
+                __GNUC_MINOR__ == MINOR &&\
+                __GNUC_PATCHLEVEL__ >= PATCH\
             )\
         )\
     )\
 )
+#else
+#define DCMTK_DIAGNOSTIC_MIN_GCC_VERSION(MAJOR, MINOR, PATCH) 0
+#endif
 
-#define DCMTK_DIAGNOSTIC_MIN_MSC_VER(VERSION)\
-(\
-    defined(_MSC_VER) && _MSC_VER >= VERSION\
-)
+#ifdef _MSC_VER
+#define DCMTK_DIAGNOSTIC_MIN_MSC_VER(VERSION) (_MSC_VER >= VERSION)
+#else
+#define DCMTK_DIAGNOSTIC_MIN_MSC_VER(VERSION) 0
+#endif
 
 #endif // NOT DOXYGEN
 
