@@ -1199,7 +1199,7 @@ OFCondition DSRDocument::readXMLDocumentData(const DSRXMLDocument &doc,
                 {
                     /* Verifying Observers (required if VERIFIED) */
                     result = readXMLVerifyingObserverData(doc, cursor.getChild(), flags);
-                    /* allow absence in case of UNVERIFIED */
+                    /* check presence depending on the flag (only warn, as when reading a dataset) */
                     if (VerificationFlagEnum == VF_Unverified)
                     {
                         if (!VerifyingObserver.isEmpty())
@@ -1208,7 +1208,14 @@ OFCondition DSRDocument::readXMLDocumentData(const DSRXMLDocument &doc,
                             DCMSR_WARN("XML element " << DSRXMLDocument::getNodeLocation(cursor, locString)
                                 << " contains 'observer' elements although XML attribute 'flag' is 'UNVERIFIED'");
                         }
+                        /* ignore errors on reading the observer data (not needed anyway) */
                         result = EC_Normal;
+                    }
+                    else if (VerifyingObserver.isEmpty())
+                    {
+                        OFString locString;
+                        DCMSR_WARN("Required XML element 'observer' missing in " << DSRXMLDocument::getNodeLocation(cursor, locString)
+                            << " (XML attribute 'flag' is 'VERIFIED')");
                     }
                 } else
                     doc.printUnknownAttributeValueWarning(cursor, "flag", tmpString);
@@ -1249,10 +1256,10 @@ OFCondition DSRDocument::readXMLVerifyingObserverData(const DSRXMLDocument &doc,
                                                       DSRXMLCursor cursor,
                                                       const size_t flags)
 {
-    OFCondition result = SR_EC_InvalidDocument;
+    /* the "verification" element might be empty (absence is checked by the caller) */
+    OFCondition result = EC_Normal;
     if (cursor.valid())
     {
-        result = EC_Normal;
         /* iterate over all nodes */
         while (cursor.valid())
         {

@@ -201,6 +201,7 @@
         <!-- made "verification" optional to match 'KO', too -->
         <xsd:complexType>
           <xsd:sequence>
+            <!-- "observer" is required if "flag" is VERIFIED (cannot be expressed in XML Schema) -->
             <xsd:element name="observer" minOccurs="0" maxOccurs="unbounded">
               <xsd:complexType>
                 <xsd:sequence>
@@ -236,7 +237,7 @@
             <xsd:element name="template" type="dsr:Template" minOccurs="0"/>
             <xsd:element name="concept" type="dsr:Code"/>
             <xsd:element name="observation" type="dsr:Observation" minOccurs="0"/>
-            <!-- open question: is at least one child content item required? -->
+            <!-- child content items are optional (Content Sequence is type 1C, see PS3.3 Table C.17-6) -->
             <xsd:group ref="dsr:ContentItem" minOccurs="0" maxOccurs="unbounded"/>
           </xsd:sequence>
           <xsd:attribute name="id" type="xsd:nonNegativeInteger"/>
