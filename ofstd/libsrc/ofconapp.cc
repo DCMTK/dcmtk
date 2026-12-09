@@ -176,8 +176,17 @@ void OFConsoleApplication::printHeader(const OFBool hostInfo,
         /* indicate that shared library support is enabled */
         (*output) << " shared";
 #endif
-        /* indicate (unconditionally) that C++11 and the STL are used */
-        (*output) << " cxx11 stl";
+        /* indicate the C++ standard (at least C++11) and that the STL is used */
+#if defined(HAVE_CXX20)
+        (*output) << " cxx20";
+#elif defined(HAVE_CXX17)
+        (*output) << " cxx17";
+#elif defined(HAVE_CXX14)
+        (*output) << " cxx14";
+#else
+        (*output) << " cxx11";
+#endif
+        (*output) << " stl";
 #ifdef WITH_THREADS
         /* indicate that MT support is enabled */
         (*output) << " threads";
