@@ -564,7 +564,9 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
      *  @param  relationshipType   relationship type of the new node with regard to the
      *                             current one
      *  @param  valueType          value type of node to be added
-     *  @param  constraintChecker  checks relationship content constraints of the associated IOD
+     *  @param  constraintChecker  checks relationship content constraints of the associated IOD.
+     *                             For by-reference relationships, it is only checked whether
+     *                             they are allowed at all.
      ** @return status, EC_Normal if successful, an error code otherwise
      */
     OFCondition createAndAppendNewNode(DSRDocumentTreeNode *&previousNode,

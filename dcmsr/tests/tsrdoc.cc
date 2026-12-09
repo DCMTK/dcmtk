@@ -32,6 +32,7 @@
 #include "dcmtk/dcmsr/dsriodcc.h"
 #include "dcmtk/dcmdata/dcdatset.h"
 #include "dcmtk/dcmdata/dcdeftag.h"
+#include "dcmtk/dcmdata/dcuid.h"
 #include "dcmtk/dcmdata/dctest.h"     /* for DCMDATA_REQUIRE_DICTIONARY() */
 
 
@@ -280,4 +281,58 @@ OFTEST(dcmsr_readXMLWithEmptyPatientData)
 #else
     OFTEST_LOG_SKIPPED("libxml");
 #endif
+}
+
+
+OFTEST(dcmsr_readByReferenceRelationshipNotAllowed)
+{
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    /* first, create an SR document with a by-reference relationship:
+     *   1      CONTAINER (root)
+     *   1.1    contains TEXT
+     *   1.2    contains TEXT
+     *   1.2.1  inferred from: by-reference to 1.1
+     */
+    DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
+    DSRDocumentTree &tree = doc.getTree();
+    const DSRCodedEntryValue textCode("121071", "DCM", "Finding");
+    OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container, DSRCodedEntryValue("121070", "DCM", "Findings")).good());
+    OFCHECK(tree.addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, textCode).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("text 1").good());
+    const DSRTypes::NodeID targetID = tree.getNodeID();
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, textCode).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("text 2").good());
+    OFCHECK(tree.addByReferenceRelationship(DSRTypes::RT_inferredFrom, targetID) > 0);
+    /* write it to a dataset and change the document type to Enhanced SR (where by-reference relationships are not allowed) */
+    DcmDataset dataset;
+    OFCHECK(doc.write(dataset).good());
+    OFCHECK(dataset.putAndInsertString(DCM_SOPClassUID, UID_EnhancedSRStorage).good());
+    /* reading the invalid document fails by default */
+    DSRDocument newDoc;
+    OFCHECK(newDoc.read(dataset) == SR_EC_InvalidByReferenceRelationship);
+    /* the invalid by-reference relationship can be skipped */
+    OFCHECK(newDoc.read(dataset, DSRTypes::RF_skipInvalidContentItems).good());
+    OFCHECK_EQUAL(newDoc.getTree().countNodes(), 3);
+    OFCHECK(newDoc.getTree().gotoNode("1.2.1") == 0);
+    /* or the relationship content constraints can be ignored */
+    OFCHECK(newDoc.read(dataset, DSRTypes::RF_ignoreRelationshipConstraints).good());
+    OFCHECK_EQUAL(newDoc.getDocumentType(), DSRTypes::DT_EnhancedSR);
+    OFCHECK_EQUAL(newDoc.getTree().countNodes(), 4);
+    /* check that the reference has been resolved */
+    DSRDocumentTree &newTree = newDoc.getTree();
+    const DSRTypes::NodeID newTargetID = newTree.gotoNode("1.1");
+    OFCHECK(newTargetID > 0);
+    OFCHECK(newTree.gotoNode("1.2.1") > 0);
+    OFCHECK_EQUAL(newTree.getCurrentContentItem().getValueType(), DSRTypes::VT_byReference);
+    OFCHECK_EQUAL(newTree.getCurrentContentItem().getReferencedNodeID(), newTargetID);
+    /* check that the reference is also written correctly to XML (no XML library needed for writing) */
+    OFOStringStream stream;
+    OFCHECK(newDoc.writeXML(stream).good());
+    OFOStringStream expected;
+    expected << "<reference ref=\"" << newTargetID << "\">";
+    OFSTRINGSTREAM_GETOFSTRING(stream, xmlString)
+    OFSTRINGSTREAM_GETOFSTRING(expected, refString)
+    OFCHECK(xmlString.find(refString) != OFString_npos);
 }

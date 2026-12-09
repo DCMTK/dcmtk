@@ -976,9 +976,9 @@ OFCondition DSRDocumentTreeNode::createAndAppendNewNode(DSRDocumentTreeNode *&pr
                                                         const DSRIODConstraintChecker *constraintChecker)
 {
     OFCondition result = EC_Normal;
-    /* do not check by-reference relationships here, will be done later (after complete reading) */
-    if ((relationshipType == RT_unknown) || ((relationshipType != RT_invalid) && ((valueType == VT_byReference) ||
-        (constraintChecker == NULL) || constraintChecker->checkContentRelationship(ValueType, relationshipType, valueType))))
+    /* for by-reference relationships, only check whether they are allowed at all (the rest is done after complete reading) */
+    if ((relationshipType == RT_unknown) || ((relationshipType != RT_invalid) && ((constraintChecker == NULL) ||
+        ((valueType == VT_byReference) ? constraintChecker->isByReferenceAllowed() : constraintChecker->checkContentRelationship(ValueType, relationshipType, valueType)))))
     {
         DSRDocumentTreeNode *node = createDocumentTreeNode(relationshipType, valueType);
         if (node != NULL)
@@ -1019,6 +1019,8 @@ OFCondition DSRDocumentTreeNode::createAndAppendNewNode(DSRDocumentTreeNode *&pr
             result = SR_EC_UnknownValueType;
         else if (relationshipType == RT_invalid)
             result = SR_EC_UnknownRelationshipType;
+        else if (valueType == VT_byReference)
+            result = SR_EC_InvalidByReferenceRelationship;
         else
             result = SR_EC_InvalidByValueRelationship;
     }
@@ -1072,13 +1074,27 @@ OFCondition DSRDocumentTreeNode::readContentSequence(DcmItem &dataset,
                 DcmUnsignedLong referencedContentItemIdentifier(DCM_ReferencedContentItemIdentifier);
                 if (getAndCheckElementFromDataset(*ditem, referencedContentItemIdentifier, "1-n", "1C", "content item").good())
                 {
-                    /* create new node (by-reference, no constraint checker required) */
-                    result = createAndAppendNewNode(node, relationshipType, VT_byReference);
+                    /* create new node (by-reference, constraint checker only required for some IODs) */
+                    result = createAndAppendNewNode(node, relationshipType, VT_byReference, (flags & RF_ignoreRelationshipConstraints) ? NULL : constraintChecker);
                     /* read Referenced Content Item Identifier (again) */
                     if (result.good())
                     {
                         newNode = node;
                         result = node->readContentItem(*ditem, flags);
+                    } else if (result != SR_EC_CannotCreateUniqueNodeID) {
+                        /* create new node failed (an invalid node identifier is already reported) */
+
+                        /* determine document type */
+                        const E_DocumentType documentType = (constraintChecker != NULL) ? constraintChecker->getDocumentType() : DT_invalid;
+                        /* by-reference relationships are not allowed at all for this IOD */
+                        if (result == SR_EC_InvalidByReferenceRelationship)
+                        {
+                            DCMSR_ERROR("Cannot add by-reference relationship to " << valueTypeToDefinedTerm(ValueType /*source item*/)
+                                << ", by-reference relationships not allowed in " << documentTypeToReadableName(documentType));
+                        } else {
+                            DCMSR_ERROR("Cannot add \"" << relationshipTypeToReadableName(relationshipType) << "\" by-reference relationship to "
+                                << valueTypeToDefinedTerm(ValueType /*source item*/) << " in " << documentTypeToReadableName(documentType));
+                        }
                     }
                 } else {
                     /* read Value Type (from Document Content Macro) - required to create new node */
