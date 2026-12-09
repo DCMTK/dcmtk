@@ -925,6 +925,9 @@ Step 4:
 Step 4 will revert the source tree to the state prior to Step 1.  If you just
 want to get rid of object files and local executables use "make clean" instead.
 
+A list of the most important make targets, including the module-specific ones,
+is shown by "make help".
+
 Note: In case you do not want to compile all modules, you can remove those
 modules from the text file "config/modules" prior to Step 1 and execute the
 following commands:
