@@ -88,7 +88,7 @@ OFTEST(ofstd_OFCharacterEncoding_1)
         charEnc.clear();
         OFCHECK(charEnc.convertString("Simple Text", resultStr).bad());
     } else
-        OFTEST_LOG_SKIPPED("character set conversion");
+        OFTEST_LOG_PARTIALLY_SKIPPED("character set conversion");
 }
 
 

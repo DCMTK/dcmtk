@@ -44,6 +44,10 @@ function(DCMTK_ADD_TESTS MODULE)
             add_test(NAME "${TEST}" COMMAND "${CMAKE_COMMAND}" "-DDCMTK_CTEST_TESTCASE_COMMAND=${TEST_COMMAND}" "-DDCMTK_CTEST_TEST_NAME=${TEST}" "-P" "${DCMTK_RUN_CTEST_SCRIPT}")
             set_property(TEST "${TEST}" PROPERTY LABELS "${MODULE}")
             set_property(TEST "${TEST}" PROPERTY REQUIRED_FILES "${TEST_EXECUTABLE}")
+            # report tests as "skipped" (instead of "passed") that are not run, e.g. slow
+            # tests without option --exhaustive, or that report that they have been skipped,
+            # e.g. because of a missing feature (requires CMake 3.16, ignored otherwise)
+            set_property(TEST "${TEST}" PROPERTY SKIP_REGULAR_EXPRESSION "No tests to run!" "unit test [A-Za-z0-9_]+ skipped")
         endforeach()
         add_custom_target("${MODULE}-test-exhaustive"
             COMMAND "${CMAKE_COMMAND}" "-DCONFIG=${DCMTK_CONFIG_GENERATOR_EXPRESSION}" "-P" "${DCMTK_SOURCE_DIR}/CMake/CTest/dcmtkCTestRunExhaustive.cmake"

@@ -585,6 +585,10 @@ public: \
  *  be placed inside the test case, with this macro in the "#else" branch (or the
  *  test case should be defined a second time there, calling only this macro).
  *  Otherwise, the test case would silently disappear from the list of tests.
+ *  Please note that CTest reports a test case that outputs this message as
+ *  "skipped", even if it failed. Therefore, this macro should only be used if
+ *  the test case does not perform any checks at all. Otherwise, use the macro
+ *  OFTEST_LOG_PARTIALLY_SKIPPED().
  *  @param feature name of the feature that is not supported, e.g. "thread"
  */
 #define OFTEST_LOG_SKIPPED(feature) \
