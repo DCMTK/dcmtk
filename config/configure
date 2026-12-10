@@ -6484,6 +6484,7 @@ fi
 
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether to enable sanitizers" >&5
 printf %s "checking whether to enable sanitizers... " >&6; }
+
 # Check whether --enable-sanitizers was given.
 if test ${enable_sanitizers+y}
 then :
@@ -6496,6 +6497,24 @@ then :
         ;;
     esac
     SANITIZER_CFLAGS="-fsanitize=$SANITIZER_LIST -fno-omit-frame-pointer -g"
+                        cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+#if !defined(__GNUC__) || defined(__clang__) || defined(__INTEL_COMPILER)
+#error "not GCC"
+#endif
+int
+main (void)
+{
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_cxx_try_compile "$LINENO"
+then :
+  SANITIZER_CFLAGS="$SANITIZER_CFLAGS -Wno-nonnull"
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
                     echo 'int main(void){return 0;}' > conftest_san.cc
     if $CXX $SANITIZER_CFLAGS conftest_san.cc -o conftest_san >/dev/null 2>&1; then
       CFLAGS="${CFLAGS:+$CFLAGS }$SANITIZER_CFLAGS"
@@ -6612,7 +6631,6 @@ fi
 
 OPENSSLLIBS=""
 OPENJPEGLIBS=""
-
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for main in -ldl" >&5
 printf %s "checking for main in -ldl... " >&6; }
 if test ${ac_cv_lib_dl_main+y}

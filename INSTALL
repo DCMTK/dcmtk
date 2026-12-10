@@ -1122,6 +1122,10 @@ relies on such a check alone, so it is not restricted to the list above.
 If the check fails or the toolchain is not recognized, a warning is printed
 and the build continues without sanitizer flags.
 
+With GNU gcc, the warning option "-Wnonnull" is disabled when compiling with
+sanitizers, since the code instrumented by UBSan leads to spurious warnings.
+Builds without sanitizers still report such issues.
+
 With MSVC, the CMake default flags "/RTC*" and "/INCREMENTAL" are
 incompatible with "/fsanitize=address" and are therefore removed or
 replaced by "/INCREMENTAL:NO" automatically.
@@ -1312,4 +1316,4 @@ Have fun.
 M. Eichelberg, J. Riesmeier, M. Onken, T. Xu, H. Roesen
 DCMTK Development Team, Oldenburg, Germany.
 
-Last revised: 2026-12-09.
+Last revised: 2026-12-10.

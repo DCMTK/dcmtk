@@ -651,6 +651,13 @@ if(DCMTK_WITH_SANITIZERS)
             set(_dcmtk_sanitizer_names "AddressSanitizer, UndefinedBehaviorSanitizer and LeakSanitizer")
         endif()
         set(_dcmtk_sanitizer_compile "-fsanitize=${_dcmtk_sanitizer_list} -fno-omit-frame-pointer -g")
+        if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+            # With UBSan, GCC reports spurious -Wnonnull warnings on the code
+            # path that UBSan adds for continuing after a call with a null
+            # pointer for a parameter declared "nonnull", e.g. for
+            # OFStandard::strlcpy() (see GCC Bug 98109).
+            set(_dcmtk_sanitizer_compile "${_dcmtk_sanitizer_compile} -Wno-nonnull")
+        endif()
         set(_dcmtk_sanitizer_link    "-fsanitize=${_dcmtk_sanitizer_list}")
         # Check whether a test program can be compiled and linked (see above).
         include(CheckCXXSourceCompiles)

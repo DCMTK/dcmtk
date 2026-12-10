@@ -353,6 +353,15 @@ AC_ARG_ENABLE(sanitizers,
         ;;
     esac
     SANITIZER_CFLAGS="-fsanitize=$SANITIZER_LIST -fno-omit-frame-pointer -g"
+    dnl With UBSan, GCC reports spurious -Wnonnull warnings on the code path
+    dnl that UBSan adds for continuing after a call with a null pointer for a
+    dnl parameter declared "nonnull", e.g. for OFStandard::strlcpy() (see GCC
+    dnl Bug 98109). Clang and other compilers that also define __GNUC__ are
+    dnl excluded.
+    AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#if !defined(__GNUC__) || defined(__clang__) || defined(__INTEL_COMPILER)
+#error "not GCC"
+#endif]], [])],
+      [SANITIZER_CFLAGS="$SANITIZER_CFLAGS -Wno-nonnull"])
     dnl Probe the actual compiler rather than matching its name: the driver
     dnl may be c++, cc++, CC, a ccache wrapper, etc. Require a successful
     dnl compile AND link, since the sanitizer runtime is pulled in at link
