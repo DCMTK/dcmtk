@@ -1189,7 +1189,8 @@ DIMSE_sendMessageUsingMemoryData(T_ASC_Association *association,
  *                      version of the standard.)
  *  @param commandSet   [out] If this parameter is not NULL
  *                      it will return a copy of the DIMSE command which was received from the other
- *                      DICOM application.
+ *                      DICOM application. The copy is only returned if the command could be received
+ *                      and parsed successfully; otherwise, the parameter is set to NULL.
  *  @return EC_Normal if successful, an error code otherwise.
  *  @remark If successful, msg might refer to memory that was allocated while parsing the command,
  *    i.e. the Attribute Identifier List of an N-GET-RQ. Callers that do not process the message

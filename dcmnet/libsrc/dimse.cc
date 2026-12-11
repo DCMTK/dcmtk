@@ -1243,8 +1243,12 @@ DIMSE_receiveCommand(
     /* DIMSE command's information to a file */
     if (g_dimse_save_dimse_data) saveDimseFragment(cmdSet, OFTrue, OFTrue);
 
-    /* return a copy of the DIMSE command if required */
-    if (commandSet) *commandSet = new DcmDataset(*cmdSet);
+    /* create a copy of the DIMSE command if required. This has to be done before
+     * the command is parsed, since parsing removes the elements from cmdSet. The
+     * copy is only returned to the caller if the command is valid (see below),
+     * because callers do not expect to receive an object on failure.
+     */
+    DcmDataset *cmdCopy = (commandSet != NULL) ? new DcmDataset(*cmdSet) : NULL;
 
     /* dump some more information if required */
     DCMNET_TRACE("DIMSE Command Received:" << OFendl << DcmObject::PrintHelper(*cmdSet));
@@ -1262,6 +1266,9 @@ DIMSE_receiveCommand(
     /* Whatever is left in the cmdSet object should be status detail */
     /* information. Return this information to the caller if required. */
     if (cond == EC_Normal) {
+        /* return the copy of the DIMSE command if required */
+        if (commandSet) *commandSet = cmdCopy;
+
         /* Count the elements that are still existent in cmdSet */
         elemsLeft = DIMSE_countElements(cmdSet);
 
@@ -1275,9 +1282,12 @@ DIMSE_receiveCommand(
             delete cmdSet;
         }
     }
-    /* if some error occurred before, delete cmdSet */
+    /* if some error occurred before, delete cmdSet and the copy */
     else
+    {
         delete cmdSet;
+        delete cmdCopy;
+    }
 
     /* set the Presentation Context ID we received (out parameter) */
     *presID = pid;
