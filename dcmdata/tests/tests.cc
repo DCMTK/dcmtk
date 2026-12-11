@@ -193,5 +193,6 @@ OFTEST_REGISTER(dcmdata_jsonReader_selectDataset);
 OFTEST_REGISTER(dcmdata_jsonReader_emptyString);
 OFTEST_REGISTER(dcmdata_jsonReader_urlDecode);
 OFTEST_REGISTER(dcmdata_jsonReader_fileURI);
+OFTEST_REGISTER(dcmdata_rleDecoderNoOp);
 
 OFTEST_MAIN("dcmdata")

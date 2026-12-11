@@ -122,6 +122,9 @@ public:
         ch = *cp++;
         --compressedSize;
 
+        // -128 is a no-op in the DICOM packbit scheme (see PS3.5 G.3.2)
+        if (ch == 0x80) continue;
+
         if (ch & 0x80)
         {
           // replicate run

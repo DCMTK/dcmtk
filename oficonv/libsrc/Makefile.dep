@@ -126,16 +126,16 @@ citrus_lookup_factory.o: citrus_lookup_factory.c \
  ../include/dcmtk/oficonv/oidefine.h \
  ../../ofstd/include/dcmtk/ofstd/ofexport.h citrus_bcs.h citrus_region.h \
  citrus_db_factory.h citrus_db_hash.h citrus_lookup_file.h
-citrus_mapper_646.o: citrus_mapper_646.c \
- ../../config/include/dcmtk/config/osconfig.h citrus_mapper_646.h \
- citrus_mapper_local.h citrus_types.h citrus_module.h citrus_bcs.h \
- citrus_hash.h citrus_region.h citrus_memstream.h citrus_mmap.h \
- citrus_mapper.h
 citrus_mapper.o: citrus_mapper.c \
  ../../config/include/dcmtk/config/osconfig.h citrus_mapper.h \
  citrus_bcs.h citrus_mapper_local.h citrus_types.h citrus_module.h \
  citrus_hash.h citrus_region.h citrus_lock.h citrus_memstream.h \
  citrus_mmap.h citrus_csmapper.h oficonv_strlcpy.h
+citrus_mapper_646.o: citrus_mapper_646.c \
+ ../../config/include/dcmtk/config/osconfig.h citrus_mapper_646.h \
+ citrus_mapper_local.h citrus_types.h citrus_module.h citrus_bcs.h \
+ citrus_hash.h citrus_region.h citrus_memstream.h citrus_mmap.h \
+ citrus_mapper.h
 citrus_mapper_none.o: citrus_mapper_none.c \
  ../../config/include/dcmtk/config/osconfig.h citrus_mapper_none.h \
  citrus_mapper_local.h citrus_types.h citrus_module.h citrus_bcs.h \
