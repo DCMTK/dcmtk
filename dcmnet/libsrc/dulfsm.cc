@@ -2478,6 +2478,11 @@ requestAssociationTCP(PRIVATE_NETWORKKEY ** network,
 #else
         FD_SET(s, &fdSet);
 #endif /* __MINGW32__ */
+#ifdef HAVE_WINSOCK_H
+        // Windows reports a failed connection attempt in the set of
+        // exceptions, not in the set of writable sockets
+        fd_set exceptFdSet = fdSet;
+#endif /* HAVE_WINSOCK_H */
 #endif /* DCMTK_HAVE_POLL */
 
         struct timeval timeout;
@@ -2493,7 +2498,11 @@ requestAssociationTCP(PRIVATE_NETWORKKEY ** network,
             rc = poll(pfd, 1, timeout.tv_sec*1000+(timeout.tv_usec/1000));
 #else
             // the typecast is safe because Windows ignores the first select() parameter anyway
+#ifdef HAVE_WINSOCK_H
+            rc = select(OFstatic_cast(int, s + 1), NULL, &fdSet, &exceptFdSet, &timeout);
+#else
             rc = select(OFstatic_cast(int, s + 1), NULL, &fdSet, NULL, &timeout);
+#endif
 #endif
         } while (rc == -1 && OFStandard::getLastNetworkErrorCode().value() == DCMNET_EINTR);
 
@@ -2527,7 +2536,6 @@ requestAssociationTCP(PRIVATE_NETWORKKEY ** network,
             // would report a stale or bogus text such as "Success"/"No error"
             return makeDcmnetCondition(DULC_TCPINITERROR, OF_error, "TCP Initialization Error: Timeout");
   }
-#ifndef HAVE_WINSOCK_H
         else if (rc > 0)
         {
             // select reports that our connection request has proceeded.
@@ -2536,11 +2544,18 @@ requestAssociationTCP(PRIVATE_NETWORKKEY ** network,
             int socketError = 0;
             socklen_t socketErrorLen = sizeof(socketError);
 
-            getsockopt(s, SOL_SOCKET, SO_ERROR, &socketError, &socketErrorLen);
+            // Windows expects a char * as argument 4 of getsockopt(), other
+            // platforms a void *, so casting to a char * works for both
+            getsockopt(s, SOL_SOCKET, SO_ERROR, OFreinterpret_cast(char *, &socketError), &socketErrorLen);
             if (socketError)
             {
                 // asynchronous error on our socket, bail out.
+#ifdef HAVE_WINSOCK_H
+                (void) shutdown(s,  1 /* SD_SEND */);
+                (void) closesocket(s);
+#else
                 (void) close(s);
+#endif
                 (*association)->networkState = NETWORK_DISCONNECTED;
                 if ((*association)->connection) delete (*association)->connection;
                 (*association)->connection = NULL;
@@ -2552,7 +2567,6 @@ requestAssociationTCP(PRIVATE_NETWORKKEY ** network,
                 return makeDcmnetCondition(DULC_TCPINITERROR, OF_error, msg.c_str());
             }
         }
-#endif
     }
     else
     {
