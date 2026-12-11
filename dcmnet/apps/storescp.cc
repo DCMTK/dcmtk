@@ -1844,6 +1844,25 @@ struct StoreCallbackData
 };
 
 
+static void addOutputFileName(const OFString& fileName)
+    /*
+     * This function records the name of an output file in outputFileNameArray. The
+     * complete list of files is only needed for option --rename-on-eostudy, where
+     * renameOnEndOfStudy() removes the entries after the files of a study have been
+     * renamed. All other users of the list only refer to the file that was written
+     * last, so in this case only the latest entry is kept. Otherwise, the list would
+     * grow with every object received during the lifetime of the process.
+     *
+     * Parameters:
+     *   fileName - [in] The name of the output file (without path).
+     */
+{
+  if (!opt_renameOnEndOfStudy)
+    outputFileNameArray.clear();
+  outputFileNameArray.push_back(fileName);
+}
+
+
 static void
 storeSCPCallback(
     void *callbackData,
@@ -2114,7 +2133,7 @@ storeSCPCallback(
 
         // update global variable outputFileNameArray
         // (might be used in executeOnReception() and renameOnEndOfStudy)
-        outputFileNameArray.push_back(tmpStr);
+        addOutputFileName(tmpStr);
       }
       // if no --sort-xxx option is set, the determination of the output file name is simple
       else
@@ -2123,7 +2142,7 @@ storeSCPCallback(
 
         // update global variables outputFileNameArray
         // (might be used in executeOnReception() and renameOnEndOfStudy)
-        outputFileNameArray.push_back(OFStandard::getFilenameFromPath(tmpStr, fileName));
+        addOutputFileName(OFStandard::getFilenameFromPath(tmpStr, fileName));
       }
 
       // determine the transfer syntax which shall be used to write the information to the file
@@ -2174,7 +2193,7 @@ storeSCPCallback(
     {
       // we need to set outputFileNameArray and outputFileNameArrayCnt to be
       // able to perform the placeholder substitution in executeOnReception()
-      outputFileNameArray.push_back(OFStandard::getFilenameFromPath(tmpStr, cbdata->imageFileName));
+      addOutputFileName(OFStandard::getFilenameFromPath(tmpStr, cbdata->imageFileName));
     }
 
     cbdata->objectStored = (rsp->DimseStatus == STATUS_Success);
