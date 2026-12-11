@@ -3108,7 +3108,11 @@ OFString OFStandard::getHostnameByAddress(const char* addr, int len, int type)
   struct sockaddr *sa = sas.getSockaddr();
 
   // perform reverse DNS lookup. Repeat while we receive temporary failures.
-  while ((EAI_AGAIN == err) && (rep-- > 0)) err = getnameinfo(sa, nameinfo_len, hostname, 512, NULL, 0, 0);
+  // NI_NAMEREQD makes the lookup fail if no name can be determined. Without this
+  // flag, getnameinfo() returns the numerical address instead, which callers
+  // cannot distinguish from a hostname (e.g. the DUL would cut "10.1.2.3" down to
+  // its "first label" "10"), whereas this function returns an empty string then.
+  while ((EAI_AGAIN == err) && (rep-- > 0)) err = getnameinfo(sa, nameinfo_len, hostname, 512, NULL, 0, NI_NAMEREQD);
   if ((err == 0) && (hostname[0] != '\0')) result = hostname;
 
   return result;
