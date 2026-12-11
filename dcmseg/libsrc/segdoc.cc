@@ -219,7 +219,7 @@ OFCondition DcmSegmentation::loadDataset(DcmDataset& dataset, DcmSegmentation*& 
     }
     else
     {
-        delete segmentation;
+        delete temp;
     }
     return result;
 }
