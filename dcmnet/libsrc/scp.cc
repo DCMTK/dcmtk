@@ -1553,6 +1553,8 @@ OFCondition DcmSCP::sendEVENTREPORTRequest(const T_ASC_PresentationContextID pre
                      << STD_NAMESPACE hex << STD_NAMESPACE setfill('0') << STD_NAMESPACE setw(4)
                      << OFstatic_cast(unsigned int, response.CommandField));
         DCMNET_DEBUG(DIMSE_dumpMessage(tempStr, response, DIMSE_INCOMING, NULL, pcid));
+        // free memory that might have been allocated for the unexpected command
+        DIMSE_freeMessage(&response);
         delete statusDetail;
         return DIMSE_BADCOMMANDTYPE;
     }

@@ -694,6 +694,8 @@ OFCondition DcmSCU::sendECHORequest(const T_ASC_PresentationContextID presID)
                      << STD_NAMESPACE hex << STD_NAMESPACE setfill('0') << STD_NAMESPACE setw(4)
                      << OFstatic_cast(unsigned int, rsp.CommandField));
         DCMNET_DEBUG(DIMSE_dumpMessage(tempStr, rsp, DIMSE_INCOMING, NULL, pcid));
+        // free memory that might have been allocated for the unexpected command
+        DIMSE_freeMessage(&rsp);
         delete statusDetail;
         return DIMSE_BADCOMMANDTYPE;
     }
@@ -899,6 +901,8 @@ OFCondition DcmSCU::sendSTORERequest(const T_ASC_PresentationContextID presID,
                      << STD_NAMESPACE hex << STD_NAMESPACE setfill('0') << STD_NAMESPACE setw(4)
                      << OFstatic_cast(unsigned int, rsp.CommandField));
         DCMNET_DEBUG(DIMSE_dumpMessage(tempStr, rsp, DIMSE_INCOMING, NULL, pcid));
+        // free memory that might have been allocated for the unexpected command
+        DIMSE_freeMessage(&rsp);
         delete statusDetail;
         return DIMSE_BADCOMMANDTYPE;
     }
@@ -1009,6 +1013,8 @@ OFCondition DcmSCU::sendMOVERequest(const T_ASC_PresentationContextID presID,
                          << STD_NAMESPACE hex << STD_NAMESPACE setfill('0') << STD_NAMESPACE setw(4)
                          << OFstatic_cast(unsigned int, rsp.CommandField));
             DCMNET_DEBUG(DIMSE_dumpMessage(tempStr, rsp, DIMSE_INCOMING, NULL, pcid));
+            // free memory that might have been allocated for the unexpected command
+            DIMSE_freeMessage(&rsp);
             delete statusDetail;
             cond = DIMSE_BADCOMMANDTYPE;
             break;
@@ -1289,6 +1295,8 @@ OFCondition DcmSCU::handleCGETSession(const T_ASC_PresentationContextID /* presI
                          << STD_NAMESPACE hex << STD_NAMESPACE setfill('0') << STD_NAMESPACE setw(4)
                          << OFstatic_cast(unsigned int, rsp.CommandField));
             DCMNET_DEBUG(DIMSE_dumpMessage(tempStr, rsp, DIMSE_INCOMING, NULL, pcid));
+            // free memory that might have been allocated for the unexpected command
+            DIMSE_freeMessage(&rsp);
             result          = DIMSE_BADCOMMANDTYPE;
             continueSession = OFFalse;
         }
@@ -1588,6 +1596,8 @@ DcmSCU::sendFINDRequest(const T_ASC_PresentationContextID presID, DcmDataset* qu
                          << STD_NAMESPACE hex << STD_NAMESPACE setfill('0') << STD_NAMESPACE setw(4)
                          << OFstatic_cast(unsigned int, rsp.CommandField));
             DCMNET_DEBUG(DIMSE_dumpMessage(tempStr, rsp, DIMSE_INCOMING, NULL, pcid));
+            // free memory that might have been allocated for the unexpected command
+            DIMSE_freeMessage(&rsp);
             delete statusDetail;
             return DIMSE_BADCOMMANDTYPE;
         }
@@ -1833,6 +1843,8 @@ OFCondition DcmSCU::sendACTIONRequest(const T_ASC_PresentationContextID presID,
                      << STD_NAMESPACE hex << STD_NAMESPACE setfill('0') << STD_NAMESPACE setw(4)
                      << OFstatic_cast(unsigned int, response.CommandField));
         DCMNET_DEBUG(DIMSE_dumpMessage(tempStr, response, DIMSE_INCOMING, NULL, pcid));
+        // free memory that might have been allocated for the unexpected command
+        DIMSE_freeMessage(&response);
         delete statusDetail;
         return DIMSE_BADCOMMANDTYPE;
     }
@@ -1979,6 +1991,8 @@ OFCondition DcmSCU::sendEVENTREPORTRequest(const T_ASC_PresentationContextID pre
                      << STD_NAMESPACE hex << STD_NAMESPACE setfill('0') << STD_NAMESPACE setw(4)
                      << OFstatic_cast(unsigned int, response.CommandField));
         DCMNET_DEBUG(DIMSE_dumpMessage(tempStr, response, DIMSE_INCOMING, NULL, pcid));
+        // free memory that might have been allocated for the unexpected command
+        DIMSE_freeMessage(&response);
         delete statusDetail;
         return DIMSE_BADCOMMANDTYPE;
     }
@@ -2073,6 +2087,8 @@ OFCondition DcmSCU::handleEVENTREPORTRequest(DcmDataset*& reqDataset, Uint16& ev
         DCMNET_ERROR("Expected N-EVENT-REPORT request but received DIMSE command 0x"
                      << STD_NAMESPACE hex << STD_NAMESPACE setfill('0') << STD_NAMESPACE setw(4)
                      << OFstatic_cast(unsigned int, request.CommandField));
+        // free memory that might have been allocated for the unexpected command
+        DIMSE_freeMessage(&request);
         delete statusDetail;
         return DIMSE_BADCOMMANDTYPE;
     }
@@ -2248,6 +2264,8 @@ OFCondition DcmSCU::sendNCREATERequest(const T_ASC_PresentationContextID presID,
             << STD_NAMESPACE hex << STD_NAMESPACE setfill('0') << STD_NAMESPACE setw(4)
             << OFstatic_cast(unsigned int, response.CommandField));
         DCMNET_DEBUG(DIMSE_dumpMessage(tempStr, response, DIMSE_INCOMING, NULL, pcid));
+        // free memory that might have been allocated for the unexpected command
+        DIMSE_freeMessage(&response);
         delete statusDetail;
         return DIMSE_BADCOMMANDTYPE;
     }
@@ -2385,6 +2403,8 @@ OFCondition DcmSCU::sendNSETRequest(const T_ASC_PresentationContextID presID,
             << STD_NAMESPACE hex << STD_NAMESPACE setfill('0') << STD_NAMESPACE setw(4)
             << OFstatic_cast(unsigned int, response.CommandField));
         DCMNET_DEBUG(DIMSE_dumpMessage(tempStr, response, DIMSE_INCOMING, NULL, pcid));
+        // free memory that might have been allocated for the unexpected command
+        DIMSE_freeMessage(&response);
         delete statusDetail;
         return DIMSE_BADCOMMANDTYPE;
     }
@@ -2546,6 +2566,8 @@ OFCondition DcmSCU::sendNGETRequest(const T_ASC_PresentationContextID presID,
             << STD_NAMESPACE hex << STD_NAMESPACE setfill('0') << STD_NAMESPACE setw(4)
             << OFstatic_cast(unsigned int, response.CommandField));
         DCMNET_DEBUG(DIMSE_dumpMessage(tempStr, response, DIMSE_INCOMING, OFnullptr, pcid));
+        // free memory that might have been allocated for the unexpected command
+        DIMSE_freeMessage(&response);
         delete statusDetail;
         return DIMSE_BADCOMMANDTYPE;
     }

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2024, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -155,6 +155,8 @@ OFCondition DVPSPrintMessageHandler::sendNRequest(
           {
             char buf1[256];
             OFStandard::snprintf(buf1, sizeof(buf1), "DIMSE: Unexpected Response Command Field: 0x%x", (unsigned)response.CommandField);
+            /* free memory that might have been allocated for the unexpected command */
+            DIMSE_freeMessage(&response);
             return makeDcmnetCondition(DIMSEC_UNEXPECTEDRESPONSE, OF_error, buf1);
           }
           T_DIMSE_DataSetType responseDataset = DIMSE_DATASET_NULL;
