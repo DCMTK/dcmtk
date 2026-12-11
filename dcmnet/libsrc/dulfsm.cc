@@ -4010,7 +4010,10 @@ translatePresentationContextList(LST_HEAD ** internalList,
     context = (PRV_PRESENTATIONCONTEXTITEM*)LST_Head(internalList);
     (void) LST_Position(internalList, (LST_NODE*)context);
     while (context != NULL) {
-        userContext = (DUL_PRESENTATIONCONTEXT*)malloc(sizeof(DUL_PRESENTATIONCONTEXT));
+        /* use calloc() so that no member remains uninitialized, e.g. "result",
+         * which is only set later on by the upper layer (see ASC_receiveAssociation())
+         */
+        userContext = OFstatic_cast(DUL_PRESENTATIONCONTEXT*, calloc(1, sizeof(DUL_PRESENTATIONCONTEXT)));
         if (userContext == NULL) return EC_MemoryExhausted;
         if ((userContext->proposedTransferSyntax = LST_Create()) == NULL) return EC_MemoryExhausted;
 
