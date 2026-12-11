@@ -2545,8 +2545,10 @@ requestAssociationTCP(PRIVATE_NETWORKKEY ** network,
                 if ((*association)->connection) delete (*association)->connection;
                 (*association)->connection = NULL;
 
+                // report the error retrieved from the socket, not errno,
+                // which still contains EINPROGRESS from connect()
                 OFString msg = "TCP Initialization Error: ";
-                msg += OFStandard::getLastNetworkErrorCode().message();
+                msg += OFerror_code(socketError, OFsystem_category()).message();
                 return makeDcmnetCondition(DULC_TCPINITERROR, OF_error, msg.c_str());
             }
         }
