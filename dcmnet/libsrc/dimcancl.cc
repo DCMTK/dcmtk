@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2025, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were partly developed by
@@ -112,6 +112,10 @@ DIMSE_checkForCancelRQ(T_ASC_Association * assoc,
 
     if (cond.good()) /* could be DIMSE_NODATAAVAILABLE or some error condition */
     {
+        /* only the command field and the message ID are evaluated below, so free
+         * memory that might have been allocated for an unexpected command (N-GET-RQ)
+         */
+        DIMSE_freeMessage(&msg);
         if (presIdCmd != presId)
         {
             return makeDcmnetCondition(DIMSEC_INVALIDPRESENTATIONCONTEXTID, OF_error, "DIMSE: Checking for C-CANCEL-RQ, bad presId");

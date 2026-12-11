@@ -1775,6 +1775,8 @@ processCommands(T_ASC_Association * assoc)
                << STD_NAMESPACE hex << STD_NAMESPACE setfill('0') << STD_NAMESPACE setw(4)
                << OFstatic_cast(unsigned, msg.CommandField));
           OFLOG_DEBUG(storescpLogger, DIMSE_dumpMessage(tempStr, msg, DIMSE_INCOMING, NULL, presID));
+          // free memory that might have been allocated for the command
+          DIMSE_freeMessage(&msg);
           break;
       }
     }

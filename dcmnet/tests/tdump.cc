@@ -15,7 +15,7 @@
  *
  *  Author:  Uli Schlachter
  *
- *  Purpose: test program for DIMSE_dumpMessage()
+ *  Purpose: test program for DIMSE_dumpMessage() and DIMSE_freeMessage()
  *
  */
 
@@ -51,4 +51,32 @@ OFTEST(dcmnet_dimseDump_nullByte)
     // message to be cut off. This is what we are testing for.
     DIMSE_dumpMessage(result, rq, DIMSE_INCOMING, &item, 0);
     OFCHECK_EQUAL(result, OFString(expected, sizeof(expected) - 1));
+}
+
+
+// Checks that DIMSE_freeMessage() frees the Attribute Identifier List of an
+// N-GET-RQ (as allocated by DIMSE_receiveCommand()), resets the pointer and the
+// count, can be called more than once and leaves other types of messages alone.
+OFTEST(dcmnet_dimseFreeMessage)
+{
+    T_DIMSE_Message msg;
+    memset(&msg, 0, sizeof(msg));
+    msg.CommandField = DIMSE_N_GET_RQ;
+    msg.msg.NGetRQ.ListCount = 4;
+    msg.msg.NGetRQ.AttributeIdentifierList = OFstatic_cast(DIC_US *, malloc(4 * sizeof(DIC_US)));
+    OFCHECK(msg.msg.NGetRQ.AttributeIdentifierList != NULL);
+    DIMSE_freeMessage(&msg);
+    OFCHECK(msg.msg.NGetRQ.AttributeIdentifierList == NULL);
+    OFCHECK_EQUAL(msg.msg.NGetRQ.ListCount, 0);
+    // a second call must not free the list again
+    DIMSE_freeMessage(&msg);
+    OFCHECK(msg.msg.NGetRQ.AttributeIdentifierList == NULL);
+    // other messages are not modified
+    memset(&msg, 0, sizeof(msg));
+    msg.CommandField = DIMSE_C_ECHO_RQ;
+    msg.msg.CEchoRQ.MessageID = 42;
+    DIMSE_freeMessage(&msg);
+    OFCHECK_EQUAL(msg.msg.CEchoRQ.MessageID, 42);
+    // NULL is accepted
+    DIMSE_freeMessage(NULL);
 }

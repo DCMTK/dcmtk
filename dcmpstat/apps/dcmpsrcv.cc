@@ -657,6 +657,8 @@ static void handleClient(
             default:
               cond = DIMSE_BADCOMMANDTYPE; /* unsupported command */
               OFLOG_ERROR(dcmpsrcvLogger, "Cannot handle command: 0x" << STD_NAMESPACE hex << (unsigned)msg.CommandField);
+              /* free memory that might have been allocated for the command */
+              DIMSE_freeMessage(&msg);
               break;
           }
       }

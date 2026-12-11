@@ -24,6 +24,7 @@
 #include "dcmtk/ofstd/oftest.h"
 
 OFTEST_REGISTER(dcmnet_dimseDump_nullByte);
+OFTEST_REGISTER(dcmnet_dimseFreeMessage);
 OFTEST_REGISTER(dcmnet_dimseStatusClass);
 OFTEST_REGISTER(dcmnet_parseAssociate_extNeg_truncated);
 OFTEST_REGISTER(dcmnet_parseAssociate_extNeg_malformed_itemLength);

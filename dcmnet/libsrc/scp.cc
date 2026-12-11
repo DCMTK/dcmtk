@@ -666,6 +666,9 @@ OFCondition DcmSCP::handleIncomingCommand(T_DIMSE_Message* incomingMsg, const Dc
                      << STD_NAMESPACE hex << STD_NAMESPACE setfill('0') << STD_NAMESPACE setw(4)
                      << OFstatic_cast(unsigned int, incomingMsg->CommandField) << ")");
         DCMNET_DEBUG(DIMSE_dumpMessage(tempStr, *incomingMsg, DIMSE_INCOMING));
+        // free memory that might have been allocated for the command, e.g. the
+        // Attribute Identifier List of an N-GET-RQ that no derived class handled
+        DIMSE_freeMessage(incomingMsg);
         cond = DIMSE_BADCOMMANDTYPE;
     }
 

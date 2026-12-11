@@ -1287,6 +1287,20 @@ DIMSE_receiveCommand(
 }
 
 
+void DIMSE_freeMessage(T_DIMSE_Message *msg)
+{
+    /* the Attribute Identifier List of an N-GET-RQ is the only member that
+     * is allocated on the heap when a DIMSE command is parsed (see dimcmd.cc)
+     */
+    if ((msg != NULL) && (msg->CommandField == DIMSE_N_GET_RQ))
+    {
+        free(msg->msg.NGetRQ.AttributeIdentifierList);
+        msg->msg.NGetRQ.AttributeIdentifierList = NULL;
+        msg->msg.NGetRQ.ListCount = 0;
+    }
+}
+
+
 OFCondition DIMSE_createFilestream(
         const OFFilename &filename,
         const T_DIMSE_C_StoreRQ *request,

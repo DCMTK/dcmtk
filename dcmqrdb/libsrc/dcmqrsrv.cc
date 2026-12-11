@@ -174,6 +174,8 @@ OFCondition DcmQueryRetrieveSCP::dispatch(T_ASC_Association *assoc, OFBool corre
                         << OFstatic_cast(unsigned, msg.CommandField)
                         << STD_NAMESPACE dec << " not allowed on presentation context with ID "
                         << OFstatic_cast(unsigned, presID));
+                    /* free memory that might have been allocated for the command */
+                    DIMSE_freeMessage(&msg);
                     /* the condition will be returned, the caller will abort the association. */
                     cond = DIMSE_BADCOMMANDTYPE;
                     break;
@@ -205,6 +207,8 @@ OFCondition DcmQueryRetrieveSCP::dispatch(T_ASC_Association *assoc, OFBool corre
                     cond = DIMSE_BADCOMMANDTYPE;
                     DCMQRDB_ERROR("Cannot handle command: 0x" << STD_NAMESPACE hex <<
                             (unsigned)msg.CommandField);
+                    /* free memory that might have been allocated for the command */
+                    DIMSE_freeMessage(&msg);
                     /* the condition will be returned, the caller will abort the association. */
                 }
             }

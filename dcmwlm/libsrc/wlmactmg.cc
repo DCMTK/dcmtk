@@ -785,6 +785,8 @@ OFCondition WlmActivityManager::ReceiveAndHandleCommands( T_ASC_Association *ass
           // We cannot handle this kind of message.
           // (Note that the condition will be returned and that the caller will abort the association.)
           cond = DIMSE_BADCOMMANDTYPE;
+          // free memory that might have been allocated for the command
+          DIMSE_freeMessage(&msg);
           break;
       }
     }

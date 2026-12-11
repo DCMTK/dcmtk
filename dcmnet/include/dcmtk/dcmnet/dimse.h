@@ -1191,6 +1191,9 @@ DIMSE_sendMessageUsingMemoryData(T_ASC_Association *association,
  *                      it will return a copy of the DIMSE command which was received from the other
  *                      DICOM application.
  *  @return EC_Normal if successful, an error code otherwise.
+ *  @remark If successful, msg might refer to memory that was allocated while parsing the command,
+ *    i.e. the Attribute Identifier List of an N-GET-RQ. Callers that do not process the message
+ *    (e.g. because the command is not supported) should call DIMSE_freeMessage() to free it.
  */
 DCMTK_DCMNET_EXPORT OFCondition
 DIMSE_receiveCommand(T_ASC_Association *association,
@@ -1200,6 +1203,19 @@ DIMSE_receiveCommand(T_ASC_Association *association,
                      T_DIMSE_Message *msg,
                      DcmDataset **statusDetail,
                      DcmDataset **commandSet=NULL);
+
+/** free the memory that DIMSE_receiveCommand() allocated while parsing a received
+ *  DIMSE command. Currently, this only applies to the Attribute Identifier List of
+ *  an N-GET-RQ, which is set to NULL afterwards (the list count to 0). Therefore,
+ *  it is safe to call this function more than once and for any type of command.
+ *  It should be called for every message that was received successfully but is
+ *  not processed further, e.g. because the command is not supported.
+ *  @param msg message that was filled by a successful call of DIMSE_receiveCommand().
+ *    Must not refer to a message that was set up for sending, since the caller owns
+ *    the memory in that case.
+ */
+DCMTK_DCMNET_EXPORT void
+DIMSE_freeMessage(T_DIMSE_Message *msg);
 
 /** receive one data set (of instance data) via network from another DICOM application and store in memory
  *  @param association     The association (network connection to another DICOM application).
