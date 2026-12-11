@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1993-2025, OFFIS e.V.
+ *  Copyright (C) 1993-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -1064,7 +1064,9 @@ OFString& DIMSE_dumpMessage(OFString &str, T_DIMSE_N_GetRQ &msg, enum DIMSE_dire
            << "Data Set                      : " << ((msg.DataSetType==DIMSE_DATASET_NULL) ? "none" : "present") << OFendl
            << "Attribute Identifier List     : ";
     if (msg.ListCount == 0) stream << "none";
-    else for (int cList = 0; cList < msg.ListCount; cList += 2)
+    // the list is received from the peer and may contain an odd number of values,
+    // so make sure that both group and element of the last tag are present
+    else for (int cList = 0; cList + 1 < msg.ListCount; cList += 2)
     {
       stream << "(" << STD_NAMESPACE hex << STD_NAMESPACE setfill('0') << STD_NAMESPACE setw(4)
              << msg.AttributeIdentifierList[cList]
