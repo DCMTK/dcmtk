@@ -38,6 +38,7 @@ OFTEST_REGISTER(dcmseg_segments_many);
 OFTEST_REGISTER(dcmseg_segments_sparse_labelmap);
 OFTEST_REGISTER(dcmseg_segments_compat_caching);
 OFTEST_REGISTER(dcmseg_roundtrip);
+OFTEST_REGISTER(dcmseg_pixel_data_length_overflow);
 OFTEST_REGISTER(dcmseg_concat_binary);
 OFTEST_REGISTER(dcmseg_labelmap_8bit_mono2);
 OFTEST_REGISTER(dcmseg_labelmap_16bit_mono2);

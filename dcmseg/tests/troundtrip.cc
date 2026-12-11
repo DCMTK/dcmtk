@@ -110,6 +110,44 @@ OFTEST(dcmseg_roundtrip)
     delete seg;
 }
 
+// Loads a fractional segmentation whose Rows x Columns x Number of Frames
+// (256 x 256 x 65536) does not fit into 32 bits, together with Pixel Data of
+// only one frame. The size calculation must detect the overflow where size_t
+// is 32 bits wide instead of accepting the Pixel Data and reading all frames
+// from the (too small) buffer. On 64-bit systems the length check rejects the
+// object anyway. In both cases loading must fail without leaking the object.
+OFTEST(dcmseg_pixel_data_length_overflow)
+{
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    const Uint32 frameSize = 256 * 256;
+    DcmDataset ds;
+    OFCHECK(ds.putAndInsertString(DCM_SOPClassUID, UID_SegmentationStorage).good());
+    OFCHECK(ds.putAndInsertString(DCM_SOPInstanceUID, "2.25.1234").good());
+    OFCHECK(ds.putAndInsertString(DCM_Modality, "SEG").good());
+    OFCHECK(ds.putAndInsertString(DCM_SegmentationType, "FRACTIONAL").good());
+    OFCHECK(ds.putAndInsertString(DCM_SegmentationFractionalType, "PROBABILITY").good());
+    OFCHECK(ds.putAndInsertUint16(DCM_MaximumFractionalValue, 255).good());
+    OFCHECK(ds.putAndInsertUint16(DCM_SamplesPerPixel, 1).good());
+    OFCHECK(ds.putAndInsertString(DCM_PhotometricInterpretation, "MONOCHROME2").good());
+    OFCHECK(ds.putAndInsertString(DCM_NumberOfFrames, "65536").good());
+    OFCHECK(ds.putAndInsertUint16(DCM_Rows, 256).good());
+    OFCHECK(ds.putAndInsertUint16(DCM_Columns, 256).good());
+    OFCHECK(ds.putAndInsertUint16(DCM_BitsAllocated, 8).good());
+    OFCHECK(ds.putAndInsertUint16(DCM_BitsStored, 8).good());
+    OFCHECK(ds.putAndInsertUint16(DCM_HighBit, 7).good());
+    OFCHECK(ds.putAndInsertUint16(DCM_PixelRepresentation, 0).good());
+    // Pixel Data for a single frame only
+    OFVector<Uint8> pixData(frameSize, 1);
+    OFCHECK(ds.putAndInsertUint8Array(DCM_PixelData, &pixData[0], frameSize).good());
+
+    DcmSegmentation* seg = NULL;
+    OFCHECK(DcmSegmentation::loadDataset(ds, seg).bad());
+    OFCHECK(seg == NULL);
+    delete seg;
+}
+
 static DcmSegmentation* create()
 {
     IODGeneralEquipmentModule::EquipmentInfo eq("Open Connections", "OC CT", "4711", "0.1");

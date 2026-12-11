@@ -2188,12 +2188,14 @@ OFCondition DcmSegmentation::getTotalBytesRequired(const Uint16& rows,
     // Compute space needed for all frames, first assume 1 byte per pixel (we adapt later for binary segmentations)
     // Rows * Cols = num pixels per frame
     OFBool ok = OFStandard::safeMult(OFstatic_cast(size_t, rows), OFstatic_cast(size_t, cols), bytesRequired);
-    // Pixels per frame * num frames = total num pixels
+    // Pixels per frame * num frames = total num pixels. The result of each multiplication
+    // must be checked, since an overflow (possible where size_t is 32 bits wide) would
+    // otherwise leave a value that is far too small and the length check would pass.
     if (ok)
-        OFStandard::safeMult(bytesRequired, OFstatic_cast(size_t, numberOfFrames), bytesRequired);
+        ok = OFStandard::safeMult(bytesRequired, OFstatic_cast(size_t, numberOfFrames), bytesRequired);
     // In case of 16 bit pixel data, we need twice as much space
     if (ok && (bytesPerPixel == 2))
-        OFStandard::safeMult(bytesRequired, OFstatic_cast(size_t, 2), bytesRequired);
+        ok = OFStandard::safeMult(bytesRequired, OFstatic_cast(size_t, 2), bytesRequired);
     if (!ok)
     {
         DCMSEG_ERROR("Cannot compute number of bytes required for Pixel Data since size_t type is too small");
