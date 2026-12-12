@@ -704,9 +704,7 @@ OFCondition SiCertificate::convertASN1Time(const ASN1_TIME *d, OFDateTime& dt)
 {
   if (d)
   {
-    // Before OpenSSL 1.1.0, the first parameter of ASN1_TIME_to_generalizedtime()
-    // was not declared const. We cast the const away, which should work with old and new versions.
-    ASN1_GENERALIZEDTIME *gm = ASN1_TIME_to_generalizedtime(OFconst_cast(ASN1_TIME *, d), NULL);
+    ASN1_GENERALIZEDTIME *gm = ASN1_TIME_to_generalizedtime(d, NULL);
     if (gm)
     {
       OFCondition result = convertGeneralizedTime(gm, dt);

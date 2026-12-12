@@ -1268,9 +1268,7 @@ OFCondition SiTimeStamp::verifyTSToken(
 
     if (result.good())
     {
-      // In OpenSSL 1.0.1 and earlier, the first parameter was not const
-      // We cast the const away, which should work with old and new versions
-      BIO *bio = BIO_new_mem_buf(OFconst_cast(Uint8 *, signature), sigLength);
+      BIO *bio = BIO_new_mem_buf(signature, sigLength);
       if (bio)
       {
         // set the digital signature as the raw data against which
