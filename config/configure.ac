@@ -949,6 +949,8 @@ AC_CHECK_EXT_LIB_COMPILES(TS_VERIFY_CTX_SET0_STORE, OpenSSL, openssl/ts.h, [TS_V
 AC_CHECK_EXT_LIB_COMPILES(X509_CHECK_CERTIFICATE_TIMES, OpenSSL, openssl/x509.h, [X509_check_certificate_times(0,0,0)])
 
 dnl test presence of functions, constants and macros needed for the dcmsign module
+AC_CHECK_EXT_LIB_COMPILES(ASN1_STRING_GET_LENGTH, OpenSSL, openssl/asn1.h, [ASN1_STRING_get_length(0)])
+AC_CHECK_EXT_LIB_COMPILES(ASN1_STRING_SET1_DATA, OpenSSL, openssl/asn1.h, [ASN1_STRING_set1_data(0,0,0)])
 AC_CHECK_EXT_LIB_PROTOTYPE(EVP_PKEY_get_group_name, OpenSSL, openssl/evp.h)
 AC_CHECK_EXT_LIB_PROTOTYPE(OSSL_PROVIDER_load, OpenSSL, openssl/provider.h)
 

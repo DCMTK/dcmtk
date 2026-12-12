@@ -584,9 +584,9 @@ void SiCertificate::checkForWeakKey()
 
 OFCondition SiCertificate::convertGeneralizedTime(const ASN1_GENERALIZEDTIME *d, OFDateTime& dt)
 {
-    // This method is derived from OpenSSL's asn1_generalizedtime_to_tm(),
-    // which was introduced in OpenSSL 1.0.2. Since we still support OpenSSL 1.0.1,
-    // we cannot use that function.
+    // This method is derived from OpenSSL's function asn1_generalizedtime_to_tm().
+    // The public function ASN1_TIME_to_tm() cannot be used since it ignores fractional
+    // seconds and converts the time to UTC, i.e. the time zone offset would be lost.
 
     static const int minval[9] = { 0, 0, 1, 1, 0, 0, 0, 0, 0 };
     static const int maxval[9] = { 99, 99, 12, 31, 23, 59, 59, 12, 59 };
@@ -603,7 +603,12 @@ OFCondition SiCertificate::convertGeneralizedTime(const ASN1_GENERALIZEDTIME *d,
 
     if (d == NULL) return EC_IllegalCall;
     if (ASN1_STRING_type(d) != V_ASN1_GENERALIZEDTIME) return EC_IllegalCall;
+#ifdef HAVE_OPENSSL_PROTOTYPE_ASN1_STRING_GET_LENGTH
+    // ASN1_STRING_get_length() was introduced in OpenSSL 4.1.0
+    l = OFstatic_cast(int, ASN1_STRING_get_length(d));
+#else
     l = ASN1_STRING_length(d);
+#endif
     a = (char *)ASN1_STRING_get0_data(d);
     o = 0;
     /*

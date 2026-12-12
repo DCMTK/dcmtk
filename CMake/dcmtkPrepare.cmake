@@ -834,6 +834,8 @@ if(DCMTK_WITH_OPENSSL)
   CHECK_FUNCTIONWITHHEADER_EXISTS("X509_check_certificate_times(0,0,0)" "openssl/x509.h" HAVE_OPENSSL_PROTOTYPE_X509_CHECK_CERTIFICATE_TIMES)
 
   # test presence of functions, constants and macros needed for the dcmsign module
+  CHECK_FUNCTIONWITHHEADER_EXISTS("ASN1_STRING_get_length(0)" "openssl/asn1.h" HAVE_OPENSSL_PROTOTYPE_ASN1_STRING_GET_LENGTH)
+  CHECK_FUNCTIONWITHHEADER_EXISTS("ASN1_STRING_set1_data(0,0,0)" "openssl/asn1.h" HAVE_OPENSSL_PROTOTYPE_ASN1_STRING_SET1_DATA)
   CHECK_FUNCTIONWITHHEADER_EXISTS("EVP_PKEY_get_group_name" "openssl/evp.h" HAVE_OPENSSL_PROTOTYPE_EVP_PKEY_GET_GROUP_NAME)
   CHECK_FUNCTIONWITHHEADER_EXISTS("OSSL_PROVIDER_load" "openssl/provider.h" HAVE_OPENSSL_PROTOTYPE_OSSL_PROVIDER_LOAD)
   # check if type EVP_MD_CTX is defined as typedef for "struct evp_md_ctx_st" (new) or "struct env_md_ctx_st" (old)

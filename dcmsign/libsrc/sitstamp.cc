@@ -280,8 +280,14 @@ OFCondition SiTimeStamp::create_ts_query(
           for (i = 0; i < NONCE_LENGTH && !nonce_buf[i]; ++i)
             continue;
 
+#ifdef HAVE_OPENSSL_PROTOTYPE_ASN1_STRING_SET1_DATA
+          // ASN1_STRING_set1_data() was introduced in OpenSSL 4.1.0
+          if (0 == ASN1_STRING_set1_data(nonce_asn1, nonce_buf + i, OFstatic_cast(size_t, NONCE_LENGTH - i)))
+              result = EC_MemoryExhausted;
+#else
           if (0 == ASN1_STRING_set(nonce_asn1, nonce_buf + i, NONCE_LENGTH - i))
               result = EC_MemoryExhausted;
+#endif
 
           if (result.good())
           {
@@ -479,8 +485,14 @@ OFCondition SiTimeStamp::check_ts_response(
         }
         else
         {
+#ifdef HAVE_OPENSSL_PROTOTYPE_ASN1_STRING_GET_LENGTH
+          // ASN1_STRING_get_length() was introduced in OpenSSL 4.1.0
+          unsigned int tsq_len = OFstatic_cast(unsigned int, ASN1_STRING_get_length(TS_MSG_IMPRINT_get_msg(tsq_imprint)));
+          unsigned int ts_info_len = OFstatic_cast(unsigned int, ASN1_STRING_get_length(TS_MSG_IMPRINT_get_msg(ts_info_imprint)));
+#else
           unsigned int tsq_len = ASN1_STRING_length(TS_MSG_IMPRINT_get_msg(tsq_imprint));
           unsigned int ts_info_len = ASN1_STRING_length(TS_MSG_IMPRINT_get_msg(ts_info_imprint));
+#endif
           if (tsq_len != ts_info_len)
           {
             DCMSIGN_ERROR("timestamp response validation failed: message digest lengths are different in timestamp query and response");
@@ -637,7 +649,12 @@ OFCondition SiTimeStamp::check_ts_response(
   if (result.good())
   {
     // mac is now guaranteed to point to a valid SiMAC object
+#ifdef HAVE_OPENSSL_PROTOTYPE_ASN1_STRING_GET_LENGTH
+    // ASN1_STRING_get_length() was introduced in OpenSSL 4.1.0
+    unsigned int ts_info_len = OFstatic_cast(unsigned int, ASN1_STRING_get_length(TS_MSG_IMPRINT_get_msg(ts_info_imprint)));
+#else
     unsigned int ts_info_len = ASN1_STRING_length(TS_MSG_IMPRINT_get_msg(ts_info_imprint));
+#endif
     if (mac->getSize() != ts_info_len)
     {
       DCMSIGN_ERROR("timestamp response validation failed: message digest length does not match in DICOM dataset and timestamp response");

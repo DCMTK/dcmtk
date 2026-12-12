@@ -309,6 +309,14 @@ typedef long ssize_t;
    evp_md_ctx_st. */
 #undef HAVE_OPENSSL_DECLARATION_NEW_EVP_MD_CTX
 
+/* Define if OpenSSL provides a prototype for ASN1_STRING_GET_LENGTH in
+   <openssl/asn1.h>. */
+#undef HAVE_OPENSSL_PROTOTYPE_ASN1_STRING_GET_LENGTH
+
+/* Define if OpenSSL provides a prototype for ASN1_STRING_SET1_DATA in
+   <openssl/asn1.h>. */
+#undef HAVE_OPENSSL_PROTOTYPE_ASN1_STRING_SET1_DATA
+
 /* Define if OpenSSL provides a prototype for EVP_PKEY_get_group_name in
    <openssl/evp.h>. */
 #undef HAVE_OPENSSL_PROTOTYPE_EVP_PKEY_GET_GROUP_NAME

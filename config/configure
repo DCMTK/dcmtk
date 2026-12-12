@@ -10041,6 +10041,94 @@ printf "%s\n" "no" >&6; }
 fi
 
 
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether OpenSSL provides a prototype for ASN1_STRING_GET_LENGTH (in openssl/asn1.h)" >&5
+printf %s "checking whether OpenSSL provides a prototype for ASN1_STRING_GET_LENGTH (in openssl/asn1.h)... " >&6; }
+
+ac_includes=""
+for ac_header in openssl/asn1.h
+do
+  ac_includes="$ac_includes
+#include<$ac_header>"
+done
+tmp_save_1=`echo ASN1_STRING_GET_LENGTH | tr ' :' '__'`
+if eval test \${ac_cv_compiles_$tmp_save_1+y}
+then :
+  printf %s "(cached) " >&6
+else $as_nop
+  cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+$ac_includes
+int
+main (void)
+{
+ASN1_STRING_get_length(0)
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_cxx_try_compile "$LINENO"
+then :
+  eval "ac_cv_compiles_$tmp_save_1=yes"
+else $as_nop
+  eval "ac_cv_compiles_$tmp_save_1=no"
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
+fi
+if eval "test \"`echo '$''{'ac_cv_compiles_$tmp_save_1'}'`\" = yes"; then
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
+printf "%s\n" "yes" >&6; }
+  printf "%s\n" "#define HAVE_OPENSSL_PROTOTYPE_ASN1_STRING_GET_LENGTH 1" >>confdefs.h
+
+  :
+else
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf "%s\n" "no" >&6; }
+fi
+
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether OpenSSL provides a prototype for ASN1_STRING_SET1_DATA (in openssl/asn1.h)" >&5
+printf %s "checking whether OpenSSL provides a prototype for ASN1_STRING_SET1_DATA (in openssl/asn1.h)... " >&6; }
+
+ac_includes=""
+for ac_header in openssl/asn1.h
+do
+  ac_includes="$ac_includes
+#include<$ac_header>"
+done
+tmp_save_1=`echo ASN1_STRING_SET1_DATA | tr ' :' '__'`
+if eval test \${ac_cv_compiles_$tmp_save_1+y}
+then :
+  printf %s "(cached) " >&6
+else $as_nop
+  cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+$ac_includes
+int
+main (void)
+{
+ASN1_STRING_set1_data(0,0,0)
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_cxx_try_compile "$LINENO"
+then :
+  eval "ac_cv_compiles_$tmp_save_1=yes"
+else $as_nop
+  eval "ac_cv_compiles_$tmp_save_1=no"
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
+fi
+if eval "test \"`echo '$''{'ac_cv_compiles_$tmp_save_1'}'`\" = yes"; then
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
+printf "%s\n" "yes" >&6; }
+  printf "%s\n" "#define HAVE_OPENSSL_PROTOTYPE_ASN1_STRING_SET1_DATA 1" >>confdefs.h
+
+  :
+else
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf "%s\n" "no" >&6; }
+fi
+
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether OpenSSL provides a prototype for EVP_PKEY_get_group_name (in openssl/evp.h)" >&5
 printf %s "checking whether OpenSSL provides a prototype for EVP_PKEY_get_group_name (in openssl/evp.h)... " >&6; }
 

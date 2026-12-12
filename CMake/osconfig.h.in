@@ -662,6 +662,12 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 /* Define if we have OpenSSL with the TS_VERIFY_CTX_set0_store() function */
 #cmakedefine HAVE_OPENSSL_PROTOTYPE_TS_VERIFY_CTX_SET0_STORE @HAVE_OPENSSL_PROTOTYPE_TS_VERIFY_CTX_SET0_STORE@
 
+/* Define if we have OpenSSL with the ASN1_STRING_get_length() function */
+#cmakedefine HAVE_OPENSSL_PROTOTYPE_ASN1_STRING_GET_LENGTH @HAVE_OPENSSL_PROTOTYPE_ASN1_STRING_GET_LENGTH@
+
+/* Define if we have OpenSSL with the ASN1_STRING_set1_data() function */
+#cmakedefine HAVE_OPENSSL_PROTOTYPE_ASN1_STRING_SET1_DATA @HAVE_OPENSSL_PROTOTYPE_ASN1_STRING_SET1_DATA@
+
 /* Define if we have OpenSSL with the new typedef of EVP_MD_CTX as struct evp_md_ctx_st */
 #cmakedefine HAVE_OPENSSL_DECLARATION_NEW_EVP_MD_CTX @HAVE_OPENSSL_DECLARATION_NEW_EVP_MD_CTX@
 
