@@ -25,7 +25,8 @@
 #include "dcmtk/dcmdata/dcuid.h"    /* for dcmFindUIDName() */
 #include "dcmtk/dcmnet/diutil.h"    /* for dcmnet logger */
 #include "dcmtk/dcmnet/scu.h"
-#include "dcmtk/ofstd/ofmem.h" /* for OFunique_ptr */
+#include "dcmtk/ofstd/ofdiag.h"     /* for DCMTK_DIAGNOSTIC macros */
+#include "dcmtk/ofstd/ofmem.h"      /* for OFunique_ptr */
 #include "dcmtk/ofstd/ofstd.h"
 
 
@@ -1507,6 +1508,12 @@ void DcmSCU::notifyInstanceStored(const OFString& filename,
 /*                            C-FIND functionality                           */
 /* ************************************************************************* */
 
+// GCC 16 speculatively devirtualizes the destructor call for the C-FIND
+// response (also for the derived class RetrieveResponse) and then reports
+// a bogus array bounds warning for this never executed code path
+#include DCMTK_DIAGNOSTIC_PUSH
+#include DCMTK_DIAGNOSTIC_IGNORE_ARRAY_BOUNDS
+
 // Sends a C-FIND Request on given presentation context
 OFCondition
 DcmSCU::sendFINDRequest(const T_ASC_PresentationContextID presID, DcmDataset* queryKeys, OFList<QRResponse*>* responses)
@@ -1650,6 +1657,8 @@ DcmSCU::sendFINDRequest(const T_ASC_PresentationContextID presID, DcmDataset* qu
     /* All responses received or break signal occurred */
     return EC_Normal;
 }
+
+#include DCMTK_DIAGNOSTIC_POP
 
 // Standard handler for C-FIND message responses
 OFCondition DcmSCU::handleFINDResponse(const T_ASC_PresentationContextID /* presID */,
