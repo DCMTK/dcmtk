@@ -114,7 +114,7 @@ OFCondition CID5000_Language::findCodedEntry(const DSRCodedEntryValue &searchFor
         /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
         if (foundCodedEntry != NULL)
         {
-            if (foundCodedEntry->setCode(code->CodeValue, code->CodingSchemeDesignator, code->CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
+            if (foundCodedEntry->setCode(code->CodeValue, code->CodingSchemeDesignator, code->CodeMeaning, DSRTypes::CVT_auto, OFFalse /*check*/).good() && enhancedEncodingMode)
                 setEnhancedEncodingMode(*foundCodedEntry);
         }
         result = SR_EC_CodedEntryInStandardContextGroup;
@@ -139,7 +139,7 @@ void CID5000_Language::printCodes(STD_NAMESPACE ostream &stream) const
     {
         stream << "  ";
         /* print coded entry (if valid) */
-        if (codedEntry.setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good())
+        if (codedEntry.setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_auto, OFFalse /*check*/).good())
             codedEntry.print(stream);
         stream << OFendl;
     }
@@ -159,7 +159,7 @@ DSRCodedEntryValue CID5000_Language::getCodedEntry(const EnumType value,
     if ((index < NumberOfStandardCodes) && (StandardCodes[index].Type == value))
     {
         /* set the coded entry, also set enhanced encoding mode (if enabled) */
-        if (codedEntry.setCode(StandardCodes[index].CodeValue, StandardCodes[index].CodingSchemeDesignator, StandardCodes[index].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
+        if (codedEntry.setCode(StandardCodes[index].CodeValue, StandardCodes[index].CodingSchemeDesignator, StandardCodes[index].CodeMeaning, DSRTypes::CVT_auto, OFFalse /*check*/).good() && enhancedEncodingMode)
             setEnhancedEncodingMode(codedEntry);
     }
     return codedEntry;

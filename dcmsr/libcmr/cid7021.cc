@@ -107,7 +107,7 @@ OFCondition CID7021_MeasurementReportDocumentTitle::findCodedEntry(const DSRCode
         /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
         if (foundCodedEntry != NULL)
         {
-            if (foundCodedEntry->setCode(code->CodeValue, code->CodingSchemeDesignator, code->CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
+            if (foundCodedEntry->setCode(code->CodeValue, code->CodingSchemeDesignator, code->CodeMeaning, DSRTypes::CVT_auto, OFFalse /*check*/).good() && enhancedEncodingMode)
                 setEnhancedEncodingMode(*foundCodedEntry);
         }
         result = SR_EC_CodedEntryInStandardContextGroup;
@@ -132,7 +132,7 @@ void CID7021_MeasurementReportDocumentTitle::printCodes(STD_NAMESPACE ostream &s
     {
         stream << "  ";
         /* print coded entry (if valid) */
-        if (codedEntry.setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good())
+        if (codedEntry.setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_auto, OFFalse /*check*/).good())
             codedEntry.print(stream);
         stream << OFendl;
     }
@@ -152,7 +152,7 @@ DSRCodedEntryValue CID7021_MeasurementReportDocumentTitle::getCodedEntry(const E
     if ((index < NumberOfStandardCodes) && (StandardCodes[index].Type == value))
     {
         /* set the coded entry, also set enhanced encoding mode (if enabled) */
-        if (codedEntry.setCode(StandardCodes[index].CodeValue, StandardCodes[index].CodingSchemeDesignator, StandardCodes[index].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
+        if (codedEntry.setCode(StandardCodes[index].CodeValue, StandardCodes[index].CodingSchemeDesignator, StandardCodes[index].CodeMeaning, DSRTypes::CVT_auto, OFFalse /*check*/).good() && enhancedEncodingMode)
             setEnhancedEncodingMode(codedEntry);
     }
     return codedEntry;

@@ -27,6 +27,7 @@
 
 #include "dcmtk/dcmsr/cmr/cid11.h"
 #include "dcmtk/dcmsr/cmr/cid218.h"
+#include "dcmtk/dcmsr/cmr/cid7181.h"
 
 
 OFTEST(dcmsr_findCodedEntryWithDuplicates)
@@ -87,4 +88,23 @@ OFTEST(dcmsr_findCodedEntryInCodingSchemes)
     /* the coding scheme version has to be empty (since none is specified in the list) */
     OFCHECK(ctxGroup.hasCodedEntry(DSRCodedEntryValue("X6K6", "IBSI", "Intensity Histogram Mean")));
     OFCHECK(!ctxGroup.hasCodedEntry(DSRCodedEntryValue("X6K6", "IBSI", "1.0", "Intensity Histogram Mean")));
+}
+
+
+OFTEST(dcmsr_getCodedEntryWithLongCodeValue)
+{
+    CID7181_AbstractMultiDimensionalImageModelComponentUnit ctxGroup;
+    /* check a code with a code value of more than 16 characters (long code value) */
+    DSRCodedEntryValue codedEntry = CMR_CID7181::getCodedEntry(CMR_CID7181::ParticlesPer100gTissue);
+    OFCHECK_EQUAL(codedEntry.getCodeValue(), "{Particles}/(100)g{Tissue}");
+    OFCHECK(codedEntry.getCodeValueType() == DSRTypes::CVT_Long);
+    OFCHECK(codedEntry.isValid());
+    /* also when looked up in the context group */
+    OFCHECK(codedEntry.setCode("{Particles}/(100)g{Tissue}", "UCUM", "Some other meaning", DSRTypes::CVT_Long).good());
+    OFCHECK(ctxGroup.lookupCodedEntry(codedEntry) == SR_EC_CodedEntryInStandardContextGroup);
+    OFCHECK(codedEntry.getCodeValueType() == DSRTypes::CVT_Long);
+    OFCHECK_EQUAL(codedEntry.getCodeMeaning(), "Particles/100g tissue");
+    /* and a code with a short code value */
+    codedEntry = CMR_CID7181::getCodedEntry(CMR_CID7181::mm);
+    OFCHECK(codedEntry.getCodeValueType() == DSRTypes::CVT_Short);
 }
