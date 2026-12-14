@@ -6,7 +6,7 @@
  *  Source file for class CID100_QuantitativeDiagnosticImagingProcedure
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-11-23 13:08:31 by J. Riesmeier
+ *  File created on 2026-12-14 19:08:44 by J. Riesmeier
  *
  */
 
@@ -23,8 +23,49 @@
 #define CONTEXT_GROUP_UID     "1.2.840.10008.6.1.998"
 #define CONTEXT_GROUP_TYPE    OFTrue  /* extensible */
 
-// initialize global/static variable
-CID100_QuantitativeDiagnosticImagingProcedure::CodeList *CID100_QuantitativeDiagnosticImagingProcedure::Codes = NULL;
+
+/*---------------------*
+ *  type declarations  *
+ *---------------------*/
+
+struct CID100_CodedEntryStruct
+{
+    CID100_QuantitativeDiagnosticImagingProcedure::EnumType Type;
+    const char *CodeValue;
+    const char *CodingSchemeDesignator;
+    const char *CodeMeaning;
+};
+
+
+/*------------------------*
+ *  constant definitions  *
+ *------------------------*/
+
+// list of standard coded entries (in the same order as the enumerated values)
+
+static const CID100_CodedEntryStruct StandardCodes[] =
+{
+    {CID100_QuantitativeDiagnosticImagingProcedure::ImagingProcedure,                        "363679005", "SCT", "Imaging procedure"},
+    {CID100_QuantitativeDiagnosticImagingProcedure::MagneticResonanceImagingGuidance,        "258177008", "SCT", "Magnetic resonance imaging guidance"},
+    {CID100_QuantitativeDiagnosticImagingProcedure::MultiparametricMRI,                      "126020",    "DCM", "Multiparametric MRI"},
+    {CID100_QuantitativeDiagnosticImagingProcedure::MultiparametricMRIOfProstate,            "719178004", "SCT", "Multiparametric MRI of prostate"},
+    {CID100_QuantitativeDiagnosticImagingProcedure::MultiparametricMRIOfWholeBody,           "126022",    "DCM", "Multiparametric MRI of whole body"},
+    {CID100_QuantitativeDiagnosticImagingProcedure::DynamicMagneticResonanceImagingOfKnee,   "433139009", "SCT", "Dynamic magnetic resonance imaging of knee"},
+    {CID100_QuantitativeDiagnosticImagingProcedure::DynamicMagneticResonanceImagingOfPelvis, "446315002", "SCT", "Dynamic magnetic resonance imaging of pelvis"},
+    {CID100_QuantitativeDiagnosticImagingProcedure::CTUnspecifiedBodyRegion,                 "25045-6",   "LN",  "CT unspecified body region"},
+    {CID100_QuantitativeDiagnosticImagingProcedure::MRIUnspecifiedBodyRegion,                "25056-3",   "LN",  "MRI unspecified body region"},
+    {CID100_QuantitativeDiagnosticImagingProcedure::NMUnspecifiedBodyRegion,                 "49118-3",   "LN",  "NM unspecified body region"},
+    {CID100_QuantitativeDiagnosticImagingProcedure::PETUnspecifiedBodyRegion,                "44136-0",   "LN",  "PET unspecified body region"},
+    {CID100_QuantitativeDiagnosticImagingProcedure::XRUnspecifiedBodyRegion,                 "43468-8",   "LN",  "XR unspecified body region"},
+    {CID100_QuantitativeDiagnosticImagingProcedure::Angiography,                             "77343006",  "SCT", "Angiography"},
+    {CID100_QuantitativeDiagnosticImagingProcedure::PETWholeBody,                            "44139-4",   "LN",  "PET whole body"},
+    {CID100_QuantitativeDiagnosticImagingProcedure::PETCT_FDGImagingOfWholeBody,             "443271005", "SCT", "PET/CT FDG imaging of whole body"},
+    {CID100_QuantitativeDiagnosticImagingProcedure::PETCT_METImagingOfWholeBody,             "764704008", "SCT", "PET/CT MET imaging of whole body"},
+    {CID100_QuantitativeDiagnosticImagingProcedure::CTPerfusionHeadWithContrastIV,           "39142-5",   "LN",  "CT perfusion head with contrast IV"},
+    {CID100_QuantitativeDiagnosticImagingProcedure::SPECTBrain,                              "39632-5",   "LN",  "SPECT brain"}
+};
+
+static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID100_CodedEntryStruct);
 
 
 CID100_QuantitativeDiagnosticImagingProcedure::CID100_QuantitativeDiagnosticImagingProcedure(const DSRCodedEntryValue &selectedValue)
@@ -56,26 +97,21 @@ OFCondition CID100_QuantitativeDiagnosticImagingProcedure::findCodedEntry(const 
 {
     OFCondition result = SR_EC_CodedEntryNotInContextGroup;
     /* first, search for standard codes */
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
-    /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         /* if found, exit loop */
-        if (searchForCodedEntry == iter->second)
+        if ((searchForCodedEntry.getCodeValue() == StandardCodes[i].CodeValue) &&
+            searchForCodedEntry.hasCodingScheme(StandardCodes[i].CodingSchemeDesignator))
         {
-            /* return coded entry (if requested) */
+            /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
             if (foundCodedEntry != NULL)
             {
-                *foundCodedEntry = iter->second;
-                /* also set enhanced encoding mode (if enabled) */
-                if (!foundCodedEntry->isEmpty() && enhancedEncodingMode)
+                if (foundCodedEntry->setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
                     setEnhancedEncodingMode(*foundCodedEntry);
             }
             result = SR_EC_CodedEntryInStandardContextGroup;
             break;
         }
-        ++iter;
     }
     /* if not, continue with extended codes */
     if (result.bad())
@@ -91,16 +127,15 @@ void CID100_QuantitativeDiagnosticImagingProcedure::printCodes(STD_NAMESPACE ost
 {
     /* print standard codes */
     stream << "Standard codes:" << OFendl;
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
+    DSRCodedEntryValue codedEntry;
     /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         stream << "  ";
-        /* print coded entry */
-        DSRCodedEntryValue(iter->second).print(stream);
+        /* print coded entry (if valid) */
+        if (codedEntry.setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good())
+            codedEntry.print(stream);
         stream << OFendl;
-        ++iter;
     }
     /* print extended codes */
     DSRContextGroup::printCodes(stream);
@@ -109,68 +144,19 @@ void CID100_QuantitativeDiagnosticImagingProcedure::printCodes(STD_NAMESPACE ost
 
 // static functions
 
-void CID100_QuantitativeDiagnosticImagingProcedure::initialize()
-{
-    /* create and initialize code list */
-    getCodes();
-}
-
-
-void CID100_QuantitativeDiagnosticImagingProcedure::cleanup()
-{
-    /* delete code list, it will be recreated automatically when needed */
-    delete Codes;
-    Codes = NULL;
-}
-
-
 DSRCodedEntryValue CID100_QuantitativeDiagnosticImagingProcedure::getCodedEntry(const EnumType value,
                                                                                 const OFBool enhancedEncodingMode)
 {
     DSRCodedEntryValue codedEntry;
-    /* search for given enumerated value */
-    CodeList::iterator iter = getCodes().find(value);
-    /* if found, set the coded entry */
-    if (iter != getCodes().end())
+    /* the enumerated value is used as an index to the list (check for a valid value) */
+    const size_t index = OFstatic_cast(size_t, value);
+    if ((index < NumberOfStandardCodes) && (StandardCodes[index].Type == value))
     {
-        codedEntry = iter->second;
-        /* also set enhanced encoding mode (if enabled) */
-        if (!codedEntry.isEmpty() && enhancedEncodingMode)
+        /* set the coded entry, also set enhanced encoding mode (if enabled) */
+        if (codedEntry.setCode(StandardCodes[index].CodeValue, StandardCodes[index].CodingSchemeDesignator, StandardCodes[index].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
             setEnhancedEncodingMode(codedEntry);
     }
     return codedEntry;
-}
-
-
-CID100_QuantitativeDiagnosticImagingProcedure::CodeList &CID100_QuantitativeDiagnosticImagingProcedure::getCodes()
-{
-    /* check whether code list has already been created and initialized */
-    if (Codes == NULL)
-    {
-        /* create a new code list (should never fail) */
-        Codes = new CodeList();
-        /* and initialize it by adding the coded entries */
-        Codes->insert(OFMake_pair(ImagingProcedure, DSRBasicCodedEntry("363679005", "SCT", "Imaging procedure")));
-        Codes->insert(OFMake_pair(MagneticResonanceImagingGuidance, DSRBasicCodedEntry("258177008", "SCT", "Magnetic resonance imaging guidance")));
-        Codes->insert(OFMake_pair(MultiparametricMRI, DSRBasicCodedEntry("126020", "DCM", "Multiparametric MRI")));
-        Codes->insert(OFMake_pair(MultiparametricMRIOfProstate, DSRBasicCodedEntry("719178004", "SCT", "Multiparametric MRI of prostate")));
-        Codes->insert(OFMake_pair(MultiparametricMRIOfWholeBody, DSRBasicCodedEntry("126022", "DCM", "Multiparametric MRI of whole body")));
-        Codes->insert(OFMake_pair(DynamicMagneticResonanceImagingOfKnee, DSRBasicCodedEntry("433139009", "SCT", "Dynamic magnetic resonance imaging of knee")));
-        Codes->insert(OFMake_pair(DynamicMagneticResonanceImagingOfPelvis, DSRBasicCodedEntry("446315002", "SCT", "Dynamic magnetic resonance imaging of pelvis")));
-        Codes->insert(OFMake_pair(CTUnspecifiedBodyRegion, DSRBasicCodedEntry("25045-6", "LN", "CT unspecified body region")));
-        Codes->insert(OFMake_pair(MRIUnspecifiedBodyRegion, DSRBasicCodedEntry("25056-3", "LN", "MRI unspecified body region")));
-        Codes->insert(OFMake_pair(NMUnspecifiedBodyRegion, DSRBasicCodedEntry("49118-3", "LN", "NM unspecified body region")));
-        Codes->insert(OFMake_pair(PETUnspecifiedBodyRegion, DSRBasicCodedEntry("44136-0", "LN", "PET unspecified body region")));
-        Codes->insert(OFMake_pair(XRUnspecifiedBodyRegion, DSRBasicCodedEntry("43468-8", "LN", "XR unspecified body region")));
-        Codes->insert(OFMake_pair(Angiography, DSRBasicCodedEntry("77343006", "SCT", "Angiography")));
-        Codes->insert(OFMake_pair(PETWholeBody, DSRBasicCodedEntry("44139-4", "LN", "PET whole body")));
-        Codes->insert(OFMake_pair(PETCT_FDGImagingOfWholeBody, DSRBasicCodedEntry("443271005", "SCT", "PET/CT FDG imaging of whole body")));
-        Codes->insert(OFMake_pair(PETCT_METImagingOfWholeBody, DSRBasicCodedEntry("764704008", "SCT", "PET/CT MET imaging of whole body")));
-        Codes->insert(OFMake_pair(CTPerfusionHeadWithContrastIV, DSRBasicCodedEntry("39142-5", "LN", "CT perfusion head with contrast IV")));
-        Codes->insert(OFMake_pair(SPECTBrain, DSRBasicCodedEntry("39632-5", "LN", "SPECT brain")));
-    }
-    /* should never be NULL */
-    return *Codes;
 }
 
 

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2025, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -27,6 +27,8 @@
 #include "dcmtk/config/osconfig.h"   /* make sure OS specific configuration is included first */
 
 #include "dcmtk/dcmsr/dsrcodvl.h"
+
+#include "dcmtk/ofstd/ofdeprec.h"
 
 
 /*---------------------*
@@ -204,6 +206,26 @@ class DCMTK_DCMSR_EXPORT DSRContextGroup
      *          is both valid and allowed for this context group, an error code otherwise
      */
     virtual OFCondition checkSelectedValue(const OFBool definedContextGroup = OFFalse) const;
+
+  // --- static helper functions ---
+
+    /** initialize this context group explicitly
+     *  @deprecated This method is deprecated and will be removed in the future.
+     *    It is only kept for reasons of backward compatibility with the derived context
+     *    group classes (e.g. CID7012_BestInSet).  Since their lists of standard coded
+     *    entries are constant tables, there is nothing to initialize and no need to call
+     *    this method.
+     */
+    OFdeprecated static void initialize();
+
+    /** cleanup this context group
+     *  @deprecated This method is deprecated and will be removed in the future.
+     *    It is only kept for reasons of backward compatibility with the derived context
+     *    group classes (e.g. CID7012_BestInSet).  Since their lists of standard coded
+     *    entries are constant tables, there is nothing to clean up and no need to call
+     *    this method.
+     */
+    OFdeprecated static void cleanup();
 
 
   protected:

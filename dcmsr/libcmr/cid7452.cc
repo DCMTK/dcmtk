@@ -6,7 +6,7 @@
  *  Source file for class CID7452_OrganizationalRole
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-11-23 13:08:46 by J. Riesmeier
+ *  File created on 2026-12-14 19:08:46 by J. Riesmeier
  *
  */
 
@@ -23,8 +23,57 @@
 #define CONTEXT_GROUP_UID     "1.2.840.10008.6.1.516"
 #define CONTEXT_GROUP_TYPE    OFTrue  /* extensible */
 
-// initialize global/static variable
-CID7452_OrganizationalRole::CodeList *CID7452_OrganizationalRole::Codes = NULL;
+
+/*---------------------*
+ *  type declarations  *
+ *---------------------*/
+
+struct CID7452_CodedEntryStruct
+{
+    CID7452_OrganizationalRole::EnumType Type;
+    const char *CodeValue;
+    const char *CodingSchemeDesignator;
+    const char *CodeMeaning;
+};
+
+
+/*------------------------*
+ *  constant definitions  *
+ *------------------------*/
+
+// list of standard coded entries (in the same order as the enumerated values)
+
+static const CID7452_CodedEntryStruct StandardCodes[] =
+{
+    {CID7452_OrganizationalRole::MedicalPractitioner,                "158965000", "SCT",  "Medical Practitioner"},
+    {CID7452_OrganizationalRole::Physician,                          "309343006", "SCT",  "Physician"},
+    {CID7452_OrganizationalRole::HeadOfRadiology,                    "128670",    "DCM",  "Head of Radiology"},
+    {CID7452_OrganizationalRole::ChairOfProtocolCommittee,           "128671",    "DCM",  "Chair of Protocol Committee"},
+    {CID7452_OrganizationalRole::RepresentativeOfProtocolCommittee,  "128676",    "DCM",  "Representative of Protocol Committee"},
+    {CID7452_OrganizationalRole::RepresentativeOfEthicsCommittee,    "128677",    "DCM",  "Representative of Ethics Committee"},
+    {CID7452_OrganizationalRole::HeadOfCardiology,                   "128675",    "DCM",  "Head of Cardiology"},
+    {CID7452_OrganizationalRole::AdministratorOfRadiologyDepartment, "128673",    "DCM",  "Administrator of Radiology Department"},
+    {CID7452_OrganizationalRole::Nurse,                              "106292003", "SCT",  "Nurse"},
+    {CID7452_OrganizationalRole::RadiologicTechnologist,             "159016003", "SCT",  "Radiologic Technologist"},
+    {CID7452_OrganizationalRole::LeadRadiologicTechnologist,         "128674",    "DCM",  "Lead Radiologic Technologist"},
+    {CID7452_OrganizationalRole::RadiationTherapist,                 "3430008",   "SCT",  "Radiation Therapist"},
+    {CID7452_OrganizationalRole::Radiographer,                       "159016003", "SCT",  "Radiographer"},
+    {CID7452_OrganizationalRole::Intern,                             "C1144859",  "UMLS", "Intern"},
+    {CID7452_OrganizationalRole::Resident,                           "405277009", "SCT",  "Resident"},
+    {CID7452_OrganizationalRole::Registrar,                          "158971006", "SCT",  "Registrar"},
+    {CID7452_OrganizationalRole::Fellow,                             "121088",    "DCM",  "Fellow"},
+    {CID7452_OrganizationalRole::Attending,                          "405279007", "SCT",  "Attending"},
+    {CID7452_OrganizationalRole::Consultant,                         "309390008", "SCT",  "Consultant"},
+    {CID7452_OrganizationalRole::ConsultingPhysician,                "C1441532",  "UMLS", "Consulting Physician"},
+    {CID7452_OrganizationalRole::ScrubNurse,                         "415506007", "SCT",  "Scrub nurse"},
+    {CID7452_OrganizationalRole::Surgeon,                            "304292004", "SCT",  "Surgeon"},
+    {CID7452_OrganizationalRole::Sonologist,                         "121092",    "DCM",  "Sonologist"},
+    {CID7452_OrganizationalRole::Sonographer,                        "C1954848",  "UMLS", "Sonographer"},
+    {CID7452_OrganizationalRole::RadiationPhysicist,                 "C2985483",  "UMLS", "Radiation Physicist"},
+    {CID7452_OrganizationalRole::MedicalPhysicist,                   "C1708969",  "UMLS", "Medical Physicist"}
+};
+
+static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID7452_CodedEntryStruct);
 
 
 CID7452_OrganizationalRole::CID7452_OrganizationalRole(const DSRCodedEntryValue &selectedValue)
@@ -56,26 +105,21 @@ OFCondition CID7452_OrganizationalRole::findCodedEntry(const DSRCodedEntryValue 
 {
     OFCondition result = SR_EC_CodedEntryNotInContextGroup;
     /* first, search for standard codes */
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
-    /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         /* if found, exit loop */
-        if (searchForCodedEntry == iter->second)
+        if ((searchForCodedEntry.getCodeValue() == StandardCodes[i].CodeValue) &&
+            searchForCodedEntry.hasCodingScheme(StandardCodes[i].CodingSchemeDesignator))
         {
-            /* return coded entry (if requested) */
+            /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
             if (foundCodedEntry != NULL)
             {
-                *foundCodedEntry = iter->second;
-                /* also set enhanced encoding mode (if enabled) */
-                if (!foundCodedEntry->isEmpty() && enhancedEncodingMode)
+                if (foundCodedEntry->setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
                     setEnhancedEncodingMode(*foundCodedEntry);
             }
             result = SR_EC_CodedEntryInStandardContextGroup;
             break;
         }
-        ++iter;
     }
     /* if not, continue with extended codes */
     if (result.bad())
@@ -91,16 +135,15 @@ void CID7452_OrganizationalRole::printCodes(STD_NAMESPACE ostream &stream) const
 {
     /* print standard codes */
     stream << "Standard codes:" << OFendl;
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
+    DSRCodedEntryValue codedEntry;
     /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         stream << "  ";
-        /* print coded entry */
-        DSRCodedEntryValue(iter->second).print(stream);
+        /* print coded entry (if valid) */
+        if (codedEntry.setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good())
+            codedEntry.print(stream);
         stream << OFendl;
-        ++iter;
     }
     /* print extended codes */
     DSRContextGroup::printCodes(stream);
@@ -109,76 +152,19 @@ void CID7452_OrganizationalRole::printCodes(STD_NAMESPACE ostream &stream) const
 
 // static functions
 
-void CID7452_OrganizationalRole::initialize()
-{
-    /* create and initialize code list */
-    getCodes();
-}
-
-
-void CID7452_OrganizationalRole::cleanup()
-{
-    /* delete code list, it will be recreated automatically when needed */
-    delete Codes;
-    Codes = NULL;
-}
-
-
 DSRCodedEntryValue CID7452_OrganizationalRole::getCodedEntry(const EnumType value,
                                                              const OFBool enhancedEncodingMode)
 {
     DSRCodedEntryValue codedEntry;
-    /* search for given enumerated value */
-    CodeList::iterator iter = getCodes().find(value);
-    /* if found, set the coded entry */
-    if (iter != getCodes().end())
+    /* the enumerated value is used as an index to the list (check for a valid value) */
+    const size_t index = OFstatic_cast(size_t, value);
+    if ((index < NumberOfStandardCodes) && (StandardCodes[index].Type == value))
     {
-        codedEntry = iter->second;
-        /* also set enhanced encoding mode (if enabled) */
-        if (!codedEntry.isEmpty() && enhancedEncodingMode)
+        /* set the coded entry, also set enhanced encoding mode (if enabled) */
+        if (codedEntry.setCode(StandardCodes[index].CodeValue, StandardCodes[index].CodingSchemeDesignator, StandardCodes[index].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
             setEnhancedEncodingMode(codedEntry);
     }
     return codedEntry;
-}
-
-
-CID7452_OrganizationalRole::CodeList &CID7452_OrganizationalRole::getCodes()
-{
-    /* check whether code list has already been created and initialized */
-    if (Codes == NULL)
-    {
-        /* create a new code list (should never fail) */
-        Codes = new CodeList();
-        /* and initialize it by adding the coded entries */
-        Codes->insert(OFMake_pair(MedicalPractitioner, DSRBasicCodedEntry("158965000", "SCT", "Medical Practitioner")));
-        Codes->insert(OFMake_pair(Physician, DSRBasicCodedEntry("309343006", "SCT", "Physician")));
-        Codes->insert(OFMake_pair(HeadOfRadiology, DSRBasicCodedEntry("128670", "DCM", "Head of Radiology")));
-        Codes->insert(OFMake_pair(ChairOfProtocolCommittee, DSRBasicCodedEntry("128671", "DCM", "Chair of Protocol Committee")));
-        Codes->insert(OFMake_pair(RepresentativeOfProtocolCommittee, DSRBasicCodedEntry("128676", "DCM", "Representative of Protocol Committee")));
-        Codes->insert(OFMake_pair(RepresentativeOfEthicsCommittee, DSRBasicCodedEntry("128677", "DCM", "Representative of Ethics Committee")));
-        Codes->insert(OFMake_pair(HeadOfCardiology, DSRBasicCodedEntry("128675", "DCM", "Head of Cardiology")));
-        Codes->insert(OFMake_pair(AdministratorOfRadiologyDepartment, DSRBasicCodedEntry("128673", "DCM", "Administrator of Radiology Department")));
-        Codes->insert(OFMake_pair(Nurse, DSRBasicCodedEntry("106292003", "SCT", "Nurse")));
-        Codes->insert(OFMake_pair(RadiologicTechnologist, DSRBasicCodedEntry("159016003", "SCT", "Radiologic Technologist")));
-        Codes->insert(OFMake_pair(LeadRadiologicTechnologist, DSRBasicCodedEntry("128674", "DCM", "Lead Radiologic Technologist")));
-        Codes->insert(OFMake_pair(RadiationTherapist, DSRBasicCodedEntry("3430008", "SCT", "Radiation Therapist")));
-        Codes->insert(OFMake_pair(Radiographer, DSRBasicCodedEntry("159016003", "SCT", "Radiographer")));
-        Codes->insert(OFMake_pair(Intern, DSRBasicCodedEntry("C1144859", "UMLS", "Intern")));
-        Codes->insert(OFMake_pair(Resident, DSRBasicCodedEntry("405277009", "SCT", "Resident")));
-        Codes->insert(OFMake_pair(Registrar, DSRBasicCodedEntry("158971006", "SCT", "Registrar")));
-        Codes->insert(OFMake_pair(Fellow, DSRBasicCodedEntry("121088", "DCM", "Fellow")));
-        Codes->insert(OFMake_pair(Attending, DSRBasicCodedEntry("405279007", "SCT", "Attending")));
-        Codes->insert(OFMake_pair(Consultant, DSRBasicCodedEntry("309390008", "SCT", "Consultant")));
-        Codes->insert(OFMake_pair(ConsultingPhysician, DSRBasicCodedEntry("C1441532", "UMLS", "Consulting Physician")));
-        Codes->insert(OFMake_pair(ScrubNurse, DSRBasicCodedEntry("415506007", "SCT", "Scrub nurse")));
-        Codes->insert(OFMake_pair(Surgeon, DSRBasicCodedEntry("304292004", "SCT", "Surgeon")));
-        Codes->insert(OFMake_pair(Sonologist, DSRBasicCodedEntry("121092", "DCM", "Sonologist")));
-        Codes->insert(OFMake_pair(Sonographer, DSRBasicCodedEntry("C1954848", "UMLS", "Sonographer")));
-        Codes->insert(OFMake_pair(RadiationPhysicist, DSRBasicCodedEntry("C2985483", "UMLS", "Radiation Physicist")));
-        Codes->insert(OFMake_pair(MedicalPhysicist, DSRBasicCodedEntry("C1708969", "UMLS", "Medical Physicist")));
-    }
-    /* should never be NULL */
-    return *Codes;
 }
 
 

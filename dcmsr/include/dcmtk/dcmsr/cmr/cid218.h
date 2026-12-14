@@ -6,7 +6,7 @@
  *  Header file for class CID218_QuantitativeImageFeature
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-11-23 13:08:32 by J. Riesmeier
+ *  File created on 2026-12-14 19:08:44 by J. Riesmeier
  *
  */
 
@@ -18,8 +18,6 @@
 
 #include "dcmtk/dcmsr/dsrctxgr.h"
 #include "dcmtk/dcmsr/cmr/define.h"
-
-#include "dcmtk/ofstd/ofmap.h"
 
 
 /*---------------------*
@@ -743,22 +741,6 @@ class DCMTK_CMR_EXPORT CID218_QuantitativeImageFeature
 
   // --- static helper functions ---
 
-    /** initialize this context group explicitly.  Internally, the list of standard coded
-     *  entries is created and initialized by calling getCodes().
-     ** @note This function can be called multiple times but in case of multi-threaded
-     *        applications should be called at least once before any instance of this class
-     *        is actually used.  For single-threaded applications, there is no need to call
-     *        it since the initialization is done implicitly.
-     */
-    static void initialize();
-
-    /** cleanup this context group, i.e.\ delete the internal list of standard coded entries.
-     *  Usually, there is no need to call this method, but it might be useful in order to
-     *  explicitly free the associated memory, e.g. when checking for memory leaks.  The list
-     *  will be recreated automatically when needed (or when initialize() is called).
-     */
-    static void cleanup();
-
     /** map a given type to the associated coded entry
      ** @param  value                 type that should be mapped to a coded entry
      *  @param  enhancedEncodingMode  set enhanced encoding mode for coded entry (if enabled)
@@ -774,9 +756,6 @@ class DCMTK_CMR_EXPORT CID218_QuantitativeImageFeature
 
 
   protected:
-
-    /// type used for storing and managing the coded entries
-    typedef OFMap<EnumType, DSRBasicCodedEntry> CodeList;
 
     /** print details on coded entries that are contained in this context group.
      *  See DSRCodedEntryValue::print() for details of the coded entry output.
@@ -797,25 +776,11 @@ class DCMTK_CMR_EXPORT CID218_QuantitativeImageFeature
 
   // --- static helper function ---
 
-    /** get list of standard coded entries that are managed by this context group.
-     *  Internally, the singleton pattern is used, so the list is initialized only once.
-     *  Please note that this function is not thread-safe.  Therefore, the initialize()
-     *  function can be called before any instance of this class is actually used.
-     ** @return reference to list of coded entries managed by this context group
-     */
-    static CodeList &getCodes();
-
     /** set the "Enhanced Encoding Mode" for a given coded entry
      ** @param  codedEntryValue  coded entry for which the enhanced encoding mode is set
      ** @return status, EC_Normal if successful, an error code otherwise
      */
     static OFCondition setEnhancedEncodingMode(DSRCodedEntryValue &codedEntryValue);
-
-
-  private:
-
-    /// pointer to internal code list (use a static variable for singleton pattern)
-    static CodeList *Codes;
 };
 
 

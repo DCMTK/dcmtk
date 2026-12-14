@@ -6,7 +6,7 @@
  *  Source file for class CID10013_CTAcquisitionType
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-11-23 13:08:52 by J. Riesmeier
+ *  File created on 2026-12-14 19:08:44 by J. Riesmeier
  *
  */
 
@@ -23,8 +23,37 @@
 #define CONTEXT_GROUP_UID     "1.2.840.10008.6.1.545"
 #define CONTEXT_GROUP_TYPE    OFTrue  /* extensible */
 
-// initialize global/static variable
-CID10013_CTAcquisitionType::CodeList *CID10013_CTAcquisitionType::Codes = NULL;
+
+/*---------------------*
+ *  type declarations  *
+ *---------------------*/
+
+struct CID10013_CodedEntryStruct
+{
+    CID10013_CTAcquisitionType::EnumType Type;
+    const char *CodeValue;
+    const char *CodingSchemeDesignator;
+    const char *CodeMeaning;
+};
+
+
+/*------------------------*
+ *  constant definitions  *
+ *------------------------*/
+
+// list of standard coded entries (in the same order as the enumerated values)
+
+static const CID10013_CodedEntryStruct StandardCodes[] =
+{
+    {CID10013_CTAcquisitionType::SequencedAcquisition,     "113804",    "DCM", "Sequenced Acquisition"},
+    {CID10013_CTAcquisitionType::SpiralAcquisition,        "116152004", "SCT", "Spiral Acquisition"},
+    {CID10013_CTAcquisitionType::ConstantAngleAcquisition, "113805",    "DCM", "Constant Angle Acquisition"},
+    {CID10013_CTAcquisitionType::StationaryAcquisition,    "113806",    "DCM", "Stationary Acquisition"},
+    {CID10013_CTAcquisitionType::FreeAcquisition,          "113807",    "DCM", "Free Acquisition"},
+    {CID10013_CTAcquisitionType::ConeBeamAcquisition,      "702569007", "SCT", "Cone Beam Acquisition"}
+};
+
+static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID10013_CodedEntryStruct);
 
 
 CID10013_CTAcquisitionType::CID10013_CTAcquisitionType(const DSRCodedEntryValue &selectedValue)
@@ -56,26 +85,21 @@ OFCondition CID10013_CTAcquisitionType::findCodedEntry(const DSRCodedEntryValue 
 {
     OFCondition result = SR_EC_CodedEntryNotInContextGroup;
     /* first, search for standard codes */
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
-    /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         /* if found, exit loop */
-        if (searchForCodedEntry == iter->second)
+        if ((searchForCodedEntry.getCodeValue() == StandardCodes[i].CodeValue) &&
+            searchForCodedEntry.hasCodingScheme(StandardCodes[i].CodingSchemeDesignator))
         {
-            /* return coded entry (if requested) */
+            /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
             if (foundCodedEntry != NULL)
             {
-                *foundCodedEntry = iter->second;
-                /* also set enhanced encoding mode (if enabled) */
-                if (!foundCodedEntry->isEmpty() && enhancedEncodingMode)
+                if (foundCodedEntry->setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
                     setEnhancedEncodingMode(*foundCodedEntry);
             }
             result = SR_EC_CodedEntryInStandardContextGroup;
             break;
         }
-        ++iter;
     }
     /* if not, continue with extended codes */
     if (result.bad())
@@ -91,16 +115,15 @@ void CID10013_CTAcquisitionType::printCodes(STD_NAMESPACE ostream &stream) const
 {
     /* print standard codes */
     stream << "Standard codes:" << OFendl;
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
+    DSRCodedEntryValue codedEntry;
     /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         stream << "  ";
-        /* print coded entry */
-        DSRCodedEntryValue(iter->second).print(stream);
+        /* print coded entry (if valid) */
+        if (codedEntry.setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good())
+            codedEntry.print(stream);
         stream << OFendl;
-        ++iter;
     }
     /* print extended codes */
     DSRContextGroup::printCodes(stream);
@@ -109,56 +132,19 @@ void CID10013_CTAcquisitionType::printCodes(STD_NAMESPACE ostream &stream) const
 
 // static functions
 
-void CID10013_CTAcquisitionType::initialize()
-{
-    /* create and initialize code list */
-    getCodes();
-}
-
-
-void CID10013_CTAcquisitionType::cleanup()
-{
-    /* delete code list, it will be recreated automatically when needed */
-    delete Codes;
-    Codes = NULL;
-}
-
-
 DSRCodedEntryValue CID10013_CTAcquisitionType::getCodedEntry(const EnumType value,
                                                              const OFBool enhancedEncodingMode)
 {
     DSRCodedEntryValue codedEntry;
-    /* search for given enumerated value */
-    CodeList::iterator iter = getCodes().find(value);
-    /* if found, set the coded entry */
-    if (iter != getCodes().end())
+    /* the enumerated value is used as an index to the list (check for a valid value) */
+    const size_t index = OFstatic_cast(size_t, value);
+    if ((index < NumberOfStandardCodes) && (StandardCodes[index].Type == value))
     {
-        codedEntry = iter->second;
-        /* also set enhanced encoding mode (if enabled) */
-        if (!codedEntry.isEmpty() && enhancedEncodingMode)
+        /* set the coded entry, also set enhanced encoding mode (if enabled) */
+        if (codedEntry.setCode(StandardCodes[index].CodeValue, StandardCodes[index].CodingSchemeDesignator, StandardCodes[index].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
             setEnhancedEncodingMode(codedEntry);
     }
     return codedEntry;
-}
-
-
-CID10013_CTAcquisitionType::CodeList &CID10013_CTAcquisitionType::getCodes()
-{
-    /* check whether code list has already been created and initialized */
-    if (Codes == NULL)
-    {
-        /* create a new code list (should never fail) */
-        Codes = new CodeList();
-        /* and initialize it by adding the coded entries */
-        Codes->insert(OFMake_pair(SequencedAcquisition, DSRBasicCodedEntry("113804", "DCM", "Sequenced Acquisition")));
-        Codes->insert(OFMake_pair(SpiralAcquisition, DSRBasicCodedEntry("116152004", "SCT", "Spiral Acquisition")));
-        Codes->insert(OFMake_pair(ConstantAngleAcquisition, DSRBasicCodedEntry("113805", "DCM", "Constant Angle Acquisition")));
-        Codes->insert(OFMake_pair(StationaryAcquisition, DSRBasicCodedEntry("113806", "DCM", "Stationary Acquisition")));
-        Codes->insert(OFMake_pair(FreeAcquisition, DSRBasicCodedEntry("113807", "DCM", "Free Acquisition")));
-        Codes->insert(OFMake_pair(ConeBeamAcquisition, DSRBasicCodedEntry("702569007", "SCT", "Cone Beam Acquisition")));
-    }
-    /* should never be NULL */
-    return *Codes;
 }
 
 

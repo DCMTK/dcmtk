@@ -6,7 +6,7 @@
  *  Source file for class CID7012_BestInSet
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-11-23 13:08:42 by J. Riesmeier
+ *  File created on 2026-12-14 19:08:46 by J. Riesmeier
  *
  */
 
@@ -23,8 +23,35 @@
 #define CONTEXT_GROUP_UID     "1.2.840.10008.6.1.492"
 #define CONTEXT_GROUP_TYPE    OFTrue  /* extensible */
 
-// initialize global/static variable
-CID7012_BestInSet::CodeList *CID7012_BestInSet::Codes = NULL;
+
+/*---------------------*
+ *  type declarations  *
+ *---------------------*/
+
+struct CID7012_CodedEntryStruct
+{
+    CID7012_BestInSet::EnumType Type;
+    const char *CodeValue;
+    const char *CodingSchemeDesignator;
+    const char *CodeMeaning;
+};
+
+
+/*------------------------*
+ *  constant definitions  *
+ *------------------------*/
+
+// list of standard coded entries (in the same order as the enumerated values)
+
+static const CID7012_CodedEntryStruct StandardCodes[] =
+{
+    {CID7012_BestInSet::Study,                  "113014", "DCM", "Study"},
+    {CID7012_BestInSet::Series,                 "113015", "DCM", "Series"},
+    {CID7012_BestInSet::PerformedProcedureStep, "113016", "DCM", "Performed Procedure Step"},
+    {CID7012_BestInSet::StageView,              "113017", "DCM", "Stage-View"}
+};
+
+static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID7012_CodedEntryStruct);
 
 
 CID7012_BestInSet::CID7012_BestInSet(const DSRCodedEntryValue &selectedValue)
@@ -56,26 +83,21 @@ OFCondition CID7012_BestInSet::findCodedEntry(const DSRCodedEntryValue &searchFo
 {
     OFCondition result = SR_EC_CodedEntryNotInContextGroup;
     /* first, search for standard codes */
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
-    /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         /* if found, exit loop */
-        if (searchForCodedEntry == iter->second)
+        if ((searchForCodedEntry.getCodeValue() == StandardCodes[i].CodeValue) &&
+            searchForCodedEntry.hasCodingScheme(StandardCodes[i].CodingSchemeDesignator))
         {
-            /* return coded entry (if requested) */
+            /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
             if (foundCodedEntry != NULL)
             {
-                *foundCodedEntry = iter->second;
-                /* also set enhanced encoding mode (if enabled) */
-                if (!foundCodedEntry->isEmpty() && enhancedEncodingMode)
+                if (foundCodedEntry->setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
                     setEnhancedEncodingMode(*foundCodedEntry);
             }
             result = SR_EC_CodedEntryInStandardContextGroup;
             break;
         }
-        ++iter;
     }
     /* if not, continue with extended codes */
     if (result.bad())
@@ -91,16 +113,15 @@ void CID7012_BestInSet::printCodes(STD_NAMESPACE ostream &stream) const
 {
     /* print standard codes */
     stream << "Standard codes:" << OFendl;
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
+    DSRCodedEntryValue codedEntry;
     /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         stream << "  ";
-        /* print coded entry */
-        DSRCodedEntryValue(iter->second).print(stream);
+        /* print coded entry (if valid) */
+        if (codedEntry.setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good())
+            codedEntry.print(stream);
         stream << OFendl;
-        ++iter;
     }
     /* print extended codes */
     DSRContextGroup::printCodes(stream);
@@ -109,54 +130,19 @@ void CID7012_BestInSet::printCodes(STD_NAMESPACE ostream &stream) const
 
 // static functions
 
-void CID7012_BestInSet::initialize()
-{
-    /* create and initialize code list */
-    getCodes();
-}
-
-
-void CID7012_BestInSet::cleanup()
-{
-    /* delete code list, it will be recreated automatically when needed */
-    delete Codes;
-    Codes = NULL;
-}
-
-
 DSRCodedEntryValue CID7012_BestInSet::getCodedEntry(const EnumType value,
                                                     const OFBool enhancedEncodingMode)
 {
     DSRCodedEntryValue codedEntry;
-    /* search for given enumerated value */
-    CodeList::iterator iter = getCodes().find(value);
-    /* if found, set the coded entry */
-    if (iter != getCodes().end())
+    /* the enumerated value is used as an index to the list (check for a valid value) */
+    const size_t index = OFstatic_cast(size_t, value);
+    if ((index < NumberOfStandardCodes) && (StandardCodes[index].Type == value))
     {
-        codedEntry = iter->second;
-        /* also set enhanced encoding mode (if enabled) */
-        if (!codedEntry.isEmpty() && enhancedEncodingMode)
+        /* set the coded entry, also set enhanced encoding mode (if enabled) */
+        if (codedEntry.setCode(StandardCodes[index].CodeValue, StandardCodes[index].CodingSchemeDesignator, StandardCodes[index].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
             setEnhancedEncodingMode(codedEntry);
     }
     return codedEntry;
-}
-
-
-CID7012_BestInSet::CodeList &CID7012_BestInSet::getCodes()
-{
-    /* check whether code list has already been created and initialized */
-    if (Codes == NULL)
-    {
-        /* create a new code list (should never fail) */
-        Codes = new CodeList();
-        /* and initialize it by adding the coded entries */
-        Codes->insert(OFMake_pair(Study, DSRBasicCodedEntry("113014", "DCM", "Study")));
-        Codes->insert(OFMake_pair(Series, DSRBasicCodedEntry("113015", "DCM", "Series")));
-        Codes->insert(OFMake_pair(PerformedProcedureStep, DSRBasicCodedEntry("113016", "DCM", "Performed Procedure Step")));
-        Codes->insert(OFMake_pair(StageView, DSRBasicCodedEntry("113017", "DCM", "Stage-View")));
-    }
-    /* should never be NULL */
-    return *Codes;
 }
 
 

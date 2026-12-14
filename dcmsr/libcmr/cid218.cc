@@ -6,7 +6,7 @@
  *  Source file for class CID218_QuantitativeImageFeature
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-11-23 13:08:32 by J. Riesmeier
+ *  File created on 2026-12-14 19:08:44 by J. Riesmeier
  *
  */
 
@@ -23,8 +23,368 @@
 #define CONTEXT_GROUP_UID     "1.2.840.10008.6.1.1269"
 #define CONTEXT_GROUP_TYPE    OFTrue  /* extensible */
 
-// initialize global/static variable
-CID218_QuantitativeImageFeature::CodeList *CID218_QuantitativeImageFeature::Codes = NULL;
+
+/*---------------------*
+ *  type declarations  *
+ *---------------------*/
+
+struct CID218_CodedEntryStruct
+{
+    CID218_QuantitativeImageFeature::EnumType Type;
+    const char *CodeValue;
+    const char *CodingSchemeDesignator;
+    const char *CodeMeaning;
+};
+
+
+/*------------------------*
+ *  constant definitions  *
+ *------------------------*/
+
+// list of standard coded entries (in the same order as the enumerated values)
+
+static const CID218_CodedEntryStruct StandardCodes[] =
+{
+    {CID218_QuantitativeImageFeature::IntensityHistogramMean,                                 "X6K6",      "IBSI", "Intensity Histogram Mean"},
+    {CID218_QuantitativeImageFeature::IntensityHistogramVariance,                             "CH89",      "IBSI", "Intensity Histogram Variance"},
+    {CID218_QuantitativeImageFeature::IntensityHistogramSkewness,                             "88K1",      "IBSI", "Intensity Histogram Skewness"},
+    {CID218_QuantitativeImageFeature::IntensityHistogramKurtosis,                             "C3I7",      "IBSI", "Intensity Histogram Kurtosis"},
+    {CID218_QuantitativeImageFeature::IntensityHistogramMedian,                               "WIFQ",      "IBSI", "Intensity Histogram Median"},
+    {CID218_QuantitativeImageFeature::IntensityHistogramMinimumGrayLevel,                     "1PR8",      "IBSI", "Intensity Histogram Minimum Gray Level"},
+    {CID218_QuantitativeImageFeature::IntensityHistogram10thPercentile,                       "GPMT",      "IBSI", "Intensity Histogram 10th Percentile"},
+    {CID218_QuantitativeImageFeature::IntensityHistogram90thPercentile,                       "OZ0C",      "IBSI", "Intensity Histogram 90th Percentile"},
+    {CID218_QuantitativeImageFeature::IntensityHistogramMaximumGrayLevel,                     "3NCY",      "IBSI", "Intensity Histogram Maximum Gray Level"},
+    {CID218_QuantitativeImageFeature::IntensityHistogramMode,                                 "AMMC",      "IBSI", "Intensity Histogram Mode"},
+    {CID218_QuantitativeImageFeature::IntensityHistogramInterquartileRange,                   "WR0O",      "IBSI", "Intensity Histogram Interquartile Range"},
+    {CID218_QuantitativeImageFeature::IntensityHistogramRange,                                "5Z3W",      "IBSI", "Intensity Histogram Range"},
+    {CID218_QuantitativeImageFeature::IntensityHistogramMeanAbsoluteDeviation,                "D2ZX",      "IBSI", "Intensity Histogram Mean Absolute Deviation"},
+    {CID218_QuantitativeImageFeature::IntensityHistogramRobustMeanAbsoluteDeviation,          "WRZB",      "IBSI", "Intensity Histogram Robust Mean Absolute Deviation"},
+    {CID218_QuantitativeImageFeature::IntensityHistogramMedianAbsoluteDeviation,              "4RNL",      "IBSI", "Intensity Histogram Median Absolute Deviation"},
+    {CID218_QuantitativeImageFeature::IntensityHistogramCoefficientOfVariation,               "CWYJ",      "IBSI", "Intensity Histogram Coefficient of Variation"},
+    {CID218_QuantitativeImageFeature::IntensityHistogramQuartileCoefficientOfDispersion,      "SLWD",      "IBSI", "Intensity Histogram Quartile Coefficient of Dispersion"},
+    {CID218_QuantitativeImageFeature::IntensityHistogramEntropy,                              "TLU2",      "IBSI", "Intensity Histogram Entropy"},
+    {CID218_QuantitativeImageFeature::IntensityHistogramUniformity,                           "BJ5W",      "IBSI", "Intensity Histogram Uniformity"},
+    {CID218_QuantitativeImageFeature::IntensityHistogramMaximumGradient,                      "12CE",      "IBSI", "Intensity Histogram Maximum Gradient"},
+    {CID218_QuantitativeImageFeature::IntensityHistogramMaximumGradientGrayLevel,             "8E6O",      "IBSI", "Intensity Histogram Maximum Gradient Gray Level"},
+    {CID218_QuantitativeImageFeature::IntensityHistogramMinimumGradient,                      "VQB3",      "IBSI", "Intensity Histogram Minimum Gradient"},
+    {CID218_QuantitativeImageFeature::IntensityHistogramMinimumGradientGrayLevel,             "RHQZ",      "IBSI", "Intensity Histogram Minimum Gradient Gray Level"},
+    {CID218_QuantitativeImageFeature::JointEntropyOfGLCM,                                     "TU9B",      "IBSI", "Joint Entropy of GLCM"},
+    {CID218_QuantitativeImageFeature::RootAngularSecondMomentOfGLCM,                          "126061",    "DCM",  "Root Angular Second Moment of GLCM"},
+    {CID218_QuantitativeImageFeature::InverseDifferenceMomentOfGLCM,                          "WF0Z",      "IBSI", "Inverse Difference Moment of GLCM"},
+    {CID218_QuantitativeImageFeature::ContrastOfGLCM,                                         "ACUI",      "IBSI", "Contrast of GLCM"},
+    {CID218_QuantitativeImageFeature::DissimilarityOfGLCM,                                    "8S9J",      "IBSI", "Dissimilarity of GLCM"},
+    {CID218_QuantitativeImageFeature::AngularSecondMomentOfGLCM,                              "8ZQL",      "IBSI", "Angular Second Moment of GLCM"},
+    {CID218_QuantitativeImageFeature::CorrelationOfGLCM,                                      "NI2N",      "IBSI", "Correlation of GLCM"},
+    {CID218_QuantitativeImageFeature::JointMaximumOfGLCM,                                     "GYBY",      "IBSI", "Joint Maximum of GLCM"},
+    {CID218_QuantitativeImageFeature::JointAverageOfGLCM,                                     "60VM",      "IBSI", "Joint Average of GLCM"},
+    {CID218_QuantitativeImageFeature::JointVarianceOfGLCM,                                    "UR99",      "IBSI", "Joint Variance of GLCM"},
+    {CID218_QuantitativeImageFeature::DifferenceAverageOfGLCM,                                "TF7R",      "IBSI", "Difference Average of GLCM"},
+    {CID218_QuantitativeImageFeature::DifferenceVarianceOfGLCM,                               "D3YU",      "IBSI", "Difference Variance of GLCM"},
+    {CID218_QuantitativeImageFeature::DifferenceEntropyOfGLCM,                                "NTRS",      "IBSI", "Difference Entropy of GLCM"},
+    {CID218_QuantitativeImageFeature::SumAverageOfGLCM,                                       "ZGXS",      "IBSI", "Sum Average of GLCM"},
+    {CID218_QuantitativeImageFeature::SumVarianceOfGLCM,                                      "OEEB",      "IBSI", "Sum Variance of GLCM"},
+    {CID218_QuantitativeImageFeature::SumEntropyOfGLCM,                                       "P6QZ",      "IBSI", "Sum Entropy of GLCM"},
+    {CID218_QuantitativeImageFeature::InverseDifferenceOfGLCM,                                "IB1Z",      "IBSI", "Inverse Difference of GLCM"},
+    {CID218_QuantitativeImageFeature::NormalizedInverseDifferenceOfGLCM,                      "NDRX",      "IBSI", "Normalized Inverse Difference of GLCM"},
+    {CID218_QuantitativeImageFeature::NormalizedInverseDifferenceMomentOfGLCM,                "1QCO",      "IBSI", "Normalized Inverse Difference Moment of GLCM"},
+    {CID218_QuantitativeImageFeature::InverseVarianceOfGLCM,                                  "E8JP",      "IBSI", "Inverse Variance of GLCM"},
+    {CID218_QuantitativeImageFeature::AutocorrelationOfGLCM,                                  "QWB0",      "IBSI", "Autocorrelation of GLCM"},
+    {CID218_QuantitativeImageFeature::ClusterTendencyOfGLCM,                                  "DG8W",      "IBSI", "Cluster Tendency of GLCM"},
+    {CID218_QuantitativeImageFeature::ClusterShadeOfGLCM,                                     "7NFM",      "IBSI", "Cluster Shade of GLCM"},
+    {CID218_QuantitativeImageFeature::ClusterProminenceOfGLCM,                                "AE86",      "IBSI", "Cluster Prominence of GLCM"},
+    {CID218_QuantitativeImageFeature::FirstMeasureOfInformationCorrelationOfGLCM,             "R8DG",      "IBSI", "First Measure of Information Correlation of GLCM"},
+    {CID218_QuantitativeImageFeature::SecondMeasureOfInformationCorrelationOfGLCM,            "JN9H",      "IBSI", "Second Measure of Information Correlation of GLCM"},
+    {CID218_QuantitativeImageFeature::ShortRunsEmphasis,                                      "22OV",      "IBSI", "Short Runs Emphasis"},
+    {CID218_QuantitativeImageFeature::LongRunsEmphasis,                                       "W4KF",      "IBSI", "Long Runs Emphasis"},
+    {CID218_QuantitativeImageFeature::LowGrayLevelRunEmphasis,                                "V3SW",      "IBSI", "Low Gray Level Run Emphasis"},
+    {CID218_QuantitativeImageFeature::HighGrayLevelRunEmphasis,                               "G3QZ",      "IBSI", "High Gray Level Run Emphasis"},
+    {CID218_QuantitativeImageFeature::ShortRunLowGrayLevelEmphasis,                           "HTZT",      "IBSI", "Short Run Low Gray Level Emphasis"},
+    {CID218_QuantitativeImageFeature::ShortRunHighGrayLevelEmphasis,                          "GD3A",      "IBSI", "Short Run High Gray Level Emphasis"},
+    {CID218_QuantitativeImageFeature::LongRunLowGrayLevelEmphasis,                            "IVPO",      "IBSI", "Long Run Low Gray Level Emphasis"},
+    {CID218_QuantitativeImageFeature::LongRunHighGrayLevelEmphasis,                           "3KUM",      "IBSI", "Long Run High Gray Level Emphasis"},
+    {CID218_QuantitativeImageFeature::GrayLevelNonuniformityInRuns,                           "R5YN",      "IBSI", "Gray Level Nonuniformity in Runs"},
+    {CID218_QuantitativeImageFeature::NormalizedGrayLevelNonuniformityInRuns,                 "OVBL",      "IBSI", "Normalized Gray Level Nonuniformity in Runs"},
+    {CID218_QuantitativeImageFeature::RunLengthNonuniformity,                                 "W92Y",      "IBSI", "Run Length Nonuniformity"},
+    {CID218_QuantitativeImageFeature::NormalizedRunLengthNonuniformity,                       "IC23",      "IBSI", "Normalized Run Length Nonuniformity"},
+    {CID218_QuantitativeImageFeature::RunPercentage,                                          "9ZK5",      "IBSI", "Run Percentage"},
+    {CID218_QuantitativeImageFeature::GrayLevelVarianceInRuns,                                "8CE5",      "IBSI", "Gray Level Variance in Runs"},
+    {CID218_QuantitativeImageFeature::RunLengthVariance,                                      "SXLW",      "IBSI", "Run Length Variance"},
+    {CID218_QuantitativeImageFeature::RunEntropy,                                             "HJ9O",      "IBSI", "Run Entropy"},
+    {CID218_QuantitativeImageFeature::SmallZoneEmphasis,                                      "5QRC",      "IBSI", "Small Zone Emphasis"},
+    {CID218_QuantitativeImageFeature::LargeZoneEmphasis,                                      "48P8",      "IBSI", "Large Zone Emphasis"},
+    {CID218_QuantitativeImageFeature::LowGrayLevelZoneEmphasis,                               "XMSY",      "IBSI", "Low Gray Level Zone Emphasis"},
+    {CID218_QuantitativeImageFeature::HighGrayLevelZoneEmphasis,                              "5GN9",      "IBSI", "High Gray Level Zone Emphasis"},
+    {CID218_QuantitativeImageFeature::SmallZoneLowGrayLevelEmphasis,                          "5RAI",      "IBSI", "Small Zone Low Gray Level Emphasis"},
+    {CID218_QuantitativeImageFeature::SmallZoneHighGrayLevelEmphasis,                         "HW1V",      "IBSI", "Small Zone High Gray Level Emphasis"},
+    {CID218_QuantitativeImageFeature::LargeZoneLowGrayLevelEmphasis,                          "YH51",      "IBSI", "Large Zone Low Gray Level Emphasis"},
+    {CID218_QuantitativeImageFeature::LargeZoneHighGrayLevelEmphasis,                         "J17V",      "IBSI", "Large Zone High Gray Level Emphasis"},
+    {CID218_QuantitativeImageFeature::GrayLevelNonuniformityOfSizeZoneCounts,                 "JNSA",      "IBSI", "Gray Level Nonuniformity of Size Zone Counts"},
+    {CID218_QuantitativeImageFeature::NormalizedGrayLevelNonuniformityOfSizeZoneCounts,       "Y1RO",      "IBSI", "Normalized Gray Level Nonuniformity of Size Zone Counts"},
+    {CID218_QuantitativeImageFeature::ZoneSizeNonuniformity,                                  "4JP3",      "IBSI", "Zone Size Nonuniformity"},
+    {CID218_QuantitativeImageFeature::NormalizedZoneSizeNonuniformity,                        "VB3A",      "IBSI", "Normalized Zone Size Nonuniformity"},
+    {CID218_QuantitativeImageFeature::SizeZonePercentage,                                     "P30P",      "IBSI", "Size Zone Percentage"},
+    {CID218_QuantitativeImageFeature::GrayLevelVarianceInSizeZones,                           "BYLV",      "IBSI", "Gray Level Variance in Size Zones"},
+    {CID218_QuantitativeImageFeature::ZoneSizeVariance,                                       "3NSA",      "IBSI", "Zone Size Variance"},
+    {CID218_QuantitativeImageFeature::ZoneSizeEntropy,                                        "GU8N",      "IBSI", "Zone Size Entropy"},
+    {CID218_QuantitativeImageFeature::SmallDistanceEmphasis,                                  "0GBI",      "IBSI", "Small Distance Emphasis"},
+    {CID218_QuantitativeImageFeature::LargeDistanceEmphasis,                                  "MB4I",      "IBSI", "Large Distance Emphasis"},
+    {CID218_QuantitativeImageFeature::LowGreyLevelZoneEmphasis,                               "S1RA",      "IBSI", "Low Grey Level Zone Emphasis"},
+    {CID218_QuantitativeImageFeature::HighGreyLevelZoneEmphasis,                              "K26C",      "IBSI", "High Grey Level Zone Emphasis"},
+    {CID218_QuantitativeImageFeature::SmallDistanceLowGreyLevelEmphasis,                      "RUVG",      "IBSI", "Small Distance Low Grey Level Emphasis"},
+    {CID218_QuantitativeImageFeature::SmallDistanceHighGreyLevelEmphasis,                     "DKNJ",      "IBSI", "Small Distance High Grey Level Emphasis"},
+    {CID218_QuantitativeImageFeature::LargeDistanceLowGreyLevelEmphasis,                      "A7WM",      "IBSI", "Large Distance Low Grey Level Emphasis"},
+    {CID218_QuantitativeImageFeature::LargeDistanceHighGreyLevelEmphasis,                     "KLTH",      "IBSI", "Large Distance High Grey Level Emphasis"},
+    {CID218_QuantitativeImageFeature::GreyLevelNonUniformityOfDistanceZoneCounts,             "VFT7",      "IBSI", "Grey Level Non-uniformity of Distance Zone Counts"},
+    {CID218_QuantitativeImageFeature::NormalizedGreyLevelNonUniformityOfDistanceZoneCounts,   "7HP3",      "IBSI", "Normalized Grey Level Non-uniformity of Distance Zone Counts"},
+    {CID218_QuantitativeImageFeature::ZoneDistanceNonUniformity,                              "V294",      "IBSI", "Zone Distance Non-uniformity"},
+    {CID218_QuantitativeImageFeature::NormalizedZoneDistanceNonUniformity,                    "IATH",      "IBSI", "Normalized Zone Distance Non-uniformity"},
+    {CID218_QuantitativeImageFeature::DistanceZonePercentage,                                 "VIWW",      "IBSI", "Distance Zone Percentage"},
+    {CID218_QuantitativeImageFeature::GreyLevelVarianceInDistanceZones,                       "QK93",      "IBSI", "Grey Level Variance in Distance Zones"},
+    {CID218_QuantitativeImageFeature::ZoneDistanceVariance,                                   "7WT1",      "IBSI", "Zone Distance Variance"},
+    {CID218_QuantitativeImageFeature::ZoneDistanceEntropy,                                    "GBDU",      "IBSI", "Zone Distance Entropy"},
+    {CID218_QuantitativeImageFeature::CoarsenessOfNGTDM,                                      "QCDE",      "IBSI", "Coarseness of NGTDM"},
+    {CID218_QuantitativeImageFeature::ContrastOfNGTDM,                                        "65HE",      "IBSI", "Contrast of NGTDM"},
+    {CID218_QuantitativeImageFeature::BusynessOfNGTDM,                                        "NQ30",      "IBSI", "Busyness of NGTDM"},
+    {CID218_QuantitativeImageFeature::ComplexityOfNGTDM,                                      "HDEZ",      "IBSI", "Complexity of NGTDM"},
+    {CID218_QuantitativeImageFeature::StrengthOfNGTDM,                                        "1X9X",      "IBSI", "Strength of NGTDM"},
+    {CID218_QuantitativeImageFeature::LowDependenceEmphasis,                                  "SODN",      "IBSI", "Low dependence emphasis"},
+    {CID218_QuantitativeImageFeature::HighDependenceEmphasis,                                 "IMOQ",      "IBSI", "High dependence emphasis"},
+    {CID218_QuantitativeImageFeature::LowGreyLevelCountEmphasis,                              "TL9H",      "IBSI", "Low grey level count emphasis"},
+    {CID218_QuantitativeImageFeature::HighGreyLevelCountEmphasis,                             "OAE7",      "IBSI", "High grey level count emphasis"},
+    {CID218_QuantitativeImageFeature::LowDependenceLowGreyLevelEmphasis,                      "EQ3F",      "IBSI", "Low dependence low grey level emphasis"},
+    {CID218_QuantitativeImageFeature::LowDependenceHighGreyLevelEmphasis,                     "JA6D",      "IBSI", "Low dependence high grey level emphasis"},
+    {CID218_QuantitativeImageFeature::HighDependenceLowGreyLevelEmphasis,                     "NBZI",      "IBSI", "High dependence low grey level emphasis"},
+    {CID218_QuantitativeImageFeature::HighDependenceHighGreyLevelEmphasis,                    "9QMG",      "IBSI", "High dependence high grey level emphasis"},
+    {CID218_QuantitativeImageFeature::GreyLevelNonUniformityOfNGLDM,                          "FP8K",      "IBSI", "Grey level non-uniformity of NGLDM"},
+    {CID218_QuantitativeImageFeature::NormalizedGreyLevelNonUniformityOfNGLDM,                "5SPA",      "IBSI", "Normalized grey level non-uniformity of NGLDM"},
+    {CID218_QuantitativeImageFeature::DependenceCountNonUniformity,                           "Z87G",      "IBSI", "Dependence count non-uniformity"},
+    {CID218_QuantitativeImageFeature::DependenceCountNonUniformityNormalized,                 "OKJI",      "IBSI", "Dependence count non-uniformity normalized"},
+    {CID218_QuantitativeImageFeature::DependenceCountPercentage,                              "6XV8",      "IBSI", "Dependence count percentage"},
+    {CID218_QuantitativeImageFeature::GreyLevelVarianceOfNGLDM,                               "1PFV",      "IBSI", "Grey level variance of NGLDM"},
+    {CID218_QuantitativeImageFeature::DependenceCountVariance,                                "DNX2",      "IBSI", "Dependence count variance"},
+    {CID218_QuantitativeImageFeature::DependenceCountEntropy,                                 "FCBV",      "IBSI", "Dependence count entropy"},
+    {CID218_QuantitativeImageFeature::DependenceCountEnergy,                                  "CAS9",      "IBSI", "Dependence count energy"},
+    {CID218_QuantitativeImageFeature::FractalDimension,                                       "126050",    "DCM",  "Fractal Dimension"},
+    {CID218_QuantitativeImageFeature::NAcetylaspartate,                                       "115391007", "SCT",  "N-acetylaspartate"},
+    {CID218_QuantitativeImageFeature::Citrate,                                                "59351004",  "SCT",  "Citrate"},
+    {CID218_QuantitativeImageFeature::Choline,                                                "65123005",  "SCT",  "Choline"},
+    {CID218_QuantitativeImageFeature::Creatine,                                               "14804005",  "SCT",  "Creatine"},
+    {CID218_QuantitativeImageFeature::CreatineAndCholine,                                     "113094",    "DCM",  "Creatine and Choline"},
+    {CID218_QuantitativeImageFeature::Lactate,                                                "83036002",  "SCT",  "Lactate"},
+    {CID218_QuantitativeImageFeature::Lipid,                                                  "70106000",  "SCT",  "Lipid"},
+    {CID218_QuantitativeImageFeature::LipidAndLactate,                                        "113095",    "DCM",  "Lipid and Lactate"},
+    {CID218_QuantitativeImageFeature::GlutamateAndGlutamine,                                  "113080",    "DCM",  "Glutamate and glutamine"},
+    {CID218_QuantitativeImageFeature::Glutamine,                                              "25761002",  "SCT",  "Glutamine"},
+    {CID218_QuantitativeImageFeature::Tuarine,                                                "10944007",  "SCT",  "Tuarine"},
+    {CID218_QuantitativeImageFeature::Inositol,                                               "72164009",  "SCT",  "Inositol"},
+    {CID218_QuantitativeImageFeature::CholinePerCreatineRatio,                                "113081",    "DCM",  "Choline/Creatine Ratio"},
+    {CID218_QuantitativeImageFeature::NAcetylaspartatePerCreatineRatio,                       "113082",    "DCM",  "N-acetylaspartate/Creatine Ratio"},
+    {CID218_QuantitativeImageFeature::NAcetylaspartatePerCholineRatio,                        "113083",    "DCM",  "N-acetylaspartate/Choline Ratio"},
+    {CID218_QuantitativeImageFeature::CreatinePlusCholinePerCitrateRatio,                     "113096",    "DCM",  "Creatine+Choline/Citrate Ratio"},
+    {CID218_QuantitativeImageFeature::T1,                                                     "113063",    "DCM",  "T1"},
+    {CID218_QuantitativeImageFeature::T2,                                                     "113065",    "DCM",  "T2"},
+    {CID218_QuantitativeImageFeature::T2Star,                                                 "113064",    "DCM",  "T2*"},
+    {CID218_QuantitativeImageFeature::ProtonDensity,                                          "113058",    "DCM",  "Proton Density"},
+    {CID218_QuantitativeImageFeature::SpinTaggingPerfusionMRSignalIntensity,                  "110800",    "DCM",  "Spin Tagging Perfusion MR Signal Intensity"},
+    {CID218_QuantitativeImageFeature::VelocityEncoded,                                        "113070",    "DCM",  "Velocity encoded"},
+    {CID218_QuantitativeImageFeature::TemperatureEncoded,                                     "113067",    "DCM",  "Temperature encoded"},
+    {CID218_QuantitativeImageFeature::ContrastAgentAngioMRSignalIntensity,                    "110801",    "DCM",  "Contrast Agent Angio MR Signal Intensity"},
+    {CID218_QuantitativeImageFeature::TimeOfFlightAngioMRSignalIntensity,                     "110802",    "DCM",  "Time Of Flight Angio MR Signal Intensity"},
+    {CID218_QuantitativeImageFeature::ProtonDensityWeightedMRSignalIntensity,                 "110803",    "DCM",  "Proton Density Weighted MR Signal Intensity"},
+    {CID218_QuantitativeImageFeature::T1WeightedMRSignalIntensity,                            "110804",    "DCM",  "T1 Weighted MR Signal Intensity"},
+    {CID218_QuantitativeImageFeature::T2WeightedMRSignalIntensity,                            "110805",    "DCM",  "T2 Weighted MR Signal Intensity"},
+    {CID218_QuantitativeImageFeature::T2StarWeightedMRSignalIntensity,                        "110806",    "DCM",  "T2* Weighted MR Signal Intensity"},
+    {CID218_QuantitativeImageFeature::DiffusionWeighted,                                      "113043",    "DCM",  "Diffusion weighted"},
+    {CID218_QuantitativeImageFeature::VolumetricDiffusionDxxComponent,                        "110810",    "DCM",  "Volumetric Diffusion Dxx Component"},
+    {CID218_QuantitativeImageFeature::VolumetricDiffusionDxyComponent,                        "110811",    "DCM",  "Volumetric Diffusion Dxy Component"},
+    {CID218_QuantitativeImageFeature::VolumetricDiffusionDxzComponent,                        "110812",    "DCM",  "Volumetric Diffusion Dxz Component"},
+    {CID218_QuantitativeImageFeature::VolumetricDiffusionDyyComponent,                        "110813",    "DCM",  "Volumetric Diffusion Dyy Component"},
+    {CID218_QuantitativeImageFeature::VolumetricDiffusionDyzComponent,                        "110814",    "DCM",  "Volumetric Diffusion Dyz Component"},
+    {CID218_QuantitativeImageFeature::VolumetricDiffusionDzzComponent,                        "110815",    "DCM",  "Volumetric Diffusion Dzz Component"},
+    {CID218_QuantitativeImageFeature::FractionalAnisotropy,                                   "110808",    "DCM",  "Fractional Anisotropy"},
+    {CID218_QuantitativeImageFeature::RelativeAnisotropy,                                     "110809",    "DCM",  "Relative Anisotropy"},
+    {CID218_QuantitativeImageFeature::VolumeRatio,                                            "113288",    "DCM",  "Volume Ratio"},
+    {CID218_QuantitativeImageFeature::ApparentDiffusionCoefficient,                           "113041",    "DCM",  "Apparent Diffusion Coefficient"},
+    {CID218_QuantitativeImageFeature::DiffusionCoefficient,                                   "113289",    "DCM",  "Diffusion Coefficient"},
+    {CID218_QuantitativeImageFeature::MonoExponentialApparentDiffusionCoefficient,            "113290",    "DCM",  "Mono-exponential Apparent Diffusion Coefficient"},
+    {CID218_QuantitativeImageFeature::SlowDiffusionCoefficient,                               "113291",    "DCM",  "Slow Diffusion Coefficient"},
+    {CID218_QuantitativeImageFeature::FastDiffusionCoefficient,                               "113292",    "DCM",  "Fast Diffusion Coefficient"},
+    {CID218_QuantitativeImageFeature::FastDiffusionCoefficientFraction,                       "113293",    "DCM",  "Fast Diffusion Coefficient Fraction"},
+    {CID218_QuantitativeImageFeature::KurtosisDiffusionCoefficient,                           "113294",    "DCM",  "Kurtosis Diffusion Coefficient"},
+    {CID218_QuantitativeImageFeature::GammaDistributionScaleParameter,                        "113295",    "DCM",  "Gamma Distribution Scale Parameter"},
+    {CID218_QuantitativeImageFeature::GammaDistributionShapeParameter,                        "113296",    "DCM",  "Gamma Distribution Shape Parameter"},
+    {CID218_QuantitativeImageFeature::GammaDistributionMode,                                  "113297",    "DCM",  "Gamma Distribution Mode"},
+    {CID218_QuantitativeImageFeature::DistributedDiffusionCoefficient,                        "113298",    "DCM",  "Distributed Diffusion Coefficient"},
+    {CID218_QuantitativeImageFeature::AnomalousExponentParameter,                             "113299",    "DCM",  "Anomalous Exponent Parameter"},
+    {CID218_QuantitativeImageFeature::FieldMapMRSignalIntensity,                              "110807",    "DCM",  "Field Map MR Signal Intensity"},
+    {CID218_QuantitativeImageFeature::T1WeightedDynamicContrastEnhancedMRSignalIntensity,     "110816",    "DCM",  "T1 Weighted Dynamic Contrast Enhanced MR Signal Intensity"},
+    {CID218_QuantitativeImageFeature::T2WeightedDynamicContrastEnhancedMRSignalIntensity,     "110817",    "DCM",  "T2 Weighted Dynamic Contrast Enhanced MR Signal Intensity"},
+    {CID218_QuantitativeImageFeature::T2StarWeightedDynamicContrastEnhancedMRSignalIntensity, "110818",    "DCM",  "T2* Weighted Dynamic Contrast Enhanced MR Signal Intensity"},
+    {CID218_QuantitativeImageFeature::BloodOxygenationLevel,                                  "110819",    "DCM",  "Blood Oxygenation Level"},
+    {CID218_QuantitativeImageFeature::NuclearMedicineProjectionActivity,                      "110820",    "DCM",  "Nuclear Medicine Projection Activity"},
+    {CID218_QuantitativeImageFeature::NuclearMedicineTomographicActivity,                     "110821",    "DCM",  "Nuclear Medicine Tomographic Activity"},
+    {CID218_QuantitativeImageFeature::SpatialDisplacementXComponent,                          "110822",    "DCM",  "Spatial Displacement X Component"},
+    {CID218_QuantitativeImageFeature::SpatialDisplacementYComponent,                          "110823",    "DCM",  "Spatial Displacement Y Component"},
+    {CID218_QuantitativeImageFeature::SpatialDisplacementZComponent,                          "110824",    "DCM",  "Spatial Displacement Z Component"},
+    {CID218_QuantitativeImageFeature::HemodynamicResistance,                                  "110825",    "DCM",  "Hemodynamic Resistance"},
+    {CID218_QuantitativeImageFeature::IndexedHemodynamicResistance,                           "110826",    "DCM",  "Indexed Hemodynamic Resistance"},
+    {CID218_QuantitativeImageFeature::AttenuationCoefficient,                                 "112031",    "DCM",  "Attenuation Coefficient"},
+    {CID218_QuantitativeImageFeature::TissueVelocity,                                         "110827",    "DCM",  "Tissue Velocity"},
+    {CID218_QuantitativeImageFeature::FlowVelocity,                                           "110828",    "DCM",  "Flow Velocity"},
+    {CID218_QuantitativeImageFeature::PowerDoppler,                                           "425704008", "SCT",  "Power Doppler"},
+    {CID218_QuantitativeImageFeature::FlowVariance,                                           "110829",    "DCM",  "Flow Variance"},
+    {CID218_QuantitativeImageFeature::Elasticity,                                             "110830",    "DCM",  "Elasticity"},
+    {CID218_QuantitativeImageFeature::Perfusion,                                              "110831",    "DCM",  "Perfusion"},
+    {CID218_QuantitativeImageFeature::SpeedOfSound,                                           "110832",    "DCM",  "Speed of sound"},
+    {CID218_QuantitativeImageFeature::UltrasoundAttenuation,                                  "110833",    "DCM",  "Ultrasound Attenuation"},
+    {CID218_QuantitativeImageFeature::StudentsTTest,                                          "113068",    "DCM",  "Student's T-test"},
+    {CID218_QuantitativeImageFeature::ZScore,                                                 "113071",    "DCM",  "Z-score"},
+    {CID218_QuantitativeImageFeature::RCoefficient,                                           "113057",    "DCM",  "R-Coefficient"},
+    {CID218_QuantitativeImageFeature::R2Coefficient,                                          "126220",    "DCM",  "R2-Coefficient"},
+    {CID218_QuantitativeImageFeature::ChiSquare,                                              "126221",    "DCM",  "Chi-square"},
+    {CID218_QuantitativeImageFeature::DW,                                                     "126222",    "DCM",  "D-W"},
+    {CID218_QuantitativeImageFeature::AIC,                                                    "126223",    "DCM",  "AIC"},
+    {CID218_QuantitativeImageFeature::BIC,                                                    "126224",    "DCM",  "BIC"},
+    {CID218_QuantitativeImageFeature::RGBRComponent,                                          "110834",    "DCM",  "RGB R Component"},
+    {CID218_QuantitativeImageFeature::RGBGComponent,                                          "110835",    "DCM",  "RGB G Component"},
+    {CID218_QuantitativeImageFeature::RGBBComponent,                                          "110836",    "DCM",  "RGB B Component"},
+    {CID218_QuantitativeImageFeature::YBR_FULLYComponent,                                     "110837",    "DCM",  "YBR FULL Y Component"},
+    {CID218_QuantitativeImageFeature::YBR_FULL_CBComponent,                                   "110838",    "DCM",  "YBR FULL CB Component"},
+    {CID218_QuantitativeImageFeature::YBR_FULL_CRComponent,                                   "110839",    "DCM",  "YBR FULL CR Component"},
+    {CID218_QuantitativeImageFeature::YBR_PARTIALYComponent,                                  "110840",    "DCM",  "YBR PARTIAL Y Component"},
+    {CID218_QuantitativeImageFeature::YBR_PARTIAL_CBComponent,                                "110841",    "DCM",  "YBR PARTIAL CB Component"},
+    {CID218_QuantitativeImageFeature::YBR_PARTIAL_CRComponent,                                "110842",    "DCM",  "YBR PARTIAL CR Component"},
+    {CID218_QuantitativeImageFeature::YBR_ICTYComponent,                                      "110843",    "DCM",  "YBR ICT Y Component"},
+    {CID218_QuantitativeImageFeature::YBR_ICT_CBComponent,                                    "110844",    "DCM",  "YBR ICT CB Component"},
+    {CID218_QuantitativeImageFeature::YBR_ICT_CRComponent,                                    "110845",    "DCM",  "YBR ICT CR Component"},
+    {CID218_QuantitativeImageFeature::YBR_RCTYComponent,                                      "110846",    "DCM",  "YBR RCT Y Component"},
+    {CID218_QuantitativeImageFeature::YBR_RCT_CBComponent,                                    "110847",    "DCM",  "YBR RCT CB Component"},
+    {CID218_QuantitativeImageFeature::YBR_RCT_CRComponent,                                    "110848",    "DCM",  "YBR RCT CR Component"},
+    {CID218_QuantitativeImageFeature::Echogenicity,                                           "110849",    "DCM",  "Echogenicity"},
+    {CID218_QuantitativeImageFeature::XRayAttenuation,                                        "110850",    "DCM",  "X-Ray Attenuation"},
+    {CID218_QuantitativeImageFeature::MRSignalIntensity,                                      "110852",    "DCM",  "MR signal intensity"},
+    {CID218_QuantitativeImageFeature::BinarySegmentation,                                     "110853",    "DCM",  "Binary Segmentation"},
+    {CID218_QuantitativeImageFeature::FractionalProbabilisticSegmentation,                    "110854",    "DCM",  "Fractional Probabilistic Segmentation"},
+    {CID218_QuantitativeImageFeature::FractionalOccupancySegmentation,                        "110855",    "DCM",  "Fractional Occupancy Segmentation"},
+    {CID218_QuantitativeImageFeature::R1,                                                     "126393",    "DCM",  "R1"},
+    {CID218_QuantitativeImageFeature::R2,                                                     "126394",    "DCM",  "R2"},
+    {CID218_QuantitativeImageFeature::R2Star,                                                 "126395",    "DCM",  "R2*"},
+    {CID218_QuantitativeImageFeature::MagnetizationTransferRatio,                             "113098",    "DCM",  "Magnetization Transfer Ratio"},
+    {CID218_QuantitativeImageFeature::MagneticSusceptibility,                                 "126396",    "DCM",  "Magnetic Susceptibility"},
+    {CID218_QuantitativeImageFeature::Ktrans,                                                 "126312",    "DCM",  "Ktrans"},
+    {CID218_QuantitativeImageFeature::kep,                                                    "126313",    "DCM",  "kep"},
+    {CID218_QuantitativeImageFeature::ve,                                                     "126314",    "DCM",  "ve"},
+    {CID218_QuantitativeImageFeature::tau_m,                                                  "126330",    "DCM",  "tau_m"},
+    {CID218_QuantitativeImageFeature::vp,                                                     "126331",    "DCM",  "vp"},
+    {CID218_QuantitativeImageFeature::AbsoluteRegionalBloodFlow,                              "126390",    "DCM",  "Absolute Regional Blood Flow"},
+    {CID218_QuantitativeImageFeature::AbsoluteRegionalBloodVolume,                            "126391",    "DCM",  "Absolute Regional Blood Volume"},
+    {CID218_QuantitativeImageFeature::RelativeRegionalBloodFlow,                              "126397",    "DCM",  "Relative Regional Blood Flow"},
+    {CID218_QuantitativeImageFeature::RelativeRegionalBloodVolume,                            "126398",    "DCM",  "Relative Regional Blood Volume"},
+    {CID218_QuantitativeImageFeature::MeanTransitTime,                                        "113052",    "DCM",  "Mean Transit Time"},
+    {CID218_QuantitativeImageFeature::TimeToPeak,                                             "113069",    "DCM",  "Time To Peak"},
+    {CID218_QuantitativeImageFeature::OxygenExtractionFraction,                               "126392",    "DCM",  "Oxygen Extraction Fraction"},
+    {CID218_QuantitativeImageFeature::Tmax,                                                   "113084",    "DCM",  "Tmax"},
+    {CID218_QuantitativeImageFeature::IAUC,                                                   "126320",    "DCM",  "IAUC"},
+    {CID218_QuantitativeImageFeature::IAUC60,                                                 "126321",    "DCM",  "IAUC60"},
+    {CID218_QuantitativeImageFeature::IAUC90,                                                 "126322",    "DCM",  "IAUC90"},
+    {CID218_QuantitativeImageFeature::IAUC180,                                                "126323",    "DCM",  "IAUC180"},
+    {CID218_QuantitativeImageFeature::IAUCBN,                                                 "126324",    "DCM",  "IAUCBN"},
+    {CID218_QuantitativeImageFeature::IAUC60BN,                                               "126325",    "DCM",  "IAUC60BN"},
+    {CID218_QuantitativeImageFeature::IAUC90BN,                                               "126326",    "DCM",  "IAUC90BN"},
+    {CID218_QuantitativeImageFeature::IAUC180BN,                                              "126327",    "DCM",  "IAUC180BN"},
+    {CID218_QuantitativeImageFeature::TimeOfPeakConcentration,                                "126370",    "DCM",  "Time of Peak Concentration"},
+    {CID218_QuantitativeImageFeature::TimeOfLeadingHalfPeakConcentration,                     "126372",    "DCM",  "Time of Leading Half-Peak Concentration"},
+    {CID218_QuantitativeImageFeature::BolusArrivalTime,                                       "126371",    "DCM",  "Bolus Arrival Time"},
+    {CID218_QuantitativeImageFeature::TemporalDerivativeThreshold,                            "126374",    "DCM",  "Temporal Derivative Threshold"},
+    {CID218_QuantitativeImageFeature::MaximumSlope,                                           "126375",    "DCM",  "Maximum Slope"},
+    {CID218_QuantitativeImageFeature::MaximumDifference,                                      "126376",    "DCM",  "Maximum Difference"},
+    {CID218_QuantitativeImageFeature::TracerConcentration,                                    "126377",    "DCM",  "Tracer Concentration"},
+    {CID218_QuantitativeImageFeature::StandardizedUptakeValue,                                "126400",    "DCM",  "Standardized Uptake Value"},
+    {CID218_QuantitativeImageFeature::SUVbw,                                                  "126401",    "DCM",  "SUVbw"},
+    {CID218_QuantitativeImageFeature::SUVlbm,                                                 "126402",    "DCM",  "SUVlbm"},
+    {CID218_QuantitativeImageFeature::SUVlbmJames128,                                         "126406",    "DCM",  "SUVlbm(James128)"},
+    {CID218_QuantitativeImageFeature::SUVlbmJanma,                                            "126405",    "DCM",  "SUVlbm(Janma)"},
+    {CID218_QuantitativeImageFeature::SUVbsa,                                                 "126403",    "DCM",  "SUVbsa"},
+    {CID218_QuantitativeImageFeature::SUVibw,                                                 "126404",    "DCM",  "SUVibw"},
+    {CID218_QuantitativeImageFeature::AbsorbedDose,                                           "128513",    "DCM",  "Absorbed Dose"},
+    {CID218_QuantitativeImageFeature::EquivalentDose,                                         "128512",    "DCM",  "Equivalent Dose"},
+    {CID218_QuantitativeImageFeature::Fat,                                                    "256674009", "SCT",  "Fat"},
+    {CID218_QuantitativeImageFeature::FatFraction,                                            "129100",    "DCM",  "Fat fraction"},
+    {CID218_QuantitativeImageFeature::WaterPerFatInPhase,                                     "129101",    "DCM",  "Water/fat in phase"},
+    {CID218_QuantitativeImageFeature::WaterPerFatOutOfPhase,                                  "129102",    "DCM",  "Water/fat out of phase"},
+    {CID218_QuantitativeImageFeature::NegativeEnhancementIntegral,                            "113054",    "DCM",  "Negative enhancement integral"},
+    {CID218_QuantitativeImageFeature::SignalChange,                                           "113059",    "DCM",  "Signal change"},
+    {CID218_QuantitativeImageFeature::SignalToNoise,                                          "113060",    "DCM",  "Signal to noise"},
+    {CID218_QuantitativeImageFeature::TimeCourseOfSignal,                                     "113066",    "DCM",  "Time course of signal"},
+    {CID218_QuantitativeImageFeature::Water,                                                  "11713004",  "SCT",  "Water"},
+    {CID218_QuantitativeImageFeature::WaterFraction,                                          "129103",    "DCM",  "Water fraction"},
+    {CID218_QuantitativeImageFeature::RelativeLinearStoppingPower,                            "130086",    "DCM",  "Relative Linear Stopping Power"},
+    {CID218_QuantitativeImageFeature::ClassActivation,                                        "130402",    "DCM",  "Class activation"},
+    {CID218_QuantitativeImageFeature::GradientWeightedClassActivation,                        "130403",    "DCM",  "Gradient-weighted class activation"},
+    {CID218_QuantitativeImageFeature::Saliency,                                               "130404",    "DCM",  "Saliency"},
+    {CID218_QuantitativeImageFeature::Length,                                                 "410668003", "SCT",  "Length"},
+    {CID218_QuantitativeImageFeature::PathLength,                                             "121211",    "DCM",  "Path length"},
+    {CID218_QuantitativeImageFeature::Distance,                                               "121206",    "DCM",  "Distance"},
+    {CID218_QuantitativeImageFeature::Width,                                                  "103355008", "SCT",  "Width"},
+    {CID218_QuantitativeImageFeature::Depth,                                                  "131197000", "SCT",  "Depth"},
+    {CID218_QuantitativeImageFeature::Diameter,                                               "81827009",  "SCT",  "Diameter"},
+    {CID218_QuantitativeImageFeature::LongAxis,                                               "103339001", "SCT",  "Long Axis"},
+    {CID218_QuantitativeImageFeature::ShortAxis,                                              "103340004", "SCT",  "Short Axis"},
+    {CID218_QuantitativeImageFeature::MajorAxis,                                              "131187009", "SCT",  "Major Axis"},
+    {CID218_QuantitativeImageFeature::MinorAxis,                                              "131188004", "SCT",  "Minor Axis"},
+    {CID218_QuantitativeImageFeature::PerpendicularAxis,                                      "131189007", "SCT",  "Perpendicular Axis"},
+    {CID218_QuantitativeImageFeature::Radius,                                                 "131190003", "SCT",  "Radius"},
+    {CID218_QuantitativeImageFeature::Perimeter,                                              "131191004", "SCT",  "Perimeter"},
+    {CID218_QuantitativeImageFeature::Circumference,                                          "74551000",  "SCT",  "Circumference"},
+    {CID218_QuantitativeImageFeature::DiameterOfCircumscribedCircle,                          "131192006", "SCT",  "Diameter of circumscribed circle"},
+    {CID218_QuantitativeImageFeature::Height,                                                 "121207",    "DCM",  "Height"},
+    {CID218_QuantitativeImageFeature::LineSegmentLength,                                      "121227",    "DCM",  "Line segment length"},
+    {CID218_QuantitativeImageFeature::Maximum3DDiameterOfAMesh,                               "L0JK",      "IBSI", "Maximum 3D Diameter of a Mesh"},
+    {CID218_QuantitativeImageFeature::MajorAxisIn3DLength,                                    "TDIC",      "IBSI", "Major Axis in 3D Length"},
+    {CID218_QuantitativeImageFeature::MinorAxisIn3DLength,                                    "P9VJ",      "IBSI", "Minor Axis in 3D Length"},
+    {CID218_QuantitativeImageFeature::LeastAxisIn3DLength,                                    "7J51",      "IBSI", "Least Axis in 3D Length"},
+    {CID218_QuantitativeImageFeature::Area,                                                   "42798000",  "SCT",  "Area"},
+    {CID218_QuantitativeImageFeature::AreaOfDefinedRegion,                                    "131184002", "SCT",  "Area of defined region"},
+    {CID218_QuantitativeImageFeature::SurfaceAreaOfMesh,                                      "C0JK",      "IBSI", "Surface Area of Mesh"},
+    {CID218_QuantitativeImageFeature::Volume,                                                 "118565006", "SCT",  "Volume"},
+    {CID218_QuantitativeImageFeature::VolumeEstimatedFromSingle2DRegion,                      "121216",    "DCM",  "Volume estimated from single 2D region"},
+    {CID218_QuantitativeImageFeature::VolumeEstimatedFromTwoNonCoplanar2DRegions,             "121218",    "DCM",  "Volume estimated from two non-coplanar 2D regions"},
+    {CID218_QuantitativeImageFeature::VolumeEstimatedFromThreeOrMoreNonCoplanar2DRegions,     "121217",    "DCM",  "Volume estimated from three or more non-coplanar 2D regions"},
+    {CID218_QuantitativeImageFeature::VolumeOfSphere,                                         "121222",    "DCM",  "Volume of sphere"},
+    {CID218_QuantitativeImageFeature::VolumeOfEllipsoid,                                      "121221",    "DCM",  "Volume of ellipsoid"},
+    {CID218_QuantitativeImageFeature::VolumeOfCircumscribedSphere,                            "121220",    "DCM",  "Volume of circumscribed sphere"},
+    {CID218_QuantitativeImageFeature::VolumeOfBoundingThreeDimensionalRegion,                 "121219",    "DCM",  "Volume of bounding three dimensional region"},
+    {CID218_QuantitativeImageFeature::VolumeOfMesh,                                           "RNU0",      "IBSI", "Volume of Mesh"},
+    {CID218_QuantitativeImageFeature::VolumeFromVoxelSummation,                               "YEKZ",      "IBSI", "Volume from Voxel Summation"},
+    {CID218_QuantitativeImageFeature::NumberOfPixels,                                         "130922",    "DCM",  "Number of pixels"},
+    {CID218_QuantitativeImageFeature::NumberOfVoxels,                                         "130923",    "DCM",  "Number of voxels"},
+    {CID218_QuantitativeImageFeature::SurfaceToVolumeRatio,                                   "2PR5",      "IBSI", "Surface to Volume Ratio"},
+    {CID218_QuantitativeImageFeature::Compactness1,                                           "SKGS",      "IBSI", "Compactness 1"},
+    {CID218_QuantitativeImageFeature::Compactness2,                                           "BQWJ",      "IBSI", "Compactness 2"},
+    {CID218_QuantitativeImageFeature::SphericalDisproportion,                                 "KRCK",      "IBSI", "Spherical Disproportion"},
+    {CID218_QuantitativeImageFeature::Sphericity,                                             "QCFX",      "IBSI", "Sphericity"},
+    {CID218_QuantitativeImageFeature::Asphericity,                                            "25C7",      "IBSI", "Asphericity"},
+    {CID218_QuantitativeImageFeature::CentreOfMassShift,                                      "KLMA",      "IBSI", "Centre of Mass Shift"},
+    {CID218_QuantitativeImageFeature::Elongation,                                             "Q3CK",      "IBSI", "Elongation"},
+    {CID218_QuantitativeImageFeature::Flatness,                                               "N17B",      "IBSI", "Flatness"},
+    {CID218_QuantitativeImageFeature::VolumeDensityInFrameOfReferenceAxisAlignedBoundingBox,  "PBX1",      "IBSI", "Volume Density in Frame of Reference Axis Aligned Bounding Box"},
+    {CID218_QuantitativeImageFeature::AreaDensityInFrameOfReferenceAxisAlignedBoundingBox,    "R59B",      "IBSI", "Area Density in Frame of Reference Axis Aligned Bounding Box"},
+    {CID218_QuantitativeImageFeature::VolumeDensityInOrientedMinimumBoundingBox,              "ZH1A",      "IBSI", "Volume Density in Oriented Minimum Bounding Box"},
+    {CID218_QuantitativeImageFeature::AreaDensityInOrientedMinimumBoundingBox,                "IQYR",      "IBSI", "Area Density in Oriented Minimum Bounding Box"},
+    {CID218_QuantitativeImageFeature::VolumeDensityInApproximateEnclosingEllipsoid,           "6BDE",      "IBSI", "Volume Density in Approximate Enclosing Ellipsoid"},
+    {CID218_QuantitativeImageFeature::AreaDensityInApproximateEnclosingEllipsoid,             "RDD2",      "IBSI", "Area Density in Approximate Enclosing Ellipsoid"},
+    {CID218_QuantitativeImageFeature::VolumeDensityInMinimumVolumeEnclosingEllipsoid,         "SWZ1",      "IBSI", "Volume Density in Minimum Volume Enclosing Ellipsoid"},
+    {CID218_QuantitativeImageFeature::AreaDensityInMinimumVolumeEnclosingEllipsoid,           "BRI8",      "IBSI", "Area Density in Minimum Volume Enclosing Ellipsoid"},
+    {CID218_QuantitativeImageFeature::VolumeDensityInConvexHull,                              "R3ER",      "IBSI", "Volume Density in Convex Hull"},
+    {CID218_QuantitativeImageFeature::AreaDensityInConvexHull,                                "7T7F",      "IBSI", "Area Density in Convex Hull"},
+    {CID218_QuantitativeImageFeature::IntegratedIntensity,                                    "99N0",      "IBSI", "Integrated Intensity"},
+    {CID218_QuantitativeImageFeature::MoransIIndex,                                           "N365",      "IBSI", "Moran's I Index"},
+    {CID218_QuantitativeImageFeature::GearysCMeasure,                                         "NPT7",      "IBSI", "Geary's C Measure"},
+    {CID218_QuantitativeImageFeature::CobbAngle,                                              "285285000", "SCT",  "Cobb angle"},
+    {CID218_QuantitativeImageFeature::AcetabularAngle,                                        "121224",    "DCM",  "Acetabular angle"}
+};
+
+static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID218_CodedEntryStruct);
 
 
 CID218_QuantitativeImageFeature::CID218_QuantitativeImageFeature(const DSRCodedEntryValue &selectedValue)
@@ -56,26 +416,21 @@ OFCondition CID218_QuantitativeImageFeature::findCodedEntry(const DSRCodedEntryV
 {
     OFCondition result = SR_EC_CodedEntryNotInContextGroup;
     /* first, search for standard codes */
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
-    /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         /* if found, exit loop */
-        if (searchForCodedEntry == iter->second)
+        if ((searchForCodedEntry.getCodeValue() == StandardCodes[i].CodeValue) &&
+            searchForCodedEntry.hasCodingScheme(StandardCodes[i].CodingSchemeDesignator))
         {
-            /* return coded entry (if requested) */
+            /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
             if (foundCodedEntry != NULL)
             {
-                *foundCodedEntry = iter->second;
-                /* also set enhanced encoding mode (if enabled) */
-                if (!foundCodedEntry->isEmpty() && enhancedEncodingMode)
+                if (foundCodedEntry->setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
                     setEnhancedEncodingMode(*foundCodedEntry);
             }
             result = SR_EC_CodedEntryInStandardContextGroup;
             break;
         }
-        ++iter;
     }
     /* if not, continue with extended codes */
     if (result.bad())
@@ -91,16 +446,15 @@ void CID218_QuantitativeImageFeature::printCodes(STD_NAMESPACE ostream &stream) 
 {
     /* print standard codes */
     stream << "Standard codes:" << OFendl;
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
+    DSRCodedEntryValue codedEntry;
     /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         stream << "  ";
-        /* print coded entry */
-        DSRCodedEntryValue(iter->second).print(stream);
+        /* print coded entry (if valid) */
+        if (codedEntry.setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good())
+            codedEntry.print(stream);
         stream << OFendl;
-        ++iter;
     }
     /* print extended codes */
     DSRContextGroup::printCodes(stream);
@@ -109,387 +463,19 @@ void CID218_QuantitativeImageFeature::printCodes(STD_NAMESPACE ostream &stream) 
 
 // static functions
 
-void CID218_QuantitativeImageFeature::initialize()
-{
-    /* create and initialize code list */
-    getCodes();
-}
-
-
-void CID218_QuantitativeImageFeature::cleanup()
-{
-    /* delete code list, it will be recreated automatically when needed */
-    delete Codes;
-    Codes = NULL;
-}
-
-
 DSRCodedEntryValue CID218_QuantitativeImageFeature::getCodedEntry(const EnumType value,
                                                                   const OFBool enhancedEncodingMode)
 {
     DSRCodedEntryValue codedEntry;
-    /* search for given enumerated value */
-    CodeList::iterator iter = getCodes().find(value);
-    /* if found, set the coded entry */
-    if (iter != getCodes().end())
+    /* the enumerated value is used as an index to the list (check for a valid value) */
+    const size_t index = OFstatic_cast(size_t, value);
+    if ((index < NumberOfStandardCodes) && (StandardCodes[index].Type == value))
     {
-        codedEntry = iter->second;
-        /* also set enhanced encoding mode (if enabled) */
-        if (!codedEntry.isEmpty() && enhancedEncodingMode)
+        /* set the coded entry, also set enhanced encoding mode (if enabled) */
+        if (codedEntry.setCode(StandardCodes[index].CodeValue, StandardCodes[index].CodingSchemeDesignator, StandardCodes[index].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
             setEnhancedEncodingMode(codedEntry);
     }
     return codedEntry;
-}
-
-
-CID218_QuantitativeImageFeature::CodeList &CID218_QuantitativeImageFeature::getCodes()
-{
-    /* check whether code list has already been created and initialized */
-    if (Codes == NULL)
-    {
-        /* create a new code list (should never fail) */
-        Codes = new CodeList();
-        /* and initialize it by adding the coded entries */
-        Codes->insert(OFMake_pair(IntensityHistogramMean, DSRBasicCodedEntry("X6K6", "IBSI", "Intensity Histogram Mean")));
-        Codes->insert(OFMake_pair(IntensityHistogramVariance, DSRBasicCodedEntry("CH89", "IBSI", "Intensity Histogram Variance")));
-        Codes->insert(OFMake_pair(IntensityHistogramSkewness, DSRBasicCodedEntry("88K1", "IBSI", "Intensity Histogram Skewness")));
-        Codes->insert(OFMake_pair(IntensityHistogramKurtosis, DSRBasicCodedEntry("C3I7", "IBSI", "Intensity Histogram Kurtosis")));
-        Codes->insert(OFMake_pair(IntensityHistogramMedian, DSRBasicCodedEntry("WIFQ", "IBSI", "Intensity Histogram Median")));
-        Codes->insert(OFMake_pair(IntensityHistogramMinimumGrayLevel, DSRBasicCodedEntry("1PR8", "IBSI", "Intensity Histogram Minimum Gray Level")));
-        Codes->insert(OFMake_pair(IntensityHistogram10thPercentile, DSRBasicCodedEntry("GPMT", "IBSI", "Intensity Histogram 10th Percentile")));
-        Codes->insert(OFMake_pair(IntensityHistogram90thPercentile, DSRBasicCodedEntry("OZ0C", "IBSI", "Intensity Histogram 90th Percentile")));
-        Codes->insert(OFMake_pair(IntensityHistogramMaximumGrayLevel, DSRBasicCodedEntry("3NCY", "IBSI", "Intensity Histogram Maximum Gray Level")));
-        Codes->insert(OFMake_pair(IntensityHistogramMode, DSRBasicCodedEntry("AMMC", "IBSI", "Intensity Histogram Mode")));
-        Codes->insert(OFMake_pair(IntensityHistogramInterquartileRange, DSRBasicCodedEntry("WR0O", "IBSI", "Intensity Histogram Interquartile Range")));
-        Codes->insert(OFMake_pair(IntensityHistogramRange, DSRBasicCodedEntry("5Z3W", "IBSI", "Intensity Histogram Range")));
-        Codes->insert(OFMake_pair(IntensityHistogramMeanAbsoluteDeviation, DSRBasicCodedEntry("D2ZX", "IBSI", "Intensity Histogram Mean Absolute Deviation")));
-        Codes->insert(OFMake_pair(IntensityHistogramRobustMeanAbsoluteDeviation, DSRBasicCodedEntry("WRZB", "IBSI", "Intensity Histogram Robust Mean Absolute Deviation")));
-        Codes->insert(OFMake_pair(IntensityHistogramMedianAbsoluteDeviation, DSRBasicCodedEntry("4RNL", "IBSI", "Intensity Histogram Median Absolute Deviation")));
-        Codes->insert(OFMake_pair(IntensityHistogramCoefficientOfVariation, DSRBasicCodedEntry("CWYJ", "IBSI", "Intensity Histogram Coefficient of Variation")));
-        Codes->insert(OFMake_pair(IntensityHistogramQuartileCoefficientOfDispersion, DSRBasicCodedEntry("SLWD", "IBSI", "Intensity Histogram Quartile Coefficient of Dispersion")));
-        Codes->insert(OFMake_pair(IntensityHistogramEntropy, DSRBasicCodedEntry("TLU2", "IBSI", "Intensity Histogram Entropy")));
-        Codes->insert(OFMake_pair(IntensityHistogramUniformity, DSRBasicCodedEntry("BJ5W", "IBSI", "Intensity Histogram Uniformity")));
-        Codes->insert(OFMake_pair(IntensityHistogramMaximumGradient, DSRBasicCodedEntry("12CE", "IBSI", "Intensity Histogram Maximum Gradient")));
-        Codes->insert(OFMake_pair(IntensityHistogramMaximumGradientGrayLevel, DSRBasicCodedEntry("8E6O", "IBSI", "Intensity Histogram Maximum Gradient Gray Level")));
-        Codes->insert(OFMake_pair(IntensityHistogramMinimumGradient, DSRBasicCodedEntry("VQB3", "IBSI", "Intensity Histogram Minimum Gradient")));
-        Codes->insert(OFMake_pair(IntensityHistogramMinimumGradientGrayLevel, DSRBasicCodedEntry("RHQZ", "IBSI", "Intensity Histogram Minimum Gradient Gray Level")));
-        Codes->insert(OFMake_pair(JointEntropyOfGLCM, DSRBasicCodedEntry("TU9B", "IBSI", "Joint Entropy of GLCM")));
-        Codes->insert(OFMake_pair(RootAngularSecondMomentOfGLCM, DSRBasicCodedEntry("126061", "DCM", "Root Angular Second Moment of GLCM")));
-        Codes->insert(OFMake_pair(InverseDifferenceMomentOfGLCM, DSRBasicCodedEntry("WF0Z", "IBSI", "Inverse Difference Moment of GLCM")));
-        Codes->insert(OFMake_pair(ContrastOfGLCM, DSRBasicCodedEntry("ACUI", "IBSI", "Contrast of GLCM")));
-        Codes->insert(OFMake_pair(DissimilarityOfGLCM, DSRBasicCodedEntry("8S9J", "IBSI", "Dissimilarity of GLCM")));
-        Codes->insert(OFMake_pair(AngularSecondMomentOfGLCM, DSRBasicCodedEntry("8ZQL", "IBSI", "Angular Second Moment of GLCM")));
-        Codes->insert(OFMake_pair(CorrelationOfGLCM, DSRBasicCodedEntry("NI2N", "IBSI", "Correlation of GLCM")));
-        Codes->insert(OFMake_pair(JointMaximumOfGLCM, DSRBasicCodedEntry("GYBY", "IBSI", "Joint Maximum of GLCM")));
-        Codes->insert(OFMake_pair(JointAverageOfGLCM, DSRBasicCodedEntry("60VM", "IBSI", "Joint Average of GLCM")));
-        Codes->insert(OFMake_pair(JointVarianceOfGLCM, DSRBasicCodedEntry("UR99", "IBSI", "Joint Variance of GLCM")));
-        Codes->insert(OFMake_pair(DifferenceAverageOfGLCM, DSRBasicCodedEntry("TF7R", "IBSI", "Difference Average of GLCM")));
-        Codes->insert(OFMake_pair(DifferenceVarianceOfGLCM, DSRBasicCodedEntry("D3YU", "IBSI", "Difference Variance of GLCM")));
-        Codes->insert(OFMake_pair(DifferenceEntropyOfGLCM, DSRBasicCodedEntry("NTRS", "IBSI", "Difference Entropy of GLCM")));
-        Codes->insert(OFMake_pair(SumAverageOfGLCM, DSRBasicCodedEntry("ZGXS", "IBSI", "Sum Average of GLCM")));
-        Codes->insert(OFMake_pair(SumVarianceOfGLCM, DSRBasicCodedEntry("OEEB", "IBSI", "Sum Variance of GLCM")));
-        Codes->insert(OFMake_pair(SumEntropyOfGLCM, DSRBasicCodedEntry("P6QZ", "IBSI", "Sum Entropy of GLCM")));
-        Codes->insert(OFMake_pair(InverseDifferenceOfGLCM, DSRBasicCodedEntry("IB1Z", "IBSI", "Inverse Difference of GLCM")));
-        Codes->insert(OFMake_pair(NormalizedInverseDifferenceOfGLCM, DSRBasicCodedEntry("NDRX", "IBSI", "Normalized Inverse Difference of GLCM")));
-        Codes->insert(OFMake_pair(NormalizedInverseDifferenceMomentOfGLCM, DSRBasicCodedEntry("1QCO", "IBSI", "Normalized Inverse Difference Moment of GLCM")));
-        Codes->insert(OFMake_pair(InverseVarianceOfGLCM, DSRBasicCodedEntry("E8JP", "IBSI", "Inverse Variance of GLCM")));
-        Codes->insert(OFMake_pair(AutocorrelationOfGLCM, DSRBasicCodedEntry("QWB0", "IBSI", "Autocorrelation of GLCM")));
-        Codes->insert(OFMake_pair(ClusterTendencyOfGLCM, DSRBasicCodedEntry("DG8W", "IBSI", "Cluster Tendency of GLCM")));
-        Codes->insert(OFMake_pair(ClusterShadeOfGLCM, DSRBasicCodedEntry("7NFM", "IBSI", "Cluster Shade of GLCM")));
-        Codes->insert(OFMake_pair(ClusterProminenceOfGLCM, DSRBasicCodedEntry("AE86", "IBSI", "Cluster Prominence of GLCM")));
-        Codes->insert(OFMake_pair(FirstMeasureOfInformationCorrelationOfGLCM, DSRBasicCodedEntry("R8DG", "IBSI", "First Measure of Information Correlation of GLCM")));
-        Codes->insert(OFMake_pair(SecondMeasureOfInformationCorrelationOfGLCM, DSRBasicCodedEntry("JN9H", "IBSI", "Second Measure of Information Correlation of GLCM")));
-        Codes->insert(OFMake_pair(ShortRunsEmphasis, DSRBasicCodedEntry("22OV", "IBSI", "Short Runs Emphasis")));
-        Codes->insert(OFMake_pair(LongRunsEmphasis, DSRBasicCodedEntry("W4KF", "IBSI", "Long Runs Emphasis")));
-        Codes->insert(OFMake_pair(LowGrayLevelRunEmphasis, DSRBasicCodedEntry("V3SW", "IBSI", "Low Gray Level Run Emphasis")));
-        Codes->insert(OFMake_pair(HighGrayLevelRunEmphasis, DSRBasicCodedEntry("G3QZ", "IBSI", "High Gray Level Run Emphasis")));
-        Codes->insert(OFMake_pair(ShortRunLowGrayLevelEmphasis, DSRBasicCodedEntry("HTZT", "IBSI", "Short Run Low Gray Level Emphasis")));
-        Codes->insert(OFMake_pair(ShortRunHighGrayLevelEmphasis, DSRBasicCodedEntry("GD3A", "IBSI", "Short Run High Gray Level Emphasis")));
-        Codes->insert(OFMake_pair(LongRunLowGrayLevelEmphasis, DSRBasicCodedEntry("IVPO", "IBSI", "Long Run Low Gray Level Emphasis")));
-        Codes->insert(OFMake_pair(LongRunHighGrayLevelEmphasis, DSRBasicCodedEntry("3KUM", "IBSI", "Long Run High Gray Level Emphasis")));
-        Codes->insert(OFMake_pair(GrayLevelNonuniformityInRuns, DSRBasicCodedEntry("R5YN", "IBSI", "Gray Level Nonuniformity in Runs")));
-        Codes->insert(OFMake_pair(NormalizedGrayLevelNonuniformityInRuns, DSRBasicCodedEntry("OVBL", "IBSI", "Normalized Gray Level Nonuniformity in Runs")));
-        Codes->insert(OFMake_pair(RunLengthNonuniformity, DSRBasicCodedEntry("W92Y", "IBSI", "Run Length Nonuniformity")));
-        Codes->insert(OFMake_pair(NormalizedRunLengthNonuniformity, DSRBasicCodedEntry("IC23", "IBSI", "Normalized Run Length Nonuniformity")));
-        Codes->insert(OFMake_pair(RunPercentage, DSRBasicCodedEntry("9ZK5", "IBSI", "Run Percentage")));
-        Codes->insert(OFMake_pair(GrayLevelVarianceInRuns, DSRBasicCodedEntry("8CE5", "IBSI", "Gray Level Variance in Runs")));
-        Codes->insert(OFMake_pair(RunLengthVariance, DSRBasicCodedEntry("SXLW", "IBSI", "Run Length Variance")));
-        Codes->insert(OFMake_pair(RunEntropy, DSRBasicCodedEntry("HJ9O", "IBSI", "Run Entropy")));
-        Codes->insert(OFMake_pair(SmallZoneEmphasis, DSRBasicCodedEntry("5QRC", "IBSI", "Small Zone Emphasis")));
-        Codes->insert(OFMake_pair(LargeZoneEmphasis, DSRBasicCodedEntry("48P8", "IBSI", "Large Zone Emphasis")));
-        Codes->insert(OFMake_pair(LowGrayLevelZoneEmphasis, DSRBasicCodedEntry("XMSY", "IBSI", "Low Gray Level Zone Emphasis")));
-        Codes->insert(OFMake_pair(HighGrayLevelZoneEmphasis, DSRBasicCodedEntry("5GN9", "IBSI", "High Gray Level Zone Emphasis")));
-        Codes->insert(OFMake_pair(SmallZoneLowGrayLevelEmphasis, DSRBasicCodedEntry("5RAI", "IBSI", "Small Zone Low Gray Level Emphasis")));
-        Codes->insert(OFMake_pair(SmallZoneHighGrayLevelEmphasis, DSRBasicCodedEntry("HW1V", "IBSI", "Small Zone High Gray Level Emphasis")));
-        Codes->insert(OFMake_pair(LargeZoneLowGrayLevelEmphasis, DSRBasicCodedEntry("YH51", "IBSI", "Large Zone Low Gray Level Emphasis")));
-        Codes->insert(OFMake_pair(LargeZoneHighGrayLevelEmphasis, DSRBasicCodedEntry("J17V", "IBSI", "Large Zone High Gray Level Emphasis")));
-        Codes->insert(OFMake_pair(GrayLevelNonuniformityOfSizeZoneCounts, DSRBasicCodedEntry("JNSA", "IBSI", "Gray Level Nonuniformity of Size Zone Counts")));
-        Codes->insert(OFMake_pair(NormalizedGrayLevelNonuniformityOfSizeZoneCounts, DSRBasicCodedEntry("Y1RO", "IBSI", "Normalized Gray Level Nonuniformity of Size Zone Counts")));
-        Codes->insert(OFMake_pair(ZoneSizeNonuniformity, DSRBasicCodedEntry("4JP3", "IBSI", "Zone Size Nonuniformity")));
-        Codes->insert(OFMake_pair(NormalizedZoneSizeNonuniformity, DSRBasicCodedEntry("VB3A", "IBSI", "Normalized Zone Size Nonuniformity")));
-        Codes->insert(OFMake_pair(SizeZonePercentage, DSRBasicCodedEntry("P30P", "IBSI", "Size Zone Percentage")));
-        Codes->insert(OFMake_pair(GrayLevelVarianceInSizeZones, DSRBasicCodedEntry("BYLV", "IBSI", "Gray Level Variance in Size Zones")));
-        Codes->insert(OFMake_pair(ZoneSizeVariance, DSRBasicCodedEntry("3NSA", "IBSI", "Zone Size Variance")));
-        Codes->insert(OFMake_pair(ZoneSizeEntropy, DSRBasicCodedEntry("GU8N", "IBSI", "Zone Size Entropy")));
-        Codes->insert(OFMake_pair(SmallDistanceEmphasis, DSRBasicCodedEntry("0GBI", "IBSI", "Small Distance Emphasis")));
-        Codes->insert(OFMake_pair(LargeDistanceEmphasis, DSRBasicCodedEntry("MB4I", "IBSI", "Large Distance Emphasis")));
-        Codes->insert(OFMake_pair(LowGreyLevelZoneEmphasis, DSRBasicCodedEntry("S1RA", "IBSI", "Low Grey Level Zone Emphasis")));
-        Codes->insert(OFMake_pair(HighGreyLevelZoneEmphasis, DSRBasicCodedEntry("K26C", "IBSI", "High Grey Level Zone Emphasis")));
-        Codes->insert(OFMake_pair(SmallDistanceLowGreyLevelEmphasis, DSRBasicCodedEntry("RUVG", "IBSI", "Small Distance Low Grey Level Emphasis")));
-        Codes->insert(OFMake_pair(SmallDistanceHighGreyLevelEmphasis, DSRBasicCodedEntry("DKNJ", "IBSI", "Small Distance High Grey Level Emphasis")));
-        Codes->insert(OFMake_pair(LargeDistanceLowGreyLevelEmphasis, DSRBasicCodedEntry("A7WM", "IBSI", "Large Distance Low Grey Level Emphasis")));
-        Codes->insert(OFMake_pair(LargeDistanceHighGreyLevelEmphasis, DSRBasicCodedEntry("KLTH", "IBSI", "Large Distance High Grey Level Emphasis")));
-        Codes->insert(OFMake_pair(GreyLevelNonUniformityOfDistanceZoneCounts, DSRBasicCodedEntry("VFT7", "IBSI", "Grey Level Non-uniformity of Distance Zone Counts")));
-        Codes->insert(OFMake_pair(NormalizedGreyLevelNonUniformityOfDistanceZoneCounts, DSRBasicCodedEntry("7HP3", "IBSI", "Normalized Grey Level Non-uniformity of Distance Zone Counts")));
-        Codes->insert(OFMake_pair(ZoneDistanceNonUniformity, DSRBasicCodedEntry("V294", "IBSI", "Zone Distance Non-uniformity")));
-        Codes->insert(OFMake_pair(NormalizedZoneDistanceNonUniformity, DSRBasicCodedEntry("IATH", "IBSI", "Normalized Zone Distance Non-uniformity")));
-        Codes->insert(OFMake_pair(DistanceZonePercentage, DSRBasicCodedEntry("VIWW", "IBSI", "Distance Zone Percentage")));
-        Codes->insert(OFMake_pair(GreyLevelVarianceInDistanceZones, DSRBasicCodedEntry("QK93", "IBSI", "Grey Level Variance in Distance Zones")));
-        Codes->insert(OFMake_pair(ZoneDistanceVariance, DSRBasicCodedEntry("7WT1", "IBSI", "Zone Distance Variance")));
-        Codes->insert(OFMake_pair(ZoneDistanceEntropy, DSRBasicCodedEntry("GBDU", "IBSI", "Zone Distance Entropy")));
-        Codes->insert(OFMake_pair(CoarsenessOfNGTDM, DSRBasicCodedEntry("QCDE", "IBSI", "Coarseness of NGTDM")));
-        Codes->insert(OFMake_pair(ContrastOfNGTDM, DSRBasicCodedEntry("65HE", "IBSI", "Contrast of NGTDM")));
-        Codes->insert(OFMake_pair(BusynessOfNGTDM, DSRBasicCodedEntry("NQ30", "IBSI", "Busyness of NGTDM")));
-        Codes->insert(OFMake_pair(ComplexityOfNGTDM, DSRBasicCodedEntry("HDEZ", "IBSI", "Complexity of NGTDM")));
-        Codes->insert(OFMake_pair(StrengthOfNGTDM, DSRBasicCodedEntry("1X9X", "IBSI", "Strength of NGTDM")));
-        Codes->insert(OFMake_pair(LowDependenceEmphasis, DSRBasicCodedEntry("SODN", "IBSI", "Low dependence emphasis")));
-        Codes->insert(OFMake_pair(HighDependenceEmphasis, DSRBasicCodedEntry("IMOQ", "IBSI", "High dependence emphasis")));
-        Codes->insert(OFMake_pair(LowGreyLevelCountEmphasis, DSRBasicCodedEntry("TL9H", "IBSI", "Low grey level count emphasis")));
-        Codes->insert(OFMake_pair(HighGreyLevelCountEmphasis, DSRBasicCodedEntry("OAE7", "IBSI", "High grey level count emphasis")));
-        Codes->insert(OFMake_pair(LowDependenceLowGreyLevelEmphasis, DSRBasicCodedEntry("EQ3F", "IBSI", "Low dependence low grey level emphasis")));
-        Codes->insert(OFMake_pair(LowDependenceHighGreyLevelEmphasis, DSRBasicCodedEntry("JA6D", "IBSI", "Low dependence high grey level emphasis")));
-        Codes->insert(OFMake_pair(HighDependenceLowGreyLevelEmphasis, DSRBasicCodedEntry("NBZI", "IBSI", "High dependence low grey level emphasis")));
-        Codes->insert(OFMake_pair(HighDependenceHighGreyLevelEmphasis, DSRBasicCodedEntry("9QMG", "IBSI", "High dependence high grey level emphasis")));
-        Codes->insert(OFMake_pair(GreyLevelNonUniformityOfNGLDM, DSRBasicCodedEntry("FP8K", "IBSI", "Grey level non-uniformity of NGLDM")));
-        Codes->insert(OFMake_pair(NormalizedGreyLevelNonUniformityOfNGLDM, DSRBasicCodedEntry("5SPA", "IBSI", "Normalized grey level non-uniformity of NGLDM")));
-        Codes->insert(OFMake_pair(DependenceCountNonUniformity, DSRBasicCodedEntry("Z87G", "IBSI", "Dependence count non-uniformity")));
-        Codes->insert(OFMake_pair(DependenceCountNonUniformityNormalized, DSRBasicCodedEntry("OKJI", "IBSI", "Dependence count non-uniformity normalized")));
-        Codes->insert(OFMake_pair(DependenceCountPercentage, DSRBasicCodedEntry("6XV8", "IBSI", "Dependence count percentage")));
-        Codes->insert(OFMake_pair(GreyLevelVarianceOfNGLDM, DSRBasicCodedEntry("1PFV", "IBSI", "Grey level variance of NGLDM")));
-        Codes->insert(OFMake_pair(DependenceCountVariance, DSRBasicCodedEntry("DNX2", "IBSI", "Dependence count variance")));
-        Codes->insert(OFMake_pair(DependenceCountEntropy, DSRBasicCodedEntry("FCBV", "IBSI", "Dependence count entropy")));
-        Codes->insert(OFMake_pair(DependenceCountEnergy, DSRBasicCodedEntry("CAS9", "IBSI", "Dependence count energy")));
-        Codes->insert(OFMake_pair(FractalDimension, DSRBasicCodedEntry("126050", "DCM", "Fractal Dimension")));
-        Codes->insert(OFMake_pair(NAcetylaspartate, DSRBasicCodedEntry("115391007", "SCT", "N-acetylaspartate")));
-        Codes->insert(OFMake_pair(Citrate, DSRBasicCodedEntry("59351004", "SCT", "Citrate")));
-        Codes->insert(OFMake_pair(Choline, DSRBasicCodedEntry("65123005", "SCT", "Choline")));
-        Codes->insert(OFMake_pair(Creatine, DSRBasicCodedEntry("14804005", "SCT", "Creatine")));
-        Codes->insert(OFMake_pair(CreatineAndCholine, DSRBasicCodedEntry("113094", "DCM", "Creatine and Choline")));
-        Codes->insert(OFMake_pair(Lactate, DSRBasicCodedEntry("83036002", "SCT", "Lactate")));
-        Codes->insert(OFMake_pair(Lipid, DSRBasicCodedEntry("70106000", "SCT", "Lipid")));
-        Codes->insert(OFMake_pair(LipidAndLactate, DSRBasicCodedEntry("113095", "DCM", "Lipid and Lactate")));
-        Codes->insert(OFMake_pair(GlutamateAndGlutamine, DSRBasicCodedEntry("113080", "DCM", "Glutamate and glutamine")));
-        Codes->insert(OFMake_pair(Glutamine, DSRBasicCodedEntry("25761002", "SCT", "Glutamine")));
-        Codes->insert(OFMake_pair(Tuarine, DSRBasicCodedEntry("10944007", "SCT", "Tuarine")));
-        Codes->insert(OFMake_pair(Inositol, DSRBasicCodedEntry("72164009", "SCT", "Inositol")));
-        Codes->insert(OFMake_pair(CholinePerCreatineRatio, DSRBasicCodedEntry("113081", "DCM", "Choline/Creatine Ratio")));
-        Codes->insert(OFMake_pair(NAcetylaspartatePerCreatineRatio, DSRBasicCodedEntry("113082", "DCM", "N-acetylaspartate/Creatine Ratio")));
-        Codes->insert(OFMake_pair(NAcetylaspartatePerCholineRatio, DSRBasicCodedEntry("113083", "DCM", "N-acetylaspartate/Choline Ratio")));
-        Codes->insert(OFMake_pair(CreatinePlusCholinePerCitrateRatio, DSRBasicCodedEntry("113096", "DCM", "Creatine+Choline/Citrate Ratio")));
-        Codes->insert(OFMake_pair(T1, DSRBasicCodedEntry("113063", "DCM", "T1")));
-        Codes->insert(OFMake_pair(T2, DSRBasicCodedEntry("113065", "DCM", "T2")));
-        Codes->insert(OFMake_pair(T2Star, DSRBasicCodedEntry("113064", "DCM", "T2*")));
-        Codes->insert(OFMake_pair(ProtonDensity, DSRBasicCodedEntry("113058", "DCM", "Proton Density")));
-        Codes->insert(OFMake_pair(SpinTaggingPerfusionMRSignalIntensity, DSRBasicCodedEntry("110800", "DCM", "Spin Tagging Perfusion MR Signal Intensity")));
-        Codes->insert(OFMake_pair(VelocityEncoded, DSRBasicCodedEntry("113070", "DCM", "Velocity encoded")));
-        Codes->insert(OFMake_pair(TemperatureEncoded, DSRBasicCodedEntry("113067", "DCM", "Temperature encoded")));
-        Codes->insert(OFMake_pair(ContrastAgentAngioMRSignalIntensity, DSRBasicCodedEntry("110801", "DCM", "Contrast Agent Angio MR Signal Intensity")));
-        Codes->insert(OFMake_pair(TimeOfFlightAngioMRSignalIntensity, DSRBasicCodedEntry("110802", "DCM", "Time Of Flight Angio MR Signal Intensity")));
-        Codes->insert(OFMake_pair(ProtonDensityWeightedMRSignalIntensity, DSRBasicCodedEntry("110803", "DCM", "Proton Density Weighted MR Signal Intensity")));
-        Codes->insert(OFMake_pair(T1WeightedMRSignalIntensity, DSRBasicCodedEntry("110804", "DCM", "T1 Weighted MR Signal Intensity")));
-        Codes->insert(OFMake_pair(T2WeightedMRSignalIntensity, DSRBasicCodedEntry("110805", "DCM", "T2 Weighted MR Signal Intensity")));
-        Codes->insert(OFMake_pair(T2StarWeightedMRSignalIntensity, DSRBasicCodedEntry("110806", "DCM", "T2* Weighted MR Signal Intensity")));
-        Codes->insert(OFMake_pair(DiffusionWeighted, DSRBasicCodedEntry("113043", "DCM", "Diffusion weighted")));
-        Codes->insert(OFMake_pair(VolumetricDiffusionDxxComponent, DSRBasicCodedEntry("110810", "DCM", "Volumetric Diffusion Dxx Component")));
-        Codes->insert(OFMake_pair(VolumetricDiffusionDxyComponent, DSRBasicCodedEntry("110811", "DCM", "Volumetric Diffusion Dxy Component")));
-        Codes->insert(OFMake_pair(VolumetricDiffusionDxzComponent, DSRBasicCodedEntry("110812", "DCM", "Volumetric Diffusion Dxz Component")));
-        Codes->insert(OFMake_pair(VolumetricDiffusionDyyComponent, DSRBasicCodedEntry("110813", "DCM", "Volumetric Diffusion Dyy Component")));
-        Codes->insert(OFMake_pair(VolumetricDiffusionDyzComponent, DSRBasicCodedEntry("110814", "DCM", "Volumetric Diffusion Dyz Component")));
-        Codes->insert(OFMake_pair(VolumetricDiffusionDzzComponent, DSRBasicCodedEntry("110815", "DCM", "Volumetric Diffusion Dzz Component")));
-        Codes->insert(OFMake_pair(FractionalAnisotropy, DSRBasicCodedEntry("110808", "DCM", "Fractional Anisotropy")));
-        Codes->insert(OFMake_pair(RelativeAnisotropy, DSRBasicCodedEntry("110809", "DCM", "Relative Anisotropy")));
-        Codes->insert(OFMake_pair(VolumeRatio, DSRBasicCodedEntry("113288", "DCM", "Volume Ratio")));
-        Codes->insert(OFMake_pair(ApparentDiffusionCoefficient, DSRBasicCodedEntry("113041", "DCM", "Apparent Diffusion Coefficient")));
-        Codes->insert(OFMake_pair(DiffusionCoefficient, DSRBasicCodedEntry("113289", "DCM", "Diffusion Coefficient")));
-        Codes->insert(OFMake_pair(MonoExponentialApparentDiffusionCoefficient, DSRBasicCodedEntry("113290", "DCM", "Mono-exponential Apparent Diffusion Coefficient")));
-        Codes->insert(OFMake_pair(SlowDiffusionCoefficient, DSRBasicCodedEntry("113291", "DCM", "Slow Diffusion Coefficient")));
-        Codes->insert(OFMake_pair(FastDiffusionCoefficient, DSRBasicCodedEntry("113292", "DCM", "Fast Diffusion Coefficient")));
-        Codes->insert(OFMake_pair(FastDiffusionCoefficientFraction, DSRBasicCodedEntry("113293", "DCM", "Fast Diffusion Coefficient Fraction")));
-        Codes->insert(OFMake_pair(KurtosisDiffusionCoefficient, DSRBasicCodedEntry("113294", "DCM", "Kurtosis Diffusion Coefficient")));
-        Codes->insert(OFMake_pair(GammaDistributionScaleParameter, DSRBasicCodedEntry("113295", "DCM", "Gamma Distribution Scale Parameter")));
-        Codes->insert(OFMake_pair(GammaDistributionShapeParameter, DSRBasicCodedEntry("113296", "DCM", "Gamma Distribution Shape Parameter")));
-        Codes->insert(OFMake_pair(GammaDistributionMode, DSRBasicCodedEntry("113297", "DCM", "Gamma Distribution Mode")));
-        Codes->insert(OFMake_pair(DistributedDiffusionCoefficient, DSRBasicCodedEntry("113298", "DCM", "Distributed Diffusion Coefficient")));
-        Codes->insert(OFMake_pair(AnomalousExponentParameter, DSRBasicCodedEntry("113299", "DCM", "Anomalous Exponent Parameter")));
-        Codes->insert(OFMake_pair(FieldMapMRSignalIntensity, DSRBasicCodedEntry("110807", "DCM", "Field Map MR Signal Intensity")));
-        Codes->insert(OFMake_pair(T1WeightedDynamicContrastEnhancedMRSignalIntensity, DSRBasicCodedEntry("110816", "DCM", "T1 Weighted Dynamic Contrast Enhanced MR Signal Intensity")));
-        Codes->insert(OFMake_pair(T2WeightedDynamicContrastEnhancedMRSignalIntensity, DSRBasicCodedEntry("110817", "DCM", "T2 Weighted Dynamic Contrast Enhanced MR Signal Intensity")));
-        Codes->insert(OFMake_pair(T2StarWeightedDynamicContrastEnhancedMRSignalIntensity, DSRBasicCodedEntry("110818", "DCM", "T2* Weighted Dynamic Contrast Enhanced MR Signal Intensity")));
-        Codes->insert(OFMake_pair(BloodOxygenationLevel, DSRBasicCodedEntry("110819", "DCM", "Blood Oxygenation Level")));
-        Codes->insert(OFMake_pair(NuclearMedicineProjectionActivity, DSRBasicCodedEntry("110820", "DCM", "Nuclear Medicine Projection Activity")));
-        Codes->insert(OFMake_pair(NuclearMedicineTomographicActivity, DSRBasicCodedEntry("110821", "DCM", "Nuclear Medicine Tomographic Activity")));
-        Codes->insert(OFMake_pair(SpatialDisplacementXComponent, DSRBasicCodedEntry("110822", "DCM", "Spatial Displacement X Component")));
-        Codes->insert(OFMake_pair(SpatialDisplacementYComponent, DSRBasicCodedEntry("110823", "DCM", "Spatial Displacement Y Component")));
-        Codes->insert(OFMake_pair(SpatialDisplacementZComponent, DSRBasicCodedEntry("110824", "DCM", "Spatial Displacement Z Component")));
-        Codes->insert(OFMake_pair(HemodynamicResistance, DSRBasicCodedEntry("110825", "DCM", "Hemodynamic Resistance")));
-        Codes->insert(OFMake_pair(IndexedHemodynamicResistance, DSRBasicCodedEntry("110826", "DCM", "Indexed Hemodynamic Resistance")));
-        Codes->insert(OFMake_pair(AttenuationCoefficient, DSRBasicCodedEntry("112031", "DCM", "Attenuation Coefficient")));
-        Codes->insert(OFMake_pair(TissueVelocity, DSRBasicCodedEntry("110827", "DCM", "Tissue Velocity")));
-        Codes->insert(OFMake_pair(FlowVelocity, DSRBasicCodedEntry("110828", "DCM", "Flow Velocity")));
-        Codes->insert(OFMake_pair(PowerDoppler, DSRBasicCodedEntry("425704008", "SCT", "Power Doppler")));
-        Codes->insert(OFMake_pair(FlowVariance, DSRBasicCodedEntry("110829", "DCM", "Flow Variance")));
-        Codes->insert(OFMake_pair(Elasticity, DSRBasicCodedEntry("110830", "DCM", "Elasticity")));
-        Codes->insert(OFMake_pair(Perfusion, DSRBasicCodedEntry("110831", "DCM", "Perfusion")));
-        Codes->insert(OFMake_pair(SpeedOfSound, DSRBasicCodedEntry("110832", "DCM", "Speed of sound")));
-        Codes->insert(OFMake_pair(UltrasoundAttenuation, DSRBasicCodedEntry("110833", "DCM", "Ultrasound Attenuation")));
-        Codes->insert(OFMake_pair(StudentsTTest, DSRBasicCodedEntry("113068", "DCM", "Student's T-test")));
-        Codes->insert(OFMake_pair(ZScore, DSRBasicCodedEntry("113071", "DCM", "Z-score")));
-        Codes->insert(OFMake_pair(RCoefficient, DSRBasicCodedEntry("113057", "DCM", "R-Coefficient")));
-        Codes->insert(OFMake_pair(R2Coefficient, DSRBasicCodedEntry("126220", "DCM", "R2-Coefficient")));
-        Codes->insert(OFMake_pair(ChiSquare, DSRBasicCodedEntry("126221", "DCM", "Chi-square")));
-        Codes->insert(OFMake_pair(DW, DSRBasicCodedEntry("126222", "DCM", "D-W")));
-        Codes->insert(OFMake_pair(AIC, DSRBasicCodedEntry("126223", "DCM", "AIC")));
-        Codes->insert(OFMake_pair(BIC, DSRBasicCodedEntry("126224", "DCM", "BIC")));
-        Codes->insert(OFMake_pair(RGBRComponent, DSRBasicCodedEntry("110834", "DCM", "RGB R Component")));
-        Codes->insert(OFMake_pair(RGBGComponent, DSRBasicCodedEntry("110835", "DCM", "RGB G Component")));
-        Codes->insert(OFMake_pair(RGBBComponent, DSRBasicCodedEntry("110836", "DCM", "RGB B Component")));
-        Codes->insert(OFMake_pair(YBR_FULLYComponent, DSRBasicCodedEntry("110837", "DCM", "YBR FULL Y Component")));
-        Codes->insert(OFMake_pair(YBR_FULL_CBComponent, DSRBasicCodedEntry("110838", "DCM", "YBR FULL CB Component")));
-        Codes->insert(OFMake_pair(YBR_FULL_CRComponent, DSRBasicCodedEntry("110839", "DCM", "YBR FULL CR Component")));
-        Codes->insert(OFMake_pair(YBR_PARTIALYComponent, DSRBasicCodedEntry("110840", "DCM", "YBR PARTIAL Y Component")));
-        Codes->insert(OFMake_pair(YBR_PARTIAL_CBComponent, DSRBasicCodedEntry("110841", "DCM", "YBR PARTIAL CB Component")));
-        Codes->insert(OFMake_pair(YBR_PARTIAL_CRComponent, DSRBasicCodedEntry("110842", "DCM", "YBR PARTIAL CR Component")));
-        Codes->insert(OFMake_pair(YBR_ICTYComponent, DSRBasicCodedEntry("110843", "DCM", "YBR ICT Y Component")));
-        Codes->insert(OFMake_pair(YBR_ICT_CBComponent, DSRBasicCodedEntry("110844", "DCM", "YBR ICT CB Component")));
-        Codes->insert(OFMake_pair(YBR_ICT_CRComponent, DSRBasicCodedEntry("110845", "DCM", "YBR ICT CR Component")));
-        Codes->insert(OFMake_pair(YBR_RCTYComponent, DSRBasicCodedEntry("110846", "DCM", "YBR RCT Y Component")));
-        Codes->insert(OFMake_pair(YBR_RCT_CBComponent, DSRBasicCodedEntry("110847", "DCM", "YBR RCT CB Component")));
-        Codes->insert(OFMake_pair(YBR_RCT_CRComponent, DSRBasicCodedEntry("110848", "DCM", "YBR RCT CR Component")));
-        Codes->insert(OFMake_pair(Echogenicity, DSRBasicCodedEntry("110849", "DCM", "Echogenicity")));
-        Codes->insert(OFMake_pair(XRayAttenuation, DSRBasicCodedEntry("110850", "DCM", "X-Ray Attenuation")));
-        Codes->insert(OFMake_pair(MRSignalIntensity, DSRBasicCodedEntry("110852", "DCM", "MR signal intensity")));
-        Codes->insert(OFMake_pair(BinarySegmentation, DSRBasicCodedEntry("110853", "DCM", "Binary Segmentation")));
-        Codes->insert(OFMake_pair(FractionalProbabilisticSegmentation, DSRBasicCodedEntry("110854", "DCM", "Fractional Probabilistic Segmentation")));
-        Codes->insert(OFMake_pair(FractionalOccupancySegmentation, DSRBasicCodedEntry("110855", "DCM", "Fractional Occupancy Segmentation")));
-        Codes->insert(OFMake_pair(R1, DSRBasicCodedEntry("126393", "DCM", "R1")));
-        Codes->insert(OFMake_pair(R2, DSRBasicCodedEntry("126394", "DCM", "R2")));
-        Codes->insert(OFMake_pair(R2Star, DSRBasicCodedEntry("126395", "DCM", "R2*")));
-        Codes->insert(OFMake_pair(MagnetizationTransferRatio, DSRBasicCodedEntry("113098", "DCM", "Magnetization Transfer Ratio")));
-        Codes->insert(OFMake_pair(MagneticSusceptibility, DSRBasicCodedEntry("126396", "DCM", "Magnetic Susceptibility")));
-        Codes->insert(OFMake_pair(Ktrans, DSRBasicCodedEntry("126312", "DCM", "Ktrans")));
-        Codes->insert(OFMake_pair(kep, DSRBasicCodedEntry("126313", "DCM", "kep")));
-        Codes->insert(OFMake_pair(ve, DSRBasicCodedEntry("126314", "DCM", "ve")));
-        Codes->insert(OFMake_pair(tau_m, DSRBasicCodedEntry("126330", "DCM", "tau_m")));
-        Codes->insert(OFMake_pair(vp, DSRBasicCodedEntry("126331", "DCM", "vp")));
-        Codes->insert(OFMake_pair(AbsoluteRegionalBloodFlow, DSRBasicCodedEntry("126390", "DCM", "Absolute Regional Blood Flow")));
-        Codes->insert(OFMake_pair(AbsoluteRegionalBloodVolume, DSRBasicCodedEntry("126391", "DCM", "Absolute Regional Blood Volume")));
-        Codes->insert(OFMake_pair(RelativeRegionalBloodFlow, DSRBasicCodedEntry("126397", "DCM", "Relative Regional Blood Flow")));
-        Codes->insert(OFMake_pair(RelativeRegionalBloodVolume, DSRBasicCodedEntry("126398", "DCM", "Relative Regional Blood Volume")));
-        Codes->insert(OFMake_pair(MeanTransitTime, DSRBasicCodedEntry("113052", "DCM", "Mean Transit Time")));
-        Codes->insert(OFMake_pair(TimeToPeak, DSRBasicCodedEntry("113069", "DCM", "Time To Peak")));
-        Codes->insert(OFMake_pair(OxygenExtractionFraction, DSRBasicCodedEntry("126392", "DCM", "Oxygen Extraction Fraction")));
-        Codes->insert(OFMake_pair(Tmax, DSRBasicCodedEntry("113084", "DCM", "Tmax")));
-        Codes->insert(OFMake_pair(IAUC, DSRBasicCodedEntry("126320", "DCM", "IAUC")));
-        Codes->insert(OFMake_pair(IAUC60, DSRBasicCodedEntry("126321", "DCM", "IAUC60")));
-        Codes->insert(OFMake_pair(IAUC90, DSRBasicCodedEntry("126322", "DCM", "IAUC90")));
-        Codes->insert(OFMake_pair(IAUC180, DSRBasicCodedEntry("126323", "DCM", "IAUC180")));
-        Codes->insert(OFMake_pair(IAUCBN, DSRBasicCodedEntry("126324", "DCM", "IAUCBN")));
-        Codes->insert(OFMake_pair(IAUC60BN, DSRBasicCodedEntry("126325", "DCM", "IAUC60BN")));
-        Codes->insert(OFMake_pair(IAUC90BN, DSRBasicCodedEntry("126326", "DCM", "IAUC90BN")));
-        Codes->insert(OFMake_pair(IAUC180BN, DSRBasicCodedEntry("126327", "DCM", "IAUC180BN")));
-        Codes->insert(OFMake_pair(TimeOfPeakConcentration, DSRBasicCodedEntry("126370", "DCM", "Time of Peak Concentration")));
-        Codes->insert(OFMake_pair(TimeOfLeadingHalfPeakConcentration, DSRBasicCodedEntry("126372", "DCM", "Time of Leading Half-Peak Concentration")));
-        Codes->insert(OFMake_pair(BolusArrivalTime, DSRBasicCodedEntry("126371", "DCM", "Bolus Arrival Time")));
-        Codes->insert(OFMake_pair(TemporalDerivativeThreshold, DSRBasicCodedEntry("126374", "DCM", "Temporal Derivative Threshold")));
-        Codes->insert(OFMake_pair(MaximumSlope, DSRBasicCodedEntry("126375", "DCM", "Maximum Slope")));
-        Codes->insert(OFMake_pair(MaximumDifference, DSRBasicCodedEntry("126376", "DCM", "Maximum Difference")));
-        Codes->insert(OFMake_pair(TracerConcentration, DSRBasicCodedEntry("126377", "DCM", "Tracer Concentration")));
-        Codes->insert(OFMake_pair(StandardizedUptakeValue, DSRBasicCodedEntry("126400", "DCM", "Standardized Uptake Value")));
-        Codes->insert(OFMake_pair(SUVbw, DSRBasicCodedEntry("126401", "DCM", "SUVbw")));
-        Codes->insert(OFMake_pair(SUVlbm, DSRBasicCodedEntry("126402", "DCM", "SUVlbm")));
-        Codes->insert(OFMake_pair(SUVlbmJames128, DSRBasicCodedEntry("126406", "DCM", "SUVlbm(James128)")));
-        Codes->insert(OFMake_pair(SUVlbmJanma, DSRBasicCodedEntry("126405", "DCM", "SUVlbm(Janma)")));
-        Codes->insert(OFMake_pair(SUVbsa, DSRBasicCodedEntry("126403", "DCM", "SUVbsa")));
-        Codes->insert(OFMake_pair(SUVibw, DSRBasicCodedEntry("126404", "DCM", "SUVibw")));
-        Codes->insert(OFMake_pair(AbsorbedDose, DSRBasicCodedEntry("128513", "DCM", "Absorbed Dose")));
-        Codes->insert(OFMake_pair(EquivalentDose, DSRBasicCodedEntry("128512", "DCM", "Equivalent Dose")));
-        Codes->insert(OFMake_pair(Fat, DSRBasicCodedEntry("256674009", "SCT", "Fat")));
-        Codes->insert(OFMake_pair(FatFraction, DSRBasicCodedEntry("129100", "DCM", "Fat fraction")));
-        Codes->insert(OFMake_pair(WaterPerFatInPhase, DSRBasicCodedEntry("129101", "DCM", "Water/fat in phase")));
-        Codes->insert(OFMake_pair(WaterPerFatOutOfPhase, DSRBasicCodedEntry("129102", "DCM", "Water/fat out of phase")));
-        Codes->insert(OFMake_pair(NegativeEnhancementIntegral, DSRBasicCodedEntry("113054", "DCM", "Negative enhancement integral")));
-        Codes->insert(OFMake_pair(SignalChange, DSRBasicCodedEntry("113059", "DCM", "Signal change")));
-        Codes->insert(OFMake_pair(SignalToNoise, DSRBasicCodedEntry("113060", "DCM", "Signal to noise")));
-        Codes->insert(OFMake_pair(TimeCourseOfSignal, DSRBasicCodedEntry("113066", "DCM", "Time course of signal")));
-        Codes->insert(OFMake_pair(Water, DSRBasicCodedEntry("11713004", "SCT", "Water")));
-        Codes->insert(OFMake_pair(WaterFraction, DSRBasicCodedEntry("129103", "DCM", "Water fraction")));
-        Codes->insert(OFMake_pair(RelativeLinearStoppingPower, DSRBasicCodedEntry("130086", "DCM", "Relative Linear Stopping Power")));
-        Codes->insert(OFMake_pair(ClassActivation, DSRBasicCodedEntry("130402", "DCM", "Class activation")));
-        Codes->insert(OFMake_pair(GradientWeightedClassActivation, DSRBasicCodedEntry("130403", "DCM", "Gradient-weighted class activation")));
-        Codes->insert(OFMake_pair(Saliency, DSRBasicCodedEntry("130404", "DCM", "Saliency")));
-        Codes->insert(OFMake_pair(Length, DSRBasicCodedEntry("410668003", "SCT", "Length")));
-        Codes->insert(OFMake_pair(PathLength, DSRBasicCodedEntry("121211", "DCM", "Path length")));
-        Codes->insert(OFMake_pair(Distance, DSRBasicCodedEntry("121206", "DCM", "Distance")));
-        Codes->insert(OFMake_pair(Width, DSRBasicCodedEntry("103355008", "SCT", "Width")));
-        Codes->insert(OFMake_pair(Depth, DSRBasicCodedEntry("131197000", "SCT", "Depth")));
-        Codes->insert(OFMake_pair(Diameter, DSRBasicCodedEntry("81827009", "SCT", "Diameter")));
-        Codes->insert(OFMake_pair(LongAxis, DSRBasicCodedEntry("103339001", "SCT", "Long Axis")));
-        Codes->insert(OFMake_pair(ShortAxis, DSRBasicCodedEntry("103340004", "SCT", "Short Axis")));
-        Codes->insert(OFMake_pair(MajorAxis, DSRBasicCodedEntry("131187009", "SCT", "Major Axis")));
-        Codes->insert(OFMake_pair(MinorAxis, DSRBasicCodedEntry("131188004", "SCT", "Minor Axis")));
-        Codes->insert(OFMake_pair(PerpendicularAxis, DSRBasicCodedEntry("131189007", "SCT", "Perpendicular Axis")));
-        Codes->insert(OFMake_pair(Radius, DSRBasicCodedEntry("131190003", "SCT", "Radius")));
-        Codes->insert(OFMake_pair(Perimeter, DSRBasicCodedEntry("131191004", "SCT", "Perimeter")));
-        Codes->insert(OFMake_pair(Circumference, DSRBasicCodedEntry("74551000", "SCT", "Circumference")));
-        Codes->insert(OFMake_pair(DiameterOfCircumscribedCircle, DSRBasicCodedEntry("131192006", "SCT", "Diameter of circumscribed circle")));
-        Codes->insert(OFMake_pair(Height, DSRBasicCodedEntry("121207", "DCM", "Height")));
-        Codes->insert(OFMake_pair(LineSegmentLength, DSRBasicCodedEntry("121227", "DCM", "Line segment length")));
-        Codes->insert(OFMake_pair(Maximum3DDiameterOfAMesh, DSRBasicCodedEntry("L0JK", "IBSI", "Maximum 3D Diameter of a Mesh")));
-        Codes->insert(OFMake_pair(MajorAxisIn3DLength, DSRBasicCodedEntry("TDIC", "IBSI", "Major Axis in 3D Length")));
-        Codes->insert(OFMake_pair(MinorAxisIn3DLength, DSRBasicCodedEntry("P9VJ", "IBSI", "Minor Axis in 3D Length")));
-        Codes->insert(OFMake_pair(LeastAxisIn3DLength, DSRBasicCodedEntry("7J51", "IBSI", "Least Axis in 3D Length")));
-        Codes->insert(OFMake_pair(Area, DSRBasicCodedEntry("42798000", "SCT", "Area")));
-        Codes->insert(OFMake_pair(AreaOfDefinedRegion, DSRBasicCodedEntry("131184002", "SCT", "Area of defined region")));
-        Codes->insert(OFMake_pair(SurfaceAreaOfMesh, DSRBasicCodedEntry("C0JK", "IBSI", "Surface Area of Mesh")));
-        Codes->insert(OFMake_pair(Volume, DSRBasicCodedEntry("118565006", "SCT", "Volume")));
-        Codes->insert(OFMake_pair(VolumeEstimatedFromSingle2DRegion, DSRBasicCodedEntry("121216", "DCM", "Volume estimated from single 2D region")));
-        Codes->insert(OFMake_pair(VolumeEstimatedFromTwoNonCoplanar2DRegions, DSRBasicCodedEntry("121218", "DCM", "Volume estimated from two non-coplanar 2D regions")));
-        Codes->insert(OFMake_pair(VolumeEstimatedFromThreeOrMoreNonCoplanar2DRegions, DSRBasicCodedEntry("121217", "DCM", "Volume estimated from three or more non-coplanar 2D regions")));
-        Codes->insert(OFMake_pair(VolumeOfSphere, DSRBasicCodedEntry("121222", "DCM", "Volume of sphere")));
-        Codes->insert(OFMake_pair(VolumeOfEllipsoid, DSRBasicCodedEntry("121221", "DCM", "Volume of ellipsoid")));
-        Codes->insert(OFMake_pair(VolumeOfCircumscribedSphere, DSRBasicCodedEntry("121220", "DCM", "Volume of circumscribed sphere")));
-        Codes->insert(OFMake_pair(VolumeOfBoundingThreeDimensionalRegion, DSRBasicCodedEntry("121219", "DCM", "Volume of bounding three dimensional region")));
-        Codes->insert(OFMake_pair(VolumeOfMesh, DSRBasicCodedEntry("RNU0", "IBSI", "Volume of Mesh")));
-        Codes->insert(OFMake_pair(VolumeFromVoxelSummation, DSRBasicCodedEntry("YEKZ", "IBSI", "Volume from Voxel Summation")));
-        Codes->insert(OFMake_pair(NumberOfPixels, DSRBasicCodedEntry("130922", "DCM", "Number of pixels")));
-        Codes->insert(OFMake_pair(NumberOfVoxels, DSRBasicCodedEntry("130923", "DCM", "Number of voxels")));
-        Codes->insert(OFMake_pair(SurfaceToVolumeRatio, DSRBasicCodedEntry("2PR5", "IBSI", "Surface to Volume Ratio")));
-        Codes->insert(OFMake_pair(Compactness1, DSRBasicCodedEntry("SKGS", "IBSI", "Compactness 1")));
-        Codes->insert(OFMake_pair(Compactness2, DSRBasicCodedEntry("BQWJ", "IBSI", "Compactness 2")));
-        Codes->insert(OFMake_pair(SphericalDisproportion, DSRBasicCodedEntry("KRCK", "IBSI", "Spherical Disproportion")));
-        Codes->insert(OFMake_pair(Sphericity, DSRBasicCodedEntry("QCFX", "IBSI", "Sphericity")));
-        Codes->insert(OFMake_pair(Asphericity, DSRBasicCodedEntry("25C7", "IBSI", "Asphericity")));
-        Codes->insert(OFMake_pair(CentreOfMassShift, DSRBasicCodedEntry("KLMA", "IBSI", "Centre of Mass Shift")));
-        Codes->insert(OFMake_pair(Elongation, DSRBasicCodedEntry("Q3CK", "IBSI", "Elongation")));
-        Codes->insert(OFMake_pair(Flatness, DSRBasicCodedEntry("N17B", "IBSI", "Flatness")));
-        Codes->insert(OFMake_pair(VolumeDensityInFrameOfReferenceAxisAlignedBoundingBox, DSRBasicCodedEntry("PBX1", "IBSI", "Volume Density in Frame of Reference Axis Aligned Bounding Box")));
-        Codes->insert(OFMake_pair(AreaDensityInFrameOfReferenceAxisAlignedBoundingBox, DSRBasicCodedEntry("R59B", "IBSI", "Area Density in Frame of Reference Axis Aligned Bounding Box")));
-        Codes->insert(OFMake_pair(VolumeDensityInOrientedMinimumBoundingBox, DSRBasicCodedEntry("ZH1A", "IBSI", "Volume Density in Oriented Minimum Bounding Box")));
-        Codes->insert(OFMake_pair(AreaDensityInOrientedMinimumBoundingBox, DSRBasicCodedEntry("IQYR", "IBSI", "Area Density in Oriented Minimum Bounding Box")));
-        Codes->insert(OFMake_pair(VolumeDensityInApproximateEnclosingEllipsoid, DSRBasicCodedEntry("6BDE", "IBSI", "Volume Density in Approximate Enclosing Ellipsoid")));
-        Codes->insert(OFMake_pair(AreaDensityInApproximateEnclosingEllipsoid, DSRBasicCodedEntry("RDD2", "IBSI", "Area Density in Approximate Enclosing Ellipsoid")));
-        Codes->insert(OFMake_pair(VolumeDensityInMinimumVolumeEnclosingEllipsoid, DSRBasicCodedEntry("SWZ1", "IBSI", "Volume Density in Minimum Volume Enclosing Ellipsoid")));
-        Codes->insert(OFMake_pair(AreaDensityInMinimumVolumeEnclosingEllipsoid, DSRBasicCodedEntry("BRI8", "IBSI", "Area Density in Minimum Volume Enclosing Ellipsoid")));
-        Codes->insert(OFMake_pair(VolumeDensityInConvexHull, DSRBasicCodedEntry("R3ER", "IBSI", "Volume Density in Convex Hull")));
-        Codes->insert(OFMake_pair(AreaDensityInConvexHull, DSRBasicCodedEntry("7T7F", "IBSI", "Area Density in Convex Hull")));
-        Codes->insert(OFMake_pair(IntegratedIntensity, DSRBasicCodedEntry("99N0", "IBSI", "Integrated Intensity")));
-        Codes->insert(OFMake_pair(MoransIIndex, DSRBasicCodedEntry("N365", "IBSI", "Moran's I Index")));
-        Codes->insert(OFMake_pair(GearysCMeasure, DSRBasicCodedEntry("NPT7", "IBSI", "Geary's C Measure")));
-        Codes->insert(OFMake_pair(CobbAngle, DSRBasicCodedEntry("285285000", "SCT", "Cobb angle")));
-        Codes->insert(OFMake_pair(AcetabularAngle, DSRBasicCodedEntry("121224", "DCM", "Acetabular angle")));
-    }
-    /* should never be NULL */
-    return *Codes;
 }
 
 

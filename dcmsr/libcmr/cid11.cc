@@ -6,7 +6,7 @@
  *  Source file for class CID11_AdministrationRoute
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-11-23 13:08:28 by J. Riesmeier
+ *  File created on 2026-12-14 19:08:44 by J. Riesmeier
  *
  */
 
@@ -23,8 +23,57 @@
 #define CONTEXT_GROUP_UID     "1.2.840.10008.6.1.9"
 #define CONTEXT_GROUP_TYPE    OFTrue  /* extensible */
 
-// initialize global/static variable
-CID11_AdministrationRoute::CodeList *CID11_AdministrationRoute::Codes = NULL;
+
+/*---------------------*
+ *  type declarations  *
+ *---------------------*/
+
+struct CID11_CodedEntryStruct
+{
+    CID11_AdministrationRoute::EnumType Type;
+    const char *CodeValue;
+    const char *CodingSchemeDesignator;
+    const char *CodeMeaning;
+};
+
+
+/*------------------------*
+ *  constant definitions  *
+ *------------------------*/
+
+// list of standard coded entries (in the same order as the enumerated values)
+
+static const CID11_CodedEntryStruct StandardCodes[] =
+{
+    {CID11_AdministrationRoute::IntravenousRoute,             "47625008",   "SCT",  "Intravenous route"},
+    {CID11_AdministrationRoute::IntraArterialRoute,           "58100008",   "SCT",  "Intra-arterial route"},
+    {CID11_AdministrationRoute::IntramuscularRoute,           "78421000",   "SCT",  "Intramuscular route"},
+    {CID11_AdministrationRoute::SubcutaneousRoute,            "34206005",   "SCT",  "Subcutaneous route"},
+    {CID11_AdministrationRoute::IntracutaneousRoute,          "372464004",  "SCT",  "Intracutaneous route"},
+    {CID11_AdministrationRoute::IntraperitonealRoute,         "38239002",   "SCT",  "Intraperitoneal route"},
+    {CID11_AdministrationRoute::IntramedullaryRoute,          "60213007",   "SCT",  "Intramedullary route"},
+    {CID11_AdministrationRoute::IntrathecalRoute,             "72607000",   "SCT",  "Intrathecal route"},
+    {CID11_AdministrationRoute::IntraArticularRoute,          "12130007",   "SCT",  "Intra-articular route"},
+    {CID11_AdministrationRoute::IntraepithelialRoute,         "C38244",     "NCIt", "Intraepithelial route"},
+    {CID11_AdministrationRoute::TopicalRoute,                 "6064005",    "SCT",  "Topical route"},
+    {CID11_AdministrationRoute::OralRoute,                    "26643006",   "SCT",  "Oral route"},
+    {CID11_AdministrationRoute::TransluminalRoute,            "C38306",     "NCIt", "Transluminal route"},
+    {CID11_AdministrationRoute::IntraluminalRoute,            "37737002",   "SCT",  "Intraluminal route"},
+    {CID11_AdministrationRoute::ExtraluminalRoute,            "C38213",     "NCIt", "Extraluminal route"},
+    {CID11_AdministrationRoute::ByInhalation,                 "446406008",  "SCT",  "By inhalation"},
+    {CID11_AdministrationRoute::PerRectum,                    "37161004",   "SCT",  "Per rectum"},
+    {CID11_AdministrationRoute::VaginalRoute,                 "16857009",   "SCT",  "Vaginal route"},
+    {CID11_AdministrationRoute::IntracoronaryRoute,           "372463005",  "SCT",  "Intracoronary route"},
+    {CID11_AdministrationRoute::IntracardiacRoute,            "372460008",  "SCT",  "Intracardiac route"},
+    {CID11_AdministrationRoute::IntraventricularRouteCardiac, "420287000",  "SCT",  "Intraventricular route - cardiac"},
+    {CID11_AdministrationRoute::RetroOrbitalRoute,            "127070",     "DCM",  "Retro-orbital route"},
+    {CID11_AdministrationRoute::NasalRoute,                   "46713006",   "SCT",  "Nasal route"},
+    {CID11_AdministrationRoute::IntradermalRoute,             "372464004",  "SCT",  "Intradermal route"},
+    {CID11_AdministrationRoute::IntratumorRoute,              "447122006",  "SCT",  "Intratumor route"},
+    {CID11_AdministrationRoute::IntracorpusCavernosumRoute,   "1259221004", "SCT",  "Intracorpus cavernosum route"}
+};
+
+static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID11_CodedEntryStruct);
 
 
 CID11_AdministrationRoute::CID11_AdministrationRoute(const DSRCodedEntryValue &selectedValue)
@@ -56,26 +105,21 @@ OFCondition CID11_AdministrationRoute::findCodedEntry(const DSRCodedEntryValue &
 {
     OFCondition result = SR_EC_CodedEntryNotInContextGroup;
     /* first, search for standard codes */
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
-    /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         /* if found, exit loop */
-        if (searchForCodedEntry == iter->second)
+        if ((searchForCodedEntry.getCodeValue() == StandardCodes[i].CodeValue) &&
+            searchForCodedEntry.hasCodingScheme(StandardCodes[i].CodingSchemeDesignator))
         {
-            /* return coded entry (if requested) */
+            /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
             if (foundCodedEntry != NULL)
             {
-                *foundCodedEntry = iter->second;
-                /* also set enhanced encoding mode (if enabled) */
-                if (!foundCodedEntry->isEmpty() && enhancedEncodingMode)
+                if (foundCodedEntry->setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
                     setEnhancedEncodingMode(*foundCodedEntry);
             }
             result = SR_EC_CodedEntryInStandardContextGroup;
             break;
         }
-        ++iter;
     }
     /* if not, continue with extended codes */
     if (result.bad())
@@ -91,16 +135,15 @@ void CID11_AdministrationRoute::printCodes(STD_NAMESPACE ostream &stream) const
 {
     /* print standard codes */
     stream << "Standard codes:" << OFendl;
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
+    DSRCodedEntryValue codedEntry;
     /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         stream << "  ";
-        /* print coded entry */
-        DSRCodedEntryValue(iter->second).print(stream);
+        /* print coded entry (if valid) */
+        if (codedEntry.setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good())
+            codedEntry.print(stream);
         stream << OFendl;
-        ++iter;
     }
     /* print extended codes */
     DSRContextGroup::printCodes(stream);
@@ -109,76 +152,19 @@ void CID11_AdministrationRoute::printCodes(STD_NAMESPACE ostream &stream) const
 
 // static functions
 
-void CID11_AdministrationRoute::initialize()
-{
-    /* create and initialize code list */
-    getCodes();
-}
-
-
-void CID11_AdministrationRoute::cleanup()
-{
-    /* delete code list, it will be recreated automatically when needed */
-    delete Codes;
-    Codes = NULL;
-}
-
-
 DSRCodedEntryValue CID11_AdministrationRoute::getCodedEntry(const EnumType value,
                                                             const OFBool enhancedEncodingMode)
 {
     DSRCodedEntryValue codedEntry;
-    /* search for given enumerated value */
-    CodeList::iterator iter = getCodes().find(value);
-    /* if found, set the coded entry */
-    if (iter != getCodes().end())
+    /* the enumerated value is used as an index to the list (check for a valid value) */
+    const size_t index = OFstatic_cast(size_t, value);
+    if ((index < NumberOfStandardCodes) && (StandardCodes[index].Type == value))
     {
-        codedEntry = iter->second;
-        /* also set enhanced encoding mode (if enabled) */
-        if (!codedEntry.isEmpty() && enhancedEncodingMode)
+        /* set the coded entry, also set enhanced encoding mode (if enabled) */
+        if (codedEntry.setCode(StandardCodes[index].CodeValue, StandardCodes[index].CodingSchemeDesignator, StandardCodes[index].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
             setEnhancedEncodingMode(codedEntry);
     }
     return codedEntry;
-}
-
-
-CID11_AdministrationRoute::CodeList &CID11_AdministrationRoute::getCodes()
-{
-    /* check whether code list has already been created and initialized */
-    if (Codes == NULL)
-    {
-        /* create a new code list (should never fail) */
-        Codes = new CodeList();
-        /* and initialize it by adding the coded entries */
-        Codes->insert(OFMake_pair(IntravenousRoute, DSRBasicCodedEntry("47625008", "SCT", "Intravenous route")));
-        Codes->insert(OFMake_pair(IntraArterialRoute, DSRBasicCodedEntry("58100008", "SCT", "Intra-arterial route")));
-        Codes->insert(OFMake_pair(IntramuscularRoute, DSRBasicCodedEntry("78421000", "SCT", "Intramuscular route")));
-        Codes->insert(OFMake_pair(SubcutaneousRoute, DSRBasicCodedEntry("34206005", "SCT", "Subcutaneous route")));
-        Codes->insert(OFMake_pair(IntracutaneousRoute, DSRBasicCodedEntry("372464004", "SCT", "Intracutaneous route")));
-        Codes->insert(OFMake_pair(IntraperitonealRoute, DSRBasicCodedEntry("38239002", "SCT", "Intraperitoneal route")));
-        Codes->insert(OFMake_pair(IntramedullaryRoute, DSRBasicCodedEntry("60213007", "SCT", "Intramedullary route")));
-        Codes->insert(OFMake_pair(IntrathecalRoute, DSRBasicCodedEntry("72607000", "SCT", "Intrathecal route")));
-        Codes->insert(OFMake_pair(IntraArticularRoute, DSRBasicCodedEntry("12130007", "SCT", "Intra-articular route")));
-        Codes->insert(OFMake_pair(IntraepithelialRoute, DSRBasicCodedEntry("C38244", "NCIt", "Intraepithelial route")));
-        Codes->insert(OFMake_pair(TopicalRoute, DSRBasicCodedEntry("6064005", "SCT", "Topical route")));
-        Codes->insert(OFMake_pair(OralRoute, DSRBasicCodedEntry("26643006", "SCT", "Oral route")));
-        Codes->insert(OFMake_pair(TransluminalRoute, DSRBasicCodedEntry("C38306", "NCIt", "Transluminal route")));
-        Codes->insert(OFMake_pair(IntraluminalRoute, DSRBasicCodedEntry("37737002", "SCT", "Intraluminal route")));
-        Codes->insert(OFMake_pair(ExtraluminalRoute, DSRBasicCodedEntry("C38213", "NCIt", "Extraluminal route")));
-        Codes->insert(OFMake_pair(ByInhalation, DSRBasicCodedEntry("446406008", "SCT", "By inhalation")));
-        Codes->insert(OFMake_pair(PerRectum, DSRBasicCodedEntry("37161004", "SCT", "Per rectum")));
-        Codes->insert(OFMake_pair(VaginalRoute, DSRBasicCodedEntry("16857009", "SCT", "Vaginal route")));
-        Codes->insert(OFMake_pair(IntracoronaryRoute, DSRBasicCodedEntry("372463005", "SCT", "Intracoronary route")));
-        Codes->insert(OFMake_pair(IntracardiacRoute, DSRBasicCodedEntry("372460008", "SCT", "Intracardiac route")));
-        Codes->insert(OFMake_pair(IntraventricularRouteCardiac, DSRBasicCodedEntry("420287000", "SCT", "Intraventricular route - cardiac")));
-        Codes->insert(OFMake_pair(RetroOrbitalRoute, DSRBasicCodedEntry("127070", "DCM", "Retro-orbital route")));
-        Codes->insert(OFMake_pair(NasalRoute, DSRBasicCodedEntry("46713006", "SCT", "Nasal route")));
-        Codes->insert(OFMake_pair(IntradermalRoute, DSRBasicCodedEntry("372464004", "SCT", "Intradermal route")));
-        Codes->insert(OFMake_pair(IntratumorRoute, DSRBasicCodedEntry("447122006", "SCT", "Intratumor route")));
-        Codes->insert(OFMake_pair(IntracorpusCavernosumRoute, DSRBasicCodedEntry("1259221004", "SCT", "Intracorpus cavernosum route")));
-    }
-    /* should never be NULL */
-    return *Codes;
 }
 
 

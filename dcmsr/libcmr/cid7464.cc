@@ -6,7 +6,7 @@
  *  Source file for class CID7464_GeneralRegionOfInterestMeasurementModifier
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-11-23 13:08:49 by J. Riesmeier
+ *  File created on 2026-12-14 19:08:47 by J. Riesmeier
  *
  */
 
@@ -23,8 +23,44 @@
 #define CONTEXT_GROUP_UID     "1.2.840.10008.6.1.951"
 #define CONTEXT_GROUP_TYPE    OFTrue  /* extensible */
 
-// initialize global/static variable
-CID7464_GeneralRegionOfInterestMeasurementModifier::CodeList *CID7464_GeneralRegionOfInterestMeasurementModifier::Codes = NULL;
+
+/*---------------------*
+ *  type declarations  *
+ *---------------------*/
+
+struct CID7464_CodedEntryStruct
+{
+    CID7464_GeneralRegionOfInterestMeasurementModifier::EnumType Type;
+    const char *CodeValue;
+    const char *CodingSchemeDesignator;
+    const char *CodeMeaning;
+};
+
+
+/*------------------------*
+ *  constant definitions  *
+ *------------------------*/
+
+// list of standard coded entries (in the same order as the enumerated values)
+
+static const CID7464_CodedEntryStruct StandardCodes[] =
+{
+    {CID7464_GeneralRegionOfInterestMeasurementModifier::Maximum,               "56851009",  "SCT",  "Maximum"},
+    {CID7464_GeneralRegionOfInterestMeasurementModifier::Minimum,               "255605001", "SCT",  "Minimum"},
+    {CID7464_GeneralRegionOfInterestMeasurementModifier::Mean,                  "373098007", "SCT",  "Mean"},
+    {CID7464_GeneralRegionOfInterestMeasurementModifier::StandardDeviation,     "386136009", "SCT",  "Standard Deviation"},
+    {CID7464_GeneralRegionOfInterestMeasurementModifier::Total,                 "255619001", "SCT",  "Total"},
+    {CID7464_GeneralRegionOfInterestMeasurementModifier::Median,                "373099004", "SCT",  "Median"},
+    {CID7464_GeneralRegionOfInterestMeasurementModifier::Mode,                  "373100007", "SCT",  "Mode"},
+    {CID7464_GeneralRegionOfInterestMeasurementModifier::PeakValueWithinROI,    "126031",    "DCM",  "Peak Value Within ROI"},
+    {CID7464_GeneralRegionOfInterestMeasurementModifier::CoefficientOfVariance, "C0681921",  "UMLS", "Coefficient of Variance"},
+    {CID7464_GeneralRegionOfInterestMeasurementModifier::Skewness,              "126051",    "DCM",  "Skewness"},
+    {CID7464_GeneralRegionOfInterestMeasurementModifier::Kurtosis,              "126052",    "DCM",  "Kurtosis"},
+    {CID7464_GeneralRegionOfInterestMeasurementModifier::Variance,              "C1711260",  "UMLS", "Variance"},
+    {CID7464_GeneralRegionOfInterestMeasurementModifier::RootMeanSquare,        "C2347976",  "UMLS", "Root Mean Square"}
+};
+
+static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID7464_CodedEntryStruct);
 
 
 CID7464_GeneralRegionOfInterestMeasurementModifier::CID7464_GeneralRegionOfInterestMeasurementModifier(const DSRCodedEntryValue &selectedValue)
@@ -56,26 +92,21 @@ OFCondition CID7464_GeneralRegionOfInterestMeasurementModifier::findCodedEntry(c
 {
     OFCondition result = SR_EC_CodedEntryNotInContextGroup;
     /* first, search for standard codes */
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
-    /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         /* if found, exit loop */
-        if (searchForCodedEntry == iter->second)
+        if ((searchForCodedEntry.getCodeValue() == StandardCodes[i].CodeValue) &&
+            searchForCodedEntry.hasCodingScheme(StandardCodes[i].CodingSchemeDesignator))
         {
-            /* return coded entry (if requested) */
+            /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
             if (foundCodedEntry != NULL)
             {
-                *foundCodedEntry = iter->second;
-                /* also set enhanced encoding mode (if enabled) */
-                if (!foundCodedEntry->isEmpty() && enhancedEncodingMode)
+                if (foundCodedEntry->setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
                     setEnhancedEncodingMode(*foundCodedEntry);
             }
             result = SR_EC_CodedEntryInStandardContextGroup;
             break;
         }
-        ++iter;
     }
     /* if not, continue with extended codes */
     if (result.bad())
@@ -91,16 +122,15 @@ void CID7464_GeneralRegionOfInterestMeasurementModifier::printCodes(STD_NAMESPAC
 {
     /* print standard codes */
     stream << "Standard codes:" << OFendl;
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
+    DSRCodedEntryValue codedEntry;
     /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         stream << "  ";
-        /* print coded entry */
-        DSRCodedEntryValue(iter->second).print(stream);
+        /* print coded entry (if valid) */
+        if (codedEntry.setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good())
+            codedEntry.print(stream);
         stream << OFendl;
-        ++iter;
     }
     /* print extended codes */
     DSRContextGroup::printCodes(stream);
@@ -109,63 +139,19 @@ void CID7464_GeneralRegionOfInterestMeasurementModifier::printCodes(STD_NAMESPAC
 
 // static functions
 
-void CID7464_GeneralRegionOfInterestMeasurementModifier::initialize()
-{
-    /* create and initialize code list */
-    getCodes();
-}
-
-
-void CID7464_GeneralRegionOfInterestMeasurementModifier::cleanup()
-{
-    /* delete code list, it will be recreated automatically when needed */
-    delete Codes;
-    Codes = NULL;
-}
-
-
 DSRCodedEntryValue CID7464_GeneralRegionOfInterestMeasurementModifier::getCodedEntry(const EnumType value,
                                                                                      const OFBool enhancedEncodingMode)
 {
     DSRCodedEntryValue codedEntry;
-    /* search for given enumerated value */
-    CodeList::iterator iter = getCodes().find(value);
-    /* if found, set the coded entry */
-    if (iter != getCodes().end())
+    /* the enumerated value is used as an index to the list (check for a valid value) */
+    const size_t index = OFstatic_cast(size_t, value);
+    if ((index < NumberOfStandardCodes) && (StandardCodes[index].Type == value))
     {
-        codedEntry = iter->second;
-        /* also set enhanced encoding mode (if enabled) */
-        if (!codedEntry.isEmpty() && enhancedEncodingMode)
+        /* set the coded entry, also set enhanced encoding mode (if enabled) */
+        if (codedEntry.setCode(StandardCodes[index].CodeValue, StandardCodes[index].CodingSchemeDesignator, StandardCodes[index].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
             setEnhancedEncodingMode(codedEntry);
     }
     return codedEntry;
-}
-
-
-CID7464_GeneralRegionOfInterestMeasurementModifier::CodeList &CID7464_GeneralRegionOfInterestMeasurementModifier::getCodes()
-{
-    /* check whether code list has already been created and initialized */
-    if (Codes == NULL)
-    {
-        /* create a new code list (should never fail) */
-        Codes = new CodeList();
-        /* and initialize it by adding the coded entries */
-        Codes->insert(OFMake_pair(Maximum, DSRBasicCodedEntry("56851009", "SCT", "Maximum")));
-        Codes->insert(OFMake_pair(Minimum, DSRBasicCodedEntry("255605001", "SCT", "Minimum")));
-        Codes->insert(OFMake_pair(Mean, DSRBasicCodedEntry("373098007", "SCT", "Mean")));
-        Codes->insert(OFMake_pair(StandardDeviation, DSRBasicCodedEntry("386136009", "SCT", "Standard Deviation")));
-        Codes->insert(OFMake_pair(Total, DSRBasicCodedEntry("255619001", "SCT", "Total")));
-        Codes->insert(OFMake_pair(Median, DSRBasicCodedEntry("373099004", "SCT", "Median")));
-        Codes->insert(OFMake_pair(Mode, DSRBasicCodedEntry("373100007", "SCT", "Mode")));
-        Codes->insert(OFMake_pair(PeakValueWithinROI, DSRBasicCodedEntry("126031", "DCM", "Peak Value Within ROI")));
-        Codes->insert(OFMake_pair(CoefficientOfVariance, DSRBasicCodedEntry("C0681921", "UMLS", "Coefficient of Variance")));
-        Codes->insert(OFMake_pair(Skewness, DSRBasicCodedEntry("126051", "DCM", "Skewness")));
-        Codes->insert(OFMake_pair(Kurtosis, DSRBasicCodedEntry("126052", "DCM", "Kurtosis")));
-        Codes->insert(OFMake_pair(Variance, DSRBasicCodedEntry("C1711260", "UMLS", "Variance")));
-        Codes->insert(OFMake_pair(RootMeanSquare, DSRBasicCodedEntry("C2347976", "UMLS", "Root Mean Square")));
-    }
-    /* should never be NULL */
-    return *Codes;
 }
 
 

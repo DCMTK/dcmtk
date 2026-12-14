@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2025, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -141,6 +141,20 @@ OFCondition DSRContextGroup::checkSelectedValue(const OFBool definedContextGroup
     if (hasSelectedValue())
         result = checkCodedEntry(SelectedValue, definedContextGroup);
     return result;
+}
+
+
+// static functions
+
+void DSRContextGroup::initialize()
+{
+    /* nothing to do, only kept for reasons of backward compatibility */
+}
+
+
+void DSRContextGroup::cleanup()
+{
+    /* nothing to do, only kept for reasons of backward compatibility */
 }
 
 

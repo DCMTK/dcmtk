@@ -6,7 +6,7 @@
  *  Source file for class CID7011_RejectedForQualityReason
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-11-23 13:08:41 by J. Riesmeier
+ *  File created on 2026-12-14 19:08:46 by J. Riesmeier
  *
  */
 
@@ -23,8 +23,47 @@
 #define CONTEXT_GROUP_UID     "1.2.840.10008.6.1.491"
 #define CONTEXT_GROUP_TYPE    OFTrue  /* extensible */
 
-// initialize global/static variable
-CID7011_RejectedForQualityReason::CodeList *CID7011_RejectedForQualityReason::Codes = NULL;
+
+/*---------------------*
+ *  type declarations  *
+ *---------------------*/
+
+struct CID7011_CodedEntryStruct
+{
+    CID7011_RejectedForQualityReason::EnumType Type;
+    const char *CodeValue;
+    const char *CodingSchemeDesignator;
+    const char *CodeMeaning;
+};
+
+
+/*------------------------*
+ *  constant definitions  *
+ *------------------------*/
+
+// list of standard coded entries (in the same order as the enumerated values)
+
+static const CID7011_CodedEntryStruct StandardCodes[] =
+{
+    {CID7011_RejectedForQualityReason::ImageArtifacts,                           "111207", "DCM", "Image artifact(s)"},
+    {CID7011_RejectedForQualityReason::GridArtifacts,                            "111208", "DCM", "Grid artifact(s)"},
+    {CID7011_RejectedForQualityReason::Positioning,                              "111209", "DCM", "Positioning"},
+    {CID7011_RejectedForQualityReason::MotionBlur,                               "111210", "DCM", "Motion blur"},
+    {CID7011_RejectedForQualityReason::UnderExposed,                             "111211", "DCM", "Under exposed"},
+    {CID7011_RejectedForQualityReason::OverExposed,                              "111212", "DCM", "Over exposed"},
+    {CID7011_RejectedForQualityReason::NoImage,                                  "111213", "DCM", "No image"},
+    {CID7011_RejectedForQualityReason::DetectorArtifacts,                        "111214", "DCM", "Detector artifact(s)"},
+    {CID7011_RejectedForQualityReason::ArtifactsOtherThanGridOrDetectorArtifact, "111215", "DCM", "Artifact(s) other than grid or detector artifact"},
+    {CID7011_RejectedForQualityReason::MechanicalFailure,                        "111216", "DCM", "Mechanical failure"},
+    {CID7011_RejectedForQualityReason::ElectricalFailure,                        "111217", "DCM", "Electrical failure"},
+    {CID7011_RejectedForQualityReason::SoftwareFailure,                          "111218", "DCM", "Software failure"},
+    {CID7011_RejectedForQualityReason::InappropriateImageProcessing,             "111219", "DCM", "Inappropriate image processing"},
+    {CID7011_RejectedForQualityReason::OtherFailure,                             "111220", "DCM", "Other failure"},
+    {CID7011_RejectedForQualityReason::UnknownFailure,                           "111221", "DCM", "Unknown failure"},
+    {CID7011_RejectedForQualityReason::DoubleExposure,                           "113026", "DCM", "Double exposure"}
+};
+
+static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID7011_CodedEntryStruct);
 
 
 CID7011_RejectedForQualityReason::CID7011_RejectedForQualityReason(const DSRCodedEntryValue &selectedValue)
@@ -56,26 +95,21 @@ OFCondition CID7011_RejectedForQualityReason::findCodedEntry(const DSRCodedEntry
 {
     OFCondition result = SR_EC_CodedEntryNotInContextGroup;
     /* first, search for standard codes */
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
-    /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         /* if found, exit loop */
-        if (searchForCodedEntry == iter->second)
+        if ((searchForCodedEntry.getCodeValue() == StandardCodes[i].CodeValue) &&
+            searchForCodedEntry.hasCodingScheme(StandardCodes[i].CodingSchemeDesignator))
         {
-            /* return coded entry (if requested) */
+            /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
             if (foundCodedEntry != NULL)
             {
-                *foundCodedEntry = iter->second;
-                /* also set enhanced encoding mode (if enabled) */
-                if (!foundCodedEntry->isEmpty() && enhancedEncodingMode)
+                if (foundCodedEntry->setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
                     setEnhancedEncodingMode(*foundCodedEntry);
             }
             result = SR_EC_CodedEntryInStandardContextGroup;
             break;
         }
-        ++iter;
     }
     /* if not, continue with extended codes */
     if (result.bad())
@@ -91,16 +125,15 @@ void CID7011_RejectedForQualityReason::printCodes(STD_NAMESPACE ostream &stream)
 {
     /* print standard codes */
     stream << "Standard codes:" << OFendl;
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
+    DSRCodedEntryValue codedEntry;
     /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         stream << "  ";
-        /* print coded entry */
-        DSRCodedEntryValue(iter->second).print(stream);
+        /* print coded entry (if valid) */
+        if (codedEntry.setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good())
+            codedEntry.print(stream);
         stream << OFendl;
-        ++iter;
     }
     /* print extended codes */
     DSRContextGroup::printCodes(stream);
@@ -109,66 +142,19 @@ void CID7011_RejectedForQualityReason::printCodes(STD_NAMESPACE ostream &stream)
 
 // static functions
 
-void CID7011_RejectedForQualityReason::initialize()
-{
-    /* create and initialize code list */
-    getCodes();
-}
-
-
-void CID7011_RejectedForQualityReason::cleanup()
-{
-    /* delete code list, it will be recreated automatically when needed */
-    delete Codes;
-    Codes = NULL;
-}
-
-
 DSRCodedEntryValue CID7011_RejectedForQualityReason::getCodedEntry(const EnumType value,
                                                                    const OFBool enhancedEncodingMode)
 {
     DSRCodedEntryValue codedEntry;
-    /* search for given enumerated value */
-    CodeList::iterator iter = getCodes().find(value);
-    /* if found, set the coded entry */
-    if (iter != getCodes().end())
+    /* the enumerated value is used as an index to the list (check for a valid value) */
+    const size_t index = OFstatic_cast(size_t, value);
+    if ((index < NumberOfStandardCodes) && (StandardCodes[index].Type == value))
     {
-        codedEntry = iter->second;
-        /* also set enhanced encoding mode (if enabled) */
-        if (!codedEntry.isEmpty() && enhancedEncodingMode)
+        /* set the coded entry, also set enhanced encoding mode (if enabled) */
+        if (codedEntry.setCode(StandardCodes[index].CodeValue, StandardCodes[index].CodingSchemeDesignator, StandardCodes[index].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
             setEnhancedEncodingMode(codedEntry);
     }
     return codedEntry;
-}
-
-
-CID7011_RejectedForQualityReason::CodeList &CID7011_RejectedForQualityReason::getCodes()
-{
-    /* check whether code list has already been created and initialized */
-    if (Codes == NULL)
-    {
-        /* create a new code list (should never fail) */
-        Codes = new CodeList();
-        /* and initialize it by adding the coded entries */
-        Codes->insert(OFMake_pair(ImageArtifacts, DSRBasicCodedEntry("111207", "DCM", "Image artifact(s)")));
-        Codes->insert(OFMake_pair(GridArtifacts, DSRBasicCodedEntry("111208", "DCM", "Grid artifact(s)")));
-        Codes->insert(OFMake_pair(Positioning, DSRBasicCodedEntry("111209", "DCM", "Positioning")));
-        Codes->insert(OFMake_pair(MotionBlur, DSRBasicCodedEntry("111210", "DCM", "Motion blur")));
-        Codes->insert(OFMake_pair(UnderExposed, DSRBasicCodedEntry("111211", "DCM", "Under exposed")));
-        Codes->insert(OFMake_pair(OverExposed, DSRBasicCodedEntry("111212", "DCM", "Over exposed")));
-        Codes->insert(OFMake_pair(NoImage, DSRBasicCodedEntry("111213", "DCM", "No image")));
-        Codes->insert(OFMake_pair(DetectorArtifacts, DSRBasicCodedEntry("111214", "DCM", "Detector artifact(s)")));
-        Codes->insert(OFMake_pair(ArtifactsOtherThanGridOrDetectorArtifact, DSRBasicCodedEntry("111215", "DCM", "Artifact(s) other than grid or detector artifact")));
-        Codes->insert(OFMake_pair(MechanicalFailure, DSRBasicCodedEntry("111216", "DCM", "Mechanical failure")));
-        Codes->insert(OFMake_pair(ElectricalFailure, DSRBasicCodedEntry("111217", "DCM", "Electrical failure")));
-        Codes->insert(OFMake_pair(SoftwareFailure, DSRBasicCodedEntry("111218", "DCM", "Software failure")));
-        Codes->insert(OFMake_pair(InappropriateImageProcessing, DSRBasicCodedEntry("111219", "DCM", "Inappropriate image processing")));
-        Codes->insert(OFMake_pair(OtherFailure, DSRBasicCodedEntry("111220", "DCM", "Other failure")));
-        Codes->insert(OFMake_pair(UnknownFailure, DSRBasicCodedEntry("111221", "DCM", "Unknown failure")));
-        Codes->insert(OFMake_pair(DoubleExposure, DSRBasicCodedEntry("113026", "DCM", "Double exposure")));
-    }
-    /* should never be NULL */
-    return *Codes;
 }
 
 

@@ -6,7 +6,7 @@
  *  Source file for class CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-11-23 13:08:51 by J. Riesmeier
+ *  File created on 2026-12-14 19:08:47 by J. Riesmeier
  *
  */
 
@@ -23,8 +23,35 @@
 #define CONTEXT_GROUP_UID     "1.2.840.10008.6.1.1343"
 #define CONTEXT_GROUP_TYPE    OFTrue  /* extensible */
 
-// initialize global/static variable
-CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement::CodeList *CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement::Codes = NULL;
+
+/*---------------------*
+ *  type declarations  *
+ *---------------------*/
+
+struct CID7551_CodedEntryStruct
+{
+    CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement::EnumType Type;
+    const char *CodeValue;
+    const char *CodingSchemeDesignator;
+    const char *CodeMeaning;
+};
+
+
+/*------------------------*
+ *  constant definitions  *
+ *------------------------*/
+
+// list of standard coded entries (in the same order as the enumerated values)
+
+static const CID7551_CodedEntryStruct StandardCodes[] =
+{
+    {CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement::SourceOfMeasurement,        "121112", "DCM", "Source of Measurement"},
+    {CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement::ArmOfAngle,                 "121223", "DCM", "Arm of angle"},
+    {CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement::Vector,                     "121225", "DCM", "Vector"},
+    {CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement::ApproximateSpatialLocation, "121226", "DCM", "Approximate spatial location"}
+};
+
+static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID7551_CodedEntryStruct);
 
 
 CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement::CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement(const DSRCodedEntryValue &selectedValue)
@@ -56,26 +83,21 @@ OFCondition CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement
 {
     OFCondition result = SR_EC_CodedEntryNotInContextGroup;
     /* first, search for standard codes */
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
-    /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         /* if found, exit loop */
-        if (searchForCodedEntry == iter->second)
+        if ((searchForCodedEntry.getCodeValue() == StandardCodes[i].CodeValue) &&
+            searchForCodedEntry.hasCodingScheme(StandardCodes[i].CodingSchemeDesignator))
         {
-            /* return coded entry (if requested) */
+            /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
             if (foundCodedEntry != NULL)
             {
-                *foundCodedEntry = iter->second;
-                /* also set enhanced encoding mode (if enabled) */
-                if (!foundCodedEntry->isEmpty() && enhancedEncodingMode)
+                if (foundCodedEntry->setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
                     setEnhancedEncodingMode(*foundCodedEntry);
             }
             result = SR_EC_CodedEntryInStandardContextGroup;
             break;
         }
-        ++iter;
     }
     /* if not, continue with extended codes */
     if (result.bad())
@@ -91,16 +113,15 @@ void CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement::print
 {
     /* print standard codes */
     stream << "Standard codes:" << OFendl;
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
+    DSRCodedEntryValue codedEntry;
     /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         stream << "  ";
-        /* print coded entry */
-        DSRCodedEntryValue(iter->second).print(stream);
+        /* print coded entry (if valid) */
+        if (codedEntry.setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good())
+            codedEntry.print(stream);
         stream << OFendl;
-        ++iter;
     }
     /* print extended codes */
     DSRContextGroup::printCodes(stream);
@@ -109,54 +130,19 @@ void CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement::print
 
 // static functions
 
-void CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement::initialize()
-{
-    /* create and initialize code list */
-    getCodes();
-}
-
-
-void CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement::cleanup()
-{
-    /* delete code list, it will be recreated automatically when needed */
-    delete Codes;
-    Codes = NULL;
-}
-
-
 DSRCodedEntryValue CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement::getCodedEntry(const EnumType value,
                                                                                                        const OFBool enhancedEncodingMode)
 {
     DSRCodedEntryValue codedEntry;
-    /* search for given enumerated value */
-    CodeList::iterator iter = getCodes().find(value);
-    /* if found, set the coded entry */
-    if (iter != getCodes().end())
+    /* the enumerated value is used as an index to the list (check for a valid value) */
+    const size_t index = OFstatic_cast(size_t, value);
+    if ((index < NumberOfStandardCodes) && (StandardCodes[index].Type == value))
     {
-        codedEntry = iter->second;
-        /* also set enhanced encoding mode (if enabled) */
-        if (!codedEntry.isEmpty() && enhancedEncodingMode)
+        /* set the coded entry, also set enhanced encoding mode (if enabled) */
+        if (codedEntry.setCode(StandardCodes[index].CodeValue, StandardCodes[index].CodingSchemeDesignator, StandardCodes[index].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
             setEnhancedEncodingMode(codedEntry);
     }
     return codedEntry;
-}
-
-
-CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement::CodeList &CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement::getCodes()
-{
-    /* check whether code list has already been created and initialized */
-    if (Codes == NULL)
-    {
-        /* create a new code list (should never fail) */
-        Codes = new CodeList();
-        /* and initialize it by adding the coded entries */
-        Codes->insert(OFMake_pair(SourceOfMeasurement, DSRBasicCodedEntry("121112", "DCM", "Source of Measurement")));
-        Codes->insert(OFMake_pair(ArmOfAngle, DSRBasicCodedEntry("121223", "DCM", "Arm of angle")));
-        Codes->insert(OFMake_pair(Vector, DSRBasicCodedEntry("121225", "DCM", "Vector")));
-        Codes->insert(OFMake_pair(ApproximateSpatialLocation, DSRBasicCodedEntry("121226", "DCM", "Approximate spatial location")));
-    }
-    /* should never be NULL */
-    return *Codes;
 }
 
 

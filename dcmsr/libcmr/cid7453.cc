@@ -6,7 +6,7 @@
  *  Source file for class CID7453_PerformingRole
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-11-23 13:08:47 by J. Riesmeier
+ *  File created on 2026-12-14 19:08:46 by J. Riesmeier
  *
  */
 
@@ -23,8 +23,48 @@
 #define CONTEXT_GROUP_UID     "1.2.840.10008.6.1.517"
 #define CONTEXT_GROUP_TYPE    OFTrue  /* extensible */
 
-// initialize global/static variable
-CID7453_PerformingRole::CodeList *CID7453_PerformingRole::Codes = NULL;
+
+/*---------------------*
+ *  type declarations  *
+ *---------------------*/
+
+struct CID7453_CodedEntryStruct
+{
+    CID7453_PerformingRole::EnumType Type;
+    const char *CodeValue;
+    const char *CodingSchemeDesignator;
+    const char *CodeMeaning;
+};
+
+
+/*------------------------*
+ *  constant definitions  *
+ *------------------------*/
+
+// list of standard coded entries (in the same order as the enumerated values)
+
+static const CID7453_CodedEntryStruct StandardCodes[] =
+{
+    {CID7453_PerformingRole::Performing,               "121094",    "DCM",  "Performing"},
+    {CID7453_PerformingRole::Referring,                "C1709880",  "UMLS", "Referring"},
+    {CID7453_PerformingRole::Requesting,               "121096",    "DCM",  "Requesting"},
+    {CID7453_PerformingRole::Recording,                "121097",    "DCM",  "Recording"},
+    {CID7453_PerformingRole::Verifying,                "121098",    "DCM",  "Verifying"},
+    {CID7453_PerformingRole::Assisting,                "121099",    "DCM",  "Assisting"},
+    {CID7453_PerformingRole::CirculatingNurse,         "413854007", "SCT",  "Circulating Nurse"},
+    {CID7453_PerformingRole::Standby,                  "121101",    "DCM",  "Standby"},
+    {CID7453_PerformingRole::IrradiationAuthorizing,   "113850",    "DCM",  "Irradiation Authorizing"},
+    {CID7453_PerformingRole::IrradiationAdministering, "113851",    "DCM",  "Irradiation Administering"},
+    {CID7453_PerformingRole::Reader,                   "C28747",    "NCIt", "Reader"},
+    {CID7453_PerformingRole::EligibilityReader,        "129001",    "DCM",  "Eligibility Reader"},
+    {CID7453_PerformingRole::Adjudicator,              "C96561",    "NCIt", "Adjudicator"},
+    {CID7453_PerformingRole::Reviewer,                 "C54634",    "NCIt", "Reviewer"},
+    {CID7453_PerformingRole::Designator,               "129002",    "DCM",  "Designator"},
+    {CID7453_PerformingRole::ImageQualityController,   "129003",    "DCM",  "Image Quality Controller"},
+    {CID7453_PerformingRole::ResultsQualityController, "129004",    "DCM",  "Results Quality Controller"}
+};
+
+static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID7453_CodedEntryStruct);
 
 
 CID7453_PerformingRole::CID7453_PerformingRole(const DSRCodedEntryValue &selectedValue)
@@ -56,26 +96,21 @@ OFCondition CID7453_PerformingRole::findCodedEntry(const DSRCodedEntryValue &sea
 {
     OFCondition result = SR_EC_CodedEntryNotInContextGroup;
     /* first, search for standard codes */
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
-    /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         /* if found, exit loop */
-        if (searchForCodedEntry == iter->second)
+        if ((searchForCodedEntry.getCodeValue() == StandardCodes[i].CodeValue) &&
+            searchForCodedEntry.hasCodingScheme(StandardCodes[i].CodingSchemeDesignator))
         {
-            /* return coded entry (if requested) */
+            /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
             if (foundCodedEntry != NULL)
             {
-                *foundCodedEntry = iter->second;
-                /* also set enhanced encoding mode (if enabled) */
-                if (!foundCodedEntry->isEmpty() && enhancedEncodingMode)
+                if (foundCodedEntry->setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
                     setEnhancedEncodingMode(*foundCodedEntry);
             }
             result = SR_EC_CodedEntryInStandardContextGroup;
             break;
         }
-        ++iter;
     }
     /* if not, continue with extended codes */
     if (result.bad())
@@ -91,16 +126,15 @@ void CID7453_PerformingRole::printCodes(STD_NAMESPACE ostream &stream) const
 {
     /* print standard codes */
     stream << "Standard codes:" << OFendl;
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
+    DSRCodedEntryValue codedEntry;
     /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         stream << "  ";
-        /* print coded entry */
-        DSRCodedEntryValue(iter->second).print(stream);
+        /* print coded entry (if valid) */
+        if (codedEntry.setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good())
+            codedEntry.print(stream);
         stream << OFendl;
-        ++iter;
     }
     /* print extended codes */
     DSRContextGroup::printCodes(stream);
@@ -109,67 +143,19 @@ void CID7453_PerformingRole::printCodes(STD_NAMESPACE ostream &stream) const
 
 // static functions
 
-void CID7453_PerformingRole::initialize()
-{
-    /* create and initialize code list */
-    getCodes();
-}
-
-
-void CID7453_PerformingRole::cleanup()
-{
-    /* delete code list, it will be recreated automatically when needed */
-    delete Codes;
-    Codes = NULL;
-}
-
-
 DSRCodedEntryValue CID7453_PerformingRole::getCodedEntry(const EnumType value,
                                                          const OFBool enhancedEncodingMode)
 {
     DSRCodedEntryValue codedEntry;
-    /* search for given enumerated value */
-    CodeList::iterator iter = getCodes().find(value);
-    /* if found, set the coded entry */
-    if (iter != getCodes().end())
+    /* the enumerated value is used as an index to the list (check for a valid value) */
+    const size_t index = OFstatic_cast(size_t, value);
+    if ((index < NumberOfStandardCodes) && (StandardCodes[index].Type == value))
     {
-        codedEntry = iter->second;
-        /* also set enhanced encoding mode (if enabled) */
-        if (!codedEntry.isEmpty() && enhancedEncodingMode)
+        /* set the coded entry, also set enhanced encoding mode (if enabled) */
+        if (codedEntry.setCode(StandardCodes[index].CodeValue, StandardCodes[index].CodingSchemeDesignator, StandardCodes[index].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
             setEnhancedEncodingMode(codedEntry);
     }
     return codedEntry;
-}
-
-
-CID7453_PerformingRole::CodeList &CID7453_PerformingRole::getCodes()
-{
-    /* check whether code list has already been created and initialized */
-    if (Codes == NULL)
-    {
-        /* create a new code list (should never fail) */
-        Codes = new CodeList();
-        /* and initialize it by adding the coded entries */
-        Codes->insert(OFMake_pair(Performing, DSRBasicCodedEntry("121094", "DCM", "Performing")));
-        Codes->insert(OFMake_pair(Referring, DSRBasicCodedEntry("C1709880", "UMLS", "Referring")));
-        Codes->insert(OFMake_pair(Requesting, DSRBasicCodedEntry("121096", "DCM", "Requesting")));
-        Codes->insert(OFMake_pair(Recording, DSRBasicCodedEntry("121097", "DCM", "Recording")));
-        Codes->insert(OFMake_pair(Verifying, DSRBasicCodedEntry("121098", "DCM", "Verifying")));
-        Codes->insert(OFMake_pair(Assisting, DSRBasicCodedEntry("121099", "DCM", "Assisting")));
-        Codes->insert(OFMake_pair(CirculatingNurse, DSRBasicCodedEntry("413854007", "SCT", "Circulating Nurse")));
-        Codes->insert(OFMake_pair(Standby, DSRBasicCodedEntry("121101", "DCM", "Standby")));
-        Codes->insert(OFMake_pair(IrradiationAuthorizing, DSRBasicCodedEntry("113850", "DCM", "Irradiation Authorizing")));
-        Codes->insert(OFMake_pair(IrradiationAdministering, DSRBasicCodedEntry("113851", "DCM", "Irradiation Administering")));
-        Codes->insert(OFMake_pair(Reader, DSRBasicCodedEntry("C28747", "NCIt", "Reader")));
-        Codes->insert(OFMake_pair(EligibilityReader, DSRBasicCodedEntry("129001", "DCM", "Eligibility Reader")));
-        Codes->insert(OFMake_pair(Adjudicator, DSRBasicCodedEntry("C96561", "NCIt", "Adjudicator")));
-        Codes->insert(OFMake_pair(Reviewer, DSRBasicCodedEntry("C54634", "NCIt", "Reviewer")));
-        Codes->insert(OFMake_pair(Designator, DSRBasicCodedEntry("129002", "DCM", "Designator")));
-        Codes->insert(OFMake_pair(ImageQualityController, DSRBasicCodedEntry("129003", "DCM", "Image Quality Controller")));
-        Codes->insert(OFMake_pair(ResultsQualityController, DSRBasicCodedEntry("129004", "DCM", "Results Quality Controller")));
-    }
-    /* should never be NULL */
-    return *Codes;
 }
 
 

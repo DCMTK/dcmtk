@@ -6,7 +6,7 @@
  *  Source file for class CID4020_PETRadionuclide
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-11-23 13:08:36 by J. Riesmeier
+ *  File created on 2026-12-14 19:08:45 by J. Riesmeier
  *
  */
 
@@ -23,8 +23,67 @@
 #define CONTEXT_GROUP_UID     "1.2.840.10008.6.1.304"
 #define CONTEXT_GROUP_TYPE    OFTrue  /* extensible */
 
-// initialize global/static variable
-CID4020_PETRadionuclide::CodeList *CID4020_PETRadionuclide::Codes = NULL;
+
+/*---------------------*
+ *  type declarations  *
+ *---------------------*/
+
+struct CID4020_CodedEntryStruct
+{
+    CID4020_PETRadionuclide::EnumType Type;
+    const char *CodeValue;
+    const char *CodingSchemeDesignator;
+    const char *CodeMeaning;
+};
+
+
+/*------------------------*
+ *  constant definitions  *
+ *------------------------*/
+
+// list of standard coded entries (in the same order as the enumerated values)
+
+static const CID4020_CodedEntryStruct StandardCodes[] =
+{
+    {CID4020_PETRadionuclide::_11_Carbon,      "40565003",  "SCT", "^11^Carbon"},
+    {CID4020_PETRadionuclide::_13_Nitrogen,    "21576001",  "SCT", "^13^Nitrogen"},
+    {CID4020_PETRadionuclide::_14_Oxygen,      "424875009", "SCT", "^14^Oxygen"},
+    {CID4020_PETRadionuclide::_15_Oxygen,      "129504001", "SCT", "^15^Oxygen"},
+    {CID4020_PETRadionuclide::_18_Fluorine,    "77004003",  "SCT", "^18^Fluorine"},
+    {CID4020_PETRadionuclide::_22_Sodium,      "71633006",  "SCT", "^22^Sodium"},
+    {CID4020_PETRadionuclide::_38_Potassium,   "423764008", "SCT", "^38^Potassium"},
+    {CID4020_PETRadionuclide::_43_Scandium,    "126605",    "DCM", "^43^Scandium"},
+    {CID4020_PETRadionuclide::_44_Scandium,    "126600",    "DCM", "^44^Scandium"},
+    {CID4020_PETRadionuclide::_45_Titanium,    "75696008",  "SCT", "^45^Titanium"},
+    {CID4020_PETRadionuclide::_51_Manganese,   "126601",    "DCM", "^51^Manganese"},
+    {CID4020_PETRadionuclide::_52_Iron,        "69089000",  "SCT", "^52^Iron"},
+    {CID4020_PETRadionuclide::_52_Manganese,   "37225000",  "SCT", "^52^Manganese"},
+    {CID4020_PETRadionuclide::_52m_Manganese,  "126607",    "DCM", "^52m^Manganese"},
+    {CID4020_PETRadionuclide::_60_Copper,      "425364008", "SCT", "^60^Copper"},
+    {CID4020_PETRadionuclide::_61_Copper,      "71425003",  "SCT", "^61^Copper"},
+    {CID4020_PETRadionuclide::_62_Copper,      "422934004", "SCT", "^62^Copper"},
+    {CID4020_PETRadionuclide::_62_Zinc,        "65054007",  "SCT", "^62^Zinc"},
+    {CID4020_PETRadionuclide::_64_Copper,      "3932008",   "SCT", "^64^Copper"},
+    {CID4020_PETRadionuclide::_66_Gallium,     "79477007",  "SCT", "^66^Gallium"},
+    {CID4020_PETRadionuclide::_68_Gallium,     "35337001",  "SCT", "^68^Gallium"},
+    {CID4020_PETRadionuclide::_68_Germanium,   "53315004",  "SCT", "^68^Germanium"},
+    {CID4020_PETRadionuclide::_70_Arsenic,     "126602",    "DCM", "^70^Arsenic"},
+    {CID4020_PETRadionuclide::_72_Arsenic,     "2705002",   "SCT", "^72^Arsenic"},
+    {CID4020_PETRadionuclide::_73_Selenium,    "87437000",  "SCT", "^73^Selenium"},
+    {CID4020_PETRadionuclide::_75_Bromine,     "17910003",  "SCT", "^75^Bromine"},
+    {CID4020_PETRadionuclide::_76_Bromine,     "79523006",  "SCT", "^76^Bromine"},
+    {CID4020_PETRadionuclide::_77_Bromine,     "86521004",  "SCT", "^77^Bromine"},
+    {CID4020_PETRadionuclide::_82_Rubidium,    "79197006",  "SCT", "^82^Rubidium"},
+    {CID4020_PETRadionuclide::_86_Yttrium,     "10738001",  "SCT", "^86^Yttrium"},
+    {CID4020_PETRadionuclide::_89_Zirconium,   "63360001",  "SCT", "^89^Zirconium"},
+    {CID4020_PETRadionuclide::_90_Niobium,     "126603",    "DCM", "^90^Niobium"},
+    {CID4020_PETRadionuclide::_90_Yttrium,     "14691008",  "SCT", "^90^Yttrium"},
+    {CID4020_PETRadionuclide::_94m_Technetium, "424079002", "SCT", "^94m^Technetium"},
+    {CID4020_PETRadionuclide::_124_Iodine,     "40937006",  "SCT", "^124^Iodine"},
+    {CID4020_PETRadionuclide::_152_Terbium,    "126606",    "DCM", "^152^Terbium"}
+};
+
+static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID4020_CodedEntryStruct);
 
 
 CID4020_PETRadionuclide::CID4020_PETRadionuclide(const DSRCodedEntryValue &selectedValue)
@@ -56,26 +115,21 @@ OFCondition CID4020_PETRadionuclide::findCodedEntry(const DSRCodedEntryValue &se
 {
     OFCondition result = SR_EC_CodedEntryNotInContextGroup;
     /* first, search for standard codes */
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
-    /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         /* if found, exit loop */
-        if (searchForCodedEntry == iter->second)
+        if ((searchForCodedEntry.getCodeValue() == StandardCodes[i].CodeValue) &&
+            searchForCodedEntry.hasCodingScheme(StandardCodes[i].CodingSchemeDesignator))
         {
-            /* return coded entry (if requested) */
+            /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
             if (foundCodedEntry != NULL)
             {
-                *foundCodedEntry = iter->second;
-                /* also set enhanced encoding mode (if enabled) */
-                if (!foundCodedEntry->isEmpty() && enhancedEncodingMode)
+                if (foundCodedEntry->setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
                     setEnhancedEncodingMode(*foundCodedEntry);
             }
             result = SR_EC_CodedEntryInStandardContextGroup;
             break;
         }
-        ++iter;
     }
     /* if not, continue with extended codes */
     if (result.bad())
@@ -91,16 +145,15 @@ void CID4020_PETRadionuclide::printCodes(STD_NAMESPACE ostream &stream) const
 {
     /* print standard codes */
     stream << "Standard codes:" << OFendl;
-    CodeList::const_iterator iter = getCodes().begin();
-    CodeList::const_iterator last = getCodes().end();
+    DSRCodedEntryValue codedEntry;
     /* iterate over coded entry list */
-    while (iter != last)
+    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
     {
         stream << "  ";
-        /* print coded entry */
-        DSRCodedEntryValue(iter->second).print(stream);
+        /* print coded entry (if valid) */
+        if (codedEntry.setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good())
+            codedEntry.print(stream);
         stream << OFendl;
-        ++iter;
     }
     /* print extended codes */
     DSRContextGroup::printCodes(stream);
@@ -109,86 +162,19 @@ void CID4020_PETRadionuclide::printCodes(STD_NAMESPACE ostream &stream) const
 
 // static functions
 
-void CID4020_PETRadionuclide::initialize()
-{
-    /* create and initialize code list */
-    getCodes();
-}
-
-
-void CID4020_PETRadionuclide::cleanup()
-{
-    /* delete code list, it will be recreated automatically when needed */
-    delete Codes;
-    Codes = NULL;
-}
-
-
 DSRCodedEntryValue CID4020_PETRadionuclide::getCodedEntry(const EnumType value,
                                                           const OFBool enhancedEncodingMode)
 {
     DSRCodedEntryValue codedEntry;
-    /* search for given enumerated value */
-    CodeList::iterator iter = getCodes().find(value);
-    /* if found, set the coded entry */
-    if (iter != getCodes().end())
+    /* the enumerated value is used as an index to the list (check for a valid value) */
+    const size_t index = OFstatic_cast(size_t, value);
+    if ((index < NumberOfStandardCodes) && (StandardCodes[index].Type == value))
     {
-        codedEntry = iter->second;
-        /* also set enhanced encoding mode (if enabled) */
-        if (!codedEntry.isEmpty() && enhancedEncodingMode)
+        /* set the coded entry, also set enhanced encoding mode (if enabled) */
+        if (codedEntry.setCode(StandardCodes[index].CodeValue, StandardCodes[index].CodingSchemeDesignator, StandardCodes[index].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
             setEnhancedEncodingMode(codedEntry);
     }
     return codedEntry;
-}
-
-
-CID4020_PETRadionuclide::CodeList &CID4020_PETRadionuclide::getCodes()
-{
-    /* check whether code list has already been created and initialized */
-    if (Codes == NULL)
-    {
-        /* create a new code list (should never fail) */
-        Codes = new CodeList();
-        /* and initialize it by adding the coded entries */
-        Codes->insert(OFMake_pair(_11_Carbon, DSRBasicCodedEntry("40565003", "SCT", "^11^Carbon")));
-        Codes->insert(OFMake_pair(_13_Nitrogen, DSRBasicCodedEntry("21576001", "SCT", "^13^Nitrogen")));
-        Codes->insert(OFMake_pair(_14_Oxygen, DSRBasicCodedEntry("424875009", "SCT", "^14^Oxygen")));
-        Codes->insert(OFMake_pair(_15_Oxygen, DSRBasicCodedEntry("129504001", "SCT", "^15^Oxygen")));
-        Codes->insert(OFMake_pair(_18_Fluorine, DSRBasicCodedEntry("77004003", "SCT", "^18^Fluorine")));
-        Codes->insert(OFMake_pair(_22_Sodium, DSRBasicCodedEntry("71633006", "SCT", "^22^Sodium")));
-        Codes->insert(OFMake_pair(_38_Potassium, DSRBasicCodedEntry("423764008", "SCT", "^38^Potassium")));
-        Codes->insert(OFMake_pair(_43_Scandium, DSRBasicCodedEntry("126605", "DCM", "^43^Scandium")));
-        Codes->insert(OFMake_pair(_44_Scandium, DSRBasicCodedEntry("126600", "DCM", "^44^Scandium")));
-        Codes->insert(OFMake_pair(_45_Titanium, DSRBasicCodedEntry("75696008", "SCT", "^45^Titanium")));
-        Codes->insert(OFMake_pair(_51_Manganese, DSRBasicCodedEntry("126601", "DCM", "^51^Manganese")));
-        Codes->insert(OFMake_pair(_52_Iron, DSRBasicCodedEntry("69089000", "SCT", "^52^Iron")));
-        Codes->insert(OFMake_pair(_52_Manganese, DSRBasicCodedEntry("37225000", "SCT", "^52^Manganese")));
-        Codes->insert(OFMake_pair(_52m_Manganese, DSRBasicCodedEntry("126607", "DCM", "^52m^Manganese")));
-        Codes->insert(OFMake_pair(_60_Copper, DSRBasicCodedEntry("425364008", "SCT", "^60^Copper")));
-        Codes->insert(OFMake_pair(_61_Copper, DSRBasicCodedEntry("71425003", "SCT", "^61^Copper")));
-        Codes->insert(OFMake_pair(_62_Copper, DSRBasicCodedEntry("422934004", "SCT", "^62^Copper")));
-        Codes->insert(OFMake_pair(_62_Zinc, DSRBasicCodedEntry("65054007", "SCT", "^62^Zinc")));
-        Codes->insert(OFMake_pair(_64_Copper, DSRBasicCodedEntry("3932008", "SCT", "^64^Copper")));
-        Codes->insert(OFMake_pair(_66_Gallium, DSRBasicCodedEntry("79477007", "SCT", "^66^Gallium")));
-        Codes->insert(OFMake_pair(_68_Gallium, DSRBasicCodedEntry("35337001", "SCT", "^68^Gallium")));
-        Codes->insert(OFMake_pair(_68_Germanium, DSRBasicCodedEntry("53315004", "SCT", "^68^Germanium")));
-        Codes->insert(OFMake_pair(_70_Arsenic, DSRBasicCodedEntry("126602", "DCM", "^70^Arsenic")));
-        Codes->insert(OFMake_pair(_72_Arsenic, DSRBasicCodedEntry("2705002", "SCT", "^72^Arsenic")));
-        Codes->insert(OFMake_pair(_73_Selenium, DSRBasicCodedEntry("87437000", "SCT", "^73^Selenium")));
-        Codes->insert(OFMake_pair(_75_Bromine, DSRBasicCodedEntry("17910003", "SCT", "^75^Bromine")));
-        Codes->insert(OFMake_pair(_76_Bromine, DSRBasicCodedEntry("79523006", "SCT", "^76^Bromine")));
-        Codes->insert(OFMake_pair(_77_Bromine, DSRBasicCodedEntry("86521004", "SCT", "^77^Bromine")));
-        Codes->insert(OFMake_pair(_82_Rubidium, DSRBasicCodedEntry("79197006", "SCT", "^82^Rubidium")));
-        Codes->insert(OFMake_pair(_86_Yttrium, DSRBasicCodedEntry("10738001", "SCT", "^86^Yttrium")));
-        Codes->insert(OFMake_pair(_89_Zirconium, DSRBasicCodedEntry("63360001", "SCT", "^89^Zirconium")));
-        Codes->insert(OFMake_pair(_90_Niobium, DSRBasicCodedEntry("126603", "DCM", "^90^Niobium")));
-        Codes->insert(OFMake_pair(_90_Yttrium, DSRBasicCodedEntry("14691008", "SCT", "^90^Yttrium")));
-        Codes->insert(OFMake_pair(_94m_Technetium, DSRBasicCodedEntry("424079002", "SCT", "^94m^Technetium")));
-        Codes->insert(OFMake_pair(_124_Iodine, DSRBasicCodedEntry("40937006", "SCT", "^124^Iodine")));
-        Codes->insert(OFMake_pair(_152_Terbium, DSRBasicCodedEntry("126606", "DCM", "^152^Terbium")));
-    }
-    /* should never be NULL */
-    return *Codes;
 }
 
 
