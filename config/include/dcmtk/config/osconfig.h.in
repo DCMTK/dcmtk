@@ -118,9 +118,6 @@
    instead of int. */
 #undef HAVE_CHARP_STRERROR_R
 
-/* Define to 1 if you have the <cstddef> header file. */
-#undef HAVE_CSTDDEF
-
 /* Define to 1 if you have the `cuserid' function. */
 #undef HAVE_CUSERID
 
@@ -230,9 +227,6 @@
 
 /* Define to 1 if you have the <inttypes.h> header file. */
 #undef HAVE_INTTYPES_H
-
-/* Define to 1 if you have the <iostream> header file. */
-#undef HAVE_IOSTREAM
 
 /* Define to 1 if you have the <io.h> header file. */
 #undef HAVE_IO_H
@@ -406,9 +400,6 @@ typedef long ssize_t;
 
 /* Define if your system has a prototype for strerror_r in string.h. */
 #undef HAVE_PROTOTYPE_STRERROR_R
-
-/* Define if your system has a prototype for vsnprintf in stdio.h stdarg.h. */
-#undef HAVE_PROTOTYPE_VSNPRINTF
 
 /* Define if your system has a prototype for _stricmp in string.h. */
 #undef HAVE_PROTOTYPE__STRICMP
@@ -624,9 +615,6 @@ typedef long ssize_t;
    backward compatibility; new code need not use it. */
 #undef STDC_HEADERS
 
-/* Define to 1 if your <sys/time.h> declares `struct tm'. */
-#undef TM_IN_SYS_TIME
-
 /* Enable extensions on AIX 3, Interix.  */
 #ifndef _ALL_SOURCE
 # undef _ALL_SOURCE
@@ -756,12 +744,6 @@ typedef long ssize_t;
 
 /* Define for large files, on AIX-style hosts. */
 #undef _LARGE_FILES
-
-/* Define to 1 if type `char' is unsigned and your compiler does not
-   predefine this macro.  */
-#ifndef __CHAR_UNSIGNED__
-# undef __CHAR_UNSIGNED__
-#endif
 
 #if defined(HAVE_CXX11) && defined(__cplusplus) && __cplusplus < 201103L
 #error \

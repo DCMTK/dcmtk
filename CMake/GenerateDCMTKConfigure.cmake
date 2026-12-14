@@ -590,24 +590,6 @@ if(DEFINED DCMTK_NO_TRY_RUN)
 endif()
 
 
-if(NOT DEFINED C_CHAR_UNSIGNED)
-   message(STATUS "Checking signedness of char")
-   DCMTK_TRY_COMPILE(C_CHAR_SIGNED_COMPILED "char is signed"
-"// Fail compile for unsigned char.
-int main()
-{
-  char *unused_array[((char)-1<0)?1:-1];
-  return 0;
-}")
-   if(C_CHAR_SIGNED_COMPILED)
-     message(STATUS "Checking signedness of char -- signed")
-     set(C_CHAR_UNSIGNED 0 CACHE INTERNAL "Whether char is unsigned.")
-   else()
-     message(STATUS "Checking signedness of char -- unsigned")
-     set(C_CHAR_UNSIGNED 1 CACHE INTERNAL "Whether char is unsigned.")
-   endif()
- endif()
-
 # Check for thread type
 if(HAVE_WINDOWS_H)
   set(HAVE_INT_TYPE_PTHREAD_T 1)

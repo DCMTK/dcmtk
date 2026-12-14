@@ -37,9 +37,6 @@
 /* Define the canonical host system type as a string constant */
 #define CANONICAL_HOST_TYPE "@CANONICAL_HOST_TYPE@"
 
-/* Define if char is unsigned on the C compiler */
-#cmakedefine C_CHAR_UNSIGNED @C_CHAR_UNSIGNED@
-
 /* Define if >> is unsigned on the C compiler */
 /* #undef C_RIGHTSHIFT_UNSIGNED */
 
@@ -918,6 +915,7 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 
 #if defined(POISON_DEPRECATED_FEATURE_MACROS) && defined(__GNUC__)
 #pragma GCC poison ATTRIBUTE_ALIGNED_SUPPORTS_TEMPLATES
+#pragma GCC poison C_CHAR_UNSIGNED
 #pragma GCC poison C_INLINE
 #pragma GCC poison DCMTK_CROSS_COMPILING
 #pragma GCC poison HAVE_ATTRIBUTE_ALIGNED
@@ -990,6 +988,7 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 
 #if !defined(POISON_DEPRECATED_FEATURE_MACROS) || !defined(__GNUC__)
 /* #undef ATTRIBUTE_ALIGNED_SUPPORTS_TEMPLATES */
+/* #undef C_CHAR_UNSIGNED */
 /* #undef C_INLINE */
 /* #undef DCMTK_CROSS_COMPILING */
 /* #undef HAVE_ATTRIBUTE_ALIGNED */

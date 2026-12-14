@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2024, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -33,10 +33,6 @@
 #undef INCOMPLETE_TYPES_BROKEN
 
 /* the following settings are derived from osconfig.h */
-
-#ifdef C_CHAR_UNSIGNED
-#define CHAR_IS_UNSIGNED
-#endif
 
 #define NEED_SYS_TYPES_H
 

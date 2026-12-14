@@ -510,14 +510,12 @@ AC_CHECK_HEADERS(arpa/inet.h)
 AC_CHECK_HEADERS(fnmatch.h)
 AC_CHECK_HEADERS(grp.h)
 AC_CHECK_HEADERS(io.h)
-AC_CHECK_HEADERS(iostream)
 AC_CHECK_HEADERS(libc.h)
 AC_CHECK_HEADERS(mqueue.h)
 AC_CHECK_HEADERS(netdb.h)
 AC_CHECK_HEADERS(pthread.h)
 AC_CHECK_HEADERS(pwd.h)
 AC_CHECK_HEADERS(semaphore.h)
-AC_CHECK_HEADERS(cstddef)
 AC_CHECK_HEADERS(strings.h)
 AC_CHECK_HEADERS(synch.h)
 AC_CHECK_HEADERS(sys/file.h)
@@ -759,11 +757,9 @@ dnl ------------------------------------------------------------
 
 AC_TYPEDEF(ssize_t, long)
 AC_TYPEDEF(pid_t, int)
-AC_C_CHAR_UNSIGNED
 AC_CHECK_SIZEOF(int)
 AC_CHECK_SIZEOF(long)
 AC_CHECK_SIZEOF(void *)
-AC_STRUCT_TM
 AC_MY_SYMBOL_EXISTS([__FUNCTION__])
 AC_MY_SYMBOL_EXISTS([__PRETTY_FUNCTION__])
 AC_MY_SYMBOL_EXISTS([__func__])
@@ -786,7 +782,6 @@ AC_CHECK_CHARP_STRERROR_R(string.h)
 fi
 AC_CHECK_PROTOTYPE(gettimeofday, sys/time.h unistd.h)
 AC_CHECK_PROTOTYPE(strcasecmp, string.h)
-AC_CHECK_PROTOTYPE(vsnprintf, stdio.h stdarg.h)
 
 
 dnl -------------------------------------------------------
