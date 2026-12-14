@@ -6,7 +6,7 @@
  *  Source file for class CID7010_KeyObjectSelectionDocumentTitle
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-12-14 19:08:45 by J. Riesmeier
+ *  File created on 2026-12-14 23:02:29 by J. Riesmeier
  *
  */
 
@@ -130,6 +130,28 @@ static const CID7010_CodedEntryStruct StandardCodes[] =
 static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID7010_CodedEntryStruct);
 
 
+// indices of the standard coded entries (sorted by coding scheme designator and code value)
+
+static const Uint16 SortedStandardCodeIndices[] =
+{
+     0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 27, 15, 16, 18,
+    19, 20, 21, 22, 23, 25, 26, 54, 28, 29, 30, 43, 44, 45, 46, 47, 48, 49, 50,
+    51, 52, 53, 31, 33, 55, 56, 35, 57, 58, 59, 37, 60, 61, 62, 41, 39, 63, 64,
+    65, 66, 67, 68, 69, 70, 71, 32, 34, 36, 38, 40, 42, 72, 73, 74, 75, 76, 77,
+    78, 79, 24, 17
+};
+
+
+// ranges of standard coded entries in SortedStandardCodeIndices (one per coding scheme)
+
+static const DSRContextGroup::CodingSchemeRangeStruct CodingSchemeRanges[] =
+{
+    {"DCM", 0, 80}
+};
+
+static const size_t NumberOfCodingSchemeRanges = sizeof(CodingSchemeRanges) / sizeof(DSRContextGroup::CodingSchemeRangeStruct);
+
+
 CID7010_KeyObjectSelectionDocumentTitle::CID7010_KeyObjectSelectionDocumentTitle(const DSRCodedEntryValue &selectedValue)
   : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, selectedValue)
 {
@@ -159,21 +181,16 @@ OFCondition CID7010_KeyObjectSelectionDocumentTitle::findCodedEntry(const DSRCod
 {
     OFCondition result = SR_EC_CodedEntryNotInContextGroup;
     /* first, search for standard codes */
-    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
+    const CID7010_CodedEntryStruct *code = findStandardCodedEntry(searchForCodedEntry, StandardCodes, NumberOfStandardCodes, SortedStandardCodeIndices, CodingSchemeRanges, NumberOfCodingSchemeRanges);
+    if (code != NULL)
     {
-        /* if found, exit loop */
-        if ((searchForCodedEntry.getCodeValue() == StandardCodes[i].CodeValue) &&
-            searchForCodedEntry.hasCodingScheme(StandardCodes[i].CodingSchemeDesignator))
+        /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
+        if (foundCodedEntry != NULL)
         {
-            /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
-            if (foundCodedEntry != NULL)
-            {
-                if (foundCodedEntry->setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
-                    setEnhancedEncodingMode(*foundCodedEntry);
-            }
-            result = SR_EC_CodedEntryInStandardContextGroup;
-            break;
+            if (foundCodedEntry->setCode(code->CodeValue, code->CodingSchemeDesignator, code->CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
+                setEnhancedEncodingMode(*foundCodedEntry);
         }
+        result = SR_EC_CodedEntryInStandardContextGroup;
     }
     /* if not, continue with extended codes */
     if (result.bad())

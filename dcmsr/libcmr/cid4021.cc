@@ -6,7 +6,7 @@
  *  Source file for class CID4021_PETRadiopharmaceutical
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-12-14 19:08:45 by J. Riesmeier
+ *  File created on 2026-12-14 23:02:28 by J. Riesmeier
  *
  */
 
@@ -187,6 +187,37 @@ static const CID4021_CodedEntryStruct StandardCodes[] =
 static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID4021_CodedEntryStruct);
 
 
+// indices of the standard coded entries (sorted by coding scheme designator and code value)
+
+static const Uint16 SortedStandardCodeIndices[] =
+{
+    105, 129,  51,  89,  90, 132,  23,  82,  29,  15,  24, 112,  41,  34,  76,
+     10,  11,  12,  25,  45,  46,  47,  68,  78,  79,  80,   1,  93,  26,  27,
+     70, 118, 119,  94,  14,  95,  75, 104, 107,  16, 100,   7,  84,  73,  42,
+    121, 136,  17,  99, 115,  88, 134,  83, 123, 114,  28,  37,  72, 133,   5,
+      4,   0,  92,   9, 116, 117, 120, 108, 110,  35,  36,  32,  33,  39,  40,
+     30, 103, 109, 124, 101,  57,   2,  31, 128, 125, 122,  96,  97,  21,  19,
+      8,  77,  86,  22, 113,   6,  98,  20,  60,  18,  65,  64, 111,  13,  55,
+    126,  91,  44,  54,  58,  56,  85,  69,  59,  49,  71,  52,  53,  74,  63,
+     48, 127,  38,  67,   3,  50,  61,  62, 106,  43,  66,  81, 131,  87, 135,
+    130, 102
+};
+
+
+// ranges of standard coded entries in SortedStandardCodeIndices (one per coding scheme)
+
+static const DSRContextGroup::CodingSchemeRangeStruct CodingSchemeRanges[] =
+{
+    {"DCM",  0,   75},
+    {"MSH",  75,  1},
+    {"NCIt", 76,  7},
+    {"SCT",  83,  44},
+    {"UMLS", 127, 10}
+};
+
+static const size_t NumberOfCodingSchemeRanges = sizeof(CodingSchemeRanges) / sizeof(DSRContextGroup::CodingSchemeRangeStruct);
+
+
 CID4021_PETRadiopharmaceutical::CID4021_PETRadiopharmaceutical(const DSRCodedEntryValue &selectedValue)
   : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, selectedValue)
 {
@@ -216,21 +247,16 @@ OFCondition CID4021_PETRadiopharmaceutical::findCodedEntry(const DSRCodedEntryVa
 {
     OFCondition result = SR_EC_CodedEntryNotInContextGroup;
     /* first, search for standard codes */
-    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
+    const CID4021_CodedEntryStruct *code = findStandardCodedEntry(searchForCodedEntry, StandardCodes, NumberOfStandardCodes, SortedStandardCodeIndices, CodingSchemeRanges, NumberOfCodingSchemeRanges);
+    if (code != NULL)
     {
-        /* if found, exit loop */
-        if ((searchForCodedEntry.getCodeValue() == StandardCodes[i].CodeValue) &&
-            searchForCodedEntry.hasCodingScheme(StandardCodes[i].CodingSchemeDesignator))
+        /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
+        if (foundCodedEntry != NULL)
         {
-            /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
-            if (foundCodedEntry != NULL)
-            {
-                if (foundCodedEntry->setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
-                    setEnhancedEncodingMode(*foundCodedEntry);
-            }
-            result = SR_EC_CodedEntryInStandardContextGroup;
-            break;
+            if (foundCodedEntry->setCode(code->CodeValue, code->CodingSchemeDesignator, code->CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
+                setEnhancedEncodingMode(*foundCodedEntry);
         }
+        result = SR_EC_CodedEntryInStandardContextGroup;
     }
     /* if not, continue with extended codes */
     if (result.bad())

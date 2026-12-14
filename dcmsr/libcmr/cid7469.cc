@@ -6,7 +6,7 @@
  *  Source file for class CID7469_GenericIntensityAndSizeMeasurement
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-12-14 19:08:47 by J. Riesmeier
+ *  File created on 2026-12-14 23:02:30 by J. Riesmeier
  *
  */
 
@@ -243,6 +243,38 @@ static const CID7469_CodedEntryStruct StandardCodes[] =
 static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID7469_CodedEntryStruct);
 
 
+// indices of the standard coded entries (sorted by coding scheme designator and code value)
+
+static const Uint16 SortedStandardCodeIndices[] =
+{
+     20,  23,  24,  25,  26,  27,  28,  51,  36,  37,  30,  31,  32,  33,  34,
+     35,  52,  53,  54,  55,  56,  57,  58,  59,  60,  61,  62,  64,  65,  67,
+     68,  69,  70,  71,  80,  81,  82,  83,  84,  85,  86,  87,  88,  89,  90,
+     91,  92,  93,  94,  95,  96,  97,  98,  99, 100,  63,  39,  29, 115, 147,
+     74,  19, 148, 149,  16,  18,  17, 150,  22,  72, 116,  21,  73,   8,  12,
+     13,  14, 118,   4,   7,  15, 104,  38,  40,  41,  42,  43,  44,  45,  46,
+     47,  48,  49,  50, 159, 172, 158, 182, 184, 183, 188, 187, 186, 185, 173,
+     75,  76,  77,  78,  79, 106, 107, 108, 119, 120, 121, 122, 123, 124, 125,
+    126, 109, 110, 127, 129, 128, 130, 131, 132, 133, 111, 112, 117, 101, 102,
+    103, 105, 113, 114, 134, 135, 136, 139, 140, 138, 137, 142, 141, 144, 145,
+    146, 152, 153, 154, 155, 156, 191, 192, 177, 180, 174, 176, 189, 175, 190,
+    163, 164, 160,  10,   0, 151, 181, 179, 165, 166, 167, 168, 169, 171, 161,
+      3, 143,   9, 157,  66, 178,   1,   2,   6,  11, 170, 162,   5
+};
+
+
+// ranges of standard coded entries in SortedStandardCodeIndices (one per coding scheme)
+
+static const DSRContextGroup::CodingSchemeRangeStruct CodingSchemeRanges[] =
+{
+    {"DCM",  0,   158},
+    {"IBSI", 158, 7},
+    {"SCT",  165, 28}
+};
+
+static const size_t NumberOfCodingSchemeRanges = sizeof(CodingSchemeRanges) / sizeof(DSRContextGroup::CodingSchemeRangeStruct);
+
+
 CID7469_GenericIntensityAndSizeMeasurement::CID7469_GenericIntensityAndSizeMeasurement(const DSRCodedEntryValue &selectedValue)
   : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, selectedValue)
 {
@@ -272,21 +304,16 @@ OFCondition CID7469_GenericIntensityAndSizeMeasurement::findCodedEntry(const DSR
 {
     OFCondition result = SR_EC_CodedEntryNotInContextGroup;
     /* first, search for standard codes */
-    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
+    const CID7469_CodedEntryStruct *code = findStandardCodedEntry(searchForCodedEntry, StandardCodes, NumberOfStandardCodes, SortedStandardCodeIndices, CodingSchemeRanges, NumberOfCodingSchemeRanges);
+    if (code != NULL)
     {
-        /* if found, exit loop */
-        if ((searchForCodedEntry.getCodeValue() == StandardCodes[i].CodeValue) &&
-            searchForCodedEntry.hasCodingScheme(StandardCodes[i].CodingSchemeDesignator))
+        /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
+        if (foundCodedEntry != NULL)
         {
-            /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
-            if (foundCodedEntry != NULL)
-            {
-                if (foundCodedEntry->setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
-                    setEnhancedEncodingMode(*foundCodedEntry);
-            }
-            result = SR_EC_CodedEntryInStandardContextGroup;
-            break;
+            if (foundCodedEntry->setCode(code->CodeValue, code->CodingSchemeDesignator, code->CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
+                setEnhancedEncodingMode(*foundCodedEntry);
         }
+        result = SR_EC_CodedEntryInStandardContextGroup;
     }
     /* if not, continue with extended codes */
     if (result.bad())

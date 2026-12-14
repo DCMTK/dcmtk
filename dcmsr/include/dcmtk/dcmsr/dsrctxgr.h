@@ -43,6 +43,20 @@ class DCMTK_DCMSR_EXPORT DSRContextGroup
 
   public:
 
+    /** structure for a range of standard coded entries that use the same coding scheme.
+     *  This structure is used by the derived context group classes for searching their
+     *  constant tables of standard coded entries (see findStandardCodedEntry()).
+     */
+    struct CodingSchemeRangeStruct
+    {
+        /// coding scheme designator of the coded entries in this range
+        const char *CodingSchemeDesignator;
+        /// index of the first coded entry in the sorted list of standard code indices
+        Uint16 FirstIndex;
+        /// number of coded entries in this range
+        Uint16 NumberOfCodes;
+    };
+
     /** conversion operator that returns the currently selected coded entry value
      *  (might be empty if none is selected)
      */
@@ -273,6 +287,40 @@ class DCMTK_DCMSR_EXPORT DSRContextGroup
                                        DSRCodedEntryValue *foundCodedEntry,
                                        const OFBool enhancedEncodingMode = OFFalse) const;
 
+    /** search for a given coded entry in a constant table of standard coded entries.
+     *  This helper function is used by the derived context group classes.  It first
+     *  determines the range of coded entries that use the coding scheme of the given
+     *  coded entry (see DSRCodedEntryValue::hasCodingScheme()), and then performs a
+     *  binary search for the code value within this range.  If the same code is listed
+     *  more than once (e.g. synonyms with different code meanings), the entry with the
+     *  same code meaning as the given coded entry is returned, or the first one if none
+     *  matches.
+     ** @param  searchForCodedEntry        coded entry to be searched for
+     *  @param  standardCodes              table of standard coded entries.  The type 'T'
+     *                                     has to provide the members 'CodeValue',
+     *                                     'CodingSchemeDesignator' and 'CodeMeaning' (of
+     *                                     type 'const char *').
+     *  @param  numberOfStandardCodes      number of entries in 'standardCodes' (and in
+     *                                     'sortedStandardCodeIndices').  Used to avoid
+     *                                     reading beyond the end of these tables if they
+     *                                     are inconsistent.
+     *  @param  sortedStandardCodeIndices  indices of the standard coded entries, sorted by
+     *                                     coding scheme designator and code value (in this
+     *                                     order and based on a byte-wise comparison)
+     *  @param  codingSchemeRanges         list of ranges of standard coded entries in
+     *                                     'sortedStandardCodeIndices' (one per coding
+     *                                     scheme)
+     *  @param  numberOfCodingSchemeRanges number of entries in 'codingSchemeRanges'
+     ** @return pointer to the matching entry in 'standardCodes' if found, NULL otherwise
+     */
+    template<typename T>
+    static const T *findStandardCodedEntry(const DSRCodedEntryValue &searchForCodedEntry,
+                                           const T *standardCodes,
+                                           const size_t numberOfStandardCodes,
+                                           const Uint16 *sortedStandardCodeIndices,
+                                           const CodingSchemeRangeStruct *codingSchemeRanges,
+                                           const size_t numberOfCodingSchemeRanges);
+
     /** check whether a given coded entry is valid.
      *  Internally, the method hasCodedEntry() is used if 'definedContextGroup' is OFTrue.
      ** @param  codedEntryValue      coded entry to be checked
@@ -316,6 +364,83 @@ class DCMTK_DCMSR_EXPORT DSRContextGroup
     DSRContextGroup();
     DSRContextGroup &operator=(const DSRContextGroup &);
 };
+
+
+/*------------------------*
+ *  template definitions  *
+ *------------------------*/
+
+template<typename T>
+const T *DSRContextGroup::findStandardCodedEntry(const DSRCodedEntryValue &searchForCodedEntry,
+                                                 const T *standardCodes,
+                                                 const size_t numberOfStandardCodes,
+                                                 const Uint16 *sortedStandardCodeIndices,
+                                                 const CodingSchemeRangeStruct *codingSchemeRanges,
+                                                 const size_t numberOfCodingSchemeRanges)
+{
+    const T *result = NULL;
+    /* first, determine the range of coded entries for the given coding scheme */
+    for (size_t i = 0; i < numberOfCodingSchemeRanges; ++i)
+    {
+        if (searchForCodedEntry.hasCodingScheme(codingSchemeRanges[i].CodingSchemeDesignator))
+        {
+            const OFString &codeValue = searchForCodedEntry.getCodeValue();
+            const OFString &codingScheme = searchForCodedEntry.getCodingSchemeDesignator();
+            const size_t end = OFstatic_cast(size_t, codingSchemeRanges[i].FirstIndex) +
+                               codingSchemeRanges[i].NumberOfCodes;
+            /* make sure that the range is within the tables (should always be the case) */
+            if (end <= numberOfStandardCodes)
+            {
+                size_t first = codingSchemeRanges[i].FirstIndex;
+                size_t last = end;
+                /* binary search for the first code value that is not less than the given one */
+                while (first < last)
+                {
+                    const size_t middle = first + (last - first) / 2;
+                    const size_t index = sortedStandardCodeIndices[middle];
+                    /* stop searching in case of an invalid index (should never happen) */
+                    if (index >= numberOfStandardCodes)
+                    {
+                        first = end;
+                        break;
+                    }
+                    if (codeValue.compare(standardCodes[index].CodeValue) > 0)
+                        first = middle + 1;
+                    else
+                        last = middle;
+                }
+                /* check whether the code value has been found (and the coding scheme matches) */
+                if ((first < end) && (sortedStandardCodeIndices[first] < numberOfStandardCodes) &&
+                    (codeValue == standardCodes[sortedStandardCodeIndices[first]].CodeValue) &&
+                    (codingScheme == standardCodes[sortedStandardCodeIndices[first]].CodingSchemeDesignator))
+                {
+                    result = &standardCodes[sortedStandardCodeIndices[first]];
+                    /* prefer the entry with the same code meaning (in case of duplicate codes) */
+                    const OFString &codeMeaning = searchForCodedEntry.getCodeMeaning();
+                    if (codeMeaning != result->CodeMeaning)
+                    {
+                        /* duplicate codes are stored next to each other (in table order) */
+                        for (size_t next = first + 1; (next < end) &&
+                             (sortedStandardCodeIndices[next] < numberOfStandardCodes); ++next)
+                        {
+                            const T *candidate = &standardCodes[sortedStandardCodeIndices[next]];
+                            if ((codeValue != candidate->CodeValue) || (codingScheme != candidate->CodingSchemeDesignator))
+                                break;
+                            if (codeMeaning == candidate->CodeMeaning)
+                            {
+                                result = candidate;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            /* each coding scheme is listed only once, so exit loop */
+            break;
+        }
+    }
+    return result;
+}
 
 
 #endif

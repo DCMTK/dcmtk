@@ -6,7 +6,7 @@
  *  Source file for class CID7464_GeneralRegionOfInterestMeasurementModifier
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-12-14 19:08:47 by J. Riesmeier
+ *  File created on 2026-12-14 23:02:30 by J. Riesmeier
  *
  */
 
@@ -63,6 +63,26 @@ static const CID7464_CodedEntryStruct StandardCodes[] =
 static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID7464_CodedEntryStruct);
 
 
+// indices of the standard coded entries (sorted by coding scheme designator and code value)
+
+static const Uint16 SortedStandardCodeIndices[] =
+{
+    7, 9, 10, 1, 4, 2, 5, 6, 3, 0, 8, 11, 12
+};
+
+
+// ranges of standard coded entries in SortedStandardCodeIndices (one per coding scheme)
+
+static const DSRContextGroup::CodingSchemeRangeStruct CodingSchemeRanges[] =
+{
+    {"DCM",  0,  3},
+    {"SCT",  3,  7},
+    {"UMLS", 10, 3}
+};
+
+static const size_t NumberOfCodingSchemeRanges = sizeof(CodingSchemeRanges) / sizeof(DSRContextGroup::CodingSchemeRangeStruct);
+
+
 CID7464_GeneralRegionOfInterestMeasurementModifier::CID7464_GeneralRegionOfInterestMeasurementModifier(const DSRCodedEntryValue &selectedValue)
   : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, selectedValue)
 {
@@ -92,21 +112,16 @@ OFCondition CID7464_GeneralRegionOfInterestMeasurementModifier::findCodedEntry(c
 {
     OFCondition result = SR_EC_CodedEntryNotInContextGroup;
     /* first, search for standard codes */
-    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
+    const CID7464_CodedEntryStruct *code = findStandardCodedEntry(searchForCodedEntry, StandardCodes, NumberOfStandardCodes, SortedStandardCodeIndices, CodingSchemeRanges, NumberOfCodingSchemeRanges);
+    if (code != NULL)
     {
-        /* if found, exit loop */
-        if ((searchForCodedEntry.getCodeValue() == StandardCodes[i].CodeValue) &&
-            searchForCodedEntry.hasCodingScheme(StandardCodes[i].CodingSchemeDesignator))
+        /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
+        if (foundCodedEntry != NULL)
         {
-            /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
-            if (foundCodedEntry != NULL)
-            {
-                if (foundCodedEntry->setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
-                    setEnhancedEncodingMode(*foundCodedEntry);
-            }
-            result = SR_EC_CodedEntryInStandardContextGroup;
-            break;
+            if (foundCodedEntry->setCode(code->CodeValue, code->CodingSchemeDesignator, code->CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
+                setEnhancedEncodingMode(*foundCodedEntry);
         }
+        result = SR_EC_CodedEntryInStandardContextGroup;
     }
     /* if not, continue with extended codes */
     if (result.bad())

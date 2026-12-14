@@ -4,6 +4,7 @@ DCMTK_ADD_TEST_EXECUTABLE(dcmsr_tests
   tests.cc
   tsrcmr.cc
   tsrcodvl.cc
+  tsrctxgr.cc
   tsrdoc.cc
   tsrdocst.cc
   tsrdoctr.cc

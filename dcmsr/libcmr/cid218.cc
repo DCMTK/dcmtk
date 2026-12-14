@@ -6,7 +6,7 @@
  *  Source file for class CID218_QuantitativeImageFeature
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-12-14 19:08:44 by J. Riesmeier
+ *  File created on 2026-12-14 23:02:28 by J. Riesmeier
  *
  */
 
@@ -387,6 +387,48 @@ static const CID218_CodedEntryStruct StandardCodes[] =
 static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID218_CodedEntryStruct);
 
 
+// indices of the standard coded entries (sorted by coding scheme designator and code value)
+
+static const Uint16 SortedStandardCodeIndices[] =
+{
+    140, 143, 144, 145, 146, 147, 148, 171, 156, 157, 150, 151, 152, 153, 154,
+    155, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 184, 185, 187,
+    188, 189, 190, 191, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210,
+    211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 183, 159, 149, 235, 267,
+    194, 139, 268, 269, 136, 138, 137, 270, 142, 192, 236, 141, 193, 128, 132,
+    133, 134, 238, 124, 127, 135, 224, 158, 160, 161, 162, 163, 164, 165, 166,
+    167, 168, 169, 170, 279, 292, 278, 302, 304, 303, 308, 307, 306, 305, 336,
+    293, 119,  24, 195, 196, 197, 198, 199, 226, 227, 228, 239, 240, 241, 242,
+    243, 244, 245, 246, 229, 230, 247, 249, 248, 250, 251, 252, 253, 231, 232,
+    237, 221, 222, 223, 225, 233, 234, 254, 255, 256, 259, 260, 258, 257, 262,
+    261, 264, 265, 266, 272, 273, 274, 275, 276, 311, 312,  81,  19, 115,   5,
+     41, 101,  49, 318, 313,  56,   8,  79,  66,  75,  14,  68,  65,  69, 111,
+     11,  31,  98, 326, 114,  90, 297,  45, 331,  95,   2,  62,  20,  27,  28,
+    332, 109,  61,  87,  26,  46,   9,  18, 315, 329,  78, 300,   3, 118,   1,
+     15,  12,  34,  44,  86, 116,  42, 106, 117, 110,  52,  96,  54,   6,  80,
+     30, 100,  64,  53,  70,  92,  39,  60, 103, 325,  55,  72, 107,  48,  73,
+     84, 319,  88, 316, 294,  82, 321, 333, 108,  40,  29, 334,  99,  35, 105,
+     37, 113,  58,   7,  77,  38, 296, 322, 320,  97, 317,  94,  43, 330, 323,
+     57,  47, 327,  22, 309,  85,  83, 314,  16, 102, 328,  63, 295,  33, 104,
+     17,  23,  32,  91,  51,  76,  89,  93,  21,  50,  59,  25,   4,  10,  13,
+      0,  67,  74, 310,  71, 112,  36, 324, 283, 284, 280, 130, 120, 271, 301,
+    299, 285, 286, 287, 288, 289, 291, 281, 123, 263, 129, 335, 277, 186, 298,
+    121, 122, 126, 131, 290, 282, 125
+};
+
+
+// ranges of standard coded entries in SortedStandardCodeIndices (one per coding scheme)
+
+static const DSRContextGroup::CodingSchemeRangeStruct CodingSchemeRanges[] =
+{
+    {"DCM",  0,   161},
+    {"IBSI", 161, 147},
+    {"SCT",  308, 29}
+};
+
+static const size_t NumberOfCodingSchemeRanges = sizeof(CodingSchemeRanges) / sizeof(DSRContextGroup::CodingSchemeRangeStruct);
+
+
 CID218_QuantitativeImageFeature::CID218_QuantitativeImageFeature(const DSRCodedEntryValue &selectedValue)
   : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, selectedValue)
 {
@@ -416,21 +458,16 @@ OFCondition CID218_QuantitativeImageFeature::findCodedEntry(const DSRCodedEntryV
 {
     OFCondition result = SR_EC_CodedEntryNotInContextGroup;
     /* first, search for standard codes */
-    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
+    const CID218_CodedEntryStruct *code = findStandardCodedEntry(searchForCodedEntry, StandardCodes, NumberOfStandardCodes, SortedStandardCodeIndices, CodingSchemeRanges, NumberOfCodingSchemeRanges);
+    if (code != NULL)
     {
-        /* if found, exit loop */
-        if ((searchForCodedEntry.getCodeValue() == StandardCodes[i].CodeValue) &&
-            searchForCodedEntry.hasCodingScheme(StandardCodes[i].CodingSchemeDesignator))
+        /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
+        if (foundCodedEntry != NULL)
         {
-            /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
-            if (foundCodedEntry != NULL)
-            {
-                if (foundCodedEntry->setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
-                    setEnhancedEncodingMode(*foundCodedEntry);
-            }
-            result = SR_EC_CodedEntryInStandardContextGroup;
-            break;
+            if (foundCodedEntry->setCode(code->CodeValue, code->CodingSchemeDesignator, code->CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
+                setEnhancedEncodingMode(*foundCodedEntry);
         }
+        result = SR_EC_CodedEntryInStandardContextGroup;
     }
     /* if not, continue with extended codes */
     if (result.bad())

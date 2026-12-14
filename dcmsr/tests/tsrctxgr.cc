@@ -1,0 +1,90 @@
+/*
+ *
+ *  Copyright (C) 2026, J. Riesmeier, Oldenburg, Germany
+ *  All rights reserved.  See COPYRIGHT file for details.
+ *
+ *  This software and supporting documentation are maintained by
+ *
+ *    OFFIS e.V.
+ *    R&D Division Health
+ *    Escherweg 2
+ *    D-26121 Oldenburg, Germany
+ *
+ *
+ *  Module: dcmsr
+ *
+ *  Author: Joerg Riesmeier
+ *
+ *  Purpose:
+ *    test program for the search in context group classes (DSRContextGroup and CIDxxx)
+ *
+ */
+
+
+#include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
+
+#include "dcmtk/ofstd/oftest.h"
+
+#include "dcmtk/dcmsr/cmr/cid11.h"
+#include "dcmtk/dcmsr/cmr/cid218.h"
+
+
+OFTEST(dcmsr_findCodedEntryWithDuplicates)
+{
+    CID11_AdministrationRoute ctxGroup;
+    /* this context group contains the same code twice (with different code meanings) */
+    DSRCodedEntryValue codedEntry("372464004", "SCT", "Intradermal route");
+    OFCHECK(ctxGroup.hasCodedEntry(codedEntry));
+    /* the search prefers the entry with the same code meaning */
+    OFCHECK(ctxGroup.lookupCodedEntry(codedEntry) == SR_EC_CodedEntryInStandardContextGroup);
+    OFCHECK_EQUAL(codedEntry.getCodeMeaning(), "Intradermal route");
+    OFCHECK(codedEntry.setCode("372464004", "SCT", "Intracutaneous route").good());
+    OFCHECK(ctxGroup.lookupCodedEntry(codedEntry) == SR_EC_CodedEntryInStandardContextGroup);
+    OFCHECK_EQUAL(codedEntry.getCodeMeaning(), "Intracutaneous route");
+    /* or the first one if none matches */
+    OFCHECK(codedEntry.setCode("372464004", "SCT", "Some other route").good());
+    OFCHECK(ctxGroup.lookupCodedEntry(codedEntry) == SR_EC_CodedEntryInStandardContextGroup);
+    OFCHECK_EQUAL(codedEntry.getCodeMeaning(), "Intracutaneous route");
+    /* both entries can also be accessed by their enumerated value */
+    OFCHECK_EQUAL(CID11_AdministrationRoute::getCodedEntry(CID11_AdministrationRoute::IntracutaneousRoute).getCodeMeaning(), "Intracutaneous route");
+    OFCHECK_EQUAL(CID11_AdministrationRoute::getCodedEntry(CID11_AdministrationRoute::IntradermalRoute).getCodeMeaning(), "Intradermal route");
+    OFCHECK(ctxGroup.selectValue(CID11_AdministrationRoute::IntradermalRoute).good());
+    OFCHECK_EQUAL(ctxGroup.getSelectedValue().getCodeMeaning(), "Intradermal route");
+    OFCHECK(ctxGroup.checkSelectedValue(OFTrue /*definedContextGroup*/).good());
+}
+
+
+OFTEST(dcmsr_findCodedEntryInCodingSchemes)
+{
+    CID218_QuantitativeImageFeature ctxGroup;
+    /* this context group contains codes from different coding schemes, check all of them */
+    size_t count = 0;
+    DSRCodedEntryValue codedEntry = CID218_QuantitativeImageFeature::getCodedEntry(CID218_QuantitativeImageFeature::IntensityHistogramMean);
+    while (!codedEntry.isEmpty())
+    {
+        const OFString codeMeaning = codedEntry.getCodeMeaning();
+        OFCHECK(ctxGroup.hasCodedEntry(codedEntry));
+        OFCHECK(ctxGroup.lookupCodedEntry(codedEntry) == SR_EC_CodedEntryInStandardContextGroup);
+        OFCHECK_EQUAL(codedEntry.getCodeMeaning(), codeMeaning);
+        codedEntry = CID218_QuantitativeImageFeature::getCodedEntry(OFstatic_cast(CID218_QuantitativeImageFeature::EnumType, ++count));
+    }
+    OFCHECK_EQUAL(count, 337);
+    /* a different code meaning is replaced by the one from the context group */
+    OFCHECK(codedEntry.setCode("X6K6", "IBSI", "Some other meaning").good());
+    OFCHECK(ctxGroup.lookupCodedEntry(codedEntry) == SR_EC_CodedEntryInStandardContextGroup);
+    OFCHECK_EQUAL(codedEntry.getCodeMeaning(), "Intensity Histogram Mean");
+    /* also for the last code of a coding scheme (in the sorted list) */
+    OFCHECK(codedEntry.setCode("130923", "DCM", "Some other meaning").good());
+    OFCHECK(ctxGroup.lookupCodedEntry(codedEntry) == SR_EC_CodedEntryInStandardContextGroup);
+    OFCHECK_EQUAL(codedEntry.getCodeMeaning(), "Number of voxels");
+    OFCHECK(codedEntry.setCode("83036002", "SCT", "Some other meaning").good());
+    OFCHECK(ctxGroup.lookupCodedEntry(codedEntry) == SR_EC_CodedEntryInStandardContextGroup);
+    OFCHECK_EQUAL(codedEntry.getCodeMeaning(), "Lactate");
+    /* check for unknown codes */
+    OFCHECK(!ctxGroup.hasCodedEntry(DSRBasicCodedEntry("X6K6", "99TEST", "Intensity Histogram Mean")));
+    OFCHECK(!ctxGroup.hasCodedEntry(DSRBasicCodedEntry("0000", "IBSI", "Unknown code")));
+    OFCHECK(!ctxGroup.hasCodedEntry(DSRBasicCodedEntry("ZZZZ", "IBSI", "Unknown code")));
+    /* the coding scheme version has to be empty (since none is specified in the list) */
+    OFCHECK(ctxGroup.hasCodedEntry(DSRCodedEntryValue("X6K6", "IBSI", "Intensity Histogram Mean")));
+    OFCHECK(!ctxGroup.hasCodedEntry(DSRCodedEntryValue("X6K6", "IBSI", "1.0", "Intensity Histogram Mean")));
+}

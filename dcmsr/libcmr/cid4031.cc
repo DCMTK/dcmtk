@@ -6,7 +6,7 @@
  *  Source file for class CID4031_CommonAnatomicRegion
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-12-14 19:08:45 by J. Riesmeier
+ *  File created on 2026-12-14 23:02:29 by J. Riesmeier
  *
  */
 
@@ -169,6 +169,31 @@ static const CID4031_CodedEntryStruct StandardCodes[] =
 static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID4031_CodedEntryStruct);
 
 
+// indices of the standard coded entries (sorted by coding scheme designator and code value)
+
+static const Uint16 SortedStandardCodeIndices[] =
+{
+     64, 116,  75, 115,  28,  84,  14,  59,  85, 104,  16,  15, 103,  58,  80,
+    114, 118,  52,  37,  73,  25,  91,  76,  50,  47, 108,  44, 100,  38,   6,
+    106,  43,  55,  93,  54,  65,  27,  83,  46,   7,  48,  72,  10,  31,  26,
+     24,  86, 109,  82,  69,  68,  19,  18,  70,  94,  89, 112, 107,  67,  77,
+     53,  20, 110,   4, 101,  99,  87,  71,  36,  97,  90,  61,  56,  57,  78,
+     21,  29,  49, 111, 102,  40,  98,  74,   3,  81,  62,  33,  22,   9,  63,
+     51,  95,  66, 117,  35, 105,  11,  41,  96,  88,  23,  13,  42,  79,  17,
+     30,   0,   1,  45,  39,   2,   5,  34, 113,  92,   8,  32,  60,  12
+};
+
+
+// ranges of standard coded entries in SortedStandardCodeIndices (one per coding scheme)
+
+static const DSRContextGroup::CodingSchemeRangeStruct CodingSchemeRanges[] =
+{
+    {"SCT", 0, 119}
+};
+
+static const size_t NumberOfCodingSchemeRanges = sizeof(CodingSchemeRanges) / sizeof(DSRContextGroup::CodingSchemeRangeStruct);
+
+
 CID4031_CommonAnatomicRegion::CID4031_CommonAnatomicRegion(const DSRCodedEntryValue &selectedValue)
   : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, selectedValue)
 {
@@ -198,21 +223,16 @@ OFCondition CID4031_CommonAnatomicRegion::findCodedEntry(const DSRCodedEntryValu
 {
     OFCondition result = SR_EC_CodedEntryNotInContextGroup;
     /* first, search for standard codes */
-    for (size_t i = 0; i < NumberOfStandardCodes; ++i)
+    const CID4031_CodedEntryStruct *code = findStandardCodedEntry(searchForCodedEntry, StandardCodes, NumberOfStandardCodes, SortedStandardCodeIndices, CodingSchemeRanges, NumberOfCodingSchemeRanges);
+    if (code != NULL)
     {
-        /* if found, exit loop */
-        if ((searchForCodedEntry.getCodeValue() == StandardCodes[i].CodeValue) &&
-            searchForCodedEntry.hasCodingScheme(StandardCodes[i].CodingSchemeDesignator))
+        /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
+        if (foundCodedEntry != NULL)
         {
-            /* return coded entry (if requested), also set enhanced encoding mode (if enabled) */
-            if (foundCodedEntry != NULL)
-            {
-                if (foundCodedEntry->setCode(StandardCodes[i].CodeValue, StandardCodes[i].CodingSchemeDesignator, StandardCodes[i].CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
-                    setEnhancedEncodingMode(*foundCodedEntry);
-            }
-            result = SR_EC_CodedEntryInStandardContextGroup;
-            break;
+            if (foundCodedEntry->setCode(code->CodeValue, code->CodingSchemeDesignator, code->CodeMeaning, DSRTypes::CVT_Short, OFFalse /*check*/).good() && enhancedEncodingMode)
+                setEnhancedEncodingMode(*foundCodedEntry);
         }
+        result = SR_EC_CodedEntryInStandardContextGroup;
     }
     /* if not, continue with extended codes */
     if (result.bad())
