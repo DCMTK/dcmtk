@@ -26,9 +26,6 @@
 #include "dcmtk/config/osconfig.h"
 
 #include <iostream>
-#ifdef HAVE_IOS
-#include <ios>
-#endif
 #include <fstream>
 #include <iomanip>
 #include <sstream>
