@@ -35,7 +35,6 @@
 #include "dcmtk/dcmsr/codes/dcm.h"
 #include "dcmtk/dcmsr/codes/sct.h"
 #include "dcmtk/dcmsr/codes/ucum.h"
-#include "dcmtk/dcmsr/cmr/init.h"
 #include "dcmtk/dcmsr/cmr/logger.h"
 #include "dcmtk/dcmsr/cmr/cid29e.h"
 #include "dcmtk/dcmsr/cmr/cid42.h"
@@ -764,11 +763,4 @@ OFTEST(dcmsr_CMR_SRNumericMeasurementValueWithUnits_definedGroup)
     OFCHECK(numValue.setMeasurementUnit(validUnit).good());
     OFCHECK(numValue.setNumericValueQualifier(validQualifier).good());
     OFCHECK(numValue.isValid());
-}
-
-
-OFTEST(dcmsr_cleanupContentMappingResource)
-{
-    /* cleanup the internal code lists explicitly (should be the last test case) */
-    CMR_ContentMappingResource::cleanupAllContextGroups();
 }

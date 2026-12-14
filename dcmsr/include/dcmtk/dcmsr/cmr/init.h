@@ -17,6 +17,8 @@
 
 #include "dcmtk/dcmsr/cmr/define.h"
 
+#include "dcmtk/ofstd/ofdeprec.h"
+
 
 /*---------------------*
  *  class declaration  *
@@ -33,16 +35,19 @@ class DCMTK_CMR_EXPORT CMR_ContentMappingResource
   public:
 
     /** initialize \e all supported context groups of the "Content Mapping Resource"
-     *  explicitly.  Since the lists of standard coded entries are constant tables, there
-     *  is nothing to initialize and no need to call this method.
+     *  explicitly
+     *  @deprecated This method is deprecated and will be removed in the future.
+     *    Since the lists of standard coded entries are constant tables, there is
+     *    nothing to initialize and no need to call this method.
      */
-    static void initializeAllContextGroups();
+    OFdeprecated static void initializeAllContextGroups();
 
-    /** cleanup \e all supported context groups of the "Content Mapping Resource".
-     *  Since the lists of standard coded entries are constant tables, there is nothing
-     *  to clean up and no need to call this method.
+    /** cleanup \e all supported context groups of the "Content Mapping Resource"
+     *  @deprecated This method is deprecated and will be removed in the future.
+     *    Since the lists of standard coded entries are constant tables, there is
+     *    nothing to clean up and no need to call this method.
      */
-    static void cleanupAllContextGroups();
+    OFdeprecated static void cleanupAllContextGroups();
 };
 
 #endif
