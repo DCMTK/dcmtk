@@ -34,8 +34,9 @@
  *---------------------*/
 
 /** A class for managing and converting between different character encodings.
- *  The implementation relies on ICONV (native implementation or libiconv) or
- *  ICU, depending on the configuration.
+ *  The implementation relies on the oficonv module or on ICONV (libiconv or
+ *  native implementation in the C standard library), depending on the
+ *  configuration.
  *  @remarks An encoder might be shared by copy constructing an
  *    OFCharacterEncoding object from an existing one.  Both objects will refer
  *    to the same encoder once this is done, which will only be destroyed after
