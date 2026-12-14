@@ -161,9 +161,6 @@
 /* Define to 1 if you have the `lstat' function. */
 #cmakedefine HAVE_LSTAT @HAVE_LSTAT@
 
-/* Define to 1 if you have the `malloc_debug' function. */
-#cmakedefine HAVE_MALLOC_DEBUG @HAVE_MALLOC_DEBUG@
-
 /* Define to 1 if you have the `mkstemp' function. */
 #cmakedefine HAVE_MKSTEMP @HAVE_MKSTEMP@
 
@@ -947,6 +944,7 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 #pragma GCC poison HAVE_LIBSOCKET
 #pragma GCC poison HAVE_LISTEN
 #pragma GCC poison HAVE_LONGLONG
+#pragma GCC poison HAVE_MALLOC_DEBUG
 #pragma GCC poison HAVE_MALLOC_H
 #pragma GCC poison HAVE_MEMORY_H
 #pragma GCC poison HAVE_MS_ALIGNOF
@@ -1020,6 +1018,7 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 /* #undef HAVE_LIBSOCKET */
 /* #undef HAVE_LISTEN */
 /* #undef HAVE_LONGLONG */
+/* #undef HAVE_MALLOC_DEBUG */
 /* #undef HAVE_MALLOC_H */
 /* #undef HAVE_MEMORY_H */
 /* #undef HAVE_MS_ALIGNOF */

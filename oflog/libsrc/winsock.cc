@@ -52,13 +52,7 @@ static LONG volatile winsock_state = WS_UNINITIALIZED;
 static LONG DoInterlockedCompareExchange(LPLONG p, LONG comp, LONG set)
 {
     LONG ret;
-#ifdef HAVE_OLD_INTERLOCKEDCOMPAREEXCHANGE
-    void *tmp = ::InterlockedCompareExchange(OFreinterpret_cast(void **, p),
-            OFreinterpret_cast(void *, comp), OFreinterpret_cast(void *, set));
-    ret = OFreinterpret_cast(LONG, tmp);
-#else
     ret = ::InterlockedCompareExchange(p, comp, set);
-#endif
     return ret;
 }
 

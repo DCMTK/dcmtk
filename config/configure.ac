@@ -250,7 +250,6 @@ AC_FUNC_MEMCMP
 AC_CHECK_FUNCS(gethostid sysinfo)
 AC_CHECK_FUNCS(atoll)
 AC_CHECK_FUNCS(mkstemp)
-AC_CHECK_FUNCS(malloc_debug)
 AC_CHECK_FUNCS(uname cuserid getlogin getlogin_r)
 AC_CHECK_FUNCS(usleep)
 AC_CHECK_FUNCS(flock lockf)

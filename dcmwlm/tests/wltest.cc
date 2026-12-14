@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1996-2021, OFFIS e.V.
+ *  Copyright (C) 1996-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -183,16 +183,6 @@ int main(int argc, char* argv[])
                 fullusage();
         }
     }
-
-#ifdef USE_MALLOC_DEBUG
-#ifdef HAVE_MALLOC_DEBUG
-#define MALLOCDEBUGLEVEL 16
-    if (verbose) {
-        printf("malloc_debug on (%d)\n", MALLOCDEBUGLEVEL);
-    }
-    malloc_debug(MALLOCDEBUGLEVEL);
-#endif
-#endif
 
     for (j=i; j<argc; j++) {
         if (!OFStandard::pathExists(argv[j])) {

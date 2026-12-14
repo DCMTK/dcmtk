@@ -6029,13 +6029,6 @@ then :
 
 fi
 
-ac_fn_c_check_func "$LINENO" "malloc_debug" "ac_cv_func_malloc_debug"
-if test "x$ac_cv_func_malloc_debug" = xyes
-then :
-  printf "%s\n" "#define HAVE_MALLOC_DEBUG 1" >>confdefs.h
-
-fi
-
 ac_fn_c_check_func "$LINENO" "uname" "ac_cv_func_uname"
 if test "x$ac_cv_func_uname" = xyes
 then :
