@@ -40,6 +40,8 @@ namespace log4cplus {
 
     /**
      * Appends log events to NT EventLog. 
+     * @remark This class is only available if DCMTK is compiled on Windows
+     * Operating Systems (defining _WIN32).
      */
     class DCMTK_LOG4CPLUS_EXPORT NTEventLogAppender : public Appender {
     public:
