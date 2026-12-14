@@ -117,6 +117,7 @@ OFTEST_REGISTER(dcmsr_determineCodeValueType);
 OFTEST_REGISTER(dcmsr_writeCodeSequence);
 OFTEST_REGISTER(dcmsr_compareCodedEntry);
 OFTEST_REGISTER(dcmsr_hasCodingScheme);
+OFTEST_REGISTER(dcmsr_getDefaultCodingSchemeVersion);
 OFTEST_REGISTER(dcmsr_useBasicCodedEntry);
 OFTEST_REGISTER(dcmsr_createMonochromeIconImage);
 OFTEST_REGISTER(dcmsr_createColorIconImage);

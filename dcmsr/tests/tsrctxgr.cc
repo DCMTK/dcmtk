@@ -88,6 +88,12 @@ OFTEST(dcmsr_findCodedEntryInCodingSchemes)
     /* the coding scheme version has to be empty (since none is specified in the list) */
     OFCHECK(ctxGroup.hasCodedEntry(DSRCodedEntryValue("X6K6", "IBSI", "Intensity Histogram Mean")));
     OFCHECK(!ctxGroup.hasCodedEntry(DSRCodedEntryValue("X6K6", "IBSI", "1.0", "Intensity Histogram Mean")));
+    /* except for the default coding scheme version (e.g. "01" for "DCM") */
+    OFCHECK(ctxGroup.hasCodedEntry(DSRCodedEntryValue("130923", "DCM", "01", "Number of voxels")));
+    OFCHECK(!ctxGroup.hasCodedEntry(DSRCodedEntryValue("130923", "DCM", "02", "Number of voxels")));
+    OFCHECK(codedEntry.setCode("130923", "DCM", "01", "Number of voxels").good());
+    OFCHECK(ctxGroup.lookupCodedEntry(codedEntry) == SR_EC_CodedEntryInStandardContextGroup);
+    OFCHECK(codedEntry.getCodingSchemeVersion().empty());
 }
 
 

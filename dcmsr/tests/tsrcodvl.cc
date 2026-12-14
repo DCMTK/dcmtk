@@ -173,6 +173,15 @@ OFTEST(dcmsr_hasCodingScheme)
 }
 
 
+OFTEST(dcmsr_getDefaultCodingSchemeVersion)
+{
+    OFString codingSchemeVersion;
+    OFCHECK_EQUAL(DSRTypes::getDefaultCodingSchemeVersion("DCM", codingSchemeVersion), "01");
+    OFCHECK(DSRTypes::getDefaultCodingSchemeVersion("SCT", codingSchemeVersion).empty());
+    OFCHECK(DSRTypes::getDefaultCodingSchemeVersion("" /*empty*/, codingSchemeVersion).empty());
+}
+
+
 OFTEST(dcmsr_useBasicCodedEntry)
 {
     /* first, define some code constants */

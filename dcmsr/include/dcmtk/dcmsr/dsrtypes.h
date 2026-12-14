@@ -1360,6 +1360,18 @@ class DCMTK_DCMSR_EXPORT DSRTypes
      */
     static OFBool checkForValidReference(const OFString &stringValue);
 
+    /** get the default coding scheme version for a given coding scheme designator.
+     *  This value is used when comparing a coded entry that has a coding scheme version with a
+     *  code that has none, e.g. a code from the list of standard coded entries of a context group
+     *  (see DSRCodedEntryValue::hasCodingScheme()).  Currently, a default version is only defined
+     *  for "DCM" (i.e. "01").
+     ** @param  codingSchemeDesignator  coding scheme designator to be checked
+     *  @param  codingSchemeVersion     reference to variable where the result should be stored
+     ** @return reference to resulting 'codingSchemeVersion' (empty if there is no default version)
+     */
+    static const OFString &getDefaultCodingSchemeVersion(const OFString &codingSchemeDesignator,
+                                                         OFString &codingSchemeVersion);
+
     /** create specified SR IOD content relationship constraint checker object.
      *  Please note that the created object has to be deleted by the caller.
      ** @param  documentType  associated SR document type for which the checker object is created

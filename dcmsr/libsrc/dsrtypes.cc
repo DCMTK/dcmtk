@@ -1539,6 +1539,19 @@ OFBool DSRTypes::checkForValidReference(const OFString &stringValue)
 }
 
 
+const OFString &DSRTypes::getDefaultCodingSchemeVersion(const OFString &codingSchemeDesignator,
+                                                       OFString &codingSchemeVersion)
+{
+    /* currently, a default version is only defined for the DICOM Controlled Terminology
+     * ("01" as specified in the title of Table D-1 in PS3.16) */
+    if (codingSchemeDesignator == "DCM")
+        codingSchemeVersion = "01";
+    else
+        codingSchemeVersion.clear();
+    return codingSchemeVersion;
+}
+
+
 DSRIODConstraintChecker *DSRTypes::createIODConstraintChecker(const E_DocumentType documentType)
 {
     DSRIODConstraintChecker *checker = NULL;

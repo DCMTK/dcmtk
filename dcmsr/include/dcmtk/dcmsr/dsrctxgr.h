@@ -191,6 +191,9 @@ class DCMTK_DCMSR_EXPORT DSRContextGroup
     /** search for a given coded entry in this context group and, if found, replace its
      *  value with the one found in the context group.  This method can, therefore, be
      *  used to lookup the "official" code meaning or to set the "enhanced encoding mode".
+     *  Please note that a coding scheme version (e.g. "01" for "DCM") is removed if the
+     *  coded entry is found in the list of standard coded entries, since none is specified
+     *  there.
      ** @param  codedEntryValue       coded entry to be searched for.  Should be a valid
      *                                code, i.e. at least the three mandatory components
      *                                have to be non-empty. Also used to store the retrieved
@@ -290,11 +293,11 @@ class DCMTK_DCMSR_EXPORT DSRContextGroup
     /** search for a given coded entry in a constant table of standard coded entries.
      *  This helper function is used by the derived context group classes.  It first
      *  determines the range of coded entries that use the coding scheme of the given
-     *  coded entry (see DSRCodedEntryValue::hasCodingScheme()), and then performs a
-     *  binary search for the code value within this range.  If the same code is listed
-     *  more than once (e.g. synonyms with different code meanings), the entry with the
-     *  same code meaning as the given coded entry is returned, or the first one if none
-     *  matches.
+     *  coded entry (see DSRCodedEntryValue::hasCodingScheme() and
+     *  DSRTypes::getDefaultCodingSchemeVersion()), and then performs a binary search for
+     *  the code value within this range.  If the same code is listed more than once (e.g.
+     *  synonyms with different code meanings), the entry with the same code meaning as the
+     *  given coded entry is returned, or the first one if none matches.
      ** @param  searchForCodedEntry        coded entry to be searched for
      *  @param  standardCodes              table of standard coded entries.  The type 'T'
      *                                     has to provide the members 'CodeValue',
@@ -379,10 +382,15 @@ const T *DSRContextGroup::findStandardCodedEntry(const DSRCodedEntryValue &searc
                                                  const size_t numberOfCodingSchemeRanges)
 {
     const T *result = NULL;
+    OFString defaultVersion;
+    const OFBool hasVersion = !searchForCodedEntry.getCodingSchemeVersion().empty();
     /* first, determine the range of coded entries for the given coding scheme */
     for (size_t i = 0; i < numberOfCodingSchemeRanges; ++i)
     {
-        if (searchForCodedEntry.hasCodingScheme(codingSchemeRanges[i].CodingSchemeDesignator))
+        /* the coding scheme version of the given coded entry (if any) has to match the default */
+        if (hasVersion)
+            DSRTypes::getDefaultCodingSchemeVersion(codingSchemeRanges[i].CodingSchemeDesignator, defaultVersion);
+        if (searchForCodedEntry.hasCodingScheme(codingSchemeRanges[i].CodingSchemeDesignator, defaultVersion))
         {
             const OFString &codeValue = searchForCodedEntry.getCodeValue();
             const OFString &codingScheme = searchForCodedEntry.getCodingSchemeDesignator();
