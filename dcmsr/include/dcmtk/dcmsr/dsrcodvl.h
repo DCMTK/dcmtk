@@ -209,6 +209,17 @@ class DCMTK_DCMSR_EXPORT DSRCodedEntryValue
      */
     virtual void clear();
 
+    /** check whether the current code has a given coding scheme.
+     *  This is the case if the coding scheme designator is equal and the (optional) coding
+     *  scheme version of this code is either empty or equal to the given default version.
+     ** @param  codingSchemeDesignator      coding scheme designator that should be checked
+     *  @param  defaultCodingSchemeVersion  optional default coding scheme version that is
+     *                                      used if present in this code
+     ** @return OFTrue if the current code has the given coding scheme, OFFalse otherwise
+     */
+    OFBool hasCodingScheme(const OFString &codingSchemeDesignator,
+                           const OFString &defaultCodingSchemeVersion = "") const;
+
     /** check whether codes are "equal".
      *  Two codes are equal if the code value, the coding scheme designator and the (optional)
      *  coding scheme version are equal.  The code meaning or attributes from the "Enhanced

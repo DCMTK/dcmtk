@@ -137,6 +137,39 @@ OFTEST(dcmsr_compareCodedEntry)
     OFCHECK(codedEntry == DSRCodedEntryValue("121206", "DCM", "Wrong meaning"));
     OFCHECK(!(codedEntry == DSRCodedEntryValue("" /*empty*/, "DCM", "Distance")));
     OFCHECK(codedEntry != DSRCodedEntryValue("" /*empty*/, "DCM", "Distance"));
+    /* compare with basic coded entry (with and without default coding scheme version) */
+    const DSRBasicCodedEntry basicCode1("121206", "DCM", "Distance");
+    const DSRBasicCodedEntry basicCode2("121206", "DCM", "01", "Distance");
+    OFCHECK(codedEntry.isEqual(basicCode1));
+    OFCHECK(codedEntry.isEqual(basicCode1, "01" /*defaultCodingSchemeVersion*/));
+    OFCHECK(codedEntry.isNotEqual(basicCode2));
+    OFCHECK(codedEntry.isNotEqual(basicCode2, "01" /*defaultCodingSchemeVersion*/));
+    OFCHECK(codedEntry.setCode("121206", "DCM", "01", "Distance").good());
+    OFCHECK(codedEntry.isNotEqual(basicCode1));
+    OFCHECK(codedEntry.isEqual(basicCode1, "01" /*defaultCodingSchemeVersion*/));
+    OFCHECK(codedEntry.isNotEqual(basicCode1, "02" /*defaultCodingSchemeVersion*/));
+    OFCHECK(codedEntry.isEqual(basicCode2));
+    OFCHECK(codedEntry.isEqual(basicCode2, "02" /*defaultCodingSchemeVersion*/));
+    OFCHECK(codedEntry.isNotEqual(DSRBasicCodedEntry("121206", "99TEST", "Distance"), "01" /*defaultCodingSchemeVersion*/));
+    OFCHECK(codedEntry.isNotEqual(DSRBasicCodedEntry("121207", "DCM", "Height"), "01" /*defaultCodingSchemeVersion*/));
+    OFCHECK(codedEntry == basicCode2);
+    OFCHECK(codedEntry != basicCode1);
+}
+
+
+OFTEST(dcmsr_hasCodingScheme)
+{
+    DSRCodedEntryValue codedEntry("121206", "DCM", "Distance");
+    OFCHECK(codedEntry.hasCodingScheme("DCM"));
+    OFCHECK(codedEntry.hasCodingScheme("DCM", "01" /*defaultCodingSchemeVersion*/));
+    OFCHECK(!codedEntry.hasCodingScheme("SCT"));
+    OFCHECK(!codedEntry.hasCodingScheme("" /*empty*/));
+    /* the same with coding scheme version */
+    OFCHECK(codedEntry.setCode("121206", "DCM", "01", "Distance").good());
+    OFCHECK(!codedEntry.hasCodingScheme("DCM"));
+    OFCHECK(codedEntry.hasCodingScheme("DCM", "01" /*defaultCodingSchemeVersion*/));
+    OFCHECK(!codedEntry.hasCodingScheme("DCM", "02" /*defaultCodingSchemeVersion*/));
+    OFCHECK(!codedEntry.hasCodingScheme("SCT", "01" /*defaultCodingSchemeVersion*/));
 }
 
 

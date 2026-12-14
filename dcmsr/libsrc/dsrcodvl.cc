@@ -206,6 +206,15 @@ void DSRCodedEntryValue::clear()
 }
 
 
+OFBool DSRCodedEntryValue::hasCodingScheme(const OFString &codingSchemeDesignator,
+                                           const OFString &defaultCodingSchemeVersion) const
+{
+    /* the coding scheme version is optional, so an empty value always matches */
+    return (CodingSchemeDesignator == codingSchemeDesignator) &&
+           (CodingSchemeVersion.empty() || (CodingSchemeVersion == defaultCodingSchemeVersion));
+}
+
+
 OFBool DSRCodedEntryValue::isEqual(const DSRCodedEntryValue &codedEntryValue) const
 {
     /* Code Meaning is not used for comparing the two codes, also the "Enhanced Encoding Mode" is not taken into account */
@@ -227,26 +236,36 @@ OFBool DSRCodedEntryValue::isNotEqual(const DSRCodedEntryValue &codedEntryValue)
 OFBool DSRCodedEntryValue::isEqual(const DSRBasicCodedEntry &basicCodedEntry,
                                    const OFString &defaultCodingSchemeVersion) const
 {
-    /* check whether to use the default coding scheme version (if specified) */
-    const OFString codingSchemeVersion = (!CodingSchemeVersion.empty() && basicCodedEntry.CodingSchemeVersion.empty()) ?
-                                         defaultCodingSchemeVersion : basicCodedEntry.CodingSchemeVersion;
+    OFBool result = OFFalse;
     /* Code Meaning is not used for comparing the two codes */
-    return (CodeValue == basicCodedEntry.CodeValue) &&
-           (CodingSchemeDesignator == basicCodedEntry.CodingSchemeDesignator) &&
-           (CodingSchemeVersion == codingSchemeVersion);
+    if (CodeValue == basicCodedEntry.CodeValue)
+    {
+        /* use the default coding scheme version (if any) if none is specified */
+        if (basicCodedEntry.CodingSchemeVersion.empty())
+            result = hasCodingScheme(basicCodedEntry.CodingSchemeDesignator, defaultCodingSchemeVersion);
+        else
+            result = (CodingSchemeDesignator == basicCodedEntry.CodingSchemeDesignator) &&
+                     (CodingSchemeVersion == basicCodedEntry.CodingSchemeVersion);
+    }
+    return result;
 }
 
 
 OFBool DSRCodedEntryValue::isNotEqual(const DSRBasicCodedEntry &basicCodedEntry,
                                       const OFString &defaultCodingSchemeVersion) const
 {
-    /* check whether to use the default coding scheme version (if specified) */
-    const OFString codingSchemeVersion = (!CodingSchemeVersion.empty() && basicCodedEntry.CodingSchemeVersion.empty()) ?
-                                         defaultCodingSchemeVersion : basicCodedEntry.CodingSchemeVersion;
+    OFBool result = OFTrue;
     /* Code Meaning is not used for comparing the two codes */
-    return (CodeValue != basicCodedEntry.CodeValue) ||
-           (CodingSchemeDesignator != basicCodedEntry.CodingSchemeDesignator) ||
-           (CodingSchemeVersion != codingSchemeVersion);
+    if (CodeValue == basicCodedEntry.CodeValue)
+    {
+        /* use the default coding scheme version (if any) if none is specified */
+        if (basicCodedEntry.CodingSchemeVersion.empty())
+            result = !hasCodingScheme(basicCodedEntry.CodingSchemeDesignator, defaultCodingSchemeVersion);
+        else
+            result = (CodingSchemeDesignator != basicCodedEntry.CodingSchemeDesignator) ||
+                     (CodingSchemeVersion != basicCodedEntry.CodingSchemeVersion);
+    }
+    return result;
 }
 
 
