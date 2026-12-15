@@ -120,10 +120,6 @@ END_EXTERN_C
 #include <cstring>       /* for memset() */
 #include <sstream>
 
-#ifdef __QNXNTO__
-#include <charconv>
-#endif
-
 BEGIN_EXTERN_C
 #include <sys/stat.h>    /* for stat() */
 #ifdef HAVE_IO_H
@@ -2458,40 +2454,6 @@ static void ftoa_convert(
     return;
   }
 
-  if (prec < 0) prec = FTOA_DEFPREC;
-
-#ifdef __QNXNTO__
-  if ((flags & FTOA_FORMAT_MASK) == OFStandard::ftoa_format_f)
-  {
-    // Use exact fixed decimal digits even when the integer part is very large.
-    STD_NAMESPACE string fixed(OFnumeric_limits<double>::max_exponent10 + 4 +
-        OFstatic_cast(size_t, prec), '\0');
-    char *first = &fixed[0];
-    const STD_NAMESPACE to_chars_result result = STD_NAMESPACE to_chars(
-        first, first + fixed.size(), val, STD_NAMESPACE chars_format::fixed, prec);
-    if (result.ec == STD_NAMESPACE errc())
-    {
-      fixed.resize(OFstatic_cast(size_t, result.ptr - first));
-      if (prec == 0 && (flags & OFStandard::ftoa_alternate))
-        fixed += '.';
-
-      if (width > 0 && OFstatic_cast(size_t, width) > fixed.size())
-      {
-        const size_t padding = OFstatic_cast(size_t, width) - fixed.size();
-        if (flags & OFStandard::ftoa_zeropad)
-          fixed.insert(fixed[0] == '-' ? 1 : 0, padding, '0');
-        else if (flags & OFStandard::ftoa_leftadj)
-          fixed.append(padding, ' ');
-        else
-          fixed.insert(0, padding, ' ');
-      }
-
-      OFStandard::strlcpy(dst, fixed.c_str(), siz);
-      return;
-    }
-  }
-#endif
-
   // create an output string stream
   STD_NAMESPACE ostringstream oss;
 
@@ -2506,6 +2468,7 @@ static void ftoa_convert(
   if (flags & OFStandard::ftoa_leftadj) oss << STD_NAMESPACE left;
 
   // set precision
+  if (prec < 0) prec = FTOA_DEFPREC;
   oss << STD_NAMESPACE setprecision(prec);
 
   // set uppercase
