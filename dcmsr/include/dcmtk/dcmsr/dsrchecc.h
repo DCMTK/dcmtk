@@ -35,7 +35,7 @@
 
 /** Class for checking the relationship content constraints of the Chest CAD SR IOD.
  *  According to DICOM PS 3.3: "The document shall be constructed from TID 4100
- *  (Chest CAD Document Root) invoked at the root node.  When a content item sub-tree
+ *  (Chest CAD Report) invoked at the root node.  When a Content Item sub-tree
  *  from a prior document is duplicated by-value, its observation context shall be
  *  defined by TID 1001 (Observation Context) and its subordinate templates."
  */

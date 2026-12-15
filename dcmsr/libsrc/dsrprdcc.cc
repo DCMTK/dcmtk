@@ -53,7 +53,6 @@ OFBool DSRPatientRadiationDoseSRConstraintChecker::isTemplateSupportRequired() c
 OFCondition DSRPatientRadiationDoseSRConstraintChecker::getRootTemplateIdentification(OFString &templateIdentifier,
                                                                                       OFString &mappingResource) const
 {
-    /* tbc: According to PS 3.3 "The document shall be constructed from _Baseline_ TID 10030..." */
     templateIdentifier = "10030";
     mappingResource = "DCMR";
     return EC_Normal;

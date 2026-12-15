@@ -37,7 +37,7 @@
  *  SR IOD.
  *  According to DICOM PS 3.3: "The document may be constructed from Baseline TID 10001
  *  (Projection X-Ray Radiation Dose) or Baseline TID 10011 (CT Radiation Dose) invoked
- *  at the root node.  Note: This IOD maybe used with other Templates defined for Dose
+ *  at the root node.  Note: This IOD may be used with other Templates defined for Dose
  *  Reporting.  Such other Templates may be specialized for specific modalities or
  *  future dose measurement techniques."
  */

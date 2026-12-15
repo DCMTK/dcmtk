@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2024, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -426,7 +426,7 @@ class DCMTK_DCMSR_EXPORT DSRNumericMeasurementValue
                                          const OFBool check = OFTrue);
 
     /** set floating point representation of the numeric value.
-     *  According to the DICOM standard, this value is "required if the numeric value has
+     *  According to the DICOM standard, this value is "required if Numeric Value has
      *  insufficient precision to represent the value as a string.  May be present otherwise."
      *  Please note that it is not checked whether this representation is consistent with the
      *  numeric value stored as a string.
@@ -438,7 +438,7 @@ class DCMTK_DCMSR_EXPORT DSRNumericMeasurementValue
                                                const OFBool check = OFTrue);
 
     /** set rational representation of the numeric value.
-     *  According to the DICOM standard, this value is "required if the numeric value has
+     *  According to the DICOM standard, this value is "required if Numeric Value has
      *  insufficient precision to represent a rational value as a string.  May be present
      *  otherwise."  Please note that it is not checked whether this representation is
      *  consistent with the numeric value stored as a string.

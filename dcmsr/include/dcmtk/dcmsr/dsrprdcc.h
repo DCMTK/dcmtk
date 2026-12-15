@@ -35,7 +35,7 @@
 
 /** Class for checking the relationship content constraints of the Patient Radiation Dose
  *  SR IOD.
- *  According to DICOM PS 3.3: "The document shall be constructed from Baseline TID 10030
+ *  According to DICOM PS 3.3: "The document shall be constructed from TID 10030
  *  (Patient Radiation Dose) invoked at the root node."
  */
 class DCMTK_DCMSR_EXPORT DSRPatientRadiationDoseSRConstraintChecker

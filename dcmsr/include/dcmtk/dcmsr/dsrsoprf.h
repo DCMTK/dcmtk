@@ -380,7 +380,7 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
         const OFString InstanceUID;
         /// Purpose of Reference Code Sequence (VR=SQ, type 3).
         /// NB: According to the DICOM standard, "One or more Items are permitted in this
-        ///     sequence."  However, the current implementation only supports a single
+        ///     Sequence."  However, the current implementation only supports a single
         ///     item.  Also see documentation of DSRCodedEntryValue::readSequence().
         DSRCodedEntryValue PurposeOfReference;
     };

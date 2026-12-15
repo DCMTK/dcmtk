@@ -257,7 +257,9 @@ class DCMTK_CMR_EXPORT TID1500_MeasurementReport
      ** @param  language  language of the report, being a language that is primarily
      *                    used for human communication (from CID 5000 - Language)
      *  @param  country   coded entry that describes the country-specific variant of
-     *                    'language' (optional, from CID 5001 - Country)
+     *                    'language' (optional, from CID 5001 - Country).  Please note
+     *                    that the language code can also include the country (see
+     *                    TID1204_LanguageOfContentItemAndDescendants::setLanguage()).
      *  @param  check     if enabled, check values for validity before setting them
      ** @return status, EC_Normal if successful, an error code otherwise
      */

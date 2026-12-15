@@ -370,11 +370,11 @@ class DCMTK_DCMSR_EXPORT DSRDocument
      *  A document can have more than one (direct) predecessor document.  This is e.g. the case
      *  when two or more documents have been merged to create it.  The corresponding method
      *  createRevisedVersion() automatically adds a reference to the current document.
-     *  The DICOM standard states: "[The Predecessor Documents Sequence] Shall refer to SR SOP
-     *  Instances (e.g. prior or provisional reports) whose content has been wholly or partially
-     *  included in this document with or without modification." and "[...] the use of the
-     *  Predecessor Document Sequence allows tracing back to the input SR Document, which in this
-     *  case is the previous version."
+     *  The DICOM standard states: "References to SOP Instances (e.g., prior or preliminary
+     *  reports) whose content has been wholly or partially included in this document with or
+     *  without modification.  [...] Required if this document includes content from other
+     *  documents."  And: "The amendment process of an existing SR Document may be described
+     *  using the Purpose of Reference Code Sequence."
      *  @note Not applicable to document types that use the Key Object Document Module.
      ** @return reference to list object
      */
@@ -386,9 +386,9 @@ class DCMTK_DCMSR_EXPORT DSRDocument
      *  a revised version of the current document).  Possibly, there will be a createDuplicate()
      *  method or the like in the future which creates an identical copy of the current document in
      *  a new study/series.
-     *  The DICOM standard states: "If identical copies of an SR Document are to be included in
-     *  multiple Studies then the entire SR Document shall be duplicated with appropriate changes
-     *  for inclusion into the different Studies (i.e. Study Instance UID, Series Instance UID, SOP
+     *  The DICOM standard states: "If identical copies of a document are to be included in
+     *  multiple Studies then the entire document shall be duplicated with appropriate changes for
+     *  inclusion into the different Studies (i.e., Study Instance UID, Series Instance UID, SOP
      *  Instance UID, Identical Documents Sequence etc.).  The Identical Documents Sequence Attribute
      *  in each SOP Instance shall contain references to all other duplicate SOP Instances."
      ** @return reference to list object
@@ -413,8 +413,8 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     virtual DSRSOPInstanceReferenceList &getCurrentRequestedProcedureEvidence();
 
     /** get list of referenced SOP instances (Pertinent Other Evidence).
-     *  The DICOM standard states: "The Pertinent Other Evidence Sequence attribute is used to
-     *  reference all other evidence considered pertinent for this SR Document that is not listed
+     *  The DICOM standard states: "The Pertinent Other Evidence Sequence is used to reference
+     *  all other evidence considered pertinent for this SR Document that is not listed
      *  in the Current Requested Procedure Evidence Sequence.  This requires that the same SOP
      *  Instance shall not be referenced in both of these Sequences."
      *  @note Not applicable to document types that use the Key Object Document Module.
@@ -460,7 +460,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
      *  renderings of this document. [...] Required if the identity of a CDA Document equivalent
      *  to the current SOP Instance is known at the time of creation of this SOP Instance.  May be
      *  present otherwise."  The Purpose of Reference Code should be taken from Defined Context
-     *  Group 7006 (SR Document Purposes of Reference).
+     *  Group 7006 (SR Document Purpose of Reference).
      *  Note: An equivalent rendering of the document might be provided as an "Encapsulated PDF"
      *  DICOM object.
      *  @note Not applicable to document types that use the Key Object Document Module.

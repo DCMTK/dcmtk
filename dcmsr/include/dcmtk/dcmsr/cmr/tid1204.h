@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2022, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Header file for class TID1204_LanguageOfContentItemAndDescendants
@@ -41,8 +41,11 @@ class DCMTK_CMR_EXPORT TID1204_LanguageOfContentItemAndDescendants
     TID1204_LanguageOfContentItemAndDescendants();
 
     /** set language, either by adding one content item (language only) or two content
-     *  items (language and country).  Please note that there are also language variants
-     *  that include the country.  See DICOM standard for more details.
+     *  items (language and country).  Please note that the language codes from CID 5000
+     *  optionally include the country, e.g. "en-US".  According to the DICOM standard,
+     *  "encoding of the country of language in a separate subsidiary Concept Modifier
+     *  Content Item is allowed for backward compatibility with previous releases of the
+     *  Standard."
      ** @param  language  language of the content, being a language that is primarily
      *                    used for human communication
      *  @param  country   country-specific variant of language (optional)

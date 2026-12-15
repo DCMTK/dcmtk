@@ -1,13 +1,13 @@
 /*
  *
- *  Copyright (C) 2015-2019, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Header file with SNOMED-RT Code Definitions (Coding Scheme "SRT")
  *
  *  Generated semi-automatically from DICOM PS 3.16-2015c
  *  File created on 2015-08-24 by J. Riesmeier
- *  Last modified on 2019-04-11 by J. Riesmeier
+ *  Last modified on 2026-12-15 by J. Riesmeier
  *
  *  NB: This file does not yet contain all codes defined in PS 3.16 since the
  *      mapping of the code meaning to a compiler-friendly representation is
@@ -29,7 +29,7 @@
  *-----------------------*/
 
 // DICOM PS3.16 states:
-//   "This coding scheme is deprecated.  The use of 'SNOMED-RT style' code values
+//   "This Coding Scheme is deprecated.  The use of 'SNOMED-RT style' Code Values
 //    is no longer authorized by SNOMED except for creation by legacy devices,
 //    legacy objects in archives, and receiving systems that need to understand them."
 

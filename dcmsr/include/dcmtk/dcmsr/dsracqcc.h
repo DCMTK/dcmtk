@@ -35,7 +35,7 @@
 
 /** Class for checking the relationship content constraints of the Acquisition Context
  *  SR IOD.
- *  According to DICOM PS 3.3: "The document may be constructed from Baseline TID 8001
+ *  According to DICOM PS 3.3: "The document may be constructed from Baseline TID 8101
  *  (Preclinical Small Animal Image Acquisition Context) invoked at the root node.
  *  Note: This IOD may be used with other Templates defined for Acquisition Context."
  */

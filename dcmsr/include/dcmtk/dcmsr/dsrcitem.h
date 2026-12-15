@@ -410,9 +410,10 @@ class DCMTK_DCMSR_EXPORT DSRContentItem
     /** get template identifier and mapping resource.
      *  This value pair identifies the template that was used to create this content item
      *  (and its children).  According to the DICOM standard this is "required if a template
-     *  was used to define the content of this Item, and the template consists of a single
-     *  CONTAINER with nested content, and it is the outermost invocation of a set of
-     *  nested templates that start with the same CONTAINER."
+     *  defined and known to the implementation at the time of encoding was used to define
+     *  the content of this Item, and the template consists of a single CONTAINER with
+     *  nested content, and it is the outermost invocation of a set of nested templates that
+     *  start with the same CONTAINER."
      *  The identification is valid if both values are either present (non-empty) or absent
      *  (empty).
      *
@@ -428,9 +429,10 @@ class DCMTK_DCMSR_EXPORT DSRContentItem
     /** get template identifier and mapping resource and optional mapping resource UID.
      *  This value triple identifies the template that was used to create this content item
      *  (and its children).  According to the DICOM standard, this is "required if a template
-     *  was used to define the content of this Item, and the template consists of a single
-     *  CONTAINER with nested content, and it is the outermost invocation of a set of
-     *  nested templates that start with the same CONTAINER."
+     *  defined and known to the implementation at the time of encoding was used to define
+     *  the content of this Item, and the template consists of a single CONTAINER with
+     *  nested content, and it is the outermost invocation of a set of nested templates that
+     *  start with the same CONTAINER."
      *  The identification is valid if the first two values are either present (non-empty) or
      *  all three are absent (empty).
      *

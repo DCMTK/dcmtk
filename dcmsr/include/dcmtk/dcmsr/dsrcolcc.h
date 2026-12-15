@@ -35,7 +35,7 @@
 
 /** Class for checking the relationship content constraints of the Colon CAD SR IOD.
  *  According to DICOM PS 3.3: "The document shall be constructed from TID 4120
- *  (Colon CAD Document Root) invoked at the root node."
+ *  (Colon CAD Report) invoked at the root node."
  */
 class DCMTK_DCMSR_EXPORT DSRColonCadSRConstraintChecker
   : public DSRIODConstraintChecker
