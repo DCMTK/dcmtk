@@ -141,6 +141,7 @@ class DCMTK_CMR_EXPORT TID1501_MeasurementGroup
      *  A measurement group is created automatically (if none is present).  If the
      *  content item already exists, its value is overwritten.
      ** @param  session  identifier of the session during which the measurements were made
+     *                   (VR=UT, mandatory)
      *  @param  check    if enabled, check values for validity before setting them
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -151,6 +152,7 @@ class DCMTK_CMR_EXPORT TID1501_MeasurementGroup
      *  A measurement group is created automatically (if none is present).  If the
      *  content item already exists, its value is overwritten.
      ** @param  trackingID  a text label used for tracking a finding or feature
+     *                      (VR=UT, mandatory)
      *  @param  check       if enabled, check values for validity before setting them
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -161,7 +163,7 @@ class DCMTK_CMR_EXPORT TID1501_MeasurementGroup
      *  A measurement group is created automatically (if none is present).  If the
      *  content item already exists, its value is overwritten.
      ** @param  trackingUID  a unique identifier used for tracking a finding or feature
-     *                       (associated DICOM VR=UI)
+     *                       (VR=UI, mandatory)
      *  @param  check        if enabled, check values for validity before setting them
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -182,6 +184,7 @@ class DCMTK_CMR_EXPORT TID1501_MeasurementGroup
      *  A measurement group is created automatically (if none is present).  If the
      *  content item already exists, its value is overwritten.
      ** @param  timePoint  a short pre-defined label that is human-readable
+     *                     (VR=UT, mandatory)
      *  @param  check      if enabled, check values for validity before setting them
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -274,6 +277,7 @@ class DCMTK_CMR_EXPORT TID1501_MeasurementGroup
      *  A measurement group is created automatically (if none is present).
      ** @param  conceptName  coded entry to be set as the concept name
      *  @param  stringValue  character string to be set as the value of the content item
+     *                       (VR=UT, mandatory)
      *  @param  check        if enabled, check values for validity before setting them
      ** @return status, EC_Normal if successful, an error code otherwise
      */

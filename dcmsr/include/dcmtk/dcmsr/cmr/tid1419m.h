@@ -180,6 +180,7 @@ class DCMTK_CMR_EXPORT TID1419_ROIMeasurements_Measurement
      ** @param  meaning  human-readable meaning of the concept name of the measurement
      *                   that is equivalent to the post-coordinated meaning conveyed by
      *                   the coded name and its concept modifier children
+     *                   (VR=UT, mandatory)
      *  @param  check    if enabled, check values for validity before setting them
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -214,7 +215,9 @@ class DCMTK_CMR_EXPORT TID1419_ROIMeasurements_Measurement
      *  template TID 4019 with getAlgorithmIdentification().
      *  If the content items already exist, their value is overwritten.
      ** @param  algorithmName     name assigned by the manufacturer to the software algorithm
+     *                            (VR=UT, mandatory)
      *  @param  algorithmVersion  version identifier assigned to the software algorithm
+     *                            (VR=UT, mandatory)
      *  @param  check             if enabled, check values for validity before setting them
      ** @return status, EC_Normal if successful, an error code otherwise
      */

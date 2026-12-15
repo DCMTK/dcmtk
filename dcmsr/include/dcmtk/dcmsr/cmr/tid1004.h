@@ -46,8 +46,8 @@ class DCMTK_CMR_EXPORT TID1004_DeviceObserverIdentifyingAttributes_Value
 
     /** constructor
      ** @param  deviceUID  unique identifier of the automated device that created the
-     *                     observations (mandatory, TID 1004 - Row 1).  The value is only
-     *                     checked when the content items are created.
+     *                     observations (VR=UI, mandatory, TID 1004 - Row 1).  The value
+     *                     is only checked when the content items are created.
      */
     explicit TID1004_DeviceObserverIdentifyingAttributes_Value(const OFString &deviceUID);
 
@@ -116,7 +116,7 @@ class DCMTK_CMR_EXPORT TID1004_DeviceObserverIdentifyingAttributes_Value
     }
 
     /** set institution-provided identifier of the device (TID 1004 - Row 2)
-     ** @param  deviceName  name of the device (might be empty)
+     ** @param  deviceName  name of the device (VR=UT, might be empty)
      *  @param  check       if enabled, check value for validity before setting it
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -124,7 +124,7 @@ class DCMTK_CMR_EXPORT TID1004_DeviceObserverIdentifyingAttributes_Value
                               const OFBool check = OFTrue);
 
     /** set manufacturer of the device (TID 1004 - Row 3)
-     ** @param  manufacturer  manufacturer of the device (might be empty)
+     ** @param  manufacturer  manufacturer of the device (VR=UT, might be empty)
      *  @param  check         if enabled, check value for validity before setting it
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -132,7 +132,7 @@ class DCMTK_CMR_EXPORT TID1004_DeviceObserverIdentifyingAttributes_Value
                                 const OFBool check = OFTrue);
 
     /** set manufacturer-provided model name of the device (TID 1004 - Row 4)
-     ** @param  modelName  model name of the device (might be empty)
+     ** @param  modelName  model name of the device (VR=UT, might be empty)
      *  @param  check      if enabled, check value for validity before setting it
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -140,7 +140,7 @@ class DCMTK_CMR_EXPORT TID1004_DeviceObserverIdentifyingAttributes_Value
                              const OFBool check = OFTrue);
 
     /** set manufacturer-provided serial number of the device (TID 1004 - Row 5)
-     ** @param  serialNumber  serial number of the device (might be empty)
+     ** @param  serialNumber  serial number of the device (VR=UT, might be empty)
      *  @param  check         if enabled, check value for validity before setting it
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -149,7 +149,7 @@ class DCMTK_CMR_EXPORT TID1004_DeviceObserverIdentifyingAttributes_Value
 
     /** set location of the device whilst the observations were being made
      *  (TID 1004 - Row 6)
-     ** @param  physicalLocation  physical location of the device (might be empty)
+     ** @param  physicalLocation  physical location of the device (VR=UT, might be empty)
      *  @param  check             if enabled, check value for validity before setting it
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -166,7 +166,7 @@ class DCMTK_CMR_EXPORT TID1004_DeviceObserverIdentifyingAttributes_Value
                                  const OFBool check = OFTrue);
 
     /** set application entity title of the device (TID 1004 - Row 8)
-     ** @param  stationAETitle  AE title of the device (might be empty)
+     ** @param  stationAETitle  AE title of the device (VR=UT, might be empty)
      *  @param  check           if enabled, check value for validity before setting it
      ** @return status, EC_Normal if successful, an error code otherwise
      */

@@ -108,10 +108,10 @@ class DCMTK_CMR_EXPORT TID1001_ObservationContext
      *  Attributes).  See addPersonObserver(const PersonObserver &, const OFBool) for
      *  details.
      ** @param  personName        name of human observer that created the observations
-     *                            (mandatory)
+     *                            (VR=PN, mandatory)
      *  @param  organizationName  organization or institution with which the human observer
      *                            is affiliated for the context of the current observation
-     *                            (optional)
+     *                            (VR=UT, optional)
      *  @param  organizationRole  organizational role of human observer for the context of
      *                            the current observation (optional)
      *  @param  procedureRole     procedural role of human observer for the context of the
@@ -147,20 +147,21 @@ class DCMTK_CMR_EXPORT TID1001_ObservationContext
      *    which is easier to use and avoids copying the context group objects in
      *    'procedureRoles' (including any extended coded entries).
      ** @param  deviceUID         unique identifier of automated device that created the
-     *                            observations (mandatory)
+     *                            observations (VR=UI, mandatory)
      *  @param  deviceName        institution-provided identifier of automated device that
-     *                            created the observations (optional)
+     *                            created the observations (VR=UT, optional)
      *  @param  manufacturer      manufacturer of automated device that created the
-     *                            observations (optional)
+     *                            observations (VR=UT, optional)
      *  @param  modelName         manufacturer-provided model name of automated device that
-     *                            created the observations (optional)
+     *                            created the observations (VR=UT, optional)
      *  @param  serialNumber      manufacturer-provided serial number of automated device
-     *                            that created the observations (optional)
+     *                            that created the observations (VR=UT, optional)
      *  @param  physicalLocation  location of automated device that created the observations
-     *                            whilst the observations were being made (optional)
+     *                            whilst the observations were being made (VR=UT,
+     *                            optional)
      *  @param  procedureRoles    the roles played by a device in a procedure (optional,
      *                            multiple values allowed)
-     *  @param  stationAEtitle    application entity title of the device (optional)
+     *  @param  stationAEtitle    application entity title of the device (VR=UT, optional)
      *  @param  check             if enabled, check values for validity before setting them
      ** @return status, EC_Normal if successful, an error code otherwise
      */

@@ -46,8 +46,8 @@ class DCMTK_CMR_EXPORT TID1003_PersonObserverIdentifyingAttributes_Value
 
     /** constructor
      ** @param  personName  name of the human observer that created the observations
-     *                      (mandatory, TID 1003 - Row 1).  The value is only checked
-     *                      when the content items are created.
+     *                      (VR=PN, mandatory, TID 1003 - Row 1).  The value is only
+     *                      checked when the content items are created.
      */
     explicit TID1003_PersonObserverIdentifyingAttributes_Value(const OFString &personName);
 
@@ -93,7 +93,7 @@ class DCMTK_CMR_EXPORT TID1003_PersonObserverIdentifyingAttributes_Value
 
     /** set login name of the human observer, which can be used to search a local user
      *  registry to obtain more information about the observer (TID 1003 - Row 1a)
-     ** @param  loginName  login name of the observer (might be empty)
+     ** @param  loginName  login name of the observer (VR=UT, might be empty)
      *  @param  check      if enabled, check value for validity before setting it
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -102,7 +102,7 @@ class DCMTK_CMR_EXPORT TID1003_PersonObserverIdentifyingAttributes_Value
 
     /** set organization or institution with which the human observer is affiliated for
      *  the context of the current observation (TID 1003 - Row 2)
-     ** @param  organizationName  name of the organization (might be empty)
+     ** @param  organizationName  name of the organization (VR=UT, might be empty)
      *  @param  check             if enabled, check value for validity before setting it
      ** @return status, EC_Normal if successful, an error code otherwise
      */

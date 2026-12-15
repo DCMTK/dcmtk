@@ -318,6 +318,7 @@ class DCMTK_CMR_EXPORT TID1500_MeasurementReport
      *  automatically (if none is present).
      ** @param  conceptName  coded entry to be set as the concept name
      *  @param  stringValue  character string to be set as the value of the content item
+     *                       (VR=UT, mandatory)
      *  @param  check        if enabled, check values for validity before setting them
      ** @return status, EC_Normal if successful, an error code otherwise
      */

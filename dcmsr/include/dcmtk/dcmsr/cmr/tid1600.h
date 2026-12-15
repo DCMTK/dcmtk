@@ -213,7 +213,7 @@ class DCMTK_CMR_EXPORT TID1600_ImageLibrary
      *  Row 4) for the current (most recently added) PET image library entry.
      *  If the content item already exists, its value is overwritten.  Otherwise, a new
      *  content item is added to the end of the list of image library entry descriptors.
-     ** @param  dateTime  date/time value to be set (associated DICOM VR=DT)
+     ** @param  dateTime  date/time value to be set (VR=DT, mandatory)
      *  @param  check     if enabled, check values for validity before setting them
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -224,7 +224,7 @@ class DCMTK_CMR_EXPORT TID1600_ImageLibrary
      *  Row 5) for the current (most recently added) PET image library entry.
      *  If the content item already exists, its value is overwritten.  Otherwise, a new
      *  content item is added to the end of the list of image library entry descriptors.
-     ** @param  dateTime  date/time value to be set (associated DICOM VR=DT)
+     ** @param  dateTime  date/time value to be set (VR=DT, mandatory)
      *  @param  check     if enabled, check values for validity before setting them
      ** @return status, EC_Normal if successful, an error code otherwise
      */

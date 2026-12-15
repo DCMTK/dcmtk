@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2018, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2018-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Header file for class TID4019_AlgorithmIdentification
@@ -41,7 +41,9 @@ class DCMTK_CMR_EXPORT TID4019_AlgorithmIdentification
     /** set mandatory identification of the algorithm (according to TID 4019 Row 1 and 2).
      *  Any previously added algorithm parameters are removed if the passed values are valid.
      ** @param  algorithmName     name assigned by the manufacturer to the software algorithm
+     *                            (VR=UT, mandatory)
      *  @param  algorithmVersion  version identifier assigned to the software algorithm
+     *                            (VR=UT, mandatory)
      *  @param  check             if enabled, check values for validity before setting them
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -52,7 +54,7 @@ class DCMTK_CMR_EXPORT TID4019_AlgorithmIdentification
     /** add optional algorithm parameter (according to TID 4019 Row 3).
      *  Calling this method requires that the mandatory identification has already been set.
      ** @param  algorithmParameter  input parameter used to configure the behavior of the
-     *                              software algorithm
+     *                              software algorithm (VR=UT, mandatory)
      *  @param  check               if enabled, check values for validity before setting them
      ** @return status, EC_Normal if successful, an error code otherwise
      */
