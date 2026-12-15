@@ -35,6 +35,9 @@
 #include "dcmtk/dcmdata/dcuid.h"
 #include "dcmtk/dcmdata/dcvrdt.h"
 
+#include "dcmtk/ofstd/ofmap.h"
+#include "dcmtk/ofstd/ofutil.h"
+
 
 /*---------------------*
  *  macro definitions  *
@@ -50,6 +53,191 @@
 #define DCMSR_PRINT_HEADER_FIELD_END                                   \
     DCMSR_PRINT_ANSI_ESCAPE_CODE(DCMSR_ANSI_ESCAPE_CODE_RESET)         \
     stream << OFendl;
+
+
+/*--------------------*
+ *  helper functions  *
+ *--------------------*/
+
+// type used for the fast lookup of composite objects (SOP Instance UID -> SOP Class UID)
+typedef OFMap<OFString, OFString> CompositeObjectMap;
+
+
+// add all composite objects of the given list to the map (the first SOP class is used)
+static void addObjectsToMap(const OFList<DSRCompositeReferenceValue> &objectList,
+                            CompositeObjectMap &objectMap)
+{
+    OFListConstIterator(DSRCompositeReferenceValue) iter = objectList.begin();
+    const OFListConstIterator(DSRCompositeReferenceValue) last = objectList.end();
+    while (iter != last)
+    {
+        objectMap.insert(OFMake_pair(iter->getSOPInstanceUID(), iter->getSOPClassUID()));
+        ++iter;
+    }
+}
+
+
+// get SOP class UID of the composite object with the given SOP instance UID (NULL if not in the map)
+static const OFString *findSOPClassInMap(const CompositeObjectMap &objectMap,
+                                         const OFString &sopInstanceUID)
+{
+    const OFString *result = NULL;
+    const CompositeObjectMap::const_iterator iter = objectMap.find(sopInstanceUID);
+    if (iter != objectMap.end())
+        result = &iter->second;
+    return result;
+}
+
+
+// check the evidence of a document that uses the Key Object Document Module.  The DICOM standard
+// states for the Current Requested Procedure Evidence Sequence: "List of all Composite SOP Instances
+// referenced in the Content Sequence.  No other instances shall be included in this Sequence."
+// (PS3.3, Table C.17.6-2)
+static OFCondition checkKeyObjectDocumentEvidence(const OFList<DSRCompositeReferenceValue> &objectList,
+                                                  const DSRSOPInstanceReferenceList &evidence,
+                                                  OFList<DSRCompositeReferenceValue> *missingObjects,
+                                                  OFList<DSRCompositeReferenceValue> *superfluousObjects)
+{
+    OFCondition result = EC_Normal;
+    /* collect all objects that are listed in the evidence sequence and use a map for fast lookup */
+    OFList<DSRCompositeReferenceValue> evidenceList;
+    CompositeObjectMap evidenceMap;
+    evidence.collectInstances(evidenceList);
+    addObjectsToMap(evidenceList, evidenceMap);
+    /* first, check whether all referenced objects are listed in the evidence sequence */
+    OFListConstIterator(DSRCompositeReferenceValue) iter = objectList.begin();
+    OFListConstIterator(DSRCompositeReferenceValue) last = objectList.end();
+    while (iter != last)
+    {
+        const OFString &sopClassUID = iter->getSOPClassUID();
+        const OFString &sopInstanceUID = iter->getSOPInstanceUID();
+        const OFString *evidenceClassUID = findSOPClassInMap(evidenceMap, sopInstanceUID);
+        /* the SOP instance has to be listed with the same SOP class */
+        if ((evidenceClassUID == NULL) || (*evidenceClassUID != sopClassUID))
+        {
+            if (evidenceClassUID != NULL)
+            {
+                DCMSR_WARN("Referenced SOP Instance \"" << sopInstanceUID << "\" (SOP Class \"" << sopClassUID << "\") listed in "
+                    << DcmTagWithName(DCM_CurrentRequestedProcedureEvidenceSequence) << " with different SOP Class \"" << *evidenceClassUID << "\"");
+            } else {
+                DCMSR_WARN("Referenced SOP Instance \"" << sopInstanceUID << "\" (SOP Class \"" << sopClassUID << "\") not listed in "
+                    << DcmTagWithName(DCM_CurrentRequestedProcedureEvidenceSequence));
+            }
+            if (missingObjects != NULL)
+                missingObjects->push_back(*iter);
+            /* report the first problem */
+            if (result.good())
+                result = SR_EC_IncompleteEvidence;
+        }
+        ++iter;
+    }
+    /* then, check that no other objects are listed in the evidence sequence; if all referenced
+     * objects are listed and the number of entries is the same, this is the case (shortcut) */
+    if (result.bad() || (evidenceList.size() != objectList.size()))
+    {
+        CompositeObjectMap objectMap;
+        addObjectsToMap(objectList, objectMap);
+        iter = evidenceList.begin();
+        last = evidenceList.end();
+        while (iter != last)
+        {
+            const OFString *objectClassUID = findSOPClassInMap(objectMap, iter->getSOPInstanceUID());
+            if ((objectClassUID == NULL) || (*objectClassUID != iter->getSOPClassUID()))
+            {
+                if (objectClassUID != NULL)
+                {
+                    DCMSR_WARN("SOP Instance \"" << iter->getSOPInstanceUID() << "\" (SOP Class \"" << iter->getSOPClassUID() << "\") listed in "
+                        << DcmTagWithName(DCM_CurrentRequestedProcedureEvidenceSequence) << " but referenced in the Document Tree with different SOP Class \""
+                        << *objectClassUID << "\"");
+                } else {
+                    DCMSR_WARN("SOP Instance \"" << iter->getSOPInstanceUID() << "\" (SOP Class \"" << iter->getSOPClassUID() << "\") listed in "
+                        << DcmTagWithName(DCM_CurrentRequestedProcedureEvidenceSequence) << " but not referenced in the Document Tree");
+                }
+                if (superfluousObjects != NULL)
+                    superfluousObjects->push_back(*iter);
+                /* report the first problem */
+                if (result.good())
+                    result = SR_EC_InconsistentEvidence;
+            }
+            ++iter;
+        }
+    }
+    return result;
+}
+
+
+// check the evidence of all other SR documents, i.e. each referenced object has to be listed in one of
+// the two evidence sequences.  The DICOM standard states: "This requires that the same SOP Instance
+// shall not be referenced in both of these Sequences." (PS3.3, Section C.17.2.3)
+static OFCondition checkSRDocumentEvidence(const OFList<DSRCompositeReferenceValue> &objectList,
+                                           const DSRSOPInstanceReferenceList &evidence,
+                                           const DSRSOPInstanceReferenceList &otherEvidence,
+                                           OFList<DSRCompositeReferenceValue> *missingObjects,
+                                           OFList<DSRCompositeReferenceValue> *superfluousObjects)
+{
+    OFCondition result = EC_Normal;
+    /* collect all objects that are listed in the evidence sequences and use maps for fast lookup */
+    OFList<DSRCompositeReferenceValue> evidenceList;
+    OFList<DSRCompositeReferenceValue> otherEvidenceList;
+    CompositeObjectMap evidenceMap;
+    CompositeObjectMap otherEvidenceMap;
+    evidence.collectInstances(evidenceList);
+    addObjectsToMap(evidenceList, evidenceMap);
+    otherEvidence.collectInstances(otherEvidenceList);
+    addObjectsToMap(otherEvidenceList, otherEvidenceMap);
+    /* first, check whether all referenced objects are listed in one of the evidence sequences */
+    OFListConstIterator(DSRCompositeReferenceValue) iter = objectList.begin();
+    OFListConstIterator(DSRCompositeReferenceValue) last = objectList.end();
+    while (iter != last)
+    {
+        const OFString &sopClassUID = iter->getSOPClassUID();
+        const OFString &sopInstanceUID = iter->getSOPInstanceUID();
+        const OFString *evidenceClassUID = findSOPClassInMap(evidenceMap, sopInstanceUID);
+        const OFString *otherEvidenceClassUID = findSOPClassInMap(otherEvidenceMap, sopInstanceUID);
+        /* the SOP instance has to be listed with the same SOP class */
+        if (((evidenceClassUID == NULL) || (*evidenceClassUID != sopClassUID)) &&
+            ((otherEvidenceClassUID == NULL) || (*otherEvidenceClassUID != sopClassUID)))
+        {
+            if (evidenceClassUID != NULL)
+            {
+                DCMSR_WARN("Referenced SOP Instance \"" << sopInstanceUID << "\" (SOP Class \"" << sopClassUID << "\") listed in "
+                    << DcmTagWithName(DCM_CurrentRequestedProcedureEvidenceSequence) << " with different SOP Class \"" << *evidenceClassUID << "\"");
+            }
+            else if (otherEvidenceClassUID != NULL)
+            {
+                DCMSR_WARN("Referenced SOP Instance \"" << sopInstanceUID << "\" (SOP Class \"" << sopClassUID << "\") listed in "
+                    << DcmTagWithName(DCM_PertinentOtherEvidenceSequence) << " with different SOP Class \"" << *otherEvidenceClassUID << "\"");
+            } else {
+                DCMSR_WARN("Referenced SOP Instance \"" << sopInstanceUID << "\" (SOP Class \"" << sopClassUID << "\") not listed in "
+                    << DcmTagWithName(DCM_CurrentRequestedProcedureEvidenceSequence) << " or " << DcmTagWithName(DCM_PertinentOtherEvidenceSequence));
+            }
+            if (missingObjects != NULL)
+                missingObjects->push_back(*iter);
+            /* report the first problem */
+            if (result.good())
+                result = SR_EC_IncompleteEvidence;
+        }
+        ++iter;
+    }
+    /* then, check that no SOP instance is listed in both sequences */
+    iter = evidenceList.begin();
+    last = evidenceList.end();
+    while (iter != last)
+    {
+        if (findSOPClassInMap(otherEvidenceMap, iter->getSOPInstanceUID()) != NULL)
+        {
+            DCMSR_WARN("SOP Instance \"" << iter->getSOPInstanceUID() << "\" (SOP Class \"" << iter->getSOPClassUID() << "\") listed in both "
+                << DcmTagWithName(DCM_CurrentRequestedProcedureEvidenceSequence) << " and " << DcmTagWithName(DCM_PertinentOtherEvidenceSequence));
+            if (superfluousObjects != NULL)
+                superfluousObjects->push_back(*iter);
+            /* report the first problem */
+            if (result.good())
+                result = SR_EC_InconsistentEvidence;
+        }
+        ++iter;
+    }
+    return result;
+}
 
 
 /*------------------*
@@ -2244,6 +2432,22 @@ DSRSOPInstanceReferenceList &DSRDocument::getPertinentOtherEvidence()
     /* pass current value of specific character set */
     PredecessorDocuments.setSpecificCharacterSet(getSpecificCharacterSet());
     return PertinentOtherEvidence;
+}
+
+
+OFCondition DSRDocument::checkEvidence(OFList<DSRCompositeReferenceValue> *missingObjects,
+                                       OFList<DSRCompositeReferenceValue> *superfluousObjects) const
+{
+    OFCondition result;
+    /* collect all composite objects that are referenced in the document tree */
+    OFList<DSRCompositeReferenceValue> objectList;
+    DocumentTree.collectReferencedCompositeObjects(objectList);
+    /* the rules for the evidence sequences depend on the document type */
+    if (usesKeyObjectDocumentModule(getDocumentType()))
+        result = checkKeyObjectDocumentEvidence(objectList, CurrentRequestedProcedureEvidence, missingObjects, superfluousObjects);
+    else
+        result = checkSRDocumentEvidence(objectList, CurrentRequestedProcedureEvidence, PertinentOtherEvidence, missingObjects, superfluousObjects);
+    return result;
 }
 
 

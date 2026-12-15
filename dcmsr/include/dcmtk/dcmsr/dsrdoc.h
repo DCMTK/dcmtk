@@ -422,6 +422,36 @@ class DCMTK_DCMSR_EXPORT DSRDocument
      */
     virtual DSRSOPInstanceReferenceList &getPertinentOtherEvidence();
 
+    /** check whether the composite objects that are referenced in the document tree are
+     *  listed in the evidence sequences.  For document types that use the Key Object
+     *  Document Module, all referenced objects have to be listed in the Current Requested
+     *  Procedure Evidence Sequence, which shall not include any other objects.  For all
+     *  other document types, each referenced object has to be listed either in the
+     *  Current Requested Procedure Evidence Sequence or in the Pertinent Other Evidence
+     *  Sequence, and no object shall be listed in both sequences.  An object is identified
+     *  by its SOP instance UID, but it also has to be listed with the same SOP class UID.
+     *  All problems are reported to the logger (as warnings).  See
+     *  DSRDocumentSubTree::collectReferencedCompositeObjects() for details on the
+     *  referenced objects.
+     *  @note The evidence sequences are not updated by this method.  Use the methods
+     *        getCurrentRequestedProcedureEvidence() and getPertinentOtherEvidence() for
+     *        this purpose.
+     ** @param  missingObjects      optional pointer to a list to which the referenced
+     *                              objects are added that are missing in the evidence
+     *                              sequence(s)
+     *  @param  superfluousObjects  optional pointer to a list to which the objects are
+     *                              added that are listed in the evidence sequence(s),
+     *                              although they should not, i.e. either because they
+     *                              are not referenced in the document tree (Key Object
+     *                              Document Module) or because they are listed in both
+     *                              sequences (all other document types)
+     ** @return status, EC_Normal if the evidence sequences are complete and consistent,
+     *          SR_EC_IncompleteEvidence or SR_EC_InconsistentEvidence otherwise (the
+     *          status of the first problem found)
+     */
+    OFCondition checkEvidence(OFList<DSRCompositeReferenceValue> *missingObjects = NULL,
+                              OFList<DSRCompositeReferenceValue> *superfluousObjects = NULL) const;
+
     /** get list of referenced SOP instances significantly related to the current SOP instance.
      *  However, the same instances shall not be referenced in the Current Requested Procedure
      *  Evidence Sequence, Pertinent Other Evidence Sequence, Predecessor Documents Sequence or

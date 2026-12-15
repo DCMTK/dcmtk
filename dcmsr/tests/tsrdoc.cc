@@ -402,3 +402,87 @@ OFTEST(dcmsr_checkAndCollectInstances)
     /* the current item has not been changed by the above calls */
     OFCHECK_EQUAL(refList.getSOPInstanceUID(uid), "1.2.3.4.2");
 }
+
+
+OFTEST(dcmsr_checkEvidence)
+{
+    OFList<DSRCompositeReferenceValue> missingObjects;
+    OFList<DSRCompositeReferenceValue> superfluousObjects;
+    const DSRImageReferenceValue imageRef(UID_CTImageStorage, "1.2.3.4.1", UID_GrayscaleSoftcopyPresentationStateStorage, "1.2.3.5.1");
+    const DSRCompositeReferenceValue compositeRef(UID_EncapsulatedPDFStorage, "1.2.3.8.1");
+    /* create a Comprehensive SR document with some references */
+    DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
+    DSRDocumentTree &tree = doc.getTree();
+    OFCHECK(doc.checkEvidence().good());
+    OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container) > 0);
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Image, DSRTypes::AM_belowCurrent) > 0);
+    OFCHECK(tree.getCurrentContentItem().setImageReference(imageRef).good());
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Composite) > 0);
+    OFCHECK(tree.getCurrentContentItem().setCompositeReference(compositeRef).good());
+    /* all referenced objects are missing in the evidence sequences */
+    OFCHECK(doc.checkEvidence(&missingObjects, &superfluousObjects) == SR_EC_IncompleteEvidence);
+    OFCHECK_EQUAL(missingObjects.size(), 3);
+    OFCHECK(superfluousObjects.empty());
+    /* add them to the evidence sequences */
+    OFCHECK(doc.getCurrentRequestedProcedureEvidence().addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.1").good());
+    OFCHECK(doc.getCurrentRequestedProcedureEvidence().addItem("1.2.3", "1.2.3.5", UID_GrayscaleSoftcopyPresentationStateStorage, "1.2.3.5.1").good());
+    missingObjects.clear();
+    OFCHECK(doc.checkEvidence(&missingObjects) == SR_EC_IncompleteEvidence);
+    OFCHECK_EQUAL(missingObjects.size(), 1);
+    OFCHECK(missingObjects.front() == compositeRef);
+    /* a different SOP class does not match */
+    OFCHECK(doc.getPertinentOtherEvidence().addItem("1.2.6", "1.2.6.8", UID_EncapsulatedCDAStorage, "1.2.3.8.1").good());
+    OFCHECK(doc.checkEvidence() == SR_EC_IncompleteEvidence);
+    OFCHECK(doc.getPertinentOtherEvidence().gotoItem(UID_EncapsulatedCDAStorage, "1.2.3.8.1").good());
+    OFCHECK(doc.getPertinentOtherEvidence().removeItem().good());
+    OFCHECK(doc.getPertinentOtherEvidence().addItem("1.2.6", "1.2.6.8", UID_EncapsulatedPDFStorage, "1.2.3.8.1").good());
+    OFCHECK(doc.checkEvidence().good());
+    /* additional objects are allowed in the evidence sequences */
+    OFCHECK(doc.getCurrentRequestedProcedureEvidence().addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.2").good());
+    OFCHECK(doc.checkEvidence().good());
+    /* but the same object shall not be listed in both sequences */
+    OFCHECK(doc.getPertinentOtherEvidence().addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.2").good());
+    missingObjects.clear();
+    superfluousObjects.clear();
+    OFCHECK(doc.checkEvidence(&missingObjects, &superfluousObjects) == SR_EC_InconsistentEvidence);
+    OFCHECK(missingObjects.empty());
+    OFCHECK_EQUAL(superfluousObjects.size(), 1);
+    OFCHECK(superfluousObjects.front() == DSRCompositeReferenceValue(UID_CTImageStorage, "1.2.3.4.2"));
+    /* create a Key Object Selection Document with the same references */
+    DSRDocument kos(DSRTypes::DT_KeyObjectSelectionDocument);
+    DSRDocumentTree &kosTree = kos.getTree();
+    OFCHECK(kosTree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container) > 0);
+    OFCHECK(kosTree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Image, DSRTypes::AM_belowCurrent) > 0);
+    OFCHECK(kosTree.getCurrentContentItem().setImageReference(imageRef).good());
+    OFCHECK(kosTree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Composite) > 0);
+    OFCHECK(kosTree.getCurrentContentItem().setCompositeReference(compositeRef).good());
+    /* the "pertinent other evidence" is not used for this document type */
+    OFCHECK(kos.getPertinentOtherEvidence().addItem("1.2.6", "1.2.6.8", UID_EncapsulatedPDFStorage, "1.2.3.8.1").good());
+    OFCHECK(kos.getCurrentRequestedProcedureEvidence().addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.1").good());
+    OFCHECK(kos.getCurrentRequestedProcedureEvidence().addItem("1.2.3", "1.2.3.5", UID_GrayscaleSoftcopyPresentationStateStorage, "1.2.3.5.1").good());
+    missingObjects.clear();
+    OFCHECK(kos.checkEvidence(&missingObjects) == SR_EC_IncompleteEvidence);
+    OFCHECK_EQUAL(missingObjects.size(), 1);
+    OFCHECK(missingObjects.front() == compositeRef);
+    OFCHECK(kos.getCurrentRequestedProcedureEvidence().addItem("1.2.6", "1.2.6.8", UID_EncapsulatedPDFStorage, "1.2.3.8.1").good());
+    OFCHECK(kos.checkEvidence().good());
+    /* no other objects shall be listed in the evidence sequence */
+    OFCHECK(kos.getCurrentRequestedProcedureEvidence().addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.2").good());
+    missingObjects.clear();
+    superfluousObjects.clear();
+    OFCHECK(kos.checkEvidence(&missingObjects, &superfluousObjects) == SR_EC_InconsistentEvidence);
+    OFCHECK(missingObjects.empty());
+    OFCHECK_EQUAL(superfluousObjects.size(), 1);
+    OFCHECK(superfluousObjects.front() == DSRCompositeReferenceValue(UID_CTImageStorage, "1.2.3.4.2"));
+    /* if both problems occur, the first one is reported (same number of entries) */
+    OFCHECK(kos.getCurrentRequestedProcedureEvidence().gotoItem(UID_EncapsulatedPDFStorage, "1.2.3.8.1").good());
+    OFCHECK(kos.getCurrentRequestedProcedureEvidence().removeItem().good());
+    OFCHECK_EQUAL(kos.getCurrentRequestedProcedureEvidence().getNumberOfInstances(), 3);
+    missingObjects.clear();
+    superfluousObjects.clear();
+    OFCHECK(kos.checkEvidence(&missingObjects, &superfluousObjects) == SR_EC_IncompleteEvidence);
+    OFCHECK_EQUAL(missingObjects.size(), 1);
+    OFCHECK(missingObjects.front() == compositeRef);
+    OFCHECK_EQUAL(superfluousObjects.size(), 1);
+    OFCHECK(superfluousObjects.front() == DSRCompositeReferenceValue(UID_CTImageStorage, "1.2.3.4.2"));
+}

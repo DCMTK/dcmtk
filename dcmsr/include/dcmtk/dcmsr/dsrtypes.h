@@ -240,6 +240,12 @@ extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_CannotCreateUniqueNodeID;
 /// normal: the SR IOD does not prescribe a particular root template
 extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_NoRootTemplate;
 
+/// error: referenced composite object not listed in the evidence sequence(s)
+extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_IncompleteEvidence;
+
+/// error: composite object listed in the evidence sequence(s) although it should not be
+extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_InconsistentEvidence;
+
 ///@}
 
 

@@ -317,6 +317,8 @@ makeOFConditionConst(SR_EC_CannotProcessIncludedTemplates,      OFM_dcmsr, 36, O
 makeOFConditionConst(SR_EC_MaximumNestingLevelExceeded,         OFM_dcmsr, 37, OF_error, "Maximum nesting level exceeded");
 makeOFConditionConst(SR_EC_CannotCreateUniqueNodeID,            OFM_dcmsr, 38, OF_error, "Cannot create unique Node ID");
 makeOFConditionConst(SR_EC_NoRootTemplate,                      OFM_dcmsr, 39, OF_ok,    "No particular Root Template prescribed");
+makeOFConditionConst(SR_EC_IncompleteEvidence,                  OFM_dcmsr, 40, OF_error, "Incomplete Evidence");
+makeOFConditionConst(SR_EC_InconsistentEvidence,                OFM_dcmsr, 41, OF_error, "Inconsistent Evidence");
 
 // NOTE:
 // error codes 1000 and above are reserved for the submodule "cmr"
