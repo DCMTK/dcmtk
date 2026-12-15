@@ -47,6 +47,8 @@
 #include "dcmtk/dcmsr/cmr/cid10013e.h"
 #include "dcmtk/dcmsr/cmr/cid10033e.h"
 #include "dcmtk/dcmsr/cmr/tid1001.h"
+#include "dcmtk/dcmsr/cmr/tid1003.h"
+#include "dcmtk/dcmsr/cmr/tid1004.h"
 #include "dcmtk/dcmsr/cmr/tid1204.h"
 #include "dcmtk/dcmsr/cmr/tid1500.h"
 #include "dcmtk/dcmsr/cmr/tid1600.h"
@@ -207,6 +209,71 @@ OFTEST(dcmsr_TID1001_ObservationContext)
     } else
         OFCHECK_FAIL("could not create clone of subtree");
     delete tree;
+}
+
+
+OFTEST(dcmsr_TID1003_PersonObserverValue)
+{
+    DSRDocumentSubTree tree;
+    TID1003_PersonObserverIdentifyingAttributes_Value person("Doe^Jane");
+    /* set and reset some values */
+    OFCHECK(person.setLoginName("jdoe").good());
+    OFCHECK(person.setOrganizationName("Some Hospital").good());
+    OFCHECK(person.setOrganizationRole(CMR_CID7452::Nurse).good());
+    OFCHECK(person.setProcedureRole(CMR_CID7453::Performing).good());
+    OFCHECK(person.setOrganizationRole(CID7452_OrganizationalRole()).good());
+    OFCHECK(person.getOrganizationRole().isEmpty());
+    OFCHECK_EQUAL(person.getLoginName(), "jdoe");
+    OFCHECK_EQUAL(person.getOrganizationName(), "Some Hospital");
+    /* add content items to the tree */
+    OFCHECK(person.addContentItems(tree).good());
+    OFCHECK_EQUAL(tree.countNodes(), 4);
+    OFCHECK(tree.gotoAnnotatedNode("TID 1003 - Row 1") > 0);
+    OFCHECK_EQUAL(tree.getCurrentContentItem().getStringValue(), "Doe^Jane");
+    /* the login name follows directly after the person name */
+    OFCHECK(tree.gotoNext() > 0);
+    OFCHECK(tree.getCurrentContentItem().getConceptName() == CODE_DCM_PersonObserverLoginName);
+    OFCHECK_EQUAL(tree.getCurrentContentItem().getStringValue(), "jdoe");
+    OFCHECK_EQUAL(tree.getCurrentContentItem().getAnnotationText(), "TID 1003 - Row 1a");
+    OFCHECK(tree.gotoAnnotatedNode("TID 1003 - Row 3") == 0);
+    OFCHECK(tree.gotoAnnotatedNode("TID 1003 - Row 4") > 0);
+    OFCHECK(tree.getCurrentContentItem().getCodeValue() == CODE_DCM_Performing);
+    /* the mandatory person name is checked when adding the content items */
+    DSRDocumentSubTree tree2;
+    OFCHECK(TID1003_PersonObserverIdentifyingAttributes_Value("").addContentItems(tree2).bad());
+}
+
+
+OFTEST(dcmsr_TID1004_DeviceObserverValue)
+{
+    DSRDocumentSubTree tree;
+    TID1004_DeviceObserverIdentifyingAttributes_Value device("1.2.3.4.5");
+    /* set and reset some values */
+    OFCHECK(device.setDeviceName("Some Name").good());
+    OFCHECK(device.setManufacturer("Some Manufacturer").good());
+    OFCHECK(device.setModelName("Some Model Name").good());
+    OFCHECK(device.setSerialNumber("Some Serial Number").good());
+    OFCHECK(device.setPhysicalLocation("Some Location").good());
+    OFCHECK(device.addProcedureRole(CMR_CID7445::IrradiatingDevice).good());
+    OFCHECK(device.addProcedureRole(CMR_CID7445::Recording).good());
+    OFCHECK(device.addProcedureRole(CID7445_DeviceParticipatingRole()).bad());
+    OFCHECK(device.setStationAETitle("AETITLE").good());
+    OFCHECK(device.setSerialNumber("").good());
+    OFCHECK(device.getSerialNumber().empty());
+    OFCHECK_EQUAL(device.getProcedureRoles().size(), 2);
+    /* add content items to the tree */
+    OFCHECK(device.addContentItems(tree).good());
+    OFCHECK_EQUAL(tree.countNodes(), 8);
+    OFCHECK(tree.gotoAnnotatedNode("TID 1004 - Row 1") > 0);
+    OFCHECK_EQUAL(tree.getCurrentContentItem().getStringValue(), "1.2.3.4.5");
+    OFCHECK(tree.gotoAnnotatedNode("TID 1004 - Row 5") == 0);
+    OFCHECK(tree.gotoAnnotatedNode("TID 1004 - Row 7") > 0);
+    OFCHECK(tree.getCurrentContentItem().getCodeValue() == CODE_DCM_IrradiatingDevice);
+    OFCHECK(tree.gotoNextAnnotatedNode("TID 1004 - Row 7") > 0);
+    OFCHECK(tree.getCurrentContentItem().getCodeValue() == CODE_DCM_Recording);
+    /* the mandatory device UID is checked when adding the content items */
+    DSRDocumentSubTree tree2;
+    OFCHECK(TID1004_DeviceObserverIdentifyingAttributes_Value("01").addContentItems(tree2).bad());
 }
 
 

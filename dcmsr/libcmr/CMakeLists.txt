@@ -37,6 +37,8 @@ DCMTK_ADD_LIBRARY(cmr
   logger.cc
   srnumvl.cc
   tid1001.cc
+  tid1003.cc
+  tid1004.cc
   tid1204.cc
   tid1411.cc
   tid1419m.cc
