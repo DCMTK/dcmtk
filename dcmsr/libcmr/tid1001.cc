@@ -136,7 +136,7 @@ OFCondition TID1001_ObservationContext::addDeviceObserver(const OFString &device
                                                           const OFString &modelName,
                                                           const OFString &serialNumber,
                                                           const OFString &physicalLocation,
-                                                          const DeviceParticipatingRolesList &procedureRoles,
+                                                          const OFList<CID7445_DeviceParticipatingRole> &procedureRoles,
                                                           const OFString &stationAEtitle,
                                                           const OFBool check)
 {

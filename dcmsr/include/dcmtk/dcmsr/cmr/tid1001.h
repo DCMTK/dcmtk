@@ -45,7 +45,13 @@ class DCMTK_CMR_EXPORT TID1001_ObservationContext
 
   public:
 
-    /// type used for storing and managing a list of device participating roles
+    /** type used for storing and managing a list of device participating roles.
+     *  @deprecated This type is only used by a deprecated method.  Each list entry is a
+     *    complete context group object, i.e. copying it also copies the extended coded
+     *    entries (if any).  Use the class DeviceObserver instead, which stores only the
+     *    selected coded entries.
+     */
+    OFdeprecated_msg("use DeviceObserver::addProcedureRole() instead")
     typedef OFList<CID7445_DeviceParticipatingRole> DeviceParticipatingRolesList;
 
     /// type used for storing the identifying attributes of a person observer
@@ -165,7 +171,7 @@ class DCMTK_CMR_EXPORT TID1001_ObservationContext
                                   const OFString &modelName = "",
                                   const OFString &serialNumber = "",
                                   const OFString &physicalLocation = "",
-                                  const DeviceParticipatingRolesList &procedureRoles = DeviceParticipatingRolesList(),
+                                  const OFList<CID7445_DeviceParticipatingRole> &procedureRoles = OFList<CID7445_DeviceParticipatingRole>(),
                                   const OFString &stationAEtitle = "",
                                   const OFBool check = OFTrue);
 
