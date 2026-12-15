@@ -47,6 +47,7 @@
 #include "dcmtk/dcmsr/cmr/cid10013e.h"
 #include "dcmtk/dcmsr/cmr/cid10033e.h"
 #include "dcmtk/dcmsr/cmr/tid1001.h"
+#include "dcmtk/dcmsr/cmr/tid1002.h"
 #include "dcmtk/dcmsr/cmr/tid1003.h"
 #include "dcmtk/dcmsr/cmr/tid1004.h"
 #include "dcmtk/dcmsr/cmr/tid1204.h"
@@ -209,6 +210,85 @@ OFTEST(dcmsr_TID1001_ObservationContext)
     } else
         OFCHECK_FAIL("could not create clone of subtree");
     delete tree;
+}
+
+
+OFTEST(dcmsr_TID1002_ObserverContext)
+{
+    TID1002_ObserverContext obsContext;
+    TID1002_ObserverContext::PersonObserver person("Doe^Jim");
+    OFCHECK(person.setOrganizationName("Some Hospital").good());
+    OFCHECK(person.setOrganizationRole(CMR_CID7452::Nurse).good());
+    OFCHECK(person.setProcedureRole(CMR_CID7453::Performing).good());
+    /* an empty value resets the attribute */
+    OFCHECK(person.setOrganizationRole(CID7452_OrganizationalRole()).good());
+    OFCHECK(person.getOrganizationRole().isEmpty());
+    TID1002_ObserverContext::DeviceObserver device1("1.2.4.5.6.7.8.9.0");
+    TID1002_ObserverContext::DeviceObserver device2("007");
+    OFCHECK(device2.setDeviceName("Some Name").good());
+    OFCHECK(device2.setManufacturer("Some Manufacturer").good());
+    OFCHECK(device2.setModelName("Some Model Name").good());
+    OFCHECK(device2.setSerialNumber("Some Serial Number").good());
+    OFCHECK(device2.addProcedureRole(CMR_CID7445::IrradiatingDevice).good());
+    OFCHECK(device2.addProcedureRole(CMR_CID7445::Recording).good());
+    OFCHECK(device2.addProcedureRole(CID7445_DeviceParticipatingRole()).bad());
+    OFCHECK(device2.setStationAETitle("AETITLE").good());
+    /* an empty value resets the attribute */
+    OFCHECK(device2.setSerialNumber("").good());
+    OFCHECK(device2.getSerialNumber().empty());
+    OFCHECK_EQUAL(device2.getProcedureRoles().size(), 2);
+    /* check template identification */
+    OFCHECK(obsContext.compareTemplateIdentication("1002", "DCMR"));
+    /* empty template is not valid */
+    OFCHECK(!obsContext.isValid());
+    OFCHECK(!obsContext.isPersonObserver());
+    OFCHECK(!obsContext.isDeviceObserver());
+    /* set a person observer */
+    OFCHECK(obsContext.setPersonObserver(person).good());
+    OFCHECK(obsContext.isValid());
+    OFCHECK(obsContext.isPersonObserver());
+    OFCHECK(!obsContext.isDeviceObserver());
+    OFCHECK_EQUAL(obsContext.countNodes(), 4);
+    OFCHECK(obsContext.gotoRoot() > 0);
+    OFCHECK(obsContext.getCurrentContentItem().getConceptName() == CODE_DCM_ObserverType);
+    OFCHECK(obsContext.getCurrentContentItem().getCodeValue() == CODE_DCM_Person);
+    OFCHECK_EQUAL(obsContext.getCurrentContentItem().getAnnotationText(), "TID 1002 - Row 1");
+    OFCHECK(obsContext.gotoNext() > 0);
+    OFCHECK_EQUAL(obsContext.getCurrentContentItem().getStringValue(), "Doe^Jim");
+    OFCHECK_EQUAL(obsContext.getCurrentContentItem().getAnnotationText(), "TID 1003 - Row 1");
+    OFCHECK(obsContext.gotoAnnotatedNode("TID 1003 - Row 4") > 0);
+    OFCHECK(obsContext.getCurrentContentItem().getCodeValue() == CODE_DCM_Performing);
+    /* replace it by a device observer */
+    OFCHECK(obsContext.setDeviceObserver(device2, OFFalse /*check*/).good());
+    OFCHECK(obsContext.isValid());
+    OFCHECK(!obsContext.isPersonObserver());
+    OFCHECK(obsContext.isDeviceObserver());
+    OFCHECK_EQUAL(obsContext.countNodes(), 8);
+    OFCHECK(obsContext.gotoRoot() > 0);
+    OFCHECK(obsContext.getCurrentContentItem().getConceptName() == CODE_DCM_ObserverType);
+    OFCHECK(obsContext.getCurrentContentItem().getCodeValue() == CODE_DCM_Device);
+    OFCHECK(obsContext.gotoAnnotatedNode("TID 1004 - Row 1") > 0);
+    OFCHECK_EQUAL(obsContext.getCurrentContentItem().getStringValue(), "007");
+    OFCHECK(obsContext.gotoNextAnnotatedNode("TID 1004 - Row 7") > 0);
+    OFCHECK(obsContext.getCurrentContentItem().getCodeValue() == CODE_DCM_IrradiatingDevice);
+    OFCHECK(obsContext.gotoNextAnnotatedNode("TID 1004 - Row 7") > 0);
+    OFCHECK(obsContext.getCurrentContentItem().getCodeValue() == CODE_DCM_Recording);
+    /* invalid observers do not replace the current one */
+    OFCHECK(obsContext.setPersonObserver(TID1002_ObserverContext::PersonObserver("")).bad());
+    OFCHECK(obsContext.setDeviceObserver(TID1002_ObserverContext::DeviceObserver("")).bad());
+    OFCHECK(obsContext.setDeviceObserver(TID1002_ObserverContext::DeviceObserver("01")).bad());
+    OFCHECK(obsContext.isDeviceObserver());
+    OFCHECK_EQUAL(obsContext.countNodes(), 8);
+    /* replace it by another device observer */
+    OFCHECK(obsContext.setDeviceObserver(device1).good());
+    OFCHECK(obsContext.isDeviceObserver());
+    OFCHECK_EQUAL(obsContext.countNodes(), 2);
+    /* clearing the template also resets the information on the observer */
+    obsContext.clear();
+    OFCHECK(obsContext.isEmpty());
+    OFCHECK(!obsContext.isValid());
+    OFCHECK(!obsContext.isPersonObserver());
+    OFCHECK(!obsContext.isDeviceObserver());
 }
 
 

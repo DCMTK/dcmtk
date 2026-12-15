@@ -137,6 +137,7 @@ OFTEST_REGISTER(dcmsr_CID7445_DeviceParticipatingRole);
 OFTEST_REGISTER(dcmsr_CID10013e_CTAcquisitionType);
 OFTEST_REGISTER(dcmsr_CID10033e_CTReconstructionAlgorithm);
 OFTEST_REGISTER(dcmsr_TID1001_ObservationContext);
+OFTEST_REGISTER(dcmsr_TID1002_ObserverContext);
 OFTEST_REGISTER(dcmsr_TID1003_PersonObserverValue);
 OFTEST_REGISTER(dcmsr_TID1004_DeviceObserverValue);
 OFTEST_REGISTER(dcmsr_TID1204_LanguageOfContentItemAndDescendants);
