@@ -30,6 +30,7 @@
 
 #include "dcmtk/dcmsr/dsrdoc.h"
 #include "dcmtk/dcmsr/dsriodcc.h"
+#include "dcmtk/dcmsr/codes/dcm.h"
 #include "dcmtk/dcmdata/dcdatset.h"
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcuid.h"
@@ -248,6 +249,33 @@ OFTEST(dcmsr_getRootTemplateIdentification)
         OFCHECK(checker->getRootTemplateIdentification(templateIdentifier, mappingResource) == EC_Normal);
         OFCHECK_EQUAL(templateIdentifier, "2010");
         OFCHECK_EQUAL(mappingResource, "DCMR");
+    } else
+        OFCHECK_FAIL("could not create constraint checker for Key Object Selection Document");
+    delete checker;
+}
+
+
+OFTEST(dcmsr_checkRootConceptName)
+{
+    /* check a document type that requires a particular root concept name */
+    DSRIODConstraintChecker *checker = DSRTypes::createIODConstraintChecker(DSRTypes::DT_MammographyCadSR);
+    if (checker != NULL)
+    {
+        OFCHECK(checker->checkRootConceptName(CODE_DCM_MammographyCADReport).good());
+        OFCHECK(checker->checkRootConceptName(CODE_DCM_ChestCADReport) == SR_EC_InvalidRootConceptName);
+        /* the default coding scheme version is also accepted, but not any other one */
+        OFCHECK(checker->checkRootConceptName(DSRCodedEntryValue("111036", "DCM", "01", "Mammography CAD Report")).good());
+        OFCHECK(checker->checkRootConceptName(DSRCodedEntryValue("111036", "DCM", "02", "Mammography CAD Report")) == SR_EC_InvalidRootConceptName);
+    } else
+        OFCHECK_FAIL("could not create constraint checker for Mammography CAD SR");
+    delete checker;
+    /* check a document type that does not support a particular root concept name */
+    checker = DSRTypes::createIODConstraintChecker(DSRTypes::DT_KeyObjectSelectionDocument);
+    if (checker != NULL)
+    {
+        OFCHECK(checker->checkRootConceptName(CODE_DCM_OfInterest).good());
+        OFCHECK(checker->checkRootConceptName(CODE_DCM_ManifestWithDescription) == SR_EC_UnsupportedRootConceptName);
+        OFCHECK(checker->checkRootConceptName(DSRCodedEntryValue("131560", "DCM", "01", "Manifest with Description")) == SR_EC_UnsupportedRootConceptName);
     } else
         OFCHECK_FAIL("could not create constraint checker for Key Object Selection Document");
     delete checker;

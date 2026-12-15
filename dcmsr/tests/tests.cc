@@ -100,6 +100,7 @@ OFTEST_REGISTER(dcmsr_changeDocumentType_2);
 OFTEST_REGISTER(dcmsr_setDocumentTree);
 OFTEST_REGISTER(dcmsr_readCodingSchemeIdentificationWithWrongTag);
 OFTEST_REGISTER(dcmsr_getRootTemplateIdentification);
+OFTEST_REGISTER(dcmsr_checkRootConceptName);
 OFTEST_REGISTER(dcmsr_readXMLWithEmptyPatientData);
 OFTEST_REGISTER(dcmsr_readByReferenceRelationshipNotAllowed);
 OFTEST_REGISTER(dcmsr_rootTemplate);

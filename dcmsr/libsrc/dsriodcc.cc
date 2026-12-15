@@ -41,3 +41,15 @@ OFCondition DSRIODConstraintChecker::checkRootConceptName(const DSRCodedEntryVal
     /* the root concept name should never be empty */
     return conceptName.isEmpty() ? SR_EC_InvalidRootConceptName : EC_Normal;
 }
+
+
+// protected methods
+
+OFBool DSRIODConstraintChecker::isExpectedConceptName(const DSRCodedEntryValue &conceptName,
+                                                      const DSRBasicCodedEntry &expectedCode)
+{
+    OFString defaultVersion;
+    /* use the default coding scheme version (if any) for the comparison */
+    getDefaultCodingSchemeVersion(expectedCode.CodingSchemeDesignator, defaultVersion);
+    return conceptName.isEqual(expectedCode, defaultVersion);
+}

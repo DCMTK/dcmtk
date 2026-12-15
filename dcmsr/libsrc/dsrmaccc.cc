@@ -110,6 +110,6 @@ OFBool DSRMacularGridThicknessAndVolumeReportConstraintChecker::checkContentRela
 
 OFCondition DSRMacularGridThicknessAndVolumeReportConstraintChecker::checkRootConceptName(const DSRCodedEntryValue &conceptName) const
 {
-    return conceptName.isNotEqual(CODE_DCM_MacularGridThicknessAndVolumeReport, "01" /*defaultCodingSchemeVersion*/) ?
+    return !isExpectedConceptName(conceptName, CODE_DCM_MacularGridThicknessAndVolumeReport) ?
         SR_EC_InvalidRootConceptName : DSRIODConstraintChecker::checkRootConceptName(conceptName);
 }

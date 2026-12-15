@@ -147,6 +147,6 @@ OFBool DSRKeyObjectSelectionDocumentConstraintChecker::checkContentRelationship(
 OFCondition DSRKeyObjectSelectionDocumentConstraintChecker::checkRootConceptName(const DSRCodedEntryValue &conceptName) const
 {
     /* TODO: need to check for codes from CID 7010 "Key Object Selection Document Title" */
-    return conceptName.isEqual(CODE_DCM_ManifestWithDescription, "01" /*defaultCodingSchemeVersion*/) ?
+    return isExpectedConceptName(conceptName, CODE_DCM_ManifestWithDescription) ?
         SR_EC_UnsupportedRootConceptName : DSRIODConstraintChecker::checkRootConceptName(conceptName);
 }

@@ -98,6 +98,20 @@ class DCMTK_DCMSR_EXPORT DSRIODConstraintChecker
      *          an error code otherwise
      */
     virtual OFCondition checkRootConceptName(const DSRCodedEntryValue &conceptName) const;
+
+
+  protected:
+
+    /** check whether a given concept name is equal to the expected code.
+     *  The code meaning is not used for this check.  If the concept name has a coding
+     *  scheme version but the expected code has none, the default version of the coding
+     *  scheme is used for the comparison (see DSRTypes::getDefaultCodingSchemeVersion()).
+     ** @param  conceptName   coded entry specifying the concept name to be checked
+     *  @param  expectedCode  code that is expected as the concept name
+     ** @return OFTrue if the concept name is equal to the expected code, OFFalse otherwise
+     */
+    static OFBool isExpectedConceptName(const DSRCodedEntryValue &conceptName,
+                                        const DSRBasicCodedEntry &expectedCode);
 };
 
 
