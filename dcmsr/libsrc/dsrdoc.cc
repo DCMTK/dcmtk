@@ -603,12 +603,12 @@ OFCondition DSRDocument::checkDatasetForReading(DcmItem &dataset,
         DCMSR_DEBUG("Value of " << DcmTagWithName(DCM_SOPClassUID) << " is \"" << tmpString << "\"");
         if (documentType == DT_invalid)
         {
-            DCMSR_ERROR(DcmTagWithName(DCM_SOPClassUID) << " does not match one of the known SR document classes");
+            DCMSR_ERROR("Value \"" << tmpString << "\" of " << DcmTagWithName(DCM_SOPClassUID) << " does not match one of the known SR document classes");
             result = SR_EC_UnknownDocumentType;
         }
         else if (!isDocumentTypeSupported(documentType))
         {
-            DCMSR_ERROR("Unsupported " << DcmTagWithName(DCM_SOPClassUID) << " (not yet implemented)");
+            DCMSR_ERROR("Unsupported value \"" << tmpString << "\" of " << DcmTagWithName(DCM_SOPClassUID) << " (not yet implemented)");
             result = SR_EC_UnsupportedValue;
         } else
             DCMSR_DEBUG("Type of SR document is " << documentTypeToReadableName(documentType));
@@ -627,8 +627,8 @@ OFCondition DSRDocument::checkDatasetForReading(DcmItem &dataset,
         {
             if (getStringValueFromElement(modality, tmpString) != documentTypeToModality(documentType))
             {
-                DCMSR_ERROR(DcmTagWithName(DCM_Modality) << " does not match '" << documentTypeToModality(documentType)
-                    << "' for " << documentTypeToReadableName(documentType));
+                DCMSR_WARN("Value \"" << tmpString << "\" of " << DcmTagWithName(DCM_Modality) << " does not match '"
+                    << documentTypeToModality(documentType) << "' for " << documentTypeToReadableName(documentType));
             }
         }
     }
