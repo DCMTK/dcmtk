@@ -41,7 +41,9 @@ class DCMTK_CMR_EXPORT CID247_LateralityLeftRightOnly
         /// (24028007,SCT,"Right")
         Right,
         /// (7771000,SCT,"Left")
-        Left
+        Left,
+        /// internal type used to mark the last entry
+        last = Left
     };
 
     /** (default) constructor

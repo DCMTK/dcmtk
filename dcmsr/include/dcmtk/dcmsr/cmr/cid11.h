@@ -89,7 +89,9 @@ class DCMTK_CMR_EXPORT CID11_AdministrationRoute
         /// (447122006,SCT,"Intratumor route")
         IntratumorRoute,
         /// (1259221004,SCT,"Intracorpus cavernosum route")
-        IntracorpusCavernosumRoute
+        IntracorpusCavernosumRoute,
+        /// internal type used to mark the last entry
+        last = IntracorpusCavernosumRoute
     };
 
     /** (default) constructor

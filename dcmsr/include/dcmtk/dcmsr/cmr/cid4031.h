@@ -275,7 +275,9 @@ class DCMTK_CMR_EXPORT CID4031_CommonAnatomicRegion
         /// (74670003,SCT,"Wrist joint")
         WristJoint,
         /// (13881006,SCT,"Zygoma")
-        Zygoma
+        Zygoma,
+        /// internal type used to mark the last entry
+        last = Zygoma
     };
 
     /** (default) constructor

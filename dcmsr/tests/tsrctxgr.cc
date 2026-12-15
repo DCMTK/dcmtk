@@ -26,9 +26,49 @@
 #include "dcmtk/ofstd/oftest.h"
 
 #include "dcmtk/dcmsr/cmr/cid11.h"
+#include "dcmtk/dcmsr/cmr/cid29.h"
+#include "dcmtk/dcmsr/cmr/cid42.h"
+#include "dcmtk/dcmsr/cmr/cid100.h"
 #include "dcmtk/dcmsr/cmr/cid218.h"
+#include "dcmtk/dcmsr/cmr/cid244.h"
+#include "dcmtk/dcmsr/cmr/cid247.h"
+#include "dcmtk/dcmsr/cmr/cid270.h"
+#include "dcmtk/dcmsr/cmr/cid4020.h"
+#include "dcmtk/dcmsr/cmr/cid4021.h"
+#include "dcmtk/dcmsr/cmr/cid4031.h"
 #include "dcmtk/dcmsr/cmr/cid5000.h"
+#include "dcmtk/dcmsr/cmr/cid5001.h"
+#include "dcmtk/dcmsr/cmr/cid6147.h"
+#include "dcmtk/dcmsr/cmr/cid7010.h"
+#include "dcmtk/dcmsr/cmr/cid7011.h"
+#include "dcmtk/dcmsr/cmr/cid7012.h"
+#include "dcmtk/dcmsr/cmr/cid7021.h"
 #include "dcmtk/dcmsr/cmr/cid7181.h"
+#include "dcmtk/dcmsr/cmr/cid7445.h"
+#include "dcmtk/dcmsr/cmr/cid7452.h"
+#include "dcmtk/dcmsr/cmr/cid7453.h"
+#include "dcmtk/dcmsr/cmr/cid7464.h"
+#include "dcmtk/dcmsr/cmr/cid7469.h"
+#include "dcmtk/dcmsr/cmr/cid7551.h"
+#include "dcmtk/dcmsr/cmr/cid10013.h"
+#include "dcmtk/dcmsr/cmr/cid10033.h"
+
+
+// check that all standard codes of the given context group class can be found
+template<class T>
+static void checkStandardCodes()
+{
+    T ctxGroup;
+    const size_t count = OFstatic_cast(size_t, T::last) + 1;
+    for (size_t i = 0; i < count; ++i)
+    {
+        const DSRCodedEntryValue standardCode = T::getCodedEntry(OFstatic_cast(typename T::EnumType, i));
+        DSRCodedEntryValue codedEntry = standardCode;
+        OFCHECK(standardCode.isValid());
+        OFCHECK(ctxGroup.lookupCodedEntry(codedEntry) == SR_EC_CodedEntryInStandardContextGroup);
+        OFCHECK_EQUAL(codedEntry.getCodeMeaning(), standardCode.getCodeMeaning());
+    }
+}
 
 
 OFTEST(dcmsr_findCodedEntryWithDuplicates)
@@ -134,4 +174,37 @@ OFTEST(dcmsr_getCodedEntryOfLanguage)
     /* the three-character code is not valid (since a two-character code exists) */
     OFCHECK(codedEntry.setCode("deu", "RFC5646", "German").good());
     OFCHECK(ctxGroup.lookupCodedEntry(codedEntry) != SR_EC_CodedEntryInStandardContextGroup);
+}
+
+
+OFTEST(dcmsr_findAllStandardCodesInContextGroups)
+{
+    /* each enumerated value has to be found by its coded entry (checks the sorted index) */
+    checkStandardCodes<CID11_AdministrationRoute>();
+    checkStandardCodes<CID29_AcquisitionModality>();
+    checkStandardCodes<CID42_NumericValueQualifier>();
+    checkStandardCodes<CID100_QuantitativeDiagnosticImagingProcedure>();
+    checkStandardCodes<CID218_QuantitativeImageFeature>();
+    checkStandardCodes<CID244_Laterality>();
+    checkStandardCodes<CID247_LateralityLeftRightOnly>();
+    checkStandardCodes<CID270_ObserverType>();
+    checkStandardCodes<CID4020_PETRadionuclide>();
+    checkStandardCodes<CID4021_PETRadiopharmaceutical>();
+    checkStandardCodes<CID4031_CommonAnatomicRegion>();
+    checkStandardCodes<CID5000_Language>();
+    checkStandardCodes<CID5001_Country>();
+    checkStandardCodes<CID6147_ResponseCriteria>();
+    checkStandardCodes<CID7010_KeyObjectSelectionDocumentTitle>();
+    checkStandardCodes<CID7011_RejectedForQualityReason>();
+    checkStandardCodes<CID7012_BestInSet>();
+    checkStandardCodes<CID7021_MeasurementReportDocumentTitle>();
+    checkStandardCodes<CID7181_AbstractMultiDimensionalImageModelComponentUnit>();
+    checkStandardCodes<CID7445_DeviceParticipatingRole>();
+    checkStandardCodes<CID7452_OrganizationalRole>();
+    checkStandardCodes<CID7453_PerformingRole>();
+    checkStandardCodes<CID7464_GeneralRegionOfInterestMeasurementModifier>();
+    checkStandardCodes<CID7469_GenericIntensityAndSizeMeasurement>();
+    checkStandardCodes<CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement>();
+    checkStandardCodes<CID10013_CTAcquisitionType>();
+    checkStandardCodes<CID10033_CTReconstructionAlgorithm>();
 }

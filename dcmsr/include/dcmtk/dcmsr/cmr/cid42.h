@@ -61,7 +61,9 @@ class DCMTK_CMR_EXPORT CID42_NumericValueQualifier
         /// (114010,DCM,"Value unknown"), included from CID 44
         ValueUnknown,
         /// (114011,DCM,"Value indeterminate"), included from CID 44
-        ValueIndeterminate
+        ValueIndeterminate,
+        /// internal type used to mark the last entry
+        last = ValueIndeterminate
     };
 
     /** (default) constructor

@@ -61,7 +61,9 @@ class DCMTK_CMR_EXPORT CID5000_Language
         /// (de-CH,RFC5646,"German (CH)")
         German_CH,
         /// (de-DE,RFC5646,"German (DE)")
-        German_DE
+        German_DE,
+        /// internal type used to mark the last entry
+        last = German_DE
     };
 
     /** (default) constructor

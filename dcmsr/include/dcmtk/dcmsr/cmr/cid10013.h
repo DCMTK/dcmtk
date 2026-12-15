@@ -49,7 +49,9 @@ class DCMTK_CMR_EXPORT CID10013_CTAcquisitionType
         /// (113807,DCM,"Free Acquisition")
         FreeAcquisition,
         /// (702569007,SCT,"Cone Beam Acquisition")
-        ConeBeamAcquisition
+        ConeBeamAcquisition,
+        /// internal type used to mark the last entry
+        last = ConeBeamAcquisition
     };
 
     /** (default) constructor

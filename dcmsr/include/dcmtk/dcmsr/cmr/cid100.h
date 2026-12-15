@@ -73,7 +73,9 @@ class DCMTK_CMR_EXPORT CID100_QuantitativeDiagnosticImagingProcedure
         /// (39142-5,LN,"CT perfusion head with contrast IV")
         CTPerfusionHeadWithContrastIV,
         /// (39632-5,LN,"SPECT brain")
-        SPECTBrain
+        SPECTBrain,
+        /// internal type used to mark the last entry
+        last = SPECTBrain
     };
 
     /** (default) constructor

@@ -45,7 +45,9 @@ class DCMTK_CMR_EXPORT CID244_Laterality
         /// (51440002,SCT,"Bilateral")
         Bilateral,
         /// (66459002,SCT,"Unilateral")
-        Unilateral
+        Unilateral,
+        /// internal type used to mark the last entry
+        last = Unilateral
     };
 
     /** (default) constructor

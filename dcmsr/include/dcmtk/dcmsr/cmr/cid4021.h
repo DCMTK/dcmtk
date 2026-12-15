@@ -311,7 +311,9 @@ class DCMTK_CMR_EXPORT CID4021_PETRadiopharmaceutical
         /// (C4506788,UMLS,"UCB-J C^11^")
         UCBJ_C11,
         /// (126734,DCM,"XmAb5574 ^89^Zr")
-        XmAb5574_89Zr
+        XmAb5574_89Zr,
+        /// internal type used to mark the last entry
+        last = XmAb5574_89Zr
     };
 
     /** (default) constructor

@@ -71,7 +71,9 @@ class DCMTK_CMR_EXPORT CID7453_PerformingRole
         /// (129003,DCM,"Image Quality Controller")
         ImageQualityController,
         /// (129004,DCM,"Results Quality Controller")
-        ResultsQualityController
+        ResultsQualityController,
+        /// internal type used to mark the last entry
+        last = ResultsQualityController
     };
 
     /** (default) constructor

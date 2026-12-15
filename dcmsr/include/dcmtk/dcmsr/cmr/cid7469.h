@@ -423,7 +423,9 @@ class DCMTK_CMR_EXPORT CID7469_GenericIntensityAndSizeMeasurement
         /// (130922,DCM,"Number of pixels")
         NumberOfPixels,
         /// (130923,DCM,"Number of voxels")
-        NumberOfVoxels
+        NumberOfVoxels,
+        /// internal type used to mark the last entry
+        last = NumberOfVoxels
     };
 
     /** (default) constructor

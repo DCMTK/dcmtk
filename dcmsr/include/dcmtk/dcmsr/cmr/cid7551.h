@@ -45,7 +45,9 @@ class DCMTK_CMR_EXPORT CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesIn
         /// (121225,DCM,"Vector"), included from CID 7553
         Vector,
         /// (121226,DCM,"Approximate spatial location"), included from CID 7553
-        ApproximateSpatialLocation
+        ApproximateSpatialLocation,
+        /// internal type used to mark the last entry
+        last = ApproximateSpatialLocation
     };
 
     /** (default) constructor

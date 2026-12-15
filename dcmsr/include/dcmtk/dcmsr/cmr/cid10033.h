@@ -41,7 +41,9 @@ class DCMTK_CMR_EXPORT CID10033_CTReconstructionAlgorithm
         /// (113962,DCM,"Filtered Back Projection")
         FilteredBackProjection,
         /// (113963,DCM,"Iterative Reconstruction")
-        IterativeReconstruction
+        IterativeReconstruction,
+        /// internal type used to mark the last entry
+        last = IterativeReconstruction
     };
 
     /** (default) constructor

@@ -45,7 +45,9 @@ class DCMTK_CMR_EXPORT CID7012_BestInSet
         /// (113016,DCM,"Performed Procedure Step")
         PerformedProcedureStep,
         /// (113017,DCM,"Stage-View")
-        StageView
+        StageView,
+        /// internal type used to mark the last entry
+        last = StageView
     };
 
     /** (default) constructor

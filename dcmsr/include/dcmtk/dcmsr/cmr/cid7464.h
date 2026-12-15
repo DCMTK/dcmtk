@@ -63,7 +63,9 @@ class DCMTK_CMR_EXPORT CID7464_GeneralRegionOfInterestMeasurementModifier
         /// (C1711260,UMLS,"Variance")
         Variance,
         /// (C2347976,UMLS,"Root Mean Square")
-        RootMeanSquare
+        RootMeanSquare,
+        /// internal type used to mark the last entry
+        last = RootMeanSquare
     };
 
     /** (default) constructor

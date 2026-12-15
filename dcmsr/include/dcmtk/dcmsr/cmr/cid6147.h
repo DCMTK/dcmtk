@@ -45,7 +45,9 @@ class DCMTK_CMR_EXPORT CID6147_ResponseCriteria
         /// (126081,DCM,"RECIST 1.1")
         RECIST11,
         /// (C114879,NCIt,"RANO")
-        RANO
+        RANO,
+        /// internal type used to mark the last entry
+        last = RANO
     };
 
     /** (default) constructor

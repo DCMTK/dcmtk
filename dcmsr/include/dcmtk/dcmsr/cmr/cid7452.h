@@ -89,7 +89,9 @@ class DCMTK_CMR_EXPORT CID7452_OrganizationalRole
         /// (C2985483,UMLS,"Radiation Physicist")
         RadiationPhysicist,
         /// (C1708969,UMLS,"Medical Physicist")
-        MedicalPhysicist
+        MedicalPhysicist,
+        /// internal type used to mark the last entry
+        last = MedicalPhysicist
     };
 
     /** (default) constructor

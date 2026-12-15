@@ -50,7 +50,9 @@ class DCMTK_CMR_EXPORT CID5001_Country
         /// (GB,ISO3166_1,"United Kingdom of Great Britain and Northern Ireland")
         UnitedKingdom,
         /// (US,ISO3166_1,"United States of America")
-        UnitedStates
+        UnitedStates,
+        /// internal type used to mark the last entry
+        last = UnitedStates
     };
 
     /** (default) constructor

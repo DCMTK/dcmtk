@@ -711,7 +711,9 @@ class DCMTK_CMR_EXPORT CID218_QuantitativeImageFeature
         /// (285285000,SCT,"Cobb angle"), included from CID 7550
         CobbAngle,
         /// (121224,DCM,"Acetabular angle"), included from CID 7550
-        AcetabularAngle
+        AcetabularAngle,
+        /// internal type used to mark the last entry
+        last = AcetabularAngle
     };
 
     /** (default) constructor

@@ -69,7 +69,9 @@ class DCMTK_CMR_EXPORT CID7011_RejectedForQualityReason
         /// (111221,DCM,"Unknown failure")
         UnknownFailure,
         /// (113026,DCM,"Double exposure")
-        DoubleExposure
+        DoubleExposure,
+        /// internal type used to mark the last entry
+        last = DoubleExposure
     };
 
     /** (default) constructor

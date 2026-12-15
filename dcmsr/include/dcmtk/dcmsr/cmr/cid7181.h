@@ -169,7 +169,9 @@ class DCMTK_CMR_EXPORT CID7181_AbstractMultiDimensionalImageModelComponentUnit
         /// (/min,UCUM,"/min")
         PerMin,
         /// (/s,UCUM,"/s")
-        PerS
+        PerS,
+        /// internal type used to mark the last entry
+        last = PerS
     };
 
     /** (default) constructor

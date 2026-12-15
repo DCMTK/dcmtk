@@ -45,7 +45,9 @@ class DCMTK_CMR_EXPORT CID7021_MeasurementReportDocumentTitle
         /// (126002,DCM,"Dynamic Contrast MR Measurement Report")
         DynamicContrastMRMeasurementReport,
         /// (126003,DCM,"PET Measurement Report")
-        PETMeasurementReport
+        PETMeasurementReport,
+        /// internal type used to mark the last entry
+        last = PETMeasurementReport
     };
 
     /** (default) constructor

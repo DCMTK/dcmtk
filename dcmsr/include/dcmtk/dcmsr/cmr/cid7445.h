@@ -43,7 +43,9 @@ class DCMTK_CMR_EXPORT CID7445_DeviceParticipatingRole
         /// (121097,DCM,"Recording")
         Recording,
         /// (113942,DCM,"X-Ray Reading Device")
-        XRayReadingDevice
+        XRayReadingDevice,
+        /// internal type used to mark the last entry
+        last = XRayReadingDevice
     };
 
     /** (default) constructor

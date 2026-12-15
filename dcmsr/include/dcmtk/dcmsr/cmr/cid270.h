@@ -41,7 +41,9 @@ class DCMTK_CMR_EXPORT CID270_ObserverType
         /// (121006,DCM,"Person")
         Person,
         /// (121007,DCM,"Device")
-        Device
+        Device,
+        /// internal type used to mark the last entry
+        last = Device
     };
 
     /** (default) constructor

@@ -109,7 +109,9 @@ class DCMTK_CMR_EXPORT CID4020_PETRadionuclide
         /// (40937006,SCT,"^124^Iodine")
         _124_Iodine,
         /// (126606,DCM,"^152^Terbium")
-        _152_Terbium
+        _152_Terbium,
+        /// internal type used to mark the last entry
+        last = _152_Terbium
     };
 
     /** (default) constructor

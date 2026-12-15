@@ -139,7 +139,9 @@ class DCMTK_CMR_EXPORT CID29_AcquisitionModality
         /// (POS,DCM,"Position Sensor"), included from CID 34
         PositionSensor,
         /// (RESP,DCM,"Respiratory"), included from CID 34
-        Respiratory
+        Respiratory,
+        /// internal type used to mark the last entry
+        last = Respiratory
     };
 
     /** (default) constructor

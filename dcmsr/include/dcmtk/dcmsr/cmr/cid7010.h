@@ -197,7 +197,9 @@ class DCMTK_CMR_EXPORT CID7010_KeyObjectSelectionDocumentTitle
         /// (130372,DCM,"RTV Stereo Video Rendition"), included from CID 7070
         RTVStereoVideoRendition,
         /// (130373,DCM,"RTV Audio and Stereo Video Rendition"), included from CID 7070
-        RTVAudioAndStereoVideoRendition
+        RTVAudioAndStereoVideoRendition,
+        /// internal type used to mark the last entry
+        last = RTVAudioAndStereoVideoRendition
     };
 
     /** (default) constructor
