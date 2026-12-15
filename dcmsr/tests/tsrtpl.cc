@@ -63,6 +63,21 @@ class SRTestTemplate1003
     }
 };
 
+/* minimal test class for sub-template that starts with an included template (Observer Context) */
+class SRTestTemplate1002
+  : public DSRSubTemplate
+{
+
+  public:
+
+    SRTestTemplate1002()
+      : DSRSubTemplate("1002", "DCMR")
+    {
+        /* include sub-template as the first content item */
+        OFCHECK(includeTemplate(DSRSharedSubTemplate(new SRTestTemplate1003()), AM_afterCurrent, RT_hasObsContext).good());
+    }
+};
+
 /* minimal test class for sub-template (Planar ROI Measurements) */
 class SRTestTemplate1410
   : public DSRSubTemplate
@@ -157,6 +172,24 @@ class SRTestRootTemplate
         setExtensible();
         /* make sure that at least the root CONTAINER is there */
         OFCHECK(addContentItem(RT_isRoot, VT_Container, DSRCodedEntryValue("1234", "99TEST", "Some test code")).good());
+    }
+};
+
+
+/* minimal test class for root template with nested included templates */
+class SRTestRootTemplateWith1002
+  : public DSRRootTemplate
+{
+
+  public:
+
+    SRTestRootTemplateWith1002()
+      : DSRRootTemplate(DT_ComprehensiveSR, "0817", "99TEST")
+    {
+        /* make sure that at least the root CONTAINER is there */
+        OFCHECK(addContentItem(RT_isRoot, VT_Container, DSRCodedEntryValue("1234", "99TEST", "Some test code")).good());
+        /* ... and include a sub-template that starts with an included template itself */
+        OFCHECK(includeTemplate(DSRSharedSubTemplate(new SRTestTemplate1002()), AM_belowCurrent, RT_hasObsContext).good());
     }
 };
 
@@ -317,6 +350,21 @@ OFTEST(dcmsr_createExpandedTree)
     /* and perform some further checks */
     OFCHECK_EQUAL(doc.getDocumentType(), DSRTypes::DT_EnhancedSR);
     OFCHECK(doc.getTree().compareTemplateIdentification("1500", "DCMR"));
+}
+
+
+OFTEST(dcmsr_createExpandedTreeWithNestedTemplates)
+{
+    /* create a root template with nested included templates */
+    SRTestRootTemplateWith1002 templ;
+    OFCHECK_EQUAL(templ.countNodes(OFTrue /*searchIntoSubTemplates*/, OFFalse /*countIncludedTemplateNodes*/), 2);
+    /* set its content as the document tree (with expanded sub-templates) */
+    DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
+    OFCHECK(doc.setTreeFromRootTemplate(templ, OFTrue /*expandTree*/).good());
+    /* and check whether the nested sub-template has also been expanded */
+    OFCHECK(doc.getTree().isExpandedDocumentTree());
+    OFCHECK_EQUAL(doc.getTree().countNodes(), 2);
+    OFCHECK(doc.getTree().gotoNamedNode(DSRCodedEntryValue("121008", "DCM", "Person Observer Name")) > 0);
 }
 
 

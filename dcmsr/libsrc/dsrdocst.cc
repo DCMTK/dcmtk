@@ -1078,12 +1078,12 @@ OFCondition DSRDocumentSubTree::expandIncludedTemplates(DSRDocumentSubTree *tree
     /* make sure that the passed tree pointer is valid and the tree is not empty */
     if ((tree != NULL) && (tree->gotoRoot() > 0))
     {
-        OFBool nodeDeleted;
+        OFBool nodeDeletedOrReplaced;
         DSRDocumentTreeNode *node;
         /* iterate over all nodes */
         do {
             node = tree->getNode();
-            nodeDeleted = OFFalse;
+            nodeDeletedOrReplaced = OFFalse;
             if (node != NULL)
             {
                 /* and expand the included templates (if any) */
@@ -1096,7 +1096,7 @@ OFCondition DSRDocumentSubTree::expandIncludedTemplates(DSRDocumentSubTree *tree
                         if (subTempl->isEmpty())
                         {
                             /* just remove current node (included template) */
-                            nodeDeleted = (tree->removeNode() > 0);
+                            nodeDeletedOrReplaced = (tree->removeNode() > 0);
                         } else {
                             /* make sure that by-reference relationships are "up to date" */
                             subTempl->updateByReferenceRelationships(OFTrue /*updateIncludedTemplates*/);
@@ -1118,6 +1118,8 @@ OFCondition DSRDocumentSubTree::expandIncludedTemplates(DSRDocumentSubTree *tree
                                 {
                                     /* "forget" reference to root node */
                                     subTree->getAndRemoveRootNode();
+                                    /* check the new current node again (might be an included template) */
+                                    nodeDeletedOrReplaced = OFTrue;
                                 } else
                                     result = SR_EC_CannotInsertSubTree;
                                 /* free memory */
@@ -1129,7 +1131,7 @@ OFCondition DSRDocumentSubTree::expandIncludedTemplates(DSRDocumentSubTree *tree
                 }
             } else
                 result = SR_EC_InvalidDocumentTree;
-        } while (result.good() && (nodeDeleted || tree->iterate()));
+        } while (result.good() && (nodeDeletedOrReplaced || tree->iterate()));
         /* finally, set cursor back to root node */
         if (result.good())
             tree->gotoRoot();
