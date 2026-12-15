@@ -44,15 +44,15 @@ struct CID5000_CodedEntryStruct
 
 static const CID5000_CodedEntryStruct StandardCodes[] =
 {
-    {CID5000_Language::English,    "eng",   "RFC5646", "English"},
+    {CID5000_Language::English,    "en",    "RFC5646", "English"},
     {CID5000_Language::English_CA, "en-CA", "RFC5646", "English (CA)"},
     {CID5000_Language::English_GB, "en-GB", "RFC5646", "English (GB)"},
     {CID5000_Language::English_US, "en-US", "RFC5646", "English (US)"},
-    {CID5000_Language::French,     "fra",   "RFC5646", "French"},
+    {CID5000_Language::French,     "fr",    "RFC5646", "French"},
     {CID5000_Language::French_CA,  "fr-CA", "RFC5646", "French (CA)"},
     {CID5000_Language::French_CH,  "fr-CH", "RFC5646", "French (CH)"},
     {CID5000_Language::French_FR,  "fr-FR", "RFC5646", "French (FR)"},
-    {CID5000_Language::German,     "deu",   "RFC5646", "German"},
+    {CID5000_Language::German,     "de",    "RFC5646", "German"},
     {CID5000_Language::German_AT,  "de-AT", "RFC5646", "German (AT)"},
     {CID5000_Language::German_CH,  "de-CH", "RFC5646", "German (CH)"},
     {CID5000_Language::German_DE,  "de-DE", "RFC5646", "German (DE)"}
@@ -65,7 +65,7 @@ static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID50
 
 static const Uint16 SortedStandardCodeIndices[] =
 {
-    9, 10, 11, 8, 1, 2, 3, 0, 5, 6, 7, 4
+    8, 9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7
 };
 
 

@@ -133,6 +133,7 @@ OFTEST_REGISTER(dcmsr_setAndGetRationalRepresentation);
 OFTEST_REGISTER(dcmsr_findCodedEntryWithDuplicates);
 OFTEST_REGISTER(dcmsr_findCodedEntryInCodingSchemes);
 OFTEST_REGISTER(dcmsr_getCodedEntryWithLongCodeValue);
+OFTEST_REGISTER(dcmsr_getCodedEntryOfLanguage);
 OFTEST_REGISTER(dcmsr_CID29e_AcquisitionModality);
 OFTEST_REGISTER(dcmsr_CID42_NumericValueQualifier);
 OFTEST_REGISTER(dcmsr_CID244e_Laterality);

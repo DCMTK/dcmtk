@@ -38,7 +38,7 @@ class DCMTK_CMR_EXPORT CID5000_Language
      */
     enum EnumType
     {
-        /// (eng,RFC5646,"English")
+        /// (en,RFC5646,"English")
         English,
         /// (en-CA,RFC5646,"English (CA)")
         English_CA,
@@ -46,7 +46,7 @@ class DCMTK_CMR_EXPORT CID5000_Language
         English_GB,
         /// (en-US,RFC5646,"English (US)")
         English_US,
-        /// (fra,RFC5646,"French")
+        /// (fr,RFC5646,"French")
         French,
         /// (fr-CA,RFC5646,"French (CA)")
         French_CA,
@@ -54,7 +54,7 @@ class DCMTK_CMR_EXPORT CID5000_Language
         French_CH,
         /// (fr-FR,RFC5646,"French (FR)")
         French_FR,
-        /// (deu,RFC5646,"German")
+        /// (de,RFC5646,"German")
         German,
         /// (de-AT,RFC5646,"German (AT)")
         German_AT,

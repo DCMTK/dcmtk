@@ -27,6 +27,7 @@
 
 #include "dcmtk/dcmsr/cmr/cid11.h"
 #include "dcmtk/dcmsr/cmr/cid218.h"
+#include "dcmtk/dcmsr/cmr/cid5000.h"
 #include "dcmtk/dcmsr/cmr/cid7181.h"
 
 
@@ -113,4 +114,24 @@ OFTEST(dcmsr_getCodedEntryWithLongCodeValue)
     /* and a code with a short code value */
     codedEntry = CMR_CID7181::getCodedEntry(CMR_CID7181::mm);
     OFCHECK(codedEntry.getCodeValueType() == DSRTypes::CVT_Short);
+}
+
+
+OFTEST(dcmsr_getCodedEntryOfLanguage)
+{
+    CID5000_Language ctxGroup;
+    /* check that the shortest language code is used (two characters if available) */
+    OFCHECK_EQUAL(CID5000_Language::getCodedEntry(CID5000_Language::English).getCodeValue(), "en");
+    OFCHECK_EQUAL(CID5000_Language::getCodedEntry(CID5000_Language::French).getCodeValue(), "fr");
+    OFCHECK_EQUAL(CID5000_Language::getCodedEntry(CID5000_Language::German).getCodeValue(), "de");
+    /* and that all codes can be found in the context group */
+    DSRCodedEntryValue codedEntry("de", "RFC5646", "German");
+    OFCHECK(ctxGroup.lookupCodedEntry(codedEntry) == SR_EC_CodedEntryInStandardContextGroup);
+    OFCHECK(codedEntry.setCode("de-AT", "RFC5646", "German (AT)").good());
+    OFCHECK(ctxGroup.lookupCodedEntry(codedEntry) == SR_EC_CodedEntryInStandardContextGroup);
+    OFCHECK(codedEntry.setCode("en-US", "RFC5646", "English (US)").good());
+    OFCHECK(ctxGroup.lookupCodedEntry(codedEntry) == SR_EC_CodedEntryInStandardContextGroup);
+    /* the three-character code is not valid (since a two-character code exists) */
+    OFCHECK(codedEntry.setCode("deu", "RFC5646", "German").good());
+    OFCHECK(ctxGroup.lookupCodedEntry(codedEntry) != SR_EC_CodedEntryInStandardContextGroup);
 }
