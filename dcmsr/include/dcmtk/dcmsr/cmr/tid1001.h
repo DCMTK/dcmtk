@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2022, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Header file for class TID1001_ObservationContext
@@ -21,6 +21,10 @@
 #include "dcmtk/dcmsr/cmr/cid7445.h"
 #include "dcmtk/dcmsr/cmr/cid7452.h"
 #include "dcmtk/dcmsr/cmr/cid7453.h"
+#include "dcmtk/dcmsr/cmr/tid1003.h"
+#include "dcmtk/dcmsr/cmr/tid1004.h"
+
+#include "dcmtk/ofstd/ofdeprec.h"
 
 
 /*---------------------*
@@ -40,6 +44,12 @@ class DCMTK_CMR_EXPORT TID1001_ObservationContext
 
     /// type used for storing and managing a list of device participating roles
     typedef OFList<CID7445_DeviceParticipatingRole> DeviceParticipatingRolesList;
+
+    /// type used for storing the identifying attributes of a person observer
+    typedef TID1003_PersonObserverIdentifyingAttributes_Value PersonObserver;
+
+    /// type used for storing the identifying attributes of a device observer
+    typedef TID1004_DeviceObserverIdentifyingAttributes_Value DeviceObserver;
 
     /** default constructor
      */
@@ -66,9 +76,24 @@ class DCMTK_CMR_EXPORT TID1001_ObservationContext
                                   const CID7453_PerformingRole &procedureRole = CID7453_PerformingRole(),
                                   const OFBool check = OFTrue);
 
+    /** add content items for TID 1002 (Observer Context) with Observer Type being "Person".
+     *  This also includes the content items from TID 1003 (Person Observer Identifying
+     *  Attributes).
+     ** @param  observer  identifying attributes of the person observer, i.e. of the
+     *                    human observer that created the observations
+     *  @param  check     if enabled, check values for validity before setting them
+     ** @return status, EC_Normal if successful, an error code otherwise
+     */
+    OFCondition addPersonObserver(const PersonObserver &observer,
+                                  const OFBool check = OFTrue);
+
     /** add content items for TID 1002 (Observer Context) with Observer Type being "Device".
      *  This also includes the content items from TID 1004 (Device Observer Identifying
      *  Attributes).
+     *  @deprecated This method is deprecated and will be removed in the future.
+     *    Please use addDeviceObserver(const DeviceObserver &, const OFBool) instead,
+     *    which is easier to use and avoids copying the context group objects in
+     *    'procedureRoles' (including any extended coded entries).
      ** @param  deviceUID         unique identifier of automated device that created the
      *                            observations (mandatory)
      *  @param  deviceName        institution-provided identifier of automated device that
@@ -87,6 +112,7 @@ class DCMTK_CMR_EXPORT TID1001_ObservationContext
      *  @param  check             if enabled, check values for validity before setting them
      ** @return status, EC_Normal if successful, an error code otherwise
      */
+    OFdeprecated_msg("use addDeviceObserver(const DeviceObserver &, const OFBool) instead")
     OFCondition addDeviceObserver(const OFString &deviceUID,
                                   const OFString &deviceName = "",
                                   const OFString &manufacturer = "",
@@ -95,6 +121,17 @@ class DCMTK_CMR_EXPORT TID1001_ObservationContext
                                   const OFString &physicalLocation = "",
                                   const DeviceParticipatingRolesList &procedureRoles = DeviceParticipatingRolesList(),
                                   const OFString &stationAEtitle = "",
+                                  const OFBool check = OFTrue);
+
+    /** add content items for TID 1002 (Observer Context) with Observer Type being "Device".
+     *  This also includes the content items from TID 1004 (Device Observer Identifying
+     *  Attributes).
+     ** @param  observer  identifying attributes of the device observer, i.e. of the
+     *                    automated device that created the observations
+     *  @param  check     if enabled, check values for validity before setting them
+     ** @return status, EC_Normal if successful, an error code otherwise
+     */
+    OFCondition addDeviceObserver(const DeviceObserver &observer,
                                   const OFBool check = OFTrue);
 
     /** add content items for TID 1005 (Procedure Context)

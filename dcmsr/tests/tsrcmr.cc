@@ -24,6 +24,7 @@
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 
 #include "dcmtk/ofstd/oftest.h"
+#include "dcmtk/ofstd/ofdiag.h"
 
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcdatset.h"
@@ -185,18 +186,32 @@ OFTEST(dcmsr_TID1001_ObservationContext)
     OFCHECK(obsContext.compareTemplateIdentication("1001", "DCMR"));
     /* empty template is not valid */
     OFCHECK(!obsContext.isValid());
-    /* add person and device observers */
+    /* add person and device observers (also using the deprecated method, which is still tested) */
+#include DCMTK_DIAGNOSTIC_PUSH
+#include DCMTK_DIAGNOSTIC_IGNORE_DEPRECATED_DECLARATIONS
     OFCHECK(obsContext.addDeviceObserver("1.2.4.5.6.7.8.9.0").good());
     OFCHECK(obsContext.addPersonObserver("Doe^John", "", CMR_CID7452::Physician, CMR_CID7453::Referring).good());
     OFCHECK(obsContext.addDeviceObserver("007", "Some Name", "Some Manufacturer", "Some Model Name", "", "", procRoles, "AETITLE", OFFalse /*check*/).good());
+#include DCMTK_DIAGNOSTIC_POP
     OFCHECK(obsContext.addPersonObserver("Doe^Jane", "Some Organization").good());
+    /* add person and device observers using the helper classes */
+    TID1001_ObservationContext::PersonObserver person("Doe^Jim");
+    OFCHECK(person.setOrganizationName("Some Hospital").good());
+    OFCHECK(obsContext.addPersonObserver(person).good());
+    TID1001_ObservationContext::DeviceObserver device("1.2.3.4.5");
+    OFCHECK(device.setManufacturer("Some Manufacturer").good());
+    OFCHECK(obsContext.addDeviceObserver(device).good());
     /* check some additions that should fail */
     OFCHECK(obsContext.addPersonObserver("").bad());
+#include DCMTK_DIAGNOSTIC_PUSH
+#include DCMTK_DIAGNOSTIC_IGNORE_DEPRECATED_DECLARATIONS
     OFCHECK(obsContext.addDeviceObserver("").bad());
     OFCHECK(obsContext.addDeviceObserver("01").bad());
+#include DCMTK_DIAGNOSTIC_POP
+    OFCHECK(obsContext.addDeviceObserver(TID1001_ObservationContext::DeviceObserver("01")).bad());
     /* check whether all nodes are present */
     OFCHECK(obsContext.isValid());
-    OFCHECK_EQUAL(obsContext.countNodes(), 17);
+    OFCHECK_EQUAL(obsContext.countNodes(), 23);
     /* check whether annotations are as expected */
     OFCHECK(obsContext.gotoAnnotatedNode("TID 1004 - Row 1") > 0);
     OFCHECK(obsContext.gotoNextAnnotatedNode("TID 1004 - Row 1") > 0);

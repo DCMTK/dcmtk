@@ -13,8 +13,6 @@
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 
 #include "dcmtk/dcmsr/cmr/tid1001.h"
-#include "dcmtk/dcmsr/cmr/tid1003.h"
-#include "dcmtk/dcmsr/cmr/tid1004.h"
 #include "dcmtk/dcmsr/codes/dcm.h"
 
 #include "dcmtk/dcmdata/dcuid.h"
@@ -55,6 +53,19 @@ OFCondition TID1001_ObservationContext::addPersonObserver(const OFString &person
                                                           const CID7453_PerformingRole &procedureRole,
                                                           const OFBool check)
 {
+    OFCondition result;
+    PersonObserver observer(personName);
+    STORE_RESULT(observer.setOrganizationName(organizationName, check));
+    CHECK_RESULT(observer.setOrganizationRole(organizationRole, check));
+    CHECK_RESULT(observer.setProcedureRole(procedureRole, check));
+    CHECK_RESULT(addPersonObserver(observer, check));
+    return result;
+}
+
+
+OFCondition TID1001_ObservationContext::addPersonObserver(const PersonObserver &observer,
+                                                          const OFBool check)
+{
     OFCondition result = EC_MemoryExhausted;
     /* create a new subtree in order to "rollback" in case of error */
     DSRDocumentSubTree *subTree = new DSRDocumentSubTree;
@@ -65,10 +76,6 @@ OFCondition TID1001_ObservationContext::addPersonObserver(const OFString &person
         CHECK_RESULT(subTree->getCurrentContentItem().setCodeValue(CODE_DCM_Person, check));
         CHECK_RESULT(subTree->getCurrentContentItem().setAnnotationText("TID 1002 - Row 1"));
         /* TID 1002 (Observer Context) Row 2, i.e. included TID 1003 */
-        TID1003_PersonObserverIdentifyingAttributes_Value observer(personName);
-        CHECK_RESULT(observer.setOrganizationName(organizationName, check));
-        CHECK_RESULT(observer.setOrganizationRole(organizationRole, check));
-        CHECK_RESULT(observer.setProcedureRole(procedureRole, check));
         CHECK_RESULT(observer.addContentItems(*subTree, check));
         /* if everything was OK, insert new subtree into the template */
         if (result.good())
@@ -105,6 +112,29 @@ OFCondition TID1001_ObservationContext::addDeviceObserver(const OFString &device
                                                           const OFString &stationAEtitle,
                                                           const OFBool check)
 {
+    OFCondition result;
+    DeviceObserver observer(deviceUID);
+    STORE_RESULT(observer.setDeviceName(deviceName, check));
+    CHECK_RESULT(observer.setManufacturer(manufacturer, check));
+    CHECK_RESULT(observer.setModelName(modelName, check));
+    CHECK_RESULT(observer.setSerialNumber(serialNumber, check));
+    CHECK_RESULT(observer.setPhysicalLocation(physicalLocation, check));
+    OFListConstIterator(CID7445_DeviceParticipatingRole) iter = procedureRoles.begin();
+    const OFListConstIterator(CID7445_DeviceParticipatingRole) last = procedureRoles.end();
+    while ((iter != last) && result.good())
+    {
+        STORE_RESULT(observer.addProcedureRole(*iter, check));
+        ++iter;
+    }
+    CHECK_RESULT(observer.setStationAETitle(stationAEtitle, check));
+    CHECK_RESULT(addDeviceObserver(observer, check));
+    return result;
+}
+
+
+OFCondition TID1001_ObservationContext::addDeviceObserver(const DeviceObserver &observer,
+                                                          const OFBool check)
+{
     OFCondition result = EC_MemoryExhausted;
     /* create a new subtree in order to "rollback" in case of error */
     DSRDocumentSubTree *subTree = new DSRDocumentSubTree;
@@ -115,20 +145,6 @@ OFCondition TID1001_ObservationContext::addDeviceObserver(const OFString &device
         CHECK_RESULT(subTree->getCurrentContentItem().setCodeValue(CODE_DCM_Device, check));
         CHECK_RESULT(subTree->getCurrentContentItem().setAnnotationText("TID 1002 - Row 1"));
         /* TID 1002 (Observer Context) Row 3, i.e. included TID 1004 */
-        TID1004_DeviceObserverIdentifyingAttributes_Value observer(deviceUID);
-        CHECK_RESULT(observer.setDeviceName(deviceName, check));
-        CHECK_RESULT(observer.setManufacturer(manufacturer, check));
-        CHECK_RESULT(observer.setModelName(modelName, check));
-        CHECK_RESULT(observer.setSerialNumber(serialNumber, check));
-        CHECK_RESULT(observer.setPhysicalLocation(physicalLocation, check));
-        OFListConstIterator(CID7445_DeviceParticipatingRole) iter = procedureRoles.begin();
-        const OFListConstIterator(CID7445_DeviceParticipatingRole) last = procedureRoles.end();
-        while ((iter != last) && result.good())
-        {
-            STORE_RESULT(observer.addProcedureRole(*iter, check));
-            ++iter;
-        }
-        CHECK_RESULT(observer.setStationAETitle(stationAEtitle, check));
         CHECK_RESULT(observer.addContentItems(*subTree, check));
         /* if everything was OK, insert new subtree into the template */
         if (result.good())
@@ -143,7 +159,7 @@ OFCondition TID1001_ObservationContext::addDeviceObserver(const OFString &device
         }
         /* in case of error, make sure that memory is freed */
         BAD_RESULT(delete subTree);
-}
+    }
     return result;
 }
 
