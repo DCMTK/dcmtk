@@ -29,6 +29,7 @@
 
 #include "dcmtk/dcmsr/dsrtypes.h"
 #include "dcmtk/dcmsr/dsrcodvl.h"
+#include "dcmtk/dcmsr/dsrcomvl.h"
 
 
 /*---------------------*
@@ -65,6 +66,16 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
      ** @return number of instances
      */
     size_t getNumberOfInstances() const;
+
+    /** collect all instances stored in the list of references.
+     *  For each instance, the SOP class UID and SOP instance UID are added to the given
+     *  list.  In contrast to the methods gotoFirstItem() and gotoNextItem(), the current
+     *  item (cursor) is not changed.
+     ** @param  instanceList  list to which the instances are added.  Existing entries
+     *                        are not removed.
+     ** @return number of instances added to the list
+     */
+    size_t collectInstances(OFList<DSRCompositeReferenceValue> &instanceList) const;
 
     /** read list of referenced SOP instances.
      *  The hierarchical structure is automatically reorganized in a way that each study,
@@ -176,6 +187,16 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
     OFCondition removeItem(const OFString &studyUID,
                            const OFString &seriesUID,
                            const OFString &instanceUID);
+
+    /** check whether the specified item is stored in the list of references.
+     *  In contrast to the method gotoItem(), the current item (cursor) is not changed.
+     ** @param  sopClassUID  SOP class UID of the item to be checked
+     *  @param  instanceUID  SOP instance UID of the item to be checked
+     ** @return OFTrue if an item with the given SOP class UID and SOP instance UID is
+     *          stored in the list, OFFalse otherwise (also if any of the UIDs is empty)
+     */
+    OFBool hasItem(const OFString &sopClassUID,
+                   const OFString &instanceUID) const;
 
     /** select the specified item as the current one
      ** @param  sopClassUID  SOP class UID of the item to be selected
@@ -382,6 +403,20 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
          */
         size_t getNumberOfInstances() const;
 
+        /** collect all instances stored in the list of instances
+         ** @param  instanceList  list to which the instances are added
+         ** @return number of instances added to the list
+         */
+        size_t collectInstances(OFList<DSRCompositeReferenceValue> &instanceList) const;
+
+        /** check whether the specified instance is stored in the list of instances
+         ** @param  sopClassUID  SOP class UID of the instance to be checked
+         *  @param  instanceUID  SOP instance UID of the instance to be checked
+         ** @return OFTrue if instance is stored in the list, OFFalse otherwise
+         */
+        OFBool hasInstance(const OFString &sopClassUID,
+                           const OFString &instanceUID) const;
+
         /** read instance level attributes from dataset
          ** @param  dataset  DICOM dataset from which the list should be read
          *  @param  flags    flag used to customize the reading process (see DSRTypes::RF_xxx)
@@ -483,6 +518,20 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
          ** @return number of instances
          */
         size_t getNumberOfInstances() const;
+
+        /** collect all instances stored in the list of series
+         ** @param  instanceList  list to which the instances are added
+         ** @return number of instances added to the list
+         */
+        size_t collectInstances(OFList<DSRCompositeReferenceValue> &instanceList) const;
+
+        /** check whether the specified instance is stored in the list of series
+         ** @param  sopClassUID  SOP class UID of the instance to be checked
+         *  @param  instanceUID  SOP instance UID of the instance to be checked
+         ** @return OFTrue if instance is stored in the list, OFFalse otherwise
+         */
+        OFBool hasInstance(const OFString &sopClassUID,
+                           const OFString &instanceUID) const;
 
         /** read series and instance level from dataset
          ** @param  dataset  DICOM dataset from which the list should be read

@@ -90,6 +90,43 @@ size_t DSRSOPInstanceReferenceList::SeriesStruct::getNumberOfInstances() const
 }
 
 
+size_t DSRSOPInstanceReferenceList::SeriesStruct::collectInstances(OFList<DSRCompositeReferenceValue> &instanceList) const
+{
+    size_t result = 0;
+    OFListConstIterator(InstanceStruct *) iter = InstanceList.begin();
+    const OFListConstIterator(InstanceStruct *) last = InstanceList.end();
+    /* for all instances in the list */
+    while (iter != last)
+    {
+        /* add SOP class and instance UID to the given list (without checking them) */
+        if (*iter != NULL)
+        {
+            instanceList.push_back(DSRCompositeReferenceValue((*iter)->SOPClassUID, (*iter)->InstanceUID, OFFalse /*check*/));
+            ++result;
+        }
+        ++iter;
+    }
+    return result;
+}
+
+
+OFBool DSRSOPInstanceReferenceList::SeriesStruct::hasInstance(const OFString &sopClassUID,
+                                                              const OFString &instanceUID) const
+{
+    OFBool result = OFFalse;
+    OFListConstIterator(InstanceStruct *) iter = InstanceList.begin();
+    const OFListConstIterator(InstanceStruct *) last = InstanceList.end();
+    /* search for given SOP class and instance UID */
+    while ((iter != last) && !result)
+    {
+        if (*iter != NULL)
+            result = ((*iter)->InstanceUID == instanceUID) && ((*iter)->SOPClassUID == sopClassUID);
+        ++iter;
+    }
+    return result;
+}
+
+
 OFCondition DSRSOPInstanceReferenceList::SeriesStruct::read(DcmItem &dataset,
                                                             const size_t flags)
 {
@@ -461,6 +498,41 @@ size_t DSRSOPInstanceReferenceList::StudyStruct::getNumberOfInstances() const
         /* sum up the number of instances */
         if (*iter != NULL)
             result += (*iter)->getNumberOfInstances();
+        ++iter;
+    }
+    return result;
+}
+
+
+size_t DSRSOPInstanceReferenceList::StudyStruct::collectInstances(OFList<DSRCompositeReferenceValue> &instanceList) const
+{
+    size_t result = 0;
+    OFListConstIterator(SeriesStruct *) iter = SeriesList.begin();
+    const OFListConstIterator(SeriesStruct *) last = SeriesList.end();
+    /* for all series in the list */
+    while (iter != last)
+    {
+        /* collect the instances on series level */
+        if (*iter != NULL)
+            result += (*iter)->collectInstances(instanceList);
+        ++iter;
+    }
+    return result;
+}
+
+
+OFBool DSRSOPInstanceReferenceList::StudyStruct::hasInstance(const OFString &sopClassUID,
+                                                             const OFString &instanceUID) const
+{
+    OFBool result = OFFalse;
+    OFListConstIterator(SeriesStruct *) iter = SeriesList.begin();
+    const OFListConstIterator(SeriesStruct *) last = SeriesList.end();
+    /* for all series in the list (as long as the instance has not been found) */
+    while ((iter != last) && !result)
+    {
+        /* continue search on instance level */
+        if (*iter != NULL)
+            result = (*iter)->hasInstance(sopClassUID, instanceUID);
         ++iter;
     }
     return result;
@@ -845,6 +917,23 @@ size_t DSRSOPInstanceReferenceList::getNumberOfInstances() const
 }
 
 
+size_t DSRSOPInstanceReferenceList::collectInstances(OFList<DSRCompositeReferenceValue> &instanceList) const
+{
+    size_t result = 0;
+    OFListConstIterator(StudyStruct *) iter = StudyList.begin();
+    const OFListConstIterator(StudyStruct *) last = StudyList.end();
+    /* for all studies in the list */
+    while (iter != last)
+    {
+        /* collect the instances on series level */
+        if (*iter != NULL)
+            result += (*iter)->collectInstances(instanceList);
+        ++iter;
+    }
+    return result;
+}
+
+
 OFCondition DSRSOPInstanceReferenceList::read(DcmItem &dataset,
                                               const size_t flags)
 {
@@ -1154,6 +1243,28 @@ void DSRSOPInstanceReferenceList::removeIncompleteItems()
         } else
           ++Iterator;
     }
+}
+
+
+OFBool DSRSOPInstanceReferenceList::hasItem(const OFString &sopClassUID,
+                                            const OFString &instanceUID) const
+{
+    OFBool result = OFFalse;
+    /* check parameters first */
+    if (!sopClassUID.empty() && !instanceUID.empty())
+    {
+        OFListConstIterator(StudyStruct *) iter = StudyList.begin();
+        const OFListConstIterator(StudyStruct *) last = StudyList.end();
+        /* for all studies in the list (as long as the instance has not been found) */
+        while ((iter != last) && !result)
+        {
+            /* continue search on series level */
+            if (*iter != NULL)
+                result = (*iter)->hasInstance(sopClassUID, instanceUID);
+            ++iter;
+        }
+    }
+    return result;
 }
 
 

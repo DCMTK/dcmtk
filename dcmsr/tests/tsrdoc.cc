@@ -364,3 +364,41 @@ OFTEST(dcmsr_readByReferenceRelationshipNotAllowed)
     OFSTRINGSTREAM_GETOFSTRING(expected, refString)
     OFCHECK(xmlString.find(refString) != OFString_npos);
 }
+
+
+OFTEST(dcmsr_checkAndCollectInstances)
+{
+    DSRSOPInstanceReferenceList refList(DCM_CurrentRequestedProcedureEvidenceSequence);
+    OFList<DSRCompositeReferenceValue> instanceList;
+    OFString uid;
+    /* check empty list */
+    OFCHECK(!refList.hasItem(UID_CTImageStorage, "1.2.3.4.1"));
+    OFCHECK_EQUAL(refList.collectInstances(instanceList), 0);
+    OFCHECK(instanceList.empty());
+    /* add some instances to different studies and series */
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.1").good());
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.2").good());
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.5", UID_GrayscaleSoftcopyPresentationStateStorage, "1.2.3.5.1").good());
+    OFCHECK(refList.addItem("1.2.6", "1.2.6.7", UID_MRImageStorage, "1.2.6.7.1").good());
+    OFCHECK_EQUAL(refList.getNumberOfInstances(), 4);
+    /* select a particular item as the current one */
+    OFCHECK(refList.gotoItem(UID_CTImageStorage, "1.2.3.4.2").good());
+    /* check for existing and non-existing items */
+    OFCHECK(refList.hasItem(UID_CTImageStorage, "1.2.3.4.1"));
+    OFCHECK(refList.hasItem(UID_GrayscaleSoftcopyPresentationStateStorage, "1.2.3.5.1"));
+    OFCHECK(refList.hasItem(UID_MRImageStorage, "1.2.6.7.1"));
+    OFCHECK(!refList.hasItem(UID_MRImageStorage, "1.2.3.4.1"));
+    OFCHECK(!refList.hasItem(UID_CTImageStorage, "1.2.3.4.9"));
+    OFCHECK(!refList.hasItem("", "1.2.3.4.1"));
+    OFCHECK(!refList.hasItem(UID_CTImageStorage, ""));
+    /* collect all instances */
+    OFCHECK_EQUAL(refList.collectInstances(instanceList), 4);
+    OFCHECK_EQUAL(instanceList.size(), 4);
+    OFCHECK(instanceList.front() == DSRCompositeReferenceValue(UID_CTImageStorage, "1.2.3.4.1"));
+    OFCHECK(instanceList.back() == DSRCompositeReferenceValue(UID_MRImageStorage, "1.2.6.7.1"));
+    /* existing entries are not removed */
+    OFCHECK_EQUAL(refList.collectInstances(instanceList), 4);
+    OFCHECK_EQUAL(instanceList.size(), 8);
+    /* the current item has not been changed by the above calls */
+    OFCHECK_EQUAL(refList.getSOPInstanceUID(uid), "1.2.3.4.2");
+}
