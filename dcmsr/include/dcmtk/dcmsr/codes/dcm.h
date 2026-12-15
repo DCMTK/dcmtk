@@ -6,7 +6,7 @@
  *  Header file with DICOM Controlled Terminology Code Definitions (Coding Scheme "DCM", Version "01")
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-11-23 11:51:52 by J. Riesmeier
+ *  File created on 2026-12-15 23:19:40 by J. Riesmeier
  *
  */
 
@@ -25,7 +25,7 @@
 
 #define CODE_DCM_CodingSchemeDesignator              "DCM"
 #define CODE_DCM_CodingSchemeName                    "DICOM Controlled Terminology"
-#define CODE_DCM_CodingSchemeDescription             "PS3.16 Content Mapping Resource, Annex D"
+#define CODE_DCM_CodingSchemeDescription             "PS3.16 Content Mapping Resource Annex D"
 #define CODE_DCM_CodingSchemeResponsibleOrganization "DICOM"
 #define CODE_DCM_CodingSchemeUID                     "1.2.840.10008.2.16.4"
 

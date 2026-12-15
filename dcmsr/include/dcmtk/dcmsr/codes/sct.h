@@ -1,13 +1,13 @@
 /*
  *
- *  Copyright (C) 2015-2019, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Header file with SNOMED-CT Code Definitions (Coding Scheme "SCT")
  *
  *  Generated semi-automatically from DICOM PS 3.16-2015c (for "SRT")
  *  File created on 2019-04-11 by J. Riesmeier
- *  Last modified on 2019-04-11 by J. Riesmeier
+ *  Last modified on 2026-12-15 by J. Riesmeier
  *
  *  NB: This file does not yet contain all codes defined in PS 3.16 since the
  *      mapping of the code meaning to a compiler-friendly representation is
@@ -28,10 +28,11 @@
  *  general information  *
  *-----------------------*/
 
-#define CODE_SCT_CodingSchemeDesignator  "SCT"
-#define CODE_SCT_CodingSchemeName        "SNOMED CT"
-#define CODE_SCT_CodingSchemeDescription "SNOMED, using the CT code values"
-#define CODE_SCT_CodingSchemeUID         "2.16.840.1.113883.6.96"
+#define CODE_SCT_CodingSchemeDesignator              "SCT"
+#define CODE_SCT_CodingSchemeName                    "SNOMED CT"
+#define CODE_SCT_CodingSchemeDescription             "SNOMED, using the CT Code Values"
+#define CODE_SCT_CodingSchemeResponsibleOrganization "SNOMED International"
+#define CODE_SCT_CodingSchemeUID                     "2.16.840.1.113883.6.96"
 
 
 /*--------------------*

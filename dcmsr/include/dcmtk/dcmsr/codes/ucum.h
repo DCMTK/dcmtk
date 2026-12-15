@@ -1,13 +1,13 @@
 /*
  *
- *  Copyright (C) 2015-2017, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Header file with UCUM Code Definitions (Coding Scheme "UCUM")
  *
  *  Generated semi-automatically from DICOM PS 3.16-2015c
  *  File created on 2015-08-24 by J. Riesmeier
- *  Last modified on 2017-03-08 by J. Riesmeier
+ *  Last modified on 2026-12-15 by J. Riesmeier
  *
  *  NB: This file does not yet contain all codes defined in PS 3.16 since the
  *      mapping of the code meaning to a compiler-friendly representation is
@@ -28,10 +28,11 @@
  *  general information  *
  *-----------------------*/
 
-#define CODE_UCUM_CodingSchemeDesignator  "UCUM"
-#define CODE_UCUM_CodingSchemeName        "UCUM"
-#define CODE_UCUM_CodingSchemeDescription "Unified Code for Units of Measure"
-#define CODE_UCUM_CodingSchemeUID         "2.16.840.1.113883.6.8"
+#define CODE_UCUM_CodingSchemeDesignator              "UCUM"
+#define CODE_UCUM_CodingSchemeName                    "UCUM"
+#define CODE_UCUM_CodingSchemeDescription             "Unified Code for Units of Measure"
+#define CODE_UCUM_CodingSchemeResponsibleOrganization "Regenstrief Institute"
+#define CODE_UCUM_CodingSchemeUID                     "2.16.840.1.113883.6.8"
 
 
 /*--------------------*
