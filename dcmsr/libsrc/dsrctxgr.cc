@@ -45,6 +45,19 @@ DSRContextGroup::DSRContextGroup(const OFString &contextIdentifier,
 }
 
 
+DSRContextGroup::DSRContextGroup(const DSRContextGroup &contextGroup)
+  : Identifier(contextGroup.Identifier),
+    MappingResource(contextGroup.MappingResource),
+    Keyword(contextGroup.Keyword),
+    Version(contextGroup.Version),
+    UID(contextGroup.UID),
+    SelectedValue(contextGroup.SelectedValue),
+    ExtensibleMode(contextGroup.ExtensibleMode),
+    ExtendedCodes(contextGroup.ExtendedCodes)
+{
+}
+
+
 DSRContextGroup::~DSRContextGroup()
 {
 }

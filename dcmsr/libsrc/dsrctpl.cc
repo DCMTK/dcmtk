@@ -44,6 +44,17 @@ DSRTemplateCommon::DSRTemplateCommon(const OFString &templateIdentifier,
 }
 
 
+DSRTemplateCommon::DSRTemplateCommon(const DSRTemplateCommon &templateCommon)
+  : TemplateIdentifier(templateCommon.TemplateIdentifier),
+    MappingResource(templateCommon.MappingResource),
+    MappingResourceUID(templateCommon.MappingResourceUID),
+    ExtensibleMode(templateCommon.ExtensibleMode),
+    OrderSignificantMode(templateCommon.OrderSignificantMode),
+    NodeList(templateCommon.NodeList)
+{
+}
+
+
 DSRTemplateCommon::~DSRTemplateCommon()
 {
 }

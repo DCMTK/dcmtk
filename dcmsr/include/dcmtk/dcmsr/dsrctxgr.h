@@ -263,6 +263,11 @@ class DCMTK_DCMSR_EXPORT DSRContextGroup
                     const OFString &contextGroupUID = "",
                     const DSRCodedEntryValue &selectedValue = DSRCodedEntryValue());
 
+    /** copy constructor
+     ** @param  contextGroup  context group to be copied
+     */
+    DSRContextGroup(const DSRContextGroup &contextGroup);
+
     /** destructor
      */
     virtual ~DSRContextGroup();

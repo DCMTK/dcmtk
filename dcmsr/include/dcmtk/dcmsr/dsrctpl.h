@@ -146,6 +146,11 @@ class DCMTK_DCMSR_EXPORT DSRTemplateCommon
                       const OFString &mappingResource,
                       const OFString &mappingResourceUID = "");
 
+    /** copy constructor
+     ** @param  templateCommon  object to be copied
+     */
+    DSRTemplateCommon(const DSRTemplateCommon &templateCommon);
+
     /** destructor
      */
     virtual ~DSRTemplateCommon();
@@ -228,7 +233,6 @@ class DCMTK_DCMSR_EXPORT DSRTemplateCommon
     OFVector<DSRTypes::NodeID> NodeList;
 
  // --- declaration of default constructor and assignment operator
- // --- (the assignment operator is defined implicitly)
 
     DSRTemplateCommon();
     DSRTemplateCommon &operator=(const DSRTemplateCommon &);
