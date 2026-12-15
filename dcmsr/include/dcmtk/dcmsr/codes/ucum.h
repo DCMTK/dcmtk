@@ -6,6 +6,7 @@
  *  Header file with UCUM Code Definitions (Coding Scheme "UCUM")
  *
  *  Generated semi-automatically from DICOM PS 3.16-2015c
+ *  Checked against DICOM PS 3.16-2026e
  *  File created on 2015-08-24 by J. Riesmeier
  *  Last modified on 2026-12-15 by J. Riesmeier
  *
@@ -22,6 +23,8 @@
 #include "dcmtk/config/osconfig.h"   /* make sure OS specific configuration is included first */
 
 #include "dcmtk/dcmsr/dsrcodvl.h"
+
+#include "dcmtk/ofstd/ofdeprec.h"
 
 
 /*-----------------------*
@@ -50,9 +53,9 @@
 
 #define CODE_UCUM_Pixels            DSRBasicCodedEntry("{pixels}", "UCUM", "pixels")
 #define CODE_UCUM_Degrees           DSRBasicCodedEntry("deg", "UCUM", "deg")
-#define CODE_UCUM_Minus1To1         DSRBasicCodedEntry("{-1:1}", "UCUM", "{-1:1}")
-#define CODE_UCUM_Millimeter        DSRBasicCodedEntry("mm", "UCUM", "millimeter")
-#define CODE_UCUM_Centimeter        DSRBasicCodedEntry("cm", "UCUM", "centimeter")
+#define CODE_UCUM_RangeMinus1To1    DSRBasicCodedEntry("{-1:1}", "UCUM", "range: -1:1")
+#define CODE_UCUM_mm                DSRBasicCodedEntry("mm", "UCUM", "mm")
+#define CODE_UCUM_cm                DSRBasicCodedEntry("cm", "UCUM", "cm")
 #define CODE_UCUM_cm3               DSRBasicCodedEntry("cm3", "UCUM", "cm3")
 #define CODE_UCUM_ml                DSRBasicCodedEntry("ml", "UCUM", "ml")
 #define CODE_UCUM_s                 DSRBasicCodedEntry("s", "UCUM", "s")
@@ -61,5 +64,28 @@
 #define CODE_UCUM_BqPerMol          DSRBasicCodedEntry("Bq/mol", "UCUM", "Bq/mol")
 #define CODE_UCUM_mmolPerL          DSRBasicCodedEntry("mmol/l", "UCUM", "mmol/l")
 #define CODE_UCUM_CountsPerSecond   DSRBasicCodedEntry("{counts}/s", "UCUM", "counts/s")
+
+
+/*-------------------------------*
+ *  deprecated code definitions  *
+ *-------------------------------*/
+
+// The following code definitions use code meanings that differ from the
+// current edition of the DICOM standard.  They are only kept for reasons of
+// backward compatibility and will be removed in a future version.
+
+/// helper function for deprecated macro CODE_UCUM_Minus1To1
+OFdeprecated_msg("use CODE_UCUM_RangeMinus1To1 instead")
+inline DSRBasicCodedEntry CODE_UCUM_Minus1To1_deprecated() { return DSRBasicCodedEntry("{-1:1}", "UCUM", "{-1:1}"); }
+/// helper function for deprecated macro CODE_UCUM_Millimeter
+OFdeprecated_msg("use CODE_UCUM_mm instead")
+inline DSRBasicCodedEntry CODE_UCUM_Millimeter_deprecated() { return DSRBasicCodedEntry("mm", "UCUM", "millimeter"); }
+/// helper function for deprecated macro CODE_UCUM_Centimeter
+OFdeprecated_msg("use CODE_UCUM_cm instead")
+inline DSRBasicCodedEntry CODE_UCUM_Centimeter_deprecated() { return DSRBasicCodedEntry("cm", "UCUM", "centimeter"); }
+
+#define CODE_UCUM_Minus1To1         CODE_UCUM_Minus1To1_deprecated()
+#define CODE_UCUM_Millimeter        CODE_UCUM_Millimeter_deprecated()
+#define CODE_UCUM_Centimeter        CODE_UCUM_Centimeter_deprecated()
 
 #endif
