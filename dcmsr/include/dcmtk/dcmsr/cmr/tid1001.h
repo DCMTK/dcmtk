@@ -21,8 +21,7 @@
 #include "dcmtk/dcmsr/cmr/cid7445.h"
 #include "dcmtk/dcmsr/cmr/cid7452.h"
 #include "dcmtk/dcmsr/cmr/cid7453.h"
-#include "dcmtk/dcmsr/cmr/tid1003.h"
-#include "dcmtk/dcmsr/cmr/tid1004.h"
+#include "dcmtk/dcmsr/cmr/tid1002.h"
 
 #include "dcmtk/ofstd/ofdeprec.h"
 
@@ -33,7 +32,11 @@
 
 /** Implementation of DCMR Template:
  *  TID 1001 - Observation Context (and included templates 1002-1004).
- *  All added content items are annotated with a text in the format "TID 1001 - Row [n]".
+ *  Each observer is described by a separate instance of TID 1002 (Observer Context),
+ *  which is included as TID 1001 - Row 1 (VM 1-n).  The observers are added in the
+ *  order of the method calls.  The nodes of the included template TID 1002 are
+ *  annotated with "TID 1001 - Row 1", the content items of the included templates
+ *  are annotated as described there.
  ** @note Please note that the included templates 1005-1010 are not yet supported.
  */
 class DCMTK_CMR_EXPORT TID1001_ObservationContext
@@ -46,18 +49,58 @@ class DCMTK_CMR_EXPORT TID1001_ObservationContext
     typedef OFList<CID7445_DeviceParticipatingRole> DeviceParticipatingRolesList;
 
     /// type used for storing the identifying attributes of a person observer
-    typedef TID1003_PersonObserverIdentifyingAttributes_Value PersonObserver;
+    typedef TID1002_ObserverContext::PersonObserver PersonObserver;
 
     /// type used for storing the identifying attributes of a device observer
-    typedef TID1004_DeviceObserverIdentifyingAttributes_Value DeviceObserver;
+    typedef TID1002_ObserverContext::DeviceObserver DeviceObserver;
 
     /** default constructor
      */
     TID1001_ObservationContext();
 
+    /** clear internal member variables.
+     *  Also see notes on the clear() method of the base class.
+     */
+    virtual void clear();
+
+    /** check whether the current internal state is valid.
+     *  That means, check whether the base class is valid, whether at least one observer
+     *  has been added and whether the current instance of the included template TID 1002
+     *  (Observer Context) is either empty or valid.
+     ** @return OFTrue if valid, OFFalse otherwise
+     */
+    virtual OFBool isValid() const;
+
+    /** get observer context of this template as defined by TID 1002 (Observer Context),
+     *  i.e.\ the current instance of TID 1001 - Row 1.
+     *  The current instance is the most recently added one.  It is added to the tree of
+     *  this template by addObserverContext() or when the first observer is added, i.e.
+     *  before that, it does not contribute any content items.  Further instances can be
+     *  added by calling addObserverContext().
+     ** @return reference to internally managed SR template (current instance)
+     */
+    inline TID1002_ObserverContext &getObserverContext() const
+    {
+        return *OFstatic_cast(TID1002_ObserverContext *, ObserverContext.get());
+    }
+
+    /** add an instance of TID 1002 (Observer Context) as an included template to this
+     *  template (TID 1001 - Row 1).  If no instance has been added so far, the current
+     *  instance is added as the first content item of this template.  Otherwise, a new
+     *  instance is created and added after the last one.  Access to the current
+     *  instance is available through getObserverContext().
+     ** @param  checkEmpty  by default, it is checked whether the current instance of
+     *                      TID 1002 is empty, and thus no new instance is created.
+     *                      Setting this parameter to OFFalse disables this check and
+     *                      always creates and adds a new instance of this sub-template.
+     ** @return status, EC_Normal if successful, an error code otherwise
+     */
+    OFCondition addObserverContext(const OFBool checkEmpty = OFTrue);
+
     /** add content items for TID 1002 (Observer Context) with Observer Type being "Person".
      *  This also includes the content items from TID 1003 (Person Observer Identifying
-     *  Attributes).
+     *  Attributes).  See addPersonObserver(const PersonObserver &, const OFBool) for
+     *  details.
      ** @param  personName        name of human observer that created the observations
      *                            (mandatory)
      *  @param  organizationName  organization or institution with which the human observer
@@ -78,7 +121,9 @@ class DCMTK_CMR_EXPORT TID1001_ObservationContext
 
     /** add content items for TID 1002 (Observer Context) with Observer Type being "Person".
      *  This also includes the content items from TID 1003 (Person Observer Identifying
-     *  Attributes).
+     *  Attributes).  Therefore, addObserverContext() is called and the observer is set
+     *  in the current instance of TID 1002.  If the current instance is not empty, a
+     *  new instance is created, i.e. a previously set observer is never replaced.
      ** @param  observer  identifying attributes of the person observer, i.e. of the
      *                    human observer that created the observations
      *  @param  check     if enabled, check values for validity before setting them
@@ -89,7 +134,8 @@ class DCMTK_CMR_EXPORT TID1001_ObservationContext
 
     /** add content items for TID 1002 (Observer Context) with Observer Type being "Device".
      *  This also includes the content items from TID 1004 (Device Observer Identifying
-     *  Attributes).
+     *  Attributes).  See addDeviceObserver(const DeviceObserver &, const OFBool) for
+     *  details.
      *  @deprecated This method is deprecated and will be removed in the future.
      *    Please use addDeviceObserver(const DeviceObserver &, const OFBool) instead,
      *    which is easier to use and avoids copying the context group objects in
@@ -125,7 +171,9 @@ class DCMTK_CMR_EXPORT TID1001_ObservationContext
 
     /** add content items for TID 1002 (Observer Context) with Observer Type being "Device".
      *  This also includes the content items from TID 1004 (Device Observer Identifying
-     *  Attributes).
+     *  Attributes).  Therefore, addObserverContext() is called and the observer is set
+     *  in the current instance of TID 1002.  If the current instance is not empty, a
+     *  new instance is created, i.e. a previously set observer is never replaced.
      ** @param  observer  identifying attributes of the device observer, i.e. of the
      *                    automated device that created the observations
      *  @param  check     if enabled, check values for validity before setting them
@@ -143,6 +191,17 @@ class DCMTK_CMR_EXPORT TID1001_ObservationContext
      ** @return always returns EC_NotYetImplemented since this methods has not been implemented yet
      */
     OFCondition addSubjectContext();
+
+
+  private:
+
+    // shared pointer to included template "Observer Context" (TID 1002), current instance
+    DSRSharedSubTemplate ObserverContext;
+
+ // --- declaration of copy constructor and assignment operator
+
+    TID1001_ObservationContext(const TID1001_ObservationContext &);
+    TID1001_ObservationContext &operator=(const TID1001_ObservationContext &);
 };
 
 

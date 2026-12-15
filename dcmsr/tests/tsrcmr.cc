@@ -211,20 +211,73 @@ OFTEST(dcmsr_TID1001_ObservationContext)
     OFCHECK(obsContext.addDeviceObserver(TID1001_ObservationContext::DeviceObserver("01")).bad());
     /* check whether all nodes are present */
     OFCHECK(obsContext.isValid());
-    OFCHECK_EQUAL(obsContext.countNodes(), 23);
+    /* each observer is described by a separate instance of TID 1002, the last one is
+     * empty since it was created by the failed additions */
+    OFCHECK_EQUAL(obsContext.countNodes(), 7);
+    OFCHECK_EQUAL(obsContext.countNodes(OFTrue /*searchIntoSubTemplates*/, OFFalse /*countIncludedTemplateNodes*/), 23);
+    OFCHECK(obsContext.getObserverContext().isEmpty());
     /* check whether annotations are as expected */
-    OFCHECK(obsContext.gotoAnnotatedNode("TID 1004 - Row 1") > 0);
-    OFCHECK(obsContext.gotoNextAnnotatedNode("TID 1004 - Row 1") > 0);
-    OFCHECK_EQUAL(obsContext.getCurrentContentItem().getStringValue(), "007");
-    /* now, clone the document tree of the template and check annotations again */
+    OFCHECK(obsContext.gotoAnnotatedNode("TID 1001 - Row 1") > 0);
+    OFCHECK(obsContext.gotoNextAnnotatedNode("TID 1001 - Row 1") > 0);
+    /* now, clone the document tree of the template, expand it and check the content */
     DSRDocumentSubTree *tree = obsContext.cloneTree();
     if (tree != NULL)
     {
-        OFCHECK(tree->gotoAnnotatedNode("TID 1004 - Row 1") > 0);
-        OFCHECK(tree->gotoNextAnnotatedNode("TID 1004 - Row 1") > 0);
+        DSRDocumentSubTree *expandedTree = NULL;
+        OFCHECK(tree->createExpandedSubTree(expandedTree).good());
+        if (expandedTree != NULL)
+        {
+            OFCHECK_EQUAL(expandedTree->countNodes(), 23);
+            /* observers are expected in the order of the method calls */
+            const char *observerTypes = "DPDPPD";
+            size_t pos = 0;
+            if (expandedTree->gotoAnnotatedNode("TID 1002 - Row 1") > 0)
+            {
+                do {
+                    OFCHECK(pos < 6);
+                    if (pos < 6)
+                        OFCHECK(expandedTree->getCurrentContentItem().getCodeValue() == ((observerTypes[pos] == 'P') ? CODE_DCM_Person : CODE_DCM_Device));
+                    ++pos;
+                } while (expandedTree->gotoNextAnnotatedNode("TID 1002 - Row 1") > 0);
+            }
+            OFCHECK_EQUAL(pos, 6);
+            OFCHECK(expandedTree->gotoAnnotatedNode("TID 1004 - Row 1") > 0);
+            OFCHECK_EQUAL(expandedTree->getCurrentContentItem().getStringValue(), "1.2.4.5.6.7.8.9.0");
+            OFCHECK(expandedTree->gotoNextAnnotatedNode("TID 1004 - Row 1") > 0);
+            OFCHECK_EQUAL(expandedTree->getCurrentContentItem().getStringValue(), "007");
+            OFCHECK(expandedTree->gotoNextAnnotatedNode("TID 1004 - Row 1") > 0);
+            OFCHECK_EQUAL(expandedTree->getCurrentContentItem().getStringValue(), "1.2.3.4.5");
+            OFCHECK(expandedTree->gotoAnnotatedNode("TID 1003 - Row 1") > 0);
+            OFCHECK_EQUAL(expandedTree->getCurrentContentItem().getStringValue(), "Doe^John");
+            OFCHECK(expandedTree->gotoNextAnnotatedNode("TID 1003 - Row 1") > 0);
+            OFCHECK_EQUAL(expandedTree->getCurrentContentItem().getStringValue(), "Doe^Jane");
+            OFCHECK(expandedTree->gotoNextAnnotatedNode("TID 1003 - Row 1") > 0);
+            OFCHECK_EQUAL(expandedTree->getCurrentContentItem().getStringValue(), "Doe^Jim");
+        } else
+            OFCHECK_FAIL("could not create expanded version of subtree");
+        delete expandedTree;
     } else
         OFCHECK_FAIL("could not create clone of subtree");
     delete tree;
+    /* explicitly add a new instance of TID 1002, even if the current one is empty */
+    OFCHECK(obsContext.addObserverContext().good());
+    OFCHECK_EQUAL(obsContext.countNodes(), 7);
+    OFCHECK(obsContext.addObserverContext(OFFalse /*checkEmpty*/).good());
+    OFCHECK_EQUAL(obsContext.countNodes(), 8);
+    /* clearing the template also clears the included template */
+    obsContext.clear();
+    OFCHECK(obsContext.isEmpty());
+    OFCHECK(obsContext.getObserverContext().isEmpty());
+    OFCHECK(!obsContext.isValid());
+    /* an observer set in the current instance before it is added is not replaced */
+    OFCHECK(obsContext.getObserverContext().setPersonObserver(person).good());
+    OFCHECK(obsContext.isEmpty());
+    OFCHECK(obsContext.addDeviceObserver(device).good());
+    OFCHECK(obsContext.isValid());
+    OFCHECK_EQUAL(obsContext.countNodes(), 2);
+    OFCHECK(obsContext.getObserverContext().isDeviceObserver());
+    OFCHECK(obsContext.gotoRoot() > 0);
+    OFCHECK_EQUAL(obsContext.getCurrentContentItem().getAnnotationText(), "TID 1001 - Row 1");
 }
 
 
@@ -574,7 +627,7 @@ OFTEST(dcmsr_TID1500_MeasurementReport)
 
     /* check number of content items (expected) */
     OFCHECK_EQUAL(report.getTree().countNodes(), 14);
-    OFCHECK_EQUAL(report.getTree().countNodes(OFTrue /*searchIntoSubTemplates*/), 52);
+    OFCHECK_EQUAL(report.getTree().countNodes(OFTrue /*searchIntoSubTemplates*/), 53);
     OFCHECK_EQUAL(report.getTree().countNodes(OFTrue /*searchIntoSubTemplates*/, OFFalse /*countIncludedTemplateNodes*/), 38);
     /* create an expanded version of the tree */
     DSRDocumentSubTree *tree = NULL;

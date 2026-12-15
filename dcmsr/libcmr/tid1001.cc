@@ -13,7 +13,6 @@
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 
 #include "dcmtk/dcmsr/cmr/tid1001.h"
-#include "dcmtk/dcmsr/codes/dcm.h"
 
 #include "dcmtk/dcmdata/dcuid.h"
 
@@ -22,12 +21,10 @@
 #define CHECK_RESULT(call) if (result.good()) result = call
 #define STORE_RESULT(call) result = call
 #define GOOD_RESULT(call) if (result.good()) call
-#define BAD_RESULT(call) if (result.bad()) call
 
 // index positions in node list (makes source code more readable)
-#define LAST_PERSON_OBSERVER   0
-#define LAST_DEVICE_OBSERVER   1
-#define NUMBER_OF_LIST_ENTRIES 2
+#define LAST_OBSERVER_CONTEXT  0
+#define NUMBER_OF_LIST_ENTRIES 1
 
 // general information on TID 1001 (Observation Context)
 #define TEMPLATE_NUMBER      "1001"
@@ -38,12 +35,69 @@
 
 
 TID1001_ObservationContext::TID1001_ObservationContext()
-  : DSRSubTemplate(TEMPLATE_NUMBER, MAPPING_RESOURCE, MAPPING_RESOURCE_UID)
+  : DSRSubTemplate(TEMPLATE_NUMBER, MAPPING_RESOURCE, MAPPING_RESOURCE_UID),
+    ObserverContext(new TID1002_ObserverContext())
 {
     setExtensible(TEMPLATE_TYPE);
     setOrderSignificant(TEMPLATE_ORDER);
     /* need to store position of various content items */
     reserveEntriesInNodeList(NUMBER_OF_LIST_ENTRIES);
+}
+
+
+void TID1001_ObservationContext::clear()
+{
+    DSRSubTemplate::clear();
+    ObserverContext->clear();
+}
+
+
+OFBool TID1001_ObservationContext::isValid() const
+{
+    /* check whether base class is valid, at least one observer has been added and the
+     * current instance of TID 1002 is either empty or valid */
+    return DSRSubTemplate::isValid() &&
+        (countNodes(OFTrue /*searchIntoSubTemplates*/, OFFalse /*countIncludedTemplateNodes*/) > 0) &&
+        (ObserverContext->isEmpty() || ObserverContext->isValid());
+}
+
+
+OFCondition TID1001_ObservationContext::addObserverContext(const OFBool checkEmpty)
+{
+    OFCondition result = EC_Normal;
+    /* check whether the current instance of TID 1002 is already part of the tree */
+    if (getEntryFromNodeList(LAST_OBSERVER_CONTEXT) == 0)
+    {
+        /* order is significant, so make sure that TID 1002 is the first content item */
+        if (isEmpty())
+        {
+            STORE_RESULT(includeTemplate(ObserverContext, AM_afterCurrent, RT_hasObsContext));
+        } else {
+            gotoRoot();
+            STORE_RESULT(includeTemplate(ObserverContext, AM_beforeCurrent, RT_hasObsContext));
+        }
+        CHECK_RESULT(getCurrentContentItem().setAnnotationText("TID 1001 - Row 1"));
+        GOOD_RESULT(storeEntryInNodeList(LAST_OBSERVER_CONTEXT, getNodeID()));
+    }
+    /* check whether the current instance of TID 1002 is non-empty (if needed) */
+    else if (!checkEmpty || !ObserverContext->isEmpty())
+    {
+        /* create new instance of TID 1002 (Observer Context) */
+        DSRSharedSubTemplate subTempl(new TID1002_ObserverContext());
+        if (subTempl)
+        {
+            /* order is significant, so go to the last instance of TID 1002 */
+            gotoEntryFromNodeList(this, LAST_OBSERVER_CONTEXT);
+            /* and add the new instance after it (TID 1001 - Row 1) */
+            STORE_RESULT(includeTemplate(subTempl, AM_afterCurrent, RT_hasObsContext));
+            CHECK_RESULT(getCurrentContentItem().setAnnotationText("TID 1001 - Row 1"));
+            GOOD_RESULT(storeEntryInNodeList(LAST_OBSERVER_CONTEXT, getNodeID()));
+            /* finally, store (shared) reference to new instance */
+            GOOD_RESULT(ObserverContext = subTempl);
+        } else
+            result = EC_MemoryExhausted;
+    }
+    return result;
 }
 
 
@@ -66,38 +120,12 @@ OFCondition TID1001_ObservationContext::addPersonObserver(const OFString &person
 OFCondition TID1001_ObservationContext::addPersonObserver(const PersonObserver &observer,
                                                           const OFBool check)
 {
-    OFCondition result = EC_MemoryExhausted;
-    /* create a new subtree in order to "rollback" in case of error */
-    DSRDocumentSubTree *subTree = new DSRDocumentSubTree;
-    if (subTree != NULL)
-    {
-        /* TID 1002 (Observer Context) Row 1 */
-        STORE_RESULT(subTree->addContentItem(RT_hasObsContext, VT_Code, CODE_DCM_ObserverType, check));
-        CHECK_RESULT(subTree->getCurrentContentItem().setCodeValue(CODE_DCM_Person, check));
-        CHECK_RESULT(subTree->getCurrentContentItem().setAnnotationText("TID 1002 - Row 1"));
-        /* TID 1002 (Observer Context) Row 2, i.e. included TID 1003 */
-        CHECK_RESULT(observer.addContentItems(*subTree, check));
-        /* if everything was OK, insert new subtree into the template */
-        if (result.good())
-        {
-            const NodeID lastNode = subTree->getNodeID();
-            /* order is significant, so go to last person observer */
-            if (gotoLastEntryFromNodeList(this, LAST_PERSON_OBSERVER) > 0)
-            {
-                /* insert subtree at current position */
-                STORE_RESULT(insertSubTree(subTree, AM_afterCurrent));
-            } else {
-                /* this is the first person observer (but there might be device observers) */
-                gotoRoot();
-                /* insert subtree before current position (at the beginning of the tree) */
-                STORE_RESULT(insertSubTree(subTree, AM_beforeCurrent));
-            }
-            /* store ID of recently added node for later use */
-            GOOD_RESULT(storeEntryInNodeList(LAST_PERSON_OBSERVER, lastNode));
-        }
-        /* in case of error, make sure that memory is freed */
-        BAD_RESULT(delete subTree);
-    }
+    /* TID 1001 (Observation Context) Row 1, i.e. included TID 1002 */
+    OFCondition result = addObserverContext();
+    /* make sure that a previously set observer is not replaced */
+    if (result.good() && !ObserverContext->isEmpty())
+        result = addObserverContext();
+    CHECK_RESULT(getObserverContext().setPersonObserver(observer, check));
     return result;
 }
 
@@ -135,31 +163,12 @@ OFCondition TID1001_ObservationContext::addDeviceObserver(const OFString &device
 OFCondition TID1001_ObservationContext::addDeviceObserver(const DeviceObserver &observer,
                                                           const OFBool check)
 {
-    OFCondition result = EC_MemoryExhausted;
-    /* create a new subtree in order to "rollback" in case of error */
-    DSRDocumentSubTree *subTree = new DSRDocumentSubTree;
-    if (subTree != NULL)
-    {
-        /* TID 1002 (Observer Context) Row 1 */
-        STORE_RESULT(subTree->addContentItem(RT_hasObsContext, VT_Code, CODE_DCM_ObserverType, check));
-        CHECK_RESULT(subTree->getCurrentContentItem().setCodeValue(CODE_DCM_Device, check));
-        CHECK_RESULT(subTree->getCurrentContentItem().setAnnotationText("TID 1002 - Row 1"));
-        /* TID 1002 (Observer Context) Row 3, i.e. included TID 1004 */
-        CHECK_RESULT(observer.addContentItems(*subTree, check));
-        /* if everything was OK, insert new subtree into the template */
-        if (result.good())
-        {
-            const NodeID lastNode = subTree->getNodeID();
-            /* order is significant, so go to last device (or person) observer */
-            gotoLastEntryFromNodeList(this, LAST_DEVICE_OBSERVER);
-            /* insert subtree at current position */
-            STORE_RESULT(insertSubTree(subTree, AM_afterCurrent));
-            /* store ID of recently added node for later use */
-            GOOD_RESULT(storeEntryInNodeList(LAST_DEVICE_OBSERVER, lastNode));
-        }
-        /* in case of error, make sure that memory is freed */
-        BAD_RESULT(delete subTree);
-    }
+    /* TID 1001 (Observation Context) Row 1, i.e. included TID 1002 */
+    OFCondition result = addObserverContext();
+    /* make sure that a previously set observer is not replaced */
+    if (result.good() && !ObserverContext->isEmpty())
+        result = addObserverContext();
+    CHECK_RESULT(getObserverContext().setDeviceObserver(observer, check));
     return result;
 }
 
