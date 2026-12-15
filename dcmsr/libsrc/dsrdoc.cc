@@ -2430,7 +2430,7 @@ DSRSOPInstanceReferenceList &DSRDocument::getCurrentRequestedProcedureEvidence()
 DSRSOPInstanceReferenceList &DSRDocument::getPertinentOtherEvidence()
 {
     /* pass current value of specific character set */
-    PredecessorDocuments.setSpecificCharacterSet(getSpecificCharacterSet());
+    PertinentOtherEvidence.setSpecificCharacterSet(getSpecificCharacterSet());
     return PertinentOtherEvidence;
 }
 

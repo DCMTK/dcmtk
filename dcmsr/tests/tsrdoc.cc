@@ -82,6 +82,11 @@ OFTEST(dcmsr_setSpecificCharacterSet)
     OFCHECK(doc.setPatientName("^^^^^^", OFFalse /*check*/).good());
     OFCHECK(doc.setStudyDescription("not allowed: \n\010\r\014", OFTrue /*check*/).bad());
     OFCHECK(doc.setStudyDescription("not allowed: \n\010\r\014", OFFalse /*check*/).good());
+    /* the character set is also used for the lists of referenced SOP instances */
+    OFCHECK(doc.getCurrentRequestedProcedureEvidence().addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.1").good());
+    OFCHECK(doc.getCurrentRequestedProcedureEvidence().setStorageMediaFileSetID("J\366RG", OFTrue /*check*/).good());
+    OFCHECK(doc.getPertinentOtherEvidence().addItem("1.2.3", "1.2.3.5", UID_CTImageStorage, "1.2.3.5.1").good());
+    OFCHECK(doc.getPertinentOtherEvidence().setStorageMediaFileSetID("J\366RG", OFTrue /*check*/).good());
     /* disable VR checker by setting and invalid character set and try again */
     OFCHECK(doc.setSpecificCharacterSet("UNKNOWN").good());
     OFCHECK_EQUAL(doc.getSpecificCharacterSetType(), DSRTypes::CS_invalid);
