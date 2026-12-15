@@ -194,6 +194,40 @@ class SRTestRootTemplateWith1002
 };
 
 
+/* minimal test class for sub-template with a referenced image */
+class SRTestTemplateWithImage
+  : public DSRSubTemplate
+{
+
+  public:
+
+    SRTestTemplateWithImage()
+      : DSRSubTemplate("4711", "99TEST")
+    {
+        /* add an IMAGE content item that references a CT image */
+        OFCHECK(addContentItem(RT_contains, VT_Image, DSRCodedEntryValue("1234", "99TEST", "Some test code")).good());
+        OFCHECK(getCurrentContentItem().setImageReference(DSRImageReferenceValue(UID_CTImageStorage, "1.2.3.4.9")).good());
+    }
+};
+
+/* minimal test class for root template that includes a sub-template with a referenced image */
+class SRTestRootTemplateWithImage
+  : public DSRRootTemplate
+{
+
+  public:
+
+    SRTestRootTemplateWithImage()
+      : DSRRootTemplate(DT_ComprehensiveSR, "0815", "99TEST")
+    {
+        /* make sure that at least the root CONTAINER is there */
+        OFCHECK(addContentItem(RT_isRoot, VT_Container, DSRCodedEntryValue("1234", "99TEST", "Some test code")).good());
+        /* ... and include a sub-template with a referenced image */
+        OFCHECK(includeTemplate(DSRSharedSubTemplate(new SRTestTemplateWithImage()), AM_belowCurrent, RT_contains).good());
+    }
+};
+
+
 /* minimal test class for root template that includes the same sub-template twice */
 class SRTestRootTemplateWith1501Twice
   : public DSRRootTemplate
@@ -365,6 +399,61 @@ OFTEST(dcmsr_createExpandedTreeWithNestedTemplates)
     OFCHECK(doc.getTree().isExpandedDocumentTree());
     OFCHECK_EQUAL(doc.getTree().countNodes(), 2);
     OFCHECK(doc.getTree().gotoNamedNode(DSRCodedEntryValue("121008", "DCM", "Person Observer Name")) > 0);
+}
+
+
+OFTEST(dcmsr_collectReferencedCompositeObjects)
+{
+    DSRDocumentSubTree tree;
+    OFList<DSRCompositeReferenceValue> objectList;
+    DSRImageReferenceValue imageRef(UID_CTImageStorage, "1.2.3.4.1", UID_GrayscaleSoftcopyPresentationStateStorage, "1.2.3.5.1");
+    OFCHECK(imageRef.setRealWorldValueMapping(DSRCompositeReferenceValue(UID_RealWorldValueMappingStorage, "1.2.3.6.1")).good());
+    /* check empty tree */
+    OFCHECK_EQUAL(tree.collectReferencedCompositeObjects(objectList), 0);
+    OFCHECK(objectList.empty());
+    /* add some content items:
+     *   CONTAINER
+     *     IMAGE (with presentation state and real world value mapping)
+     *     IMAGE (same image, but without accompanying objects)
+     *     WAVEFORM
+     *     COMPOSITE
+     *     IMAGE (empty value)
+     *     IMAGE (same image, but with a different SOP class)
+     *     TEXT
+     */
+    OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container) > 0);
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Image, DSRTypes::AM_belowCurrent) > 0);
+    OFCHECK(tree.getCurrentContentItem().setImageReference(imageRef).good());
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Image) > 0);
+    OFCHECK(tree.getCurrentContentItem().setImageReference(DSRImageReferenceValue(UID_CTImageStorage, "1.2.3.4.1")).good());
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Waveform) > 0);
+    OFCHECK(tree.getCurrentContentItem().setWaveformReference(DSRWaveformReferenceValue(UID_TwelveLeadECGWaveformStorage, "1.2.3.7.1")).good());
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Composite) > 0);
+    OFCHECK(tree.getCurrentContentItem().setCompositeReference(DSRCompositeReferenceValue(UID_EncapsulatedPDFStorage, "1.2.3.8.1")).good());
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Image) > 0);
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Image) > 0);
+    OFCHECK(tree.getCurrentContentItem().setImageReference(DSRImageReferenceValue(UID_MRImageStorage, "1.2.3.4.1")).good());
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text) > 0);
+    /* collect all referenced objects */
+    OFCHECK_EQUAL(tree.collectReferencedCompositeObjects(objectList), 5);
+    OFCHECK_EQUAL(objectList.size(), 5);
+    /* check the referenced objects (in the order of their occurrence) */
+    OFListConstIterator(DSRCompositeReferenceValue) iter = objectList.begin();
+    OFCHECK(*iter == DSRCompositeReferenceValue(UID_CTImageStorage, "1.2.3.4.1"));
+    OFCHECK(*(++iter) == DSRCompositeReferenceValue(UID_GrayscaleSoftcopyPresentationStateStorage, "1.2.3.5.1"));
+    OFCHECK(*(++iter) == DSRCompositeReferenceValue(UID_RealWorldValueMappingStorage, "1.2.3.6.1"));
+    OFCHECK(*(++iter) == DSRCompositeReferenceValue(UID_TwelveLeadECGWaveformStorage, "1.2.3.7.1"));
+    OFCHECK(*(++iter) == DSRCompositeReferenceValue(UID_EncapsulatedPDFStorage, "1.2.3.8.1"));
+    /* existing entries are considered when checking for duplicates */
+    OFCHECK_EQUAL(tree.collectReferencedCompositeObjects(objectList), 0);
+    OFCHECK_EQUAL(objectList.size(), 5);
+    /* the method is also available for templates (with or without searching into
+     * the included sub-templates) */
+    SRTestRootTemplateWithImage templ;
+    OFCHECK_EQUAL(templ.collectReferencedCompositeObjects(objectList, OFFalse /*searchIntoSubTemplates*/), 0);
+    OFCHECK_EQUAL(templ.collectReferencedCompositeObjects(objectList), 1);
+    OFCHECK_EQUAL(objectList.size(), 6);
+    OFCHECK(objectList.back() == DSRCompositeReferenceValue(UID_CTImageStorage, "1.2.3.4.9"));
 }
 
 

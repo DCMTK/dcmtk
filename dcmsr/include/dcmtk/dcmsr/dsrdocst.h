@@ -257,6 +257,24 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
     size_t countNodes(const OFBool searchIntoSubTemplates = OFFalse,
                       const OFBool countIncludedTemplateNodes = OFTrue) const;
 
+    /** collect all composite objects that are referenced in the document tree, i.e.\ by
+     *  content items with value type COMPOSITE, IMAGE or WAVEFORM.  For IMAGE content
+     *  items, this also includes the referenced presentation state and real world value
+     *  mapping object (if any).  Each object, which is identified by its SOP instance
+     *  UID, is added only once to the list.  If the same SOP instance is referenced with
+     *  a different SOP class UID, a warning is reported and the first one is used.
+     *  References with an empty SOP class UID or SOP instance UID are ignored.
+     ** @param  objectList              list to which the referenced objects are added.
+     *                                  Existing entries are not removed, but they are
+     *                                  considered when checking for duplicates.
+     *  @param  searchIntoSubTemplates  optional flag indicating whether to also search
+     *                                  the content of included sub-templates (i.e. the
+     *                                  nodes of the managed subtrees)
+     ** @return number of objects added to the list
+     */
+    size_t collectReferencedCompositeObjects(OFList<DSRCompositeReferenceValue> &objectList,
+                                             const OFBool searchIntoSubTemplates = OFTrue) const;
+
     /** set internal cursor to a matching node.
      *  If more than one node exists matching the given filter, the first one will be
      *  selected.  Use gotoNextMatchingNode() in order to go to the next matching node.

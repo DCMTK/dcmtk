@@ -110,6 +110,7 @@ OFTEST_REGISTER(dcmsr_subTemplate_2);
 OFTEST_REGISTER(dcmsr_subTemplate_3);
 OFTEST_REGISTER(dcmsr_createExpandedTree);
 OFTEST_REGISTER(dcmsr_createExpandedTreeWithNestedTemplates);
+OFTEST_REGISTER(dcmsr_collectReferencedCompositeObjects);
 OFTEST_REGISTER(dcmsr_templateWithByReferenceRelationship_1);
 OFTEST_REGISTER(dcmsr_templateWithByReferenceRelationship_2);
 OFTEST_REGISTER(dcmsr_templateWithByReferenceRelationship_3);

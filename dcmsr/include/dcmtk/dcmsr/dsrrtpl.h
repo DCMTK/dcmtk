@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2017, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -155,6 +155,7 @@ class DCMTK_DCMSR_EXPORT DSRRootTemplate
     using DSRDocumentTree::print;
     using DSRDocumentTree::writeXML;
     using DSRDocumentTree::countNodes;
+    using DSRDocumentTree::collectReferencedCompositeObjects;
     using DSRDocumentTree::countChildNodes;
     using DSRDocumentTree::hasParentNode;
     using DSRDocumentTree::hasChildNodes;

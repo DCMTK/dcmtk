@@ -29,8 +29,85 @@
 #include "dcmtk/dcmsr/dsrtpltn.h"
 #include "dcmtk/dcmsr/dsrstpl.h"
 #include "dcmtk/dcmsr/dsriodcc.h"
+#include "dcmtk/dcmsr/dsrcomtn.h"
+#include "dcmtk/dcmsr/dsrimgtn.h"
+#include "dcmtk/dcmsr/dsrwavtn.h"
 
 #include "dcmtk/dcmdata/dcvrdt.h"
+
+#include "dcmtk/ofstd/ofutil.h"
+
+
+// type used for the fast lookup of composite objects (SOP Instance UID -> SOP Class UID)
+typedef OFMap<OFString, OFString> CompositeObjectMap;
+
+
+// add referenced composite object to the list (if complete and not yet contained)
+static size_t addCompositeObjectToList(OFList<DSRCompositeReferenceValue> &objectList,
+                                       CompositeObjectMap &objectMap,
+                                       const DSRCompositeReferenceValue &referenceValue)
+{
+    size_t result = 0;
+    const OFString &sopClassUID = referenceValue.getSOPClassUID();
+    const OFString &sopInstanceUID = referenceValue.getSOPInstanceUID();
+    /* ignore incomplete references */
+    if (!sopClassUID.empty() && !sopInstanceUID.empty())
+    {
+        /* add the object to the end of the list only if not yet contained (without checking the UIDs) */
+        const OFPair<CompositeObjectMap::iterator, bool> entry = objectMap.insert(OFMake_pair(sopInstanceUID, sopClassUID));
+        if (entry.second)
+        {
+            objectList.push_back(DSRCompositeReferenceValue(sopClassUID, sopInstanceUID, OFFalse /*check*/));
+            result = 1;
+        }
+        /* the same SOP instance should never have a different SOP class */
+        else if (entry.first->second != sopClassUID)
+        {
+            DCMSR_WARN("Referenced SOP Instance \"" << sopInstanceUID << "\" with different SOP Classes \""
+                << entry.first->second << "\" and \"" << sopClassUID << "\", ignoring the latter");
+        }
+    }
+    return result;
+}
+
+
+// collect the referenced composite objects from all nodes that the cursor iterates over
+template <typename T_Cursor>
+static size_t collectCompositeObjects(T_Cursor &cursor,
+                                      OFList<DSRCompositeReferenceValue> &objectList,
+                                      CompositeObjectMap &objectMap)
+{
+    size_t count = 0;
+    if (cursor.isValid())
+    {
+        /* iterate over all nodes */
+        do {
+            const DSRDocumentTreeNode *node = cursor.getNode();
+            switch (node->getValueType())
+            {
+                case DSRTypes::VT_Composite:
+                    count += addCompositeObjectToList(objectList, objectMap, *OFstatic_cast(const DSRCompositeTreeNode *, node));
+                    break;
+                case DSRTypes::VT_Image:
+                {
+                    const DSRImageTreeNode *imageNode = OFstatic_cast(const DSRImageTreeNode *, node);
+                    /* the referenced image and accompanying objects (if any) */
+                    count += addCompositeObjectToList(objectList, objectMap, *imageNode);
+                    count += addCompositeObjectToList(objectList, objectMap, imageNode->getPresentationState());
+                    count += addCompositeObjectToList(objectList, objectMap, imageNode->getRealWorldValueMapping());
+                    break;
+                }
+                case DSRTypes::VT_Waveform:
+                    count += addCompositeObjectToList(objectList, objectMap, *OFstatic_cast(const DSRWaveformTreeNode *, node));
+                    break;
+                default:
+                    /* other value types do not reference composite objects */
+                    break;
+            }
+        } while (cursor.iterate());
+    }
+    return count;
+}
 
 
 DSRDocumentSubTree::DSRDocumentSubTree()
@@ -352,6 +429,32 @@ size_t DSRDocumentSubTree::countNodes(const OFBool searchIntoSubTemplates,
     } else {
         /* call the inherited function */
         count = DSRTree<DSRDocumentTreeNode>::countNodes();
+    }
+    return count;
+}
+
+
+size_t DSRDocumentSubTree::collectReferencedCompositeObjects(OFList<DSRCompositeReferenceValue> &objectList,
+                                                             const OFBool searchIntoSubTemplates) const
+{
+    size_t count = 0;
+    CompositeObjectMap objectMap;
+    /* consider the existing entries of the list when checking for duplicates */
+    OFListConstIterator(DSRCompositeReferenceValue) iter = objectList.begin();
+    const OFListConstIterator(DSRCompositeReferenceValue) last = objectList.end();
+    while (iter != last)
+    {
+        objectMap.insert(OFMake_pair(iter->getSOPInstanceUID(), iter->getSOPClassUID()));
+        ++iter;
+    }
+    /* check whether to also search into included sub-templates */
+    if (searchIntoSubTemplates)
+    {
+        DSRIncludedTemplateNodeCursor cursor(getRoot());
+        count = collectCompositeObjects(cursor, objectList, objectMap);
+    } else {
+        DSRDocumentTreeNodeCursor cursor(getRoot());
+        count = collectCompositeObjects(cursor, objectList, objectMap);
     }
     return count;
 }
