@@ -60,7 +60,7 @@
 /** Interface class for 'dcmsr' (DICOM Structured Reporting Documents).
  *  This class supports reading, writing, creation, printing and rendering of DICOM
  *  Structured Reporting (SR) documents.
- *  The list of supported SOP classes is available in file "dsrtypes.h". Also see
+ *  The list of supported SOP Classes is available in file "dsrtypes.h". Also see
  *  DSRTypes::E_DocumentType.
  */
 class DCMTK_DCMSR_EXPORT DSRDocument
@@ -90,7 +90,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
 
     /** check whether the current internal state is valid.
      *  The SR document is valid if the corresponding document tree is valid and
-     *  the SOP instance UID as well as the SOP class UID are not "empty".
+     *  the SOP Instance UID as well as the SOP Class UID are not "empty".
      ** @return OFTrue if valid, OFFalse otherwise
      */
     virtual OFBool isValid();
@@ -238,7 +238,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     /** set document tree.
      *  Replace the currently stored document tree with the given one.  Please note that the
      *  given 'tree' is checked before setting it, i.e. only a valid document tree is accepted.
-     *  However, a new SOP instance is never created.  If needed, this has to be done with
+     *  However, a new SOP Instance is never created.  If needed, this has to be done with
      *  createNewSOPInstance() in addition to or with createNewDocument() before this method
      *  is called.
      ** @param  tree  document tree to be set (content will be copied)
@@ -265,48 +265,48 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     virtual OFCondition setTreeFromRootTemplate(DSRRootTemplate &rootTemplate,
                                                 const OFBool expandTree = OFTrue);
 
-    /** get specific character set type.
+    /** get Specific Character Set type.
      *  If the type is unknown, the original DICOM defined term can be retrieved
      *  with the method getSpecificCharacterSet().
      ** @return character set type (might be DSRTypes::CS_invalid or DSRTypes::CS_unknown)
      */
     virtual E_CharacterSet getSpecificCharacterSetType() const;
 
-    /** set specific character set type.
+    /** set Specific Character Set type.
      *  The DICOM defined term (see member variable SpecificCharacterSet) is set accordingly.
-     ** @param  characterSet  specific character set to be set (use DSRTypes::CS_invalid to reset
+     ** @param  characterSet  Specific Character Set to be set (use DSRTypes::CS_invalid to reset
      *                        to the default value, which is "unspecified")
      ** @return status, EC_Normal if successful, an error code otherwise
      */
     virtual OFCondition setSpecificCharacterSetType(const E_CharacterSet characterSet);
 
-    /** get document preliminary flag.
+    /** get document Preliminary Flag.
      *  @note Not applicable to document types that use the Key Object Document Module.
-     ** @return preliminary flag (might be DSRTypes::PF_invalid if not specified)
+     ** @return Preliminary Flag (might be DSRTypes::PF_invalid if not specified)
      */
     virtual E_PreliminaryFlag getPreliminaryFlag() const;
 
-    /** set document preliminary flag.
+    /** set document Preliminary Flag.
      *  According to the DICOM standard, the concept of "completeness" is independent of the
      *  concept of "preliminary" or "final".  Therefore, this flag can be specified separately.
      *  @note Not applicable to document types that use the Key Object Document Module.
-     ** @param  flag  preliminary flag to be set (use DSRTypes::PF_invalid to omit this optional
+     ** @param  flag  Preliminary Flag to be set (use DSRTypes::PF_invalid to omit this optional
      *                value)
      ** @return status, EC_Normal if successful, an error code otherwise
      */
     virtual OFCondition setPreliminaryFlag(const E_PreliminaryFlag flag);
 
-    /** get document completion flag.
+    /** get document Completion Flag.
      *  According to the DICOM standard, this flag describes the estimated degree of completeness
      *  of an SR Document.  See DICOM standard for details.
      *  @note Not applicable to document types that use the Key Object Document Module.
-     ** @return completion flag (might be DSRTypes::CF_invalid if read from dataset)
+     ** @return Completion Flag (might be DSRTypes::CF_invalid if read from dataset)
      */
     virtual E_CompletionFlag getCompletionFlag() const;
 
-    /** get document verification flag.
+    /** get document Verification Flag.
      *  @note Not applicable to document types that use the Key Object Document Module.
-     ** @return verification flag (might be DSRTypes::VF_invalid if read from dataset)
+     ** @return Verification Flag (might be DSRTypes::VF_invalid if read from dataset)
      */
     virtual E_VerificationFlag getVerificationFlag() const;
 
@@ -317,7 +317,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     virtual OFBool hasVerifyingObservers() const;
 
     /** get number of verifying observers.
-     *  A document can be verified more than once.  The verification flag should be VERIFIED
+     *  A document can be verified more than once.  The Verification Flag should be VERIFIED
      *  if any verifying observer is specified.  The details on the observer can be retrieved
      *  using the getVerifyingObserver() methods.
      *  @note Not applicable to document types that use the Key Object Document Module.
@@ -395,7 +395,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
      */
     virtual DSRSOPInstanceReferenceList &getIdenticalDocuments();
 
-    /** get list of referenced SOP instances (Current Requested Procedure Evidence).
+    /** get list of referenced SOP Instances (Current Requested Procedure Evidence).
      *  The DICOM standard states: "The intent of the Current Requested Procedure Evidence Sequence
      *  is to reference all evidence created in order to satisfy the current Requested Procedure(s)
      *  for this SR Document.  This shall include, but is not limited to, all current evidence
@@ -412,7 +412,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
      */
     virtual DSRSOPInstanceReferenceList &getCurrentRequestedProcedureEvidence();
 
-    /** get list of referenced SOP instances (Pertinent Other Evidence).
+    /** get list of referenced SOP Instances (Pertinent Other Evidence).
      *  The DICOM standard states: "The Pertinent Other Evidence Sequence is used to reference
      *  all other evidence considered pertinent for this SR Document that is not listed
      *  in the Current Requested Procedure Evidence Sequence.  This requires that the same SOP
@@ -429,7 +429,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
      *  other document types, each referenced object has to be listed either in the
      *  Current Requested Procedure Evidence Sequence or in the Pertinent Other Evidence
      *  Sequence, and no object shall be listed in both sequences.  An object is identified
-     *  by its SOP instance UID, but it also has to be listed with the same SOP class UID.
+     *  by its SOP Instance UID, but it also has to be listed with the same SOP Class UID.
      *  All problems are reported to the logger (as warnings).  See
      *  DSRDocumentSubTree::collectReferencedCompositeObjects() for details on the
      *  referenced objects.
@@ -452,7 +452,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     OFCondition checkEvidence(OFList<DSRCompositeReferenceValue> *missingObjects = NULL,
                               OFList<DSRCompositeReferenceValue> *superfluousObjects = NULL) const;
 
-    /** get list of referenced SOP instances significantly related to the current SOP instance.
+    /** get list of referenced SOP Instances significantly related to the current SOP Instance.
      *  However, the same instances shall not be referenced in the Current Requested Procedure
      *  Evidence Sequence, Pertinent Other Evidence Sequence, Predecessor Documents Sequence or
      *  Identical Documents Sequence.
@@ -478,7 +478,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
 
   // --- get DICOM string attributes ---
 
-    /** get specific character set
+    /** get Specific Character Set
      ** @param  value  reference to variable in which the value should be stored
      *  @param  pos    index of the value to get (0..vm-1), -1 for all components
      ** @return status, EC_Normal if successful, an error code otherwise
@@ -486,7 +486,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     virtual OFCondition getSpecificCharacterSet(OFString &value,
                                                 const signed long pos = 0) const;
 
-    /** get completion flag description.
+    /** get Completion Flag Description.
      *  @note Not applicable to document types that use the Key Object Document Module.
      ** @param  value  reference to variable in which the value should be stored
      *  @param  pos    index of the value to get (0..vm-1), -1 for all components
@@ -503,7 +503,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     virtual OFCondition getModality(OFString &value,
                                     const signed long pos = 0) const;
 
-    /** get SOP class UID
+    /** get SOP Class UID
      ** @param  value  reference to variable in which the value should be stored
      *  @param  pos    index of the value to get (0..vm-1), -1 for all components
      ** @return status, EC_Normal if successful, an error code otherwise
@@ -511,7 +511,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     virtual OFCondition getSOPClassUID(OFString &value,
                                        const signed long pos = 0) const;
 
-    /** get study instance UID
+    /** get Study Instance UID
      ** @param  value  reference to variable in which the value should be stored
      *  @param  pos    index of the value to get (0..vm-1), -1 for all components
      ** @return status, EC_Normal if successful, an error code otherwise
@@ -519,7 +519,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     virtual OFCondition getStudyInstanceUID(OFString &value,
                                             const signed long pos = 0) const;
 
-    /** get series instance UID
+    /** get Series Instance UID
      ** @param  value  reference to variable in which the value should be stored
      *  @param  pos    index of the value to get (0..vm-1), -1 for all components
      ** @return status, EC_Normal if successful, an error code otherwise
@@ -527,7 +527,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     virtual OFCondition getSeriesInstanceUID(OFString &value,
                                              const signed long pos = 0) const;
 
-    /** get SOP instance UID
+    /** get SOP Instance UID
      ** @param  value  reference to variable in which the value should be stored
      *  @param  pos    index of the value to get (0..vm-1), -1 for all components
      ** @return status, EC_Normal if successful, an error code otherwise
@@ -802,7 +802,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
 
   // --- set DICOM string attributes ---
 
-    /** set specific character set.  The internal enumerated value is set accordingly.
+    /** set Specific Character Set.  The internal enumerated value is set accordingly.
      *  Please note that this method does not return an error if the given 'value' is not
      *  defined by the DICOM standard or not supported by this class, e.g. when no mapping
      *  to the character set names needed for HTML/XHTML or XML output is defined.
@@ -815,9 +815,9 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     virtual OFCondition setSpecificCharacterSet(const OFString &value,
                                                 const OFBool check = OFTrue);
 
-    /** set completion flag description.
+    /** set Completion Flag Description.
      *  @note Not applicable to document types that use the Key Object Document Module.
-     ** @param  value  explanation of the value that is set for completion flag.  If an empty
+     ** @param  value  explanation of the value that is set for Completion Flag.  If an empty
      *                 string is passed, the description is removed from the dataset (type 3).
      *  @param  check  check 'value' for conformance with VR (LO) and VM (1) if enabled
      ** @return status, EC_Normal if successful, an error code otherwise
@@ -1078,58 +1078,58 @@ class DCMTK_DCMSR_EXPORT DSRDocument
   // --- document management functions ---
 
     /** create new study.
-     *  After generating a new study instance UID the method createNewSeries() is called,
-     *  i.e. also a new series instance UID and SOP instance UID are generated.  This is
+     *  After generating a new Study Instance UID the method createNewSeries() is called,
+     *  i.e. also a new Series Instance UID and SOP Instance UID are generated.  This is
      *  a requirement of the DICOM standard.  All other study-related attributes are
      *  cleared (including the attributes from the Patient Study Module).
      */
     virtual void createNewStudy();
 
     /** create a new series.
-     *  After generating a new series instance UID the method createNewSOPInstance() is
-     *  called, i.e. also a new SOP instance UID is generated.  This is a requirement of
+     *  After generating a new Series Instance UID the method createNewSOPInstance() is
+     *  called, i.e. also a new SOP Instance UID is generated.  This is a requirement of
      *  the DICOM standard.  All other series-related attributes are cleared.
      */
     virtual void createNewSeries();
 
     /** create a new series within a given study.
-     *  After generating a new series instance UID within the given study the method
-     *  createNewSOPInstance() is called, i.e. also a SOP instance UID is generated.
+     *  After generating a new Series Instance UID within the given study the method
+     *  createNewSOPInstance() is called, i.e. also a SOP Instance UID is generated.
      *  This is a requirement of the DICOM standard.
      *  NB: There is no mechanism that makes sure that the study-related attributes are
      *      consistent for all series of a study.  This either has to be done manually
      *      or readStudyData() should be used in combination with createNewSeries().
-     ** @param  studyUID  study instance UID to be set (should be a valid UID)
+     ** @param  studyUID  Study Instance UID to be set (should be a valid UID)
      *  @param  check     check 'studyUID' for conformance with VR and VM if enabled
      ** @return status, EC_Normal if successful, an error code otherwise
      */
     virtual OFCondition createNewSeriesInStudy(const OFString &studyUID,
                                                const OFBool check = OFTrue);
 
-    /** create a new SOP instance.
-     *  Generate a new SOP instance UID, set the instance creation date/time and reset the
+    /** create a new SOP Instance.
+     *  Generate a new SOP Instance UID, set the instance creation date/time and reset the
      *  finalized flag (OFFalse).
      *  This method is used internally for createNewDocument(), createRevisedVersion()
      *  and during object initialization.
      *  It could also be used explicitly from the calling application if a new UID should
-     *  be created (this is the case if the study instance UID or series instance UID has
+     *  be created (this is the case if the Study Instance UID or Series Instance UID has
      *  changed as well as any other attribute within the SR Document General Module or
      *  SR Document Content Module, see DICOM standard for details).
      *  This method also updates other DICOM header attributes (by calling updateAttributes()).
-     *  However, instance-level attributes other than the SOP instance UID are usually not
+     *  However, instance-level attributes other than the SOP Instance UID are usually not
      *  changed (if already set), e.g. the current instance number or content date/time.
      */
     virtual void createNewSOPInstance();
 
     /** create a new document.
-     *  A new SOP instance is only created if the current document type was valid/supported.
+     *  A new SOP Instance is only created if the current document type was valid/supported.
      *  Please note that the current document is deleted (cleared) by this method.
      ** @return status, EC_Normal if successful, an error code otherwise
      */
     virtual OFCondition createNewDocument();
 
     /** create a new document of the specified type.
-     *  A new SOP instance is only created if the current document type was valid/supported.
+     *  A new SOP Instance is only created if the current document type was valid/supported.
      *  Please note that the current document is deleted (cleared) by this method.
      ** @param  documentType  type of the new SR document (see DSRTypes::E_DocumentType)
      ** @return status, EC_Normal if successful, an error code otherwise
@@ -1138,7 +1138,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
 
     /** change the type of the current document.
      *  Please note that only the type of the SR document is changed (if possible) but no new
-     *  SOP instance is created.  If needed, this has to be done with createNewSOPInstance()
+     *  SOP Instance is created.  If needed, this has to be done with createNewSOPInstance()
      *  in addition to this method or by calling createNewDocument() instead of this method.
      *  Before changing the document type, it is checked whether the currently stored document
      *  tree complies with the relationship content constraints of the new SR IOD.
@@ -1149,16 +1149,16 @@ class DCMTK_DCMSR_EXPORT DSRDocument
 
     /** create a revised version of the current document.
      *  A revised version can only be created if the current document is already completed
-     *  (see completion flag).  If so, a reference to the current document is added to the
+     *  (see Completion Flag).  If so, a reference to the current document is added to the
      *  predecessor documents sequence.  If all revised versions of a SR document are
      *  stored (written to datasets/files) it is possible to trace back the full chain of
      *  previous versions.
-     *  A new SOP instance is created and the content date/time are set automatically.
+     *  A new SOP Instance is created and the content date/time are set automatically.
      *  Furthermore, the verifying observer and identical documents sequence are deleted,
-     *  the verification flag is set to UNVERIFIED, the completion flag is set to PARTIAL
-     *  (i.e. not complete), the completion flag description is deleted, all digital
+     *  the Verification Flag is set to UNVERIFIED, the Completion Flag is set to PARTIAL
+     *  (i.e. not complete), the Completion Flag Description is deleted, all digital
      *  signatures contained in the document tree are deleted and the finalized flag is
-     *  reset (OFFalse).  The preliminary flag is not modified by this method.  Also the
+     *  reset (OFFalse).  The Preliminary Flag is not modified by this method.  Also the
      *  various lists of referenced instances remain unchanged, i.e. they have to be
      *  adapted manually if needed.
      *  @note Not applicable to document types that use the Key Object Document Module.
@@ -1170,9 +1170,9 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     virtual OFCondition createRevisedVersion(const OFBool clearList = OFTrue);
 
     /** complete the current document.
-     *  Sets the completion flag to COMPLETE if not already done (fails otherwise).  This flag
+     *  Sets the Completion Flag to COMPLETE if not already done (fails otherwise).  This flag
      *  describes the estimated degree of completeness of an SR Document (see DICOM standard
-     *  for details).  The completion flag description is set to an empty string (i.e. absent
+     *  for details).  The Completion Flag Description is set to an empty string (i.e. absent
      *  in DICOM dataset).
      *  @note Not applicable to document types that use the Key Object Document Module.
      ** @return status, EC_Normal if successful, an error code otherwise
@@ -1180,12 +1180,12 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     virtual OFCondition completeDocument();
 
     /** complete the current document and set a completion description.
-     *  Sets the completion flag to COMPLETE if not already done (fails otherwise).  This flag
+     *  Sets the Completion Flag to COMPLETE if not already done (fails otherwise).  This flag
      *  describes the estimated degree of completeness of an SR Document (see DICOM standard
-     *  for details).  The completion flag description can be modified independently from the
+     *  for details).  The Completion Flag Description can be modified independently from the
      *  flag by means of the method setCompletionFlagDescription() - see above.
      *  @note Not applicable to document types that use the Key Object Document Module.
-     ** @param  description  explanation of the value set for completion flag.
+     ** @param  description  explanation of the value set for Completion Flag.
      *                       (optional, see previous method, VR=LO)
      *  @param  check        check 'description' for conformance with VR and VM if enabled
      ** @return status, EC_Normal if successful, an error code otherwise
@@ -1195,10 +1195,10 @@ class DCMTK_DCMSR_EXPORT DSRDocument
 
     /** verify the current document by a specific observer.
      *  A document can be verified more than once.  The observer information is added to a
-     *  sequence stored in the dataset.  The verification flag is automatically set to
+     *  sequence stored in the dataset.  The Verification Flag is automatically set to
      *  VERIFIED (if not already done) and the finalized flag is reset (set to OFFalse).
-     *  Please note that only completed documents (see completion flag) can be verified and that
-     *  a new SOP instance UID has to be generated (manually) according to the DICOM standard when
+     *  Please note that only completed documents (see Completion Flag) can be verified and that
+     *  a new SOP Instance UID has to be generated (manually) according to the DICOM standard when
      *  creating a dataset/file from this document.
      *  @note Not applicable to document types that use the Key Object Document Module.
      ** @param  observerName  name of the person who has verified this document (required, VR=PN)
@@ -1216,10 +1216,10 @@ class DCMTK_DCMSR_EXPORT DSRDocument
 
     /** verify the current document by a specific observer.
      *  A document can be verified more than once.  The observer information is added to a
-     *  sequence stored in the dataset.  The verification flag is automatically set to
+     *  sequence stored in the dataset.  The Verification Flag is automatically set to
      *  VERIFIED (if not already done) and the finalized flag is reset (set to OFFalse).
-     *  Please note that only completed documents (see completion flag) can be verified and that
-     *  a new SOP instance UID has to be generated (manually) according to the DICOM standard when
+     *  Please note that only completed documents (see Completion Flag) can be verified and that
+     *  a new SOP Instance UID has to be generated (manually) according to the DICOM standard when
      *  creating a dataset/file from this document.
      *  @note Not applicable to document types that use the Key Object Document Module.
      ** @param  observerName  name of the person who has verified this document (required, VR=PN)
@@ -1238,7 +1238,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
                                        const OFBool check = OFTrue);
 
     /** remove verification information.
-     *  The list of verifying observers is cleared, the verification flag is set to UNVERIFIED and
+     *  The list of verifying observers is cleared, the Verification Flag is set to UNVERIFIED and
      *  the finalized flag is reset (set to OFFalse).
      *  Normally, there should be no need to call this method.  On the other hand, it is useful to
      *  guarantee a consistent state when processing documents which have not been created with this
@@ -1255,8 +1255,8 @@ class DCMTK_DCMSR_EXPORT DSRDocument
      *      other methods (e.g. setXXX) do not change the flag though the state of the document is
      *      not finalized any more after they have been called.
      *  @note Not applicable to document types that use the Key Object Document Module since there
-     *        is no completion flag attribute in this module.  Please note that this method has
-     *        nothing to do with the preliminary flag.
+     *        is no Completion Flag attribute in this module.  Please note that this method has
+     *        nothing to do with the Preliminary Flag.
      ** @return status, EC_Normal if successful, an error code otherwise
      */
     virtual OFCondition finalizeDocument();
@@ -1341,9 +1341,9 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     void renderHTMLPatientData(STD_NAMESPACE ostream &stream,
                                const size_t flags);
 
-    /** render list of referenced SOP instances in HTML/XHTML format
+    /** render list of referenced SOP Instances in HTML/XHTML format
      ** @param  stream     output stream to which the HTML/XHTML document is written
-     *  @param  refList    list of referenced SOP instances to be rendered
+     *  @param  refList    list of referenced SOP Instances to be rendered
      *  @param  flags      flag used to customize the output (see DSRTypes::HF_xxx)
      *  @param  urlPrefix  optional URL prefix used for hyperlinks to referenced composite objects
      */
@@ -1352,9 +1352,9 @@ class DCMTK_DCMSR_EXPORT DSRDocument
                                  const size_t flags,
                                  const char *urlPrefix = NULL);
 
-    /** render list of referenced SOP instances in HTML/XHTML format
+    /** render list of referenced SOP Instances in HTML/XHTML format
      ** @param  stream     output stream to which the HTML/XHTML document is written
-     *  @param  refList    list of referenced SOP instances to be rendered
+     *  @param  refList    list of referenced SOP Instances to be rendered
      *  @param  flags      flag used to customize the output (see DSRTypes::HF_xxx)
      *  @param  urlPrefix  optional URL prefix used for hyperlinks to referenced composite objects
      */
@@ -1364,23 +1364,23 @@ class DCMTK_DCMSR_EXPORT DSRDocument
                                  const char *urlPrefix = NULL);
 
     /** check the given dataset before reading.
-     *  This methods checks whether the dataset contains at least the DICOM attributes SOP class UID
+     *  This methods checks whether the dataset contains at least the DICOM attributes SOP Class UID
      *  and modality.  Any incorrectness regarding these two attributes is reported to the logger.
-     *  Currently unsupported SOP classes are also reported as an error.
+     *  Currently unsupported SOP Classes are also reported as an error.
      ** @param  dataset       DICOM dataset to be checked
-     *  @param  documentType  SR document type retrieved from the SOP class UID
+     *  @param  documentType  SR document type retrieved from the SOP Class UID
      ** @return status, EC_Normal if successful, an error code otherwise
      */
     OFCondition checkDatasetForReading(DcmItem &dataset,
                                        E_DocumentType &documentType);
 
-    /** get current value of specific character set
+    /** get current value of Specific Character Set
      ** @return pointer to character string (never NULL)
      */
     const char *getSpecificCharacterSet() const;
 
     /** update various DICOM attributes.
-     *  (e.g. set the modality and SOP class UID, generate a new Study, Series and SOP instance UID
+     *  (e.g. set the modality and SOP Class UID, generate a new Study, Series and SOP Instance UID
      *  if required, set date/time values, etc.)
      ** @param  updateAll   flag indicating whether all DICOM attributes should be updated or only
      *                      the IOD-specific ones. (e.g. set DICOM defined terms from enum values)

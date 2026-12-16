@@ -36,7 +36,7 @@
  *  class declaration  *
  *---------------------*/
 
-/** Class for SOP instance reference lists
+/** Class for SOP Instance reference lists
  */
 class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
   : public DSRTypes
@@ -68,7 +68,7 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
     size_t getNumberOfInstances() const;
 
     /** collect all instances stored in the list of references.
-     *  For each instance, the SOP class UID and SOP instance UID are added to the given
+     *  For each instance, the SOP Class UID and SOP Instance UID are added to the given
      *  list.  In contrast to the methods gotoFirstItem() and gotoNextItem(), the current
      *  item (cursor) is not changed.
      ** @param  instanceList  list to which the instances are added.  Existing entries
@@ -77,7 +77,7 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
      */
     size_t collectInstances(OFList<DSRCompositeReferenceValue> &instanceList) const;
 
-    /** read list of referenced SOP instances.
+    /** read list of referenced SOP Instances.
      *  The hierarchical structure is automatically reorganized in a way that each study,
      *  each series (within a study) and each instance (within a series) only exist once,
      *  i.e. the structure might look different when written back to a dataset.  However,
@@ -89,7 +89,7 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
     OFCondition read(DcmItem &dataset,
                      const size_t flags);
 
-    /** write list of referenced SOP instances.
+    /** write list of referenced SOP Instances.
      *  Does nothing if list is empty.
      ** @param  dataset  DICOM dataset to which the data should be written
      ** @return status, EC_Normal if successful, an error code otherwise
@@ -118,7 +118,7 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
     OFCondition writeXML(STD_NAMESPACE ostream &stream,
                          const size_t flags) const;
 
-    /** set specific character set, which is used for checking the affected element values.
+    /** set Specific Character Set, which is used for checking the affected element values.
      *  Please note that this method does not return an error if the given 'value' is not
      *  defined by the DICOM standard or not supported by this implementation.
      ** @param  value  value to be set (single or multiple values) or "" for no value
@@ -134,10 +134,10 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
      *  item is inserted into the hierarchical structure of studies, series and instances,
      *  if not already contained in the list. In any case, the specified item is selected
      *  as the current one.
-     ** @param  studyUID     study instance UID of the entry to be added
-     *  @param  seriesUID    series instance UID of the entry to be added
-     *  @param  sopClassUID  SOP class UID of the entry to be added
-     *  @param  instanceUID  SOP instance UID of the entry to be added
+     ** @param  studyUID     Study Instance UID of the entry to be added
+     *  @param  seriesUID    Series Instance UID of the entry to be added
+     *  @param  sopClassUID  SOP Class UID of the entry to be added
+     *  @param  instanceUID  SOP Instance UID of the entry to be added
      *  @param  check        if enabled, check values for validity before adding them.
      *                       See checkSOPInstance() method for details.  Empty values are
      *                       never accepted.
@@ -162,7 +162,7 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
     OFCondition addItem(DcmItem &dataset,
                         const OFBool check = OFTrue);
 
-    /** remove the current item from the list of referenced SOP instances.
+    /** remove the current item from the list of referenced SOP Instances.
      *  After successful removal the cursor is set to the next valid position.
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -170,8 +170,8 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
 
     /** remove the specified item from the list of references.
      *  After successful removal the cursor is set to the next valid position.
-     ** @param  sopClassUID  SOP class UID of the item to be removed
-     *  @param  instanceUID  SOP instance UID of the item to be removed
+     ** @param  sopClassUID  SOP Class UID of the item to be removed
+     *  @param  instanceUID  SOP Instance UID of the item to be removed
      ** @return status, EC_Normal if successful, an error code otherwise
      */
     OFCondition removeItem(const OFString &sopClassUID,
@@ -179,9 +179,9 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
 
     /** remove the specified item from the list of references.
      *  After successful removal the cursor is set to the next valid position.
-     ** @param  studyUID     study instance UID of the item to be removed
-     *  @param  seriesUID    series instance UID of the item to be removed
-     *  @param  instanceUID  SOP instance UID of the item to be removed
+     ** @param  studyUID     Study Instance UID of the item to be removed
+     *  @param  seriesUID    Series Instance UID of the item to be removed
+     *  @param  instanceUID  SOP Instance UID of the item to be removed
      ** @return status, EC_Normal if successful, an error code otherwise
      */
     OFCondition removeItem(const OFString &studyUID,
@@ -190,26 +190,26 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
 
     /** check whether the specified item is stored in the list of references.
      *  In contrast to the method gotoItem(), the current item (cursor) is not changed.
-     ** @param  sopClassUID  SOP class UID of the item to be checked
-     *  @param  instanceUID  SOP instance UID of the item to be checked
-     ** @return OFTrue if an item with the given SOP class UID and SOP instance UID is
+     ** @param  sopClassUID  SOP Class UID of the item to be checked
+     *  @param  instanceUID  SOP Instance UID of the item to be checked
+     ** @return OFTrue if an item with the given SOP Class UID and SOP Instance UID is
      *          stored in the list, OFFalse otherwise (also if any of the UIDs is empty)
      */
     OFBool hasItem(const OFString &sopClassUID,
                    const OFString &instanceUID) const;
 
     /** select the specified item as the current one
-     ** @param  sopClassUID  SOP class UID of the item to be selected
-     *  @param  instanceUID  SOP instance UID of the item to be selected
+     ** @param  sopClassUID  SOP Class UID of the item to be selected
+     *  @param  instanceUID  SOP Instance UID of the item to be selected
      ** @return status, EC_Normal if successful, an error code otherwise
      */
     OFCondition gotoItem(const OFString &sopClassUID,
                          const OFString &instanceUID);
 
     /** select the specified item as the current one
-     ** @param  studyUID     study instance UID of the item to be selected
-     *  @param  seriesUID    series instance UID of the item to be selected
-     *  @param  instanceUID  SOP instance UID of the item to be selected
+     ** @param  studyUID     Study Instance UID of the item to be selected
+     *  @param  seriesUID    Series Instance UID of the item to be selected
+     *  @param  instanceUID  SOP Instance UID of the item to be selected
      ** @return status, EC_Normal if successful, an error code otherwise
      */
     OFCondition gotoItem(const OFString &studyUID,
@@ -228,39 +228,39 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
      *  That means the next instance in the current series, or the first instance
      *  in the next series, or the first instance in the first series of the next
      *  study is selected (if available).  The combination of this function and
-     *  gotoFirstItem() allows to iterate over all referenced SOP instances.
+     *  gotoFirstItem() allows to iterate over all referenced SOP Instances.
      ** @return status, EC_Normal if successful, an error code otherwise.
      *    (e.g. if the end of the list has been reached)
      */
     OFCondition gotoNextItem();
 
-    /** get the study instance UID of the currently selected entry
+    /** get the Study Instance UID of the currently selected entry
      ** @param  stringValue  reference to string variable in which the result is stored
      ** @return reference to the resulting string (might be empty)
      */
     const OFString &getStudyInstanceUID(OFString &stringValue) const;
 
-    /** get the series instance UID of the currently selected entry
+    /** get the Series Instance UID of the currently selected entry
      ** @param  stringValue  reference to string variable in which the result is stored
      ** @return reference to the resulting string (might be empty)
      */
     const OFString &getSeriesInstanceUID(OFString &stringValue) const;
 
-    /** get the SOP instance UID of the currently selected entry
+    /** get the SOP Instance UID of the currently selected entry
      ** @param  stringValue  reference to string variable in which the result is stored
      ** @return reference to the resulting string (might be empty)
      */
     const OFString &getSOPInstanceUID(OFString &stringValue) const;
 
-    /** get the SOP class UID of the currently selected entry
+    /** get the SOP Class UID of the currently selected entry
      ** @param  stringValue  reference to string variable in which the result is stored
      ** @return reference to the resulting string (might be empty)
      */
     const OFString &getSOPClassUID(OFString &stringValue) const;
 
-    /** get name associated with the SOP class UID of the currently selected entry
+    /** get name associated with the SOP Class UID of the currently selected entry
      ** @param  stringValue  reference to string variable in which the result is stored
-     *  @param  defaultName  string value that is returned if the SOP class UID is unknown
+     *  @param  defaultName  string value that is returned if the SOP Class UID is unknown
      ** @return reference to the resulting string (might be empty even if 'defaultName' is
      *          non-empty, e.g. in case no entry is currently selected)
      */
@@ -364,8 +364,8 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
     struct DCMTK_DCMSR_EXPORT InstanceStruct
     {
         /** constructor
-         ** @param  sopClassUID  SOP class UID
-         ** @param  instanceUID  SOP instance UID
+         ** @param  sopClassUID  SOP Class UID
+         ** @param  instanceUID  SOP Instance UID
          */
         InstanceStruct(const OFString &sopClassUID,
                        const OFString &instanceUID);
@@ -390,7 +390,7 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
     struct DCMTK_DCMSR_EXPORT SeriesStruct
     {
         /** constructor
-         ** @param  seriesUID  series instance UID
+         ** @param  seriesUID  Series Instance UID
          */
         SeriesStruct(const OFString &seriesUID);
 
@@ -410,8 +410,8 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
         size_t collectInstances(OFList<DSRCompositeReferenceValue> &instanceList) const;
 
         /** check whether the specified instance is stored in the list of instances
-         ** @param  sopClassUID  SOP class UID of the instance to be checked
-         *  @param  instanceUID  SOP instance UID of the instance to be checked
+         ** @param  sopClassUID  SOP Class UID of the instance to be checked
+         *  @param  instanceUID  SOP Instance UID of the instance to be checked
          ** @return OFTrue if instance is stored in the list, OFFalse otherwise
          */
         OFBool hasInstance(const OFString &sopClassUID,
@@ -450,7 +450,7 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
                              const size_t flags) const;
 
         /** set cursor to the specified instance (if existent)
-         ** @param  instanceUID  SOP instance UID of the entry to be searched for
+         ** @param  instanceUID  SOP Instance UID of the entry to be searched for
          ** @return pointer to the instance structure if successful, NULL otherwise
          */
         InstanceStruct *gotoInstance(const OFString &instanceUID);
@@ -469,8 +469,8 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
 
         /** add new entry to the list of instances (if not already existent).
          *  Finally, the specified item is selected as the current one.
-         ** @param  sopClassUID  SOP class UID of the entry to be added
-         *  @param  instanceUID  SOP instance UID of the entry to be added
+         ** @param  sopClassUID  SOP Class UID of the entry to be added
+         *  @param  instanceUID  SOP Instance UID of the entry to be added
          ** @return status, EC_Normal if successful, an error code otherwise
          */
         OFCondition addItem(const OFString &sopClassUID,
@@ -506,7 +506,7 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
     struct DCMTK_DCMSR_EXPORT StudyStruct
     {
         /** constructor
-         ** @param  studyUID  study instance UID
+         ** @param  studyUID  Study Instance UID
          */
         StudyStruct(const OFString &studyUID);
 
@@ -526,8 +526,8 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
         size_t collectInstances(OFList<DSRCompositeReferenceValue> &instanceList) const;
 
         /** check whether the specified instance is stored in the list of series
-         ** @param  sopClassUID  SOP class UID of the instance to be checked
-         *  @param  instanceUID  SOP instance UID of the instance to be checked
+         ** @param  sopClassUID  SOP Class UID of the instance to be checked
+         *  @param  instanceUID  SOP Instance UID of the instance to be checked
          ** @return OFTrue if instance is stored in the list, OFFalse otherwise
          */
         OFBool hasInstance(const OFString &sopClassUID,
@@ -566,13 +566,13 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
                              const size_t flags) const;
 
         /** set cursor to the specified series entry (if existent)
-         ** @param  seriesUID  series instance UID of the entry to be searched for
+         ** @param  seriesUID  Series Instance UID of the entry to be searched for
          ** @return pointer to the series structure if successful, NULL otherwise
          */
         SeriesStruct *gotoSeries(const OFString &seriesUID);
 
         /** set cursor to the specified instance entry (if existent)
-         ** @param  instanceUID  SOP instance UID of the entry to be searched for
+         ** @param  instanceUID  SOP Instance UID of the entry to be searched for
          ** @return pointer to the instance structure if successful, NULL otherwise
          */
         InstanceStruct *gotoInstance(const OFString &instanceUID);
@@ -592,9 +592,9 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
 
         /** add new entry to the list of series and instances (if not already existent).
          *  Finally, the specified items are selected as the current one.
-         ** @param  seriesUID    series instance UID of the entry to be added
-         *  @param  sopClassUID  SOP class UID of the entry to be added
-         *  @param  instanceUID  SOP instance UID of the entry to be added
+         ** @param  seriesUID    Series Instance UID of the entry to be added
+         *  @param  sopClassUID  SOP Class UID of the entry to be added
+         *  @param  instanceUID  SOP Instance UID of the entry to be added
          ** @return status, EC_Normal if successful, an error code otherwise
          */
         OFCondition addItem(const OFString &seriesUID,
@@ -623,7 +623,7 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
     };
 
     /** set cursor to the specified study entry (if existent)
-     ** @param  studyUID  study instance UID of the entry to be searched for
+     ** @param  studyUID  Study Instance UID of the entry to be searched for
      ** @return pointer to the study structure if successful, NULL otherwise
      */
     StudyStruct *gotoStudy(const OFString &studyUID);
@@ -652,10 +652,10 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
     /** check the four specified UID values for validity.
      *  Currently, the only checks performed are that the strings are non-empty and that
      *  the given values conform to the corresponding VR (UI) and VM (1).
-     ** @param  studyUID     study instance UID to be checked
-     *  @param  seriesUID    series instance UID to be checked
-     *  @param  sopClassUID  SOP class UID to be checked
-     *  @param  instanceUID  SOP instance UID to be checked
+     ** @param  studyUID     Study Instance UID to be checked
+     *  @param  seriesUID    Series Instance UID to be checked
+     *  @param  sopClassUID  SOP Class UID to be checked
+     *  @param  instanceUID  SOP Instance UID to be checked
      ** @return status, EC_Normal if all values are valid, an error code otherwise
      */
     OFCondition checkSOPInstance(const OFString &studyUID,
@@ -681,7 +681,7 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
     OFList<StudyStruct *> StudyList;
     /// internal cursor to current (selected) list item
     OFListIterator(StudyStruct *) Iterator;
-    /// specific character set used for checking purposes
+    /// Specific Character Set used for checking purposes
     OFString SpecificCharacterSet;
 
     // default constructor - not implemented!

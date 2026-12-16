@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2025, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -54,9 +54,9 @@ class DCMTK_DCMSR_EXPORT DSRCompositeReferenceValue
     DSRCompositeReferenceValue();
 
     /** constructor
-     ** @param  sopClassUID     referenced SOP class UID of the composite object.
+     ** @param  sopClassUID     referenced SOP Class UID of the composite object.
      *                          (VR=UI, mandatory)
-     *  @param  sopInstanceUID  referenced SOP instance UID of the composite object.
+     *  @param  sopInstanceUID  referenced SOP Instance UID of the composite object.
      *                          (VR=UI, mandatory)
      *  @param  check           if enabled, check 'sopClassUID' and 'sopInstanceUID' for
      *                          validity before setting them.  See checkXXX() for details.
@@ -99,7 +99,7 @@ class DCMTK_DCMSR_EXPORT DSRCompositeReferenceValue
     OFBool isNotEqual(const DSRCompositeReferenceValue &referenceValue) const;
 
     /** check whether the current reference value is valid.
-     *  The reference value is valid if SOP class UID and SOP instance UID are valid.  See
+     *  The reference value is valid if SOP Class UID and SOP Instance UID are valid.  See
      *  checkSOPClassUID() and checkSOPInstanceUID() methods for details.
      ** @return OFTrue if reference value is valid, OFFalse otherwise
      */
@@ -121,7 +121,7 @@ class DCMTK_DCMSR_EXPORT DSRCompositeReferenceValue
 
     /** print reference value.
      *  The output of a typical composite reference value looks like this: (BasicTextSR,"1.2.3").
-     *  If the SOP class UID is unknown, the UID is printed instead of the related name.
+     *  If the SOP Class UID is unknown, the UID is printed instead of the related name.
      ** @param  stream  output stream to which the reference value should be printed
      *  @param  flags   flag used to customize the output (see DSRTypes::PF_xxx)
      ** @return status, EC_Normal if successful, an error code otherwise
@@ -191,23 +191,23 @@ class DCMTK_DCMSR_EXPORT DSRCompositeReferenceValue
                                    const size_t flags,
                                    const char *urlPrefix = NULL) const;
 
-    /** get SOP class UID
-     ** @return current SOP class UID (might be invalid or an empty string)
+    /** get SOP Class UID
+     ** @return current SOP Class UID (might be invalid or an empty string)
      */
     inline const OFString &getSOPClassUID() const
     {
         return SOPClassUID;
     }
 
-    /** get name associated with the SOP class UID (if any)
-     ** @param  defaultName  string value that is returned if the SOP class UID is unknown
-     ** @return name associated with the current SOP class UID (might be empty, e.g. in case
-     *          the SOP class UID is empty or 'defaultName' is an empty string)
+    /** get name associated with the SOP Class UID (if any)
+     ** @param  defaultName  string value that is returned if the SOP Class UID is unknown
+     ** @return name associated with the current SOP Class UID (might be empty, e.g. in case
+     *          the SOP Class UID is empty or 'defaultName' is an empty string)
      */
     const OFString getSOPClassName(const OFString &defaultName = "unknown SOP Class UID") const;
 
-    /** get SOP instance UID
-     ** @return current SOP instance UID (might be invalid or an empty string)
+    /** get SOP Instance UID
+     ** @return current SOP Instance UID (might be invalid or an empty string)
      */
     inline const OFString &getSOPInstanceUID() const
     {
@@ -239,11 +239,11 @@ class DCMTK_DCMSR_EXPORT DSRCompositeReferenceValue
     OFCondition setValue(const DSRCompositeReferenceValue &referenceValue,
                          const OFBool check = OFTrue);
 
-    /** set SOP class UID and SOP instance UID value.
+    /** set SOP Class UID and SOP Instance UID value.
      *  Before setting the values, they are usually checked.  If the value pair is invalid
      *  the current value pair is not replaced and remains unchanged.
-     ** @param  sopClassUID     referenced SOP class UID to be set. (VR=UI, mandatory)
-     *  @param  sopInstanceUID  referenced SOP instance UID to be set. (VR=UI, mandatory)
+     ** @param  sopClassUID     referenced SOP Class UID to be set. (VR=UI, mandatory)
+     *  @param  sopInstanceUID  referenced SOP Instance UID to be set. (VR=UI, mandatory)
      *  @param  check           if enabled, check 'sopClassUID' and 'sopInstanceUID' for
      *                          validity before setting them.  See checkXXX() for details.
      *                          Empty values are never accepted.
@@ -253,10 +253,10 @@ class DCMTK_DCMSR_EXPORT DSRCompositeReferenceValue
                              const OFString &sopInstanceUID,
                              const OFBool check = OFTrue);
 
-    /** set SOP class UID and SOP instance UID value from dataset.
+    /** set SOP Class UID and SOP Instance UID value from dataset.
      *  Internally, the methods setSOPClassUID() and setSOPInstanceUID() are called with the
      *  given 'dataset' and the tags DCM_SOPClassUID and DCM_SOPInstanceUID, respectively.
-     *  I.e., the SOP class UID might be set even if the SOP instance UID value is invalid.
+     *  I.e., the SOP Class UID might be set even if the SOP Instance UID value is invalid.
      ** @param  dataset  DICOM dataset from which the UID values should be retrieved
      *  @param  check    if enabled, check retrieved UID values for validity before setting
      *                   them.  See checkXXX() for details. Empty values are never accepted.
@@ -265,10 +265,10 @@ class DCMTK_DCMSR_EXPORT DSRCompositeReferenceValue
     OFCondition setReference(DcmItem &dataset,
                              const OFBool check = OFTrue);
 
-    /** set SOP class UID value.
+    /** set SOP Class UID value.
      *  Before setting the value, it is usually checked.  If the value is invalid, the current
      *  value is not replaced and remains unchanged.
-     ** @param  sopClassUID  SOP class UID to be set
+     ** @param  sopClassUID  SOP Class UID to be set
      *  @param  check        if enabled, check 'sopClassUID' for validity before setting it.
      *                       See checkSOPClassUID() for details.  Am empty value is never
      *                       accepted.
@@ -277,7 +277,7 @@ class DCMTK_DCMSR_EXPORT DSRCompositeReferenceValue
     OFCondition setSOPClassUID(const OFString &sopClassUID,
                                const OFBool check = OFTrue);
 
-    /** set SOP class UID value from element.
+    /** set SOP Class UID value from element.
      *  Before setting the value, it is usually checked.  If the value is invalid, the current
      *  value is not replaced and remains unchanged.
      ** @param  delem  DICOM element from which the UID value should be retrieved
@@ -290,7 +290,7 @@ class DCMTK_DCMSR_EXPORT DSRCompositeReferenceValue
                                const unsigned long pos = 0,
                                const OFBool check = OFTrue);
 
-    /** set SOP class UID value from dataset.
+    /** set SOP Class UID value from dataset.
      *  Before setting the value, it is usually checked.  If the value is invalid, the current
      *  value is not replaced and remains unchanged.
      ** @param  dataset  DICOM dataset from which the UID value should be retrieved
@@ -306,10 +306,10 @@ class DCMTK_DCMSR_EXPORT DSRCompositeReferenceValue
                                const unsigned long pos = 0,
                                const OFBool check = OFTrue);
 
-    /** set SOP instance UID value.
+    /** set SOP Instance UID value.
      *  Before setting the value, it is usually checked.  If the value is invalid, the current
      *  value is not replaced and remains unchanged.
-     ** @param  sopInstanceUID  SOP instance UID to be set
+     ** @param  sopInstanceUID  SOP Instance UID to be set
      *  @param  check           if enabled, check 'sopInstanceUID' for validity before setting
      *                          it.  See checkSOPInstanceUID() for details.  An empty value is
      *                          never accepted.
@@ -318,7 +318,7 @@ class DCMTK_DCMSR_EXPORT DSRCompositeReferenceValue
     OFCondition setSOPInstanceUID(const OFString &sopInstanceUID,
                                   const OFBool check = OFTrue);
 
-    /** set SOP instance UID value from element.
+    /** set SOP Instance UID value from element.
      *  Before setting the value, it is usually checked.  If the value is invalid, the current
      *  value is not replaced and remains unchanged.
      ** @param  delem  DICOM element from which the UID value should be retrieved
@@ -331,7 +331,7 @@ class DCMTK_DCMSR_EXPORT DSRCompositeReferenceValue
                                   const unsigned long pos = 0,
                                   const OFBool check = OFTrue);
 
-    /** set SOP instance UID value from dataset.
+    /** set SOP Instance UID value from dataset.
      *  Before setting the value, it is usually checked.  If the value is invalid, the current
      *  value is not replaced and remains unchanged.
      ** @param  dataset  DICOM dataset from which the UID value should be retrieved
@@ -372,22 +372,22 @@ class DCMTK_DCMSR_EXPORT DSRCompositeReferenceValue
      */
     virtual OFCondition writeItem(DcmItem &dataset) const;
 
-    /** check the specified SOP class UID for validity.
+    /** check the specified SOP Class UID for validity.
      *  The only checks performed are that the UID is non-empty and that it conforms to the
      *  corresponding VR (UI) and VM (1).  Derived classes should overwrite this method for
-     *  more specific tests (e.g. allowing only particular SOP classes).
-     ** @param  sopClassUID     SOP class UID to be checked
+     *  more specific tests (e.g. allowing only particular SOP Classes).
+     ** @param  sopClassUID     SOP Class UID to be checked
      *  @param  reportWarnings  if enabled, report warning messages to the logger
      ** @return status, EC_Normal if value is valid, an error code otherwise
      */
     virtual OFCondition checkSOPClassUID(const OFString &sopClassUID,
                                          const OFBool reportWarnings = OFFalse) const;
 
-    /** check the specified SOP instance UID for validity.
+    /** check the specified SOP Instance UID for validity.
      *  The only checks performed are that the UID is non-empty and that it conforms to the
      *  corresponding VR (UI) and VM (1).  Derived classes should overwrite this method for
      *  more specific tests.
-     ** @param  sopInstanceUID  SOP instance UID to be checked
+     ** @param  sopInstanceUID  SOP Instance UID to be checked
      *  @param  reportWarnings  if enabled, report warning messages to the logger
      ** @return status, EC_Normal if value is valid, an error code otherwise
      */
@@ -402,9 +402,9 @@ class DCMTK_DCMSR_EXPORT DSRCompositeReferenceValue
      */
     OFCondition checkCurrentValue(const OFBool reportWarnings = OFFalse) const;
 
-    /// reference SOP class UID (VR=UI, type 1)
+    /// reference SOP Class UID (VR=UI, type 1)
     OFString SOPClassUID;
-    /// reference SOP instance UID (VR=UI, type 1)
+    /// reference SOP Instance UID (VR=UI, type 1)
     OFString SOPInstanceUID;
 };
 

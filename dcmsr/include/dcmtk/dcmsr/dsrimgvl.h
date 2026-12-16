@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2025, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -65,9 +65,9 @@ class DCMTK_DCMSR_EXPORT DSRImageReferenceValue
     DSRImageReferenceValue();
 
     /** constructor.  Accepts reference to an image object.
-     ** @param  sopClassUID     referenced SOP class UID of the image object.
+     ** @param  sopClassUID     referenced SOP Class UID of the image object.
      *                          (VR=UI, mandatory)
-     *  @param  sopInstanceUID  referenced SOP instance UID of the image object.
+     *  @param  sopInstanceUID  referenced SOP Instance UID of the image object.
      *                          (VR=UI, mandatory)
      *  @param  check           if enabled, check 'sopClassUID' and 'sopInstanceUID' for
      *                          validity before setting them.  See checkXXX() for details.
@@ -78,13 +78,13 @@ class DCMTK_DCMSR_EXPORT DSRImageReferenceValue
                            const OFBool check = OFTrue);
 
     /** constructor.  Accepts reference to both an image and presentation state object.
-     ** @param  imageSOPClassUID      referenced SOP class UID of the image object.
+     ** @param  imageSOPClassUID      referenced SOP Class UID of the image object.
      *                                (VR=UI, mandatory)
-     *  @param  imageSOPInstanceUID   referenced SOP instance UID of the image object.
+     *  @param  imageSOPInstanceUID   referenced SOP Instance UID of the image object.
      *                                (VR=UI, mandatory)
-     *  @param  pstateSOPClassUID     referenced SOP class UID of the presentation state
+     *  @param  pstateSOPClassUID     referenced SOP Class UID of the presentation state
      *                                object. (VR=UI, optional)
-     *  @param  pstateSOPInstanceUID  referenced SOP instance UID of the presentation state
+     *  @param  pstateSOPInstanceUID  referenced SOP Instance UID of the presentation state
      *                                object. (VR=UI, optional)
      *  @param  check                 if enabled, check all four UID values for validity
      *                                before setting them.  See checkXXX() for details.
@@ -139,7 +139,7 @@ class DCMTK_DCMSR_EXPORT DSRImageReferenceValue
     OFBool isNotEqual(const DSRImageReferenceValue &referenceValue) const;
 
     /** check whether the current image reference value is valid.
-     *  The reference value is valid if both SOP class UID and SOP instance UID are valid (see
+     *  The reference value is valid if both SOP Class UID and SOP Instance UID are valid (see
      *  checkSOPClassUID() and checkSOPInstanceUID() for details), as well as the optional
      *  presentation state and real world value mapping objects (see checkPresentationState()
      *  and checkRealWorldValueMapping(), respectively).  Also the presence of the optional
@@ -170,7 +170,7 @@ class DCMTK_DCMSR_EXPORT DSRImageReferenceValue
     /** print image reference.
      *  The output of a typical image reference value looks like this: (CT image,"1.2.3") or
      *  (CT image,"1.2.3"),(GSPS,"1.2.3.4") if a presentation state is present.
-     *  If the SOP class UID is unknown, the UID is printed instead of the related name.
+     *  If the SOP Class UID is unknown, the UID is printed instead of the related name.
      *  Also, the list of referenced frame/segment numbers is shown, but not the two UIDs of
      *  the real world value mapping object (if referenced).  The optional icon image is never
      *  shown.
@@ -452,17 +452,17 @@ class DCMTK_DCMSR_EXPORT DSRImageReferenceValue
      */
     virtual OFCondition writeItem(DcmItem &dataset) const;
 
-    /** check whether the given SOP class UID refers to a DICOM segmentation object
-     ** @param  sopClassUID  SOP class UID to be checked
+    /** check whether the given SOP Class UID refers to a DICOM segmentation object
+     ** @param  sopClassUID  SOP Class UID to be checked
      ** @return OFTrue if the UID refers to a segmentation object, OFFalse otherwise
      */
     virtual OFBool isSegmentationObject(const OFString &sopClassUID) const;
 
-    /** check the specified SOP class UID for validity.
+    /** check the specified SOP Class UID for validity.
      *  This method further specializes the checks performed in the base class
-     *  DSRCompositeReferenceValue.  All image and segmentation SOP classes that
+     *  DSRCompositeReferenceValue.  All image and segmentation SOP Classes that
      *  are defined in DICOM PS 3.6-2023c are allowed.
-     ** @param  sopClassUID     SOP class UID to be checked
+     ** @param  sopClassUID     SOP Class UID to be checked
      *  @param  reportWarnings  if enabled, report warning messages to the logger
      ** @return status, EC_Normal if value is valid, an error code otherwise
      */
@@ -471,8 +471,8 @@ class DCMTK_DCMSR_EXPORT DSRImageReferenceValue
 
     /** check the given reference to a presentation state object for validity.
      *  The reference is "valid" if both UIDs are empty or both are not empty and
-     *  SOP class UID refers to a softcopy presentation state object (see
-     *  DSRTypes::E_PresentationStateType for a list of supported SOP classes).
+     *  SOP Class UID refers to a softcopy presentation state object (see
+     *  DSRTypes::E_PresentationStateType for a list of supported SOP Classes).
      ** @param  referenceValue  value to be checked
      *  @param  reportWarnings  if enabled, report warning messages to the logger
      ** @return status, EC_Normal if value is valid, an error code otherwise
@@ -482,7 +482,7 @@ class DCMTK_DCMSR_EXPORT DSRImageReferenceValue
 
     /** check the given reference to a real world value mapping object for validity.
      *  The reference is "valid" if both UIDs are empty or both are not empty and
-     *  SOP class UID refers to the "Real World Value Mapping Storage SOP Class".
+     *  SOP Class UID refers to the "Real World Value Mapping Storage SOP Class".
      ** @param  referenceValue  value to be checked
      *  @param  reportWarnings  if enabled, report warning messages to the logger
      ** @return status, EC_Normal if value is valid, an error code otherwise
@@ -495,7 +495,7 @@ class DCMTK_DCMSR_EXPORT DSRImageReferenceValue
      *  because otherwise the "type 1C" condition would be violated.  Also the list
      *  of segment numbers should only be non-empty for one of the DICOM segmentation
      *  objects (see isSegmentationObject()).
-     ** @param  sopClassUID     SOP class UID of the image object to be checked
+     ** @param  sopClassUID     SOP Class UID of the image object to be checked
      *  @param  frameList       list of referenced frame numbers to be checked
      *  @param  segmentList     list of referenced segment numbers to be checked
      *  @param  reportWarnings  if enabled, report a warning message to the logger

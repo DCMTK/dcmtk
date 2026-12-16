@@ -260,10 +260,10 @@ class DCMTK_DCMSR_EXPORT DSRDocumentSubTree
     /** collect all composite objects that are referenced in the document tree, i.e.\ by
      *  content items with value type COMPOSITE, IMAGE or WAVEFORM.  For IMAGE content
      *  items, this also includes the referenced presentation state and real world value
-     *  mapping object (if any).  Each object, which is identified by its SOP instance
-     *  UID, is added only once to the list.  If the same SOP instance is referenced with
-     *  a different SOP class UID, a warning is reported and the first one is used.
-     *  References with an empty SOP class UID or SOP instance UID are ignored.
+     *  mapping object (if any).  Each object, which is identified by its SOP Instance
+     *  UID, is added only once to the list.  If the same SOP Instance is referenced with
+     *  a different SOP Class UID, a warning is reported and the first one is used.
+     *  References with an empty SOP Class UID or SOP Instance UID are ignored.
      ** @param  objectList              list to which the referenced objects are added.
      *                                  Existing entries are not removed, but they are
      *                                  considered when checking for duplicates.

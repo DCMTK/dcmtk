@@ -82,7 +82,7 @@ OFTEST(dcmsr_setSpecificCharacterSet)
     OFCHECK(doc.setPatientName("^^^^^^", OFFalse /*check*/).good());
     OFCHECK(doc.setStudyDescription("not allowed: \n\010\r\014", OFTrue /*check*/).bad());
     OFCHECK(doc.setStudyDescription("not allowed: \n\010\r\014", OFFalse /*check*/).good());
-    /* the character set is also used for the lists of referenced SOP instances */
+    /* the character set is also used for the lists of referenced SOP Instances */
     OFCHECK(doc.getCurrentRequestedProcedureEvidence().addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.1").good());
     OFCHECK(doc.getCurrentRequestedProcedureEvidence().setStorageMediaFileSetID("J\366RG", OFTrue /*check*/).good());
     OFCHECK(doc.getPertinentOtherEvidence().addItem("1.2.3", "1.2.3.5", UID_CTImageStorage, "1.2.3.5.1").good());
@@ -435,7 +435,7 @@ OFTEST(dcmsr_checkEvidence)
     OFCHECK(doc.checkEvidence(&missingObjects) == SR_EC_IncompleteEvidence);
     OFCHECK_EQUAL(missingObjects.size(), 1);
     OFCHECK(missingObjects.front() == compositeRef);
-    /* a different SOP class does not match */
+    /* a different SOP Class does not match */
     OFCHECK(doc.getPertinentOtherEvidence().addItem("1.2.6", "1.2.6.8", UID_EncapsulatedCDAStorage, "1.2.3.8.1").good());
     OFCHECK(doc.checkEvidence() == SR_EC_IncompleteEvidence);
     OFCHECK(doc.getPertinentOtherEvidence().gotoItem(UID_EncapsulatedCDAStorage, "1.2.3.8.1").good());

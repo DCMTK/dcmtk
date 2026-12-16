@@ -232,7 +232,7 @@ class DCMTK_CMR_EXPORT TID1501_MeasurementGroup
      *  (TID 1501 - Row 9).  A measurement group is created automatically (if none is
      *  present).  If the content item already exists, its value is overwritten.
      ** @param  dataset  DICOM dataset from which the values for the reference to a
-     *                   real world value mapping object (SOP class UID and SOP instance
+     *                   real world value mapping object (SOP Class UID and SOP Instance
      *                   UID) should be retrieved
      *  @param  check    if enabled, check values for validity before setting them
      ** @return status, EC_Normal if successful, an error code otherwise

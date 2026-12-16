@@ -98,7 +98,7 @@ size_t DSRSOPInstanceReferenceList::SeriesStruct::collectInstances(OFList<DSRCom
     /* for all instances in the list */
     while (iter != last)
     {
-        /* add SOP class and instance UID to the given list (without checking them) */
+        /* add SOP Class and Instance UID to the given list (without checking them) */
         if (*iter != NULL)
         {
             instanceList.push_back(DSRCompositeReferenceValue((*iter)->SOPClassUID, (*iter)->InstanceUID, OFFalse /*check*/));
@@ -116,7 +116,7 @@ OFBool DSRSOPInstanceReferenceList::SeriesStruct::hasInstance(const OFString &so
     OFBool result = OFFalse;
     OFListConstIterator(InstanceStruct *) iter = InstanceList.begin();
     const OFListConstIterator(InstanceStruct *) last = InstanceList.end();
-    /* search for given SOP class and instance UID */
+    /* search for given SOP Class and Instance UID */
     while ((iter != last) && !result)
     {
         if (*iter != NULL)
@@ -147,7 +147,7 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::read(DcmItem &dataset,
         while ((object = sequence->nextInContainer(object)) != NULL)
         {
             DcmItem *item = OFstatic_cast(DcmItem *, object);
-            /* get the SOP class and SOP instance UID */
+            /* get the SOP Class and SOP Instance UID */
             OFString sopClassUID, instanceUID;
             if (getAndCheckStringValueFromDataset(*item, DCM_ReferencedSOPClassUID, sopClassUID, "1", "1", "ReferencedSOPSequence").good() &&
                 getAndCheckStringValueFromDataset(*item, DCM_ReferencedSOPInstanceUID, instanceUID, "1", "1", "ReferencedSOPSequence").good())
@@ -340,7 +340,7 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::writeXML(STD_NAMESPACE os
             /* write instance level */
             stream << "<value>" << OFendl;
             stream << "<sopclass uid=\"" << instance->SOPClassUID << "\">";
-            /* retrieve name of SOP class (if known) */
+            /* retrieve name of SOP Class (if known) */
             stream << dcmFindNameOfUID(instance->SOPClassUID.c_str(), "" /* empty value as default */);
             stream << "</sopclass>" << OFendl;
             stream << "<instance uid=\"" << instance->InstanceUID << "\"/>" << OFendl;
@@ -374,7 +374,7 @@ DSRSOPInstanceReferenceList::InstanceStruct *DSRSOPInstanceReferenceList::Series
         /* start with the first list item */
         Iterator = InstanceList.begin();
         const OFListIterator(InstanceStruct *) last = InstanceList.end();
-        /* search for given SOP instance UID */
+        /* search for given SOP Instance UID */
         while ((Iterator != last) && ((*Iterator == NULL) || ((*Iterator)->InstanceUID != instanceUID)))
             Iterator++;
         /* item found */
@@ -437,7 +437,7 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::addItem(const OFString &s
         } else
             result = EC_MemoryExhausted;
     } else {
-        /* check whether given SOP class is the same as stored */
+        /* check whether given SOP Class is the same as stored */
         if (instance->SOPClassUID != sopClassUID)
             result = SR_EC_DifferentSOPClassesForAnInstance;
     }
@@ -553,7 +553,7 @@ OFCondition DSRSOPInstanceReferenceList::StudyStruct::read(DcmItem &dataset,
         while ((object = sequence->nextInContainer(object)) != NULL)
         {
             DcmItem *item = OFstatic_cast(DcmItem *, object);
-            /* get the series instance UID */
+            /* get the Series Instance UID */
             OFString seriesUID;
             if (getAndCheckStringValueFromDataset(*item, DCM_SeriesInstanceUID, seriesUID, "1", "1", "ReferencedSeriesSequence").good())
             {
@@ -949,7 +949,7 @@ OFCondition DSRSOPInstanceReferenceList::read(DcmItem &dataset,
         while ((object = sequence->nextInContainer(object)) != NULL)
         {
             DcmItem *item = OFstatic_cast(DcmItem *, object);
-            /* get the study instance UID */
+            /* get the Study Instance UID */
             OFString studyUID;
             if (getAndCheckStringValueFromDataset(*item, DCM_StudyInstanceUID, studyUID, "1", "1", sequenceName.c_str()).good())
             {
@@ -1291,7 +1291,7 @@ OFCondition DSRSOPInstanceReferenceList::gotoItem(const OFString &sopClassUID,
                 /* if instance found, exit loop */
                 if (instance != NULL)
                 {
-                    /* finally, check whether SOP class matches */
+                    /* finally, check whether SOP Class matches */
                     sopClassMatch = (instance->SOPClassUID == sopClassUID);
                     result = EC_Normal;
                 } else
@@ -1299,7 +1299,7 @@ OFCondition DSRSOPInstanceReferenceList::gotoItem(const OFString &sopClassUID,
             } else
                 Iterator++;
         }
-        /* report an error in case of SOP class mismatch */
+        /* report an error in case of SOP Class mismatch */
         if (result.good() && !sopClassMatch)
             result = SR_EC_DifferentSOPClassesForAnInstance;
     }
@@ -1417,7 +1417,7 @@ const OFString &DSRSOPInstanceReferenceList::getStudyInstanceUID(OFString &strin
 {
     /* check whether current study is valid */
     StudyStruct *study = getCurrentStudy();
-    /* get study instance UID or clear string if invalid */
+    /* get Study Instance UID or clear string if invalid */
     if (study != NULL)
         stringValue = study->StudyUID;
     else
@@ -1430,7 +1430,7 @@ const OFString &DSRSOPInstanceReferenceList::getSeriesInstanceUID(OFString &stri
 {
     /* check whether current series is valid */
     SeriesStruct *series = getCurrentSeries();
-    /* get series instance UID or clear string if invalid */
+    /* get Series Instance UID or clear string if invalid */
     if (series != NULL)
         stringValue = series->SeriesUID;
     else
@@ -1443,7 +1443,7 @@ const OFString &DSRSOPInstanceReferenceList::getSOPInstanceUID(OFString &stringV
 {
     /* check whether current instance is valid */
     InstanceStruct *instance = getCurrentInstance();
-    /* get SOP instance UID or clear string if invalid */
+    /* get SOP Instance UID or clear string if invalid */
     if (instance != NULL)
         stringValue = instance->InstanceUID;
     else
@@ -1456,7 +1456,7 @@ const OFString &DSRSOPInstanceReferenceList::getSOPClassUID(OFString &stringValu
 {
     /* check whether current instance is valid */
     InstanceStruct *instance = getCurrentInstance();
-    /* get SOP class UID or clear string if invalid */
+    /* get SOP Class UID or clear string if invalid */
     if (instance != NULL)
         stringValue = instance->SOPClassUID;
     else
@@ -1469,10 +1469,10 @@ const OFString &DSRSOPInstanceReferenceList::getSOPClassName(OFString &stringVal
                                                              const OFString &defaultName) const
 {
     OFString sopClassUID;
-    /* retrieve SOP class UID of current entry */
+    /* retrieve SOP Class UID of current entry */
     if (!getSOPClassUID(sopClassUID).empty())
     {
-        /* lookup name associated with the SOP class UID */
+        /* lookup name associated with the SOP Class UID */
         stringValue = dcmFindNameOfUID(sopClassUID.c_str(), defaultName.c_str());
     } else
         stringValue.clear();

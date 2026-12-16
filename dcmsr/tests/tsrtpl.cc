@@ -418,7 +418,7 @@ OFTEST(dcmsr_collectReferencedCompositeObjects)
      *     WAVEFORM
      *     COMPOSITE
      *     IMAGE (empty value)
-     *     IMAGE (same image, but with a different SOP class)
+     *     IMAGE (same image, but with a different SOP Class)
      *     TEXT
      */
     OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container) > 0);

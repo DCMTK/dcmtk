@@ -489,7 +489,7 @@ int main(int argc, char *argv[])
         OFCondition status = dfile.loadFile(ifname, opt_ixfer, EGL_noChange, DCM_MaxReadLength /* default */, opt_readMode);
         if (status.good())
         {
-            /* check specific character set (and possibly fix it) */
+            /* check Specific Character Set (and possibly fix it) */
             if (checkCharacterSet(ifname, dfile, opt_defaultCharset, opt_checkAllStrings).good())
             {
 #ifdef DCMTK_ENABLE_CHARSET_CONVERSION

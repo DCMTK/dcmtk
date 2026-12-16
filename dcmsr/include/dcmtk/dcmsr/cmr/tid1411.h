@@ -223,7 +223,7 @@ class DCMTK_CMR_EXPORT TID1411_VolumetricROIMeasurements
      *  information for the given 'segmentNumber', setTrackingIdentifier() and
      *  setTrackingUniqueIdentifier() are also called by this method.
      ** @param  dataset        DICOM dataset from which the values for the referenced
-     *                         segment (e.g. SOP class UID and SOP instance UID) should
+     *                         segment (e.g. SOP Class UID and SOP Instance UID) should
      *                         be retrieved
      *  @param  segmentNumber  number of the segment that should be referenced.  The
      *                         value is only checked when 'copyTracking' is enabled.
@@ -263,7 +263,7 @@ class DCMTK_CMR_EXPORT TID1411_VolumetricROIMeasurements
      *  (TID 1411 - Row 14).  A measurement group is created automatically (if none is
      *  present).  If the content item already exists, its value is overwritten.
      ** @param  dataset  DICOM dataset from which the values for the reference to a
-     *                   real world value mapping object (SOP class UID and SOP instance
+     *                   real world value mapping object (SOP Class UID and SOP Instance
      *                   UID) should be retrieved
      *  @param  check    if enabled, check values for validity before setting them
      ** @return status, EC_Normal if successful, an error code otherwise

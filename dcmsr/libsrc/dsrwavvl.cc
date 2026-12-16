@@ -99,18 +99,18 @@ OFBool DSRWaveformReferenceValue::isShort(const size_t flags) const
 OFCondition DSRWaveformReferenceValue::print(STD_NAMESPACE ostream &stream,
                                              const size_t flags) const
 {
-    /* first, determine SOP class component */
+    /* first, determine SOP Class component */
     OFString sopClassString = "\"" + SOPClassUID + "\"";
     if (!(flags & DSRTypes::PF_printSOPClassUID))
     {
-        /* look up name of known SOP classes */
+        /* look up name of known SOP Classes */
         const char *className = dcmFindNameOfUID(SOPClassUID.c_str());
         if (className != NULL)
             sopClassString = className;
     }
     /* and then, print it */
     stream << "(" << sopClassString << ",";
-    /* print SOP instance component (if desired) */
+    /* print SOP Instance component (if desired) */
     if (flags & DSRTypes::PF_printSOPInstanceUID)
         stream << "\"" << SOPInstanceUID << "\"";
     /* print channel list (if present) */
@@ -207,7 +207,7 @@ OFCondition DSRWaveformReferenceValue::renderHTML(STD_NAMESPACE ostream &docStre
         ChannelList.print(docStream, 0 /*flags*/, '+', '+');
     }
     docStream << "\">";
-    /* retrieve name of SOP class (if known) */
+    /* retrieve name of SOP Class (if known) */
     docStream << dcmFindNameOfUID(SOPClassUID.c_str(), "unknown waveform");
     docStream << "</a>";
     /* render (optional) channel list */
@@ -272,7 +272,7 @@ OFCondition DSRWaveformReferenceValue::checkSOPClassUID(const OFString &sopClass
     OFCondition result = DSRCompositeReferenceValue::checkSOPClassUID(sopClassUID);
     if (result.good())
     {
-        /* check for all valid/known SOP classes (according to DICOM PS 3.6-2023c) */
+        /* check for all valid/known SOP Classes (according to DICOM PS 3.6-2023c) */
         if ((sopClassUID != UID_TwelveLeadECGWaveformStorage) &&
             (sopClassUID != UID_GeneralECGWaveformStorage) &&
             (sopClassUID != UID_AmbulatoryECGWaveformStorage) &&

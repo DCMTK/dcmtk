@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2025, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -57,9 +57,9 @@ class DCMTK_DCMSR_EXPORT DSRWaveformReferenceValue
     DSRWaveformReferenceValue();
 
     /** constructor
-     ** @param  sopClassUID     referenced SOP class UID of the waveform object.
+     ** @param  sopClassUID     referenced SOP Class UID of the waveform object.
      *                          (VR=UI, mandatory)
-     *  @param  sopInstanceUID  referenced SOP instance UID of the waveform object.
+     *  @param  sopInstanceUID  referenced SOP Instance UID of the waveform object.
      *                          (VR=UI, mandatory)
      *  @param  check           if enabled, check 'sopClassUID' and 'sopInstanceUID' for
      *                          validity before setting them.  See checkXXX() for details.
@@ -112,7 +112,7 @@ class DCMTK_DCMSR_EXPORT DSRWaveformReferenceValue
     /** print waveform reference.
      *  The output of a typical waveform reference value looks like this:
      *  (HemodynamicWaveformStorage,"1.2.3")
-     *  If the SOP class UID is unknown, the UID is printed instead of the related name.
+     *  If the SOP Class UID is unknown, the UID is printed instead of the related name.
      ** @param  stream  output stream to which the image reference value should be printed
      *  @param  flags   flag used to customize the output (see DSRTypes::PF_xxx)
      ** @return status, EC_Normal if successful, an error code otherwise
@@ -226,11 +226,11 @@ class DCMTK_DCMSR_EXPORT DSRWaveformReferenceValue
      */
     virtual OFCondition writeItem(DcmItem &dataset) const;
 
-    /** check the specified SOP class UID for validity.
+    /** check the specified SOP Class UID for validity.
      *  This method further specializes the checks performed in the base class
-     *  DSRCompositeReferenceValue.  All waveform SOP classes that are defined
+     *  DSRCompositeReferenceValue.  All waveform SOP Classes that are defined
      *  in DICOM PS 3.6-2023c are allowed.
-     ** @param  sopClassUID     SOP class UID to be checked
+     ** @param  sopClassUID     SOP Class UID to be checked
      *  @param  reportWarnings  if enabled, report warning messages to the logger
      ** @return status, EC_Normal if value is valid, an error code otherwise
      */

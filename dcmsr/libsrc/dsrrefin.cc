@@ -91,7 +91,7 @@ OFCondition DSRReferencedInstanceList::read(DcmItem &dataset,
         while ((dobj = sequence.nextInContainer(dobj)) != NULL)
         {
             DcmItem *ditem = OFstatic_cast(DcmItem *, dobj);
-            /* get the SOP class and instance UID */
+            /* get the SOP Class and Instance UID */
             if (getAndCheckStringValueFromDataset(*ditem, DCM_ReferencedSOPClassUID, sopClassUID, "1", "1", "ReferencedInstanceSequence").good() &&
                 getAndCheckStringValueFromDataset(*ditem, DCM_ReferencedSOPInstanceUID, instanceUID, "1", "1", "ReferencedInstanceSequence").good())
             {
@@ -151,7 +151,7 @@ OFCondition DSRReferencedInstanceList::readXML(const DSRXMLDocument &doc,
         /* check for known element tags */
         if (doc.checkNode(cursor, "value").good())
         {
-            /* retrieve SOP class and instance UID */
+            /* retrieve SOP Class and Instance UID */
             if (!doc.getStringFromAttribute(doc.getNamedChildNode(cursor, "sopclass"), sopClassUID, "uid").empty() &&
                 !doc.getStringFromAttribute(doc.getNamedChildNode(cursor, "instance"), instanceUID, "uid").empty())
             {
@@ -195,7 +195,7 @@ OFCondition DSRReferencedInstanceList::writeXML(STD_NAMESPACE ostream &stream,
             /* write instance level */
             stream << "<value>" << OFendl;
             stream << "<sopclass uid=\"" << item->SOPClassUID << "\">";
-            /* retrieve name of SOP class (if known) */
+            /* retrieve name of SOP Class (if known) */
             stream << dcmFindNameOfUID(item->SOPClassUID.c_str(), "" /* empty value as default */);
             stream << "</sopclass>" << OFendl;
             stream << "<instance uid=\"" << item->InstanceUID << "\"/>" << OFendl;
@@ -314,13 +314,13 @@ OFCondition DSRReferencedInstanceList::gotoItem(const OFString &sopClassUID,
             /* if instance found, exit loop */
             if ((*Iterator != NULL) && ((*Iterator)->InstanceUID == instanceUID))
             {
-                /* finally, check whether SOP class matches */
+                /* finally, check whether SOP Class matches */
                 sopClassMatch = ((*Iterator)->SOPClassUID == sopClassUID);
                 result = EC_Normal;
             } else
                 ++Iterator;
         }
-        /* report an error in case of SOP class mismatch */
+        /* report an error in case of SOP Class mismatch */
         if (result.good() && !sopClassMatch)
             result = SR_EC_DifferentSOPClassesForAnInstance;
     }

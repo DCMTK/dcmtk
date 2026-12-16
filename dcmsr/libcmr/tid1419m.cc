@@ -326,7 +326,7 @@ OFCondition TID1419_ROIMeasurements_Measurement<T_Measurement, T2, T3, T4>::setR
     {
         const char *annotationText = "TID 1419 - Row 19";
         const DSRBasicCodedEntry conceptName(CODE_DCM_RealWorldValueMapUsedForMeasurement);
-        /* check for real world value mapping SOP classes */
+        /* check for real world value mapping SOP Classes */
         if (valueMap.getSOPClassUID() != UID_RealWorldValueMappingStorage)
         {
             DCMSR_CMR_WARN("Cannot set value of '" << conceptName.CodeMeaning << "' content item (" << annotationText << ") ... wrong SOP Class");

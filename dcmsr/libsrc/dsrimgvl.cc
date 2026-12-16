@@ -190,18 +190,18 @@ OFBool DSRImageReferenceValue::hasIconImage() const
 OFCondition DSRImageReferenceValue::print(STD_NAMESPACE ostream &stream,
                                           const size_t flags) const
 {
-    /* first, determine SOP class component */
+    /* first, determine SOP Class component */
     OFString sopClassString = "\"" + SOPClassUID + "\"";
     if (!(flags & DSRTypes::PF_printSOPClassUID))
     {
         if (flags & DSRTypes::PF_printLongSOPClassName)
         {
-            /* look up name of known SOP classes */
+            /* look up name of known SOP Classes */
             const char *className = dcmFindNameOfUID(SOPClassUID.c_str());
             if (className != NULL)
                 sopClassString = className;
         } else {
-            /* create short name for SOP class, e.g. "CT image" */
+            /* create short name for SOP Class, e.g. "CT image" */
             const char *modality = dcmSOPClassUIDToModality(SOPClassUID.c_str());
             if (modality != NULL)
                 sopClassString = OFString(modality) + " image";
@@ -209,7 +209,7 @@ OFCondition DSRImageReferenceValue::print(STD_NAMESPACE ostream &stream,
     }
     /* and then, print it */
     stream << "(" << sopClassString << ",";
-    /* print SOP instance component (if desired) */
+    /* print SOP Instance component (if desired) */
     if (flags & DSRTypes::PF_printSOPInstanceUID)
         stream << "\"" << SOPInstanceUID << "\"";
     /* print list of frame or segment numbers (if present) */
@@ -227,13 +227,13 @@ OFCondition DSRImageReferenceValue::print(STD_NAMESPACE ostream &stream,
     /* print information on presentation state (if present) */
     if (PresentationState.isValid())
     {
-        /* first, determine SOP class component */
+        /* first, determine SOP Class component */
         OFString pstateClassString = "\"" + PresentationState.getSOPClassUID() + "\"";
         if (!(flags & DSRTypes::PF_printSOPClassUID))
         {
             if (flags & DSRTypes::PF_printLongSOPClassName)
             {
-                /* look up name of known SOP classes */
+                /* look up name of known SOP Classes */
                 const char *className = dcmFindNameOfUID(PresentationState.getSOPClassUID().c_str());
                 if (className != NULL)
                     pstateClassString = className;
@@ -246,7 +246,7 @@ OFCondition DSRImageReferenceValue::print(STD_NAMESPACE ostream &stream,
         }
         /* and, then print it */
         stream << ",(" << pstateClassString << ",";
-        /* also print SOP instance component (if desired) */
+        /* also print SOP Instance component (if desired) */
         if (flags & DSRTypes::PF_printSOPInstanceUID)
             stream << "\"" << PresentationState.getSOPInstanceUID() << "\"";
         stream << ")";
@@ -696,7 +696,7 @@ OFBool DSRImageReferenceValue::appliesToSegment(const Uint16 segmentNumber) cons
 
 OFBool DSRImageReferenceValue::isSegmentationObject(const OFString &sopClassUID) const
 {
-    /* check for all segmentation SOP classes (according to DICOM PS 3.6-2024d) */
+    /* check for all segmentation SOP Classes (according to DICOM PS 3.6-2024d) */
     return (sopClassUID == UID_SegmentationStorage) || (sopClassUID == UID_SurfaceSegmentationStorage) ||
            (sopClassUID == UID_HeightMapSegmentationStorage) || (sopClassUID == UID_LabelMapSegmentationStorage);
 }
@@ -711,7 +711,7 @@ OFCondition DSRImageReferenceValue::checkSOPClassUID(const OFString &sopClassUID
     OFCondition result = DSRCompositeReferenceValue::checkSOPClassUID(sopClassUID);
     if (result.good())
     {
-        /* check for all valid/known SOP classes (according to DICOM PS 3.6) */
+        /* check for all valid/known SOP Classes (according to DICOM PS 3.6) */
         if (!dcmIsImageStorageSOPClassUID(sopClassUID.c_str()) && !isSegmentationObject(sopClassUID))
         {
             REPORT_WARNING("Invalid or unknown image SOP Class referenced from IMAGE content item")

@@ -60,7 +60,7 @@ static size_t addCompositeObjectToList(OFList<DSRCompositeReferenceValue> &objec
             objectList.push_back(DSRCompositeReferenceValue(sopClassUID, sopInstanceUID, OFFalse /*check*/));
             result = 1;
         }
-        /* the same SOP instance should never have a different SOP class */
+        /* the same SOP Instance should never have a different SOP Class */
         else if (entry.first->second != sopClassUID)
         {
             DCMSR_WARN("Referenced SOP Instance \"" << sopInstanceUID << "\" with different SOP Classes \""

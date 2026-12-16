@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2011-2016, OFFIS e.V.
+ *  Copyright (C) 2011-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -36,7 +36,7 @@
  *  class declaration  *
  *---------------------*/
 
-/** Class that manages a list of SOP instances significantly related to the current
+/** Class that manages a list of SOP Instances significantly related to the current
  *  SR document.  This is an implementation of the Referenced Instance Sequence.
  */
 class DCMTK_DCMSR_EXPORT DSRReferencedInstanceList
@@ -104,8 +104,8 @@ class DCMTK_DCMSR_EXPORT DSRReferencedInstanceList
      *  Before adding (or searching for) the entry, the given UID values are usually
      *  checked.  If one of the values is invalid, nothing is done but an error is
      *  returned.  If successful, the specified item is selected as the current one.
-     ** @param  sopClassUID  SOP class UID of the entry to be added (VR=UI, mandatory)
-     *  @param  instanceUID  SOP instance UID of the entry to be added (VR=UI, mandatory)
+     ** @param  sopClassUID  SOP Class UID of the entry to be added (VR=UI, mandatory)
+     *  @param  instanceUID  SOP Instance UID of the entry to be added (VR=UI, mandatory)
      *  @param  check        if enabled, check values for validity before adding them.
      *                       See checkSOPInstance() method for details.  An empty value
      *                       is never accepted.
@@ -123,16 +123,16 @@ class DCMTK_DCMSR_EXPORT DSRReferencedInstanceList
 
     /** remove the specified item from the list.
      *  After successful removal the cursor is set to the next valid position.
-     ** @param  sopClassUID  SOP class UID of the item to be removed
-     *  @param  instanceUID  SOP instance UID of the item to be removed
+     ** @param  sopClassUID  SOP Class UID of the item to be removed
+     *  @param  instanceUID  SOP Instance UID of the item to be removed
      ** @return status, EC_Normal if successful, an error code otherwise
      */
     OFCondition removeItem(const OFString &sopClassUID,
                            const OFString &instanceUID);
 
     /** select the specified item as the current one
-     ** @param  sopClassUID  SOP class UID of the item to be selected
-     *  @param  instanceUID  SOP instance UID of the item to be selected
+     ** @param  sopClassUID  SOP Class UID of the item to be selected
+     *  @param  instanceUID  SOP Instance UID of the item to be selected
      ** @return status, EC_Normal if successful, an error code otherwise
      */
     OFCondition gotoItem(const OFString &sopClassUID,
@@ -150,13 +150,13 @@ class DCMTK_DCMSR_EXPORT DSRReferencedInstanceList
      */
     OFCondition gotoNextItem();
 
-    /** get the SOP class UID of the currently selected entry
+    /** get the SOP Class UID of the currently selected entry
      ** @param  sopClassUID  reference to string variable in which the result is stored
      ** @return reference to the resulting string (might be empty)
      */
     const OFString &getSOPClassUID(OFString &sopClassUID) const;
 
-    /** get the SOP instance UID of the currently selected entry
+    /** get the SOP Instance UID of the currently selected entry
      ** @param  instanceUID  reference to string variable in which the result is stored
      ** @return reference to the resulting string (might be empty)
      */
@@ -188,8 +188,8 @@ class DCMTK_DCMSR_EXPORT DSRReferencedInstanceList
     struct DCMTK_DCMSR_EXPORT ItemStruct
     {
         /** constructor
-         ** @param  sopClassUID  SOP class UID
-         ** @param  instanceUID  SOP instance UID
+         ** @param  sopClassUID  SOP Class UID
+         ** @param  instanceUID  SOP Instance UID
          */
         ItemStruct(const OFString &sopClassUID,
                    const OFString &instanceUID)
@@ -214,9 +214,9 @@ class DCMTK_DCMSR_EXPORT DSRReferencedInstanceList
         DSRCodedEntryValue PurposeOfReference;
     };
 
-    /** add the specified SOP instance to the list (if not existent)
-     ** @param  sopClassUID  SOP class UID of the entry to be added
-     *  @param  instanceUID  SOP instance UID of the entry to be added
+    /** add the specified SOP Instance to the list (if not existent)
+     ** @param  sopClassUID  SOP Class UID of the entry to be added
+     *  @param  instanceUID  SOP Instance UID of the entry to be added
      *  @param  item         reference to item pointer (result variable)
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -229,11 +229,11 @@ class DCMTK_DCMSR_EXPORT DSRReferencedInstanceList
      */
     ItemStruct *getCurrentItem() const;
 
-    /** check the specified SOP class UID and SOP instance UID for validity.
+    /** check the specified SOP Class UID and SOP Instance UID for validity.
      *  Currently, the only checks performed are that the strings are non-empty and that
      *  the given values conform to the corresponding VR (UI) and VM (1).
-     ** @param  sopClassUID  SOP class UID to be checked
-     *  @param  instanceUID  SOP instance UID to be checked
+     ** @param  sopClassUID  SOP Class UID to be checked
+     *  @param  instanceUID  SOP Instance UID to be checked
      ** @return status, EC_Normal if all values are valid, an error code otherwise
      */
     OFCondition checkSOPInstance(const OFString &sopClassUID,

@@ -123,7 +123,7 @@ class DSRIODConstraintChecker;
  */
 ///@{
 
-/// error: the document type (SOP class UID) is unknown or not supported
+/// error: the document type (SOP Class UID) is unknown or not supported
 extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_UnknownDocumentType;
 
 /// error: the document status is invalid
@@ -153,10 +153,10 @@ extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_InvalidByValueRelationshi
 /// error: the by-reference relationship between two content items is not allowed
 extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_InvalidByReferenceRelationship;
 
-/// error: the specified SOP instance could not be found
+/// error: the specified SOP Instance could not be found
 extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_SOPInstanceNotFound;
 
-/// error: a SOP instance has different SOP classes
+/// error: a SOP Instance has different SOP Classes
 extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_DifferentSOPClassesForAnInstance;
 
 /// error: the specified coding scheme designator could not be found
@@ -439,7 +439,7 @@ class DCMTK_DCMSR_EXPORT DSRTypes
     /// shorten long item value (e.g. long texts)
     static const size_t PF_shortenLongItemValues;
 
-    /// print SOP instance UID of referenced objects
+    /// print SOP Instance UID of referenced objects
     static const size_t PF_printSOPInstanceUID;
 
     /// print coding scheme designator/version and code value of concept names
@@ -454,10 +454,10 @@ class DCMTK_DCMSR_EXPORT DSRTypes
     /// use ANSI escape codes for output
     static const size_t PF_useANSIEscapeCodes;
 
-    /// print long SOP class name of referenced objects (default: short name for images)
+    /// print long SOP Class name of referenced objects (default: short name for images)
     static const size_t PF_printLongSOPClassName;
 
-    /// print SOP class UID of referenced objects (instead of the name)
+    /// print SOP Class UID of referenced objects (instead of the name)
     static const size_t PF_printSOPClassUID;
 
     /// print code triple for invalid codes (instead of the text "invalid code")
@@ -659,7 +659,7 @@ class DCMTK_DCMSR_EXPORT DSRTypes
     {
         /// internal type used to indicate an error
         PT_invalid,
-        /// internal type used to indicate an unknown presentation state type (SOP class)
+        /// internal type used to indicate an unknown presentation state type (SOP Class)
         PT_unknown = PT_invalid,
         /// Grayscale Softcopy Presentation State (GSPS)
         PT_Grayscale,
@@ -777,7 +777,7 @@ class DCMTK_DCMSR_EXPORT DSRTypes
         COC_last = COC_Continuous
     };
 
-    /** SR document preliminary flag
+    /** SR document Preliminary Flag
      */
     enum E_PreliminaryFlag
     {
@@ -791,7 +791,7 @@ class DCMTK_DCMSR_EXPORT DSRTypes
         PF_last = PF_Final
     };
 
-    /** SR document completion flag
+    /** SR document Completion Flag
      */
     enum E_CompletionFlag
     {
@@ -805,7 +805,7 @@ class DCMTK_DCMSR_EXPORT DSRTypes
         CF_last = CF_Complete
     };
 
-    /** SR document verification flag
+    /** SR document Verification Flag
      */
     enum E_VerificationFlag
     {
@@ -819,7 +819,7 @@ class DCMTK_DCMSR_EXPORT DSRTypes
         VF_last = VF_Verified
     };
 
-    /** Specific character set
+    /** Specific Character Set
      */
     enum E_CharacterSet
     {
@@ -913,9 +913,9 @@ class DCMTK_DCMSR_EXPORT DSRTypes
 
   // --- conversion functions ---
 
-    /** convert SR document type to SOP class UID
+    /** convert SR document type to SOP Class UID
      ** @param  documentType  SR document type to be converted
-     ** @return SOP class UID if type is valid, empty string otherwise (never NULL)
+     ** @return SOP Class UID if type is valid, empty string otherwise (never NULL)
      */
     static const char *documentTypeToSOPClassUID(const E_DocumentType documentType);
 
@@ -1071,20 +1071,20 @@ class DCMTK_DCMSR_EXPORT DSRTypes
      */
     static const char *continuityOfContentToEnumeratedValue(const E_ContinuityOfContent continuityOfContent);
 
-    /** convert preliminary flag to DICOM enumerated value
-     ** @param  preliminaryFlag  preliminary flag to be converted
+    /** convert Preliminary Flag to DICOM enumerated value
+     ** @param  preliminaryFlag  Preliminary Flag to be converted
      ** @return enumerated value if flag is valid, empty string otherwise (never NULL)
      */
     static const char *preliminaryFlagToEnumeratedValue(const E_PreliminaryFlag preliminaryFlag);
 
-    /** convert completion flag to DICOM enumerated value
-     ** @param  completionFlag  completion flag to be converted
+    /** convert Completion Flag to DICOM enumerated value
+     ** @param  completionFlag  Completion Flag to be converted
      ** @return enumerated value if successful, empty string otherwise (never NULL)
      */
     static const char *completionFlagToEnumeratedValue(const E_CompletionFlag completionFlag);
 
-    /** convert verification flag to DICOM enumerated value
-     ** @param  verificationFlag  verification flag to be converted
+    /** convert Verification Flag to DICOM enumerated value
+     ** @param  verificationFlag  Verification Flag to be converted
      ** @return enumerated value if flag is valid, empty string otherwise (never NULL)
      */
     static const char *verificationFlagToEnumeratedValue(const E_VerificationFlag verificationFlag);
@@ -1109,8 +1109,8 @@ class DCMTK_DCMSR_EXPORT DSRTypes
      */
     static const char *characterSetToXMLName(const E_CharacterSet characterSet);
 
-    /** convert SOP class UID to SR document type
-     ** @param  sopClassUID  SOP class UID to be converted
+    /** convert SOP Class UID to SR document type
+     ** @param  sopClassUID  SOP Class UID to be converted
      ** @return SR document type if successful, DSRTypes::DT_invalid otherwise
      */
     static E_DocumentType sopClassUIDToDocumentType(const OFString &sopClassUID);
@@ -1127,8 +1127,8 @@ class DCMTK_DCMSR_EXPORT DSRTypes
      */
     static E_ValueType definedTermToValueType(const OFString &definedTerm);
 
-    /** convert SOP class UID to presentation state type
-     ** @param  sopClassUID  SOP class UID to be converted
+    /** convert SOP Class UID to presentation state type
+     ** @param  sopClassUID  SOP Class UID to be converted
      ** @return presentation state type if successful, DSRTypes::PT_invalid otherwise
      */
     static E_PresentationStateType sopClassUIDToPresentationStateType(const OFString &sopClassUID);
@@ -1163,21 +1163,21 @@ class DCMTK_DCMSR_EXPORT DSRTypes
      */
     static E_ContinuityOfContent enumeratedValueToContinuityOfContent(const OFString &enumeratedValue);
 
-    /** convert DICOM enumerated value to preliminary flag
+    /** convert DICOM enumerated value to Preliminary Flag
      ** @param  enumeratedValue  enumerated value to be converted
-     ** @return preliminary flag type if successful, DSRTypes::PF_invalid otherwise
+     ** @return Preliminary Flag type if successful, DSRTypes::PF_invalid otherwise
      */
     static E_PreliminaryFlag enumeratedValueToPreliminaryFlag(const OFString &enumeratedValue);
 
-    /** convert DICOM enumerated value to completion flag
+    /** convert DICOM enumerated value to Completion Flag
      ** @param  enumeratedValue  enumerated value to be converted
-     ** @return completion flag type if successful, DSRTypes::CF_invalid otherwise
+     ** @return Completion Flag type if successful, DSRTypes::CF_invalid otherwise
      */
     static E_CompletionFlag enumeratedValueToCompletionFlag(const OFString &enumeratedValue);
 
-    /** convert DICOM enumerated value to verification flag
+    /** convert DICOM enumerated value to Verification Flag
      ** @param  enumeratedValue  enumerated value to be converted
-     ** @return verification flag type if successful, DSRTypes::VF_invalid otherwise
+     ** @return Verification Flag type if successful, DSRTypes::VF_invalid otherwise
      */
     static E_VerificationFlag enumeratedValueToVerificationFlag(const OFString &enumeratedValue);
 

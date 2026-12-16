@@ -114,18 +114,18 @@ OFBool DSRCompositeReferenceValue::isComplete() const
 OFCondition DSRCompositeReferenceValue::print(STD_NAMESPACE ostream &stream,
                                               const size_t flags) const
 {
-    /* first, determine SOP class component */
+    /* first, determine SOP Class component */
     OFString sopClassString = "\"" + SOPClassUID + "\"";
     if (!(flags & DSRTypes::PF_printSOPClassUID))
     {
-        /* look up name of known SOP classes */
+        /* look up name of known SOP Classes */
         const char *className = dcmFindNameOfUID(SOPClassUID.c_str());
         if (className != NULL)
             sopClassString = className;
     }
     /* and then, print it */
     stream << "(" << sopClassString << ",";
-    /* print SOP instance component (if desired) */
+    /* print SOP Instance component (if desired) */
     if (flags & DSRTypes::PF_printSOPInstanceUID)
         stream << "\"" << SOPInstanceUID << "\"";
     stream << ")";
@@ -157,7 +157,7 @@ OFCondition DSRCompositeReferenceValue::writeXML(STD_NAMESPACE ostream &stream,
     if ((flags & DSRTypes::XF_writeEmptyTags) || !isEmpty())
     {
         stream << "<sopclass uid=\"" << SOPClassUID << "\">";
-        /* retrieve name of SOP class (if known) */
+        /* retrieve name of SOP Class (if known) */
         stream << dcmFindNameOfUID(SOPClassUID.c_str(), "" /* empty value as default */);
         stream << "</sopclass>" << OFendl;
         stream << "<instance uid=\"" << SOPInstanceUID << "\"/>" << OFendl;
@@ -250,7 +250,7 @@ OFCondition DSRCompositeReferenceValue::renderHTML(STD_NAMESPACE ostream &docStr
     /* render reference */
     docStream << "<a href=\"" << (urlPrefix == NULL ? DEFAULT_HTML_HYPERLINK_PREFIX_FOR_COMPOSITE_OBJECTS : urlPrefix);
     docStream << "?composite=" << SOPClassUID << "+" << SOPInstanceUID << "\">";
-    /* retrieve name of SOP class (if known) */
+    /* retrieve name of SOP Class (if known) */
     docStream << dcmFindNameOfUID(SOPClassUID.c_str(), "unknown composite object");
     docStream << "</a>";
     return EC_Normal;
@@ -259,7 +259,7 @@ OFCondition DSRCompositeReferenceValue::renderHTML(STD_NAMESPACE ostream &docStr
 
 const OFString DSRCompositeReferenceValue::getSOPClassName(const OFString &defaultName) const
 {
-    /* lookup name associated with the SOP class UID */
+    /* lookup name associated with the SOP Class UID */
     return SOPClassUID.empty() ? "" : dcmFindNameOfUID(SOPClassUID.c_str(), defaultName.c_str());
 }
 

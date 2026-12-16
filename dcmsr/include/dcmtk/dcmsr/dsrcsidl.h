@@ -100,7 +100,7 @@ class DCMTK_DCMSR_EXPORT DSRCodingSchemeIdentificationList
     OFCondition writeXML(STD_NAMESPACE ostream &stream,
                          const size_t flags) const;
 
-    /** set specific character set, which is used for checking the affected element values.
+    /** set Specific Character Set, which is used for checking the affected element values.
      *  Please note that this method does not return an error if the given 'value' is not
      *  defined by the DICOM standard or not supported by this implementation.
      ** @param  value  value to be set (single or multiple values) or "" for no value
@@ -353,7 +353,7 @@ class DCMTK_DCMSR_EXPORT DSRCodingSchemeIdentificationList
     OFList<ItemStruct *> ItemList;
     /// internal cursor to current (selected) list item
     OFListIterator(ItemStruct *) Iterator;
-    /// specific character set used for checking purposes
+    /// Specific Character Set used for checking purposes
     OFString SpecificCharacterSet;
 
     // copy constructor - not implemented!

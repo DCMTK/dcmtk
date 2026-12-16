@@ -63,7 +63,7 @@
 typedef OFMap<OFString, OFString> CompositeObjectMap;
 
 
-// add all composite objects of the given list to the map (the first SOP class is used)
+// add all composite objects of the given list to the map (the first SOP Class is used)
 static void addObjectsToMap(const OFList<DSRCompositeReferenceValue> &objectList,
                             CompositeObjectMap &objectMap)
 {
@@ -77,7 +77,7 @@ static void addObjectsToMap(const OFList<DSRCompositeReferenceValue> &objectList
 }
 
 
-// get SOP class UID of the composite object with the given SOP instance UID (NULL if not in the map)
+// get SOP Class UID of the composite object with the given SOP Instance UID (NULL if not in the map)
 static const OFString *findSOPClassInMap(const CompositeObjectMap &objectMap,
                                          const OFString &sopInstanceUID)
 {
@@ -112,7 +112,7 @@ static OFCondition checkKeyObjectDocumentEvidence(const OFList<DSRCompositeRefer
         const OFString &sopClassUID = iter->getSOPClassUID();
         const OFString &sopInstanceUID = iter->getSOPInstanceUID();
         const OFString *evidenceClassUID = findSOPClassInMap(evidenceMap, sopInstanceUID);
-        /* the SOP instance has to be listed with the same SOP class */
+        /* the SOP Instance has to be listed with the same SOP Class */
         if ((evidenceClassUID == NULL) || (*evidenceClassUID != sopClassUID))
         {
             if (evidenceClassUID != NULL)
@@ -194,7 +194,7 @@ static OFCondition checkSRDocumentEvidence(const OFList<DSRCompositeReferenceVal
         const OFString &sopInstanceUID = iter->getSOPInstanceUID();
         const OFString *evidenceClassUID = findSOPClassInMap(evidenceMap, sopInstanceUID);
         const OFString *otherEvidenceClassUID = findSOPClassInMap(otherEvidenceMap, sopInstanceUID);
-        /* the SOP instance has to be listed with the same SOP class */
+        /* the SOP Instance has to be listed with the same SOP Class */
         if (((evidenceClassUID == NULL) || (*evidenceClassUID != sopClassUID)) &&
             ((otherEvidenceClassUID == NULL) || (*otherEvidenceClassUID != sopClassUID)))
         {
@@ -219,7 +219,7 @@ static OFCondition checkSRDocumentEvidence(const OFList<DSRCompositeReferenceVal
         }
         ++iter;
     }
-    /* then, check that no SOP instance is listed in both sequences */
+    /* then, check that no SOP Instance is listed in both sequences */
     iter = evidenceList.begin();
     last = evidenceList.end();
     while (iter != last)
@@ -305,7 +305,7 @@ DSRDocument::DSRDocument(const E_DocumentType documentType)
     ReferencedInstances()
 {
     DCMSR_DEBUG("Initializing all DICOM header attributes");
-    /* set initial values for a new SOP instance */
+    /* set initial values for a new SOP Instance */
     updateAttributes(OFTrue /*updateAll*/, OFFalse /*verboseMode*/);
 }
 
@@ -500,14 +500,14 @@ OFCondition DSRDocument::print(STD_NAMESPACE ostream &stream,
             /* not all SR IODs contain the SR Document General Module */
             if (usesGeneralSRModules)
             {
-                /* preliminary flag */
+                /* Preliminary Flag */
                 if (!PreliminaryFlag.isEmpty())
                 {
                     DCMSR_PRINT_HEADER_FIELD_START("Preliminary Flag   ", " : ")
                     stream << getStringValueFromElement(PreliminaryFlag, tmpString);
                     DCMSR_PRINT_HEADER_FIELD_END
                 }
-                /* completion flag */
+                /* Completion Flag */
                 DCMSR_PRINT_HEADER_FIELD_START("Completion Flag    ", " : ")
                 stream << getStringValueFromElement(CompletionFlag, tmpString);
                 DCMSR_PRINT_HEADER_FIELD_END
@@ -541,7 +541,7 @@ OFCondition DSRDocument::print(STD_NAMESPACE ostream &stream,
             }
             if (usesGeneralSRModules)
             {
-                /* verification flag */
+                /* Verification Flag */
                 DCMSR_PRINT_HEADER_FIELD_START("Verification Flag  ", " : ")
                 stream << getStringValueFromElement(VerificationFlag, tmpString);
                 DCMSR_PRINT_HEADER_FIELD_END
@@ -595,7 +595,7 @@ OFCondition DSRDocument::checkDatasetForReading(DcmItem &dataset,
     OFString tmpString;
     DcmUniqueIdentifier sopClassUID(DCM_SOPClassUID);
     DcmCodeString modality(DCM_Modality);
-    /* check SOP class UID */
+    /* check SOP Class UID */
     result = getAndCheckElementFromDataset(dataset, sopClassUID, "1", "1", "SOPCommonModule");
     if (result.good())
     {
@@ -644,7 +644,7 @@ OFCondition DSRDocument::read(DcmItem &dataset,
     DCMSR_DEBUG("Reading SR document from DICOM dataset");
     /* re-initialize SR document */
     clear();
-    /* check SOP class UID and modality first */
+    /* check SOP Class UID and modality first */
     result = checkDatasetForReading(dataset, documentType);
     /* dataset is OK */
     if (result.good())
@@ -865,7 +865,7 @@ OFCondition DSRDocument::write(DcmItem &dataset,
         // --- SOP Common Module ---
         addElementToDataset(result, dataset, new DcmUniqueIdentifier(SOPClassUID), "1", "1", "SOPCommonModule");
         addElementToDataset(result, dataset, new DcmUniqueIdentifier(SOPInstanceUID), "1", "1", "SOPCommonModule");
-        /* never write specific character set for ASCII (default character repertoire) */
+        /* never write Specific Character Set for ASCII (default character repertoire) */
         if (SpecificCharacterSetEnum != CS_ASCII)
             addElementToDataset(result, dataset, new DcmCodeString(SpecificCharacterSet), "1-n", "1C", "SOPCommonModule");
         addElementToDataset(result, dataset, new DcmDate(InstanceCreationDate), "1", "3", "SOPCommonModule");
@@ -1014,7 +1014,7 @@ OFCondition DSRDocument::readXML(const OFString &filename,
             result = doc.checkNode(cursor.gotoChild(), "sopclass");
             if (result.good())
             {
-                /* determine document type (SOP class) */
+                /* determine document type (SOP Class) */
                 result = doc.getElementFromAttribute(cursor, SOPClassUID, "uid");
                 if (result.good())
                 {
@@ -1554,7 +1554,7 @@ OFCondition DSRDocument::writeXML(STD_NAMESPACE ostream &stream,
         // --- write some general document information ---
 
         stream << "<sopclass uid=\"" << getMarkupStringFromElement(SOPClassUID, tmpString) << "\">";
-        /* retrieve name of SOP class (if known) */
+        /* retrieve name of SOP Class (if known) */
         stream << dcmFindNameOfUID(tmpString.c_str(), "" /* empty value as default */);
         stream << "</sopclass>" << OFendl;
         writeStringFromElementToXML(stream, SpecificCharacterSet, "charset", (flags & XF_writeEmptyTags) > 0);
@@ -1820,7 +1820,7 @@ void DSRDocument::renderHTMLReferenceList(STD_NAMESPACE ostream &stream,
             {
                 stream << "<td><a href=\"" << urlPrefixToCompositeObjects;
                 stream << "?composite=" << sopClass << "+" << sopInstance << "\">";
-                /* check whether referenced object has a well-known SOP class */
+                /* check whether referenced object has a well-known SOP Class */
                 stream << dcmFindNameOfUID(sopClass.c_str(), "unknown composite object");
                 stream << "</a>";
                 /* try to get the purpose of reference code, which is optional */
@@ -1861,7 +1861,7 @@ void DSRDocument::renderHTMLReferenceList(STD_NAMESPACE ostream &stream,
             {
                 stream << "<td><a href=\"" << urlPrefixToCompositeObjects;
                 stream << "?composite=" << sopClass << "+" << sopInstance << "\">";
-                /* retrieve name of SOP class (if known) */
+                /* retrieve name of SOP Class (if known) */
                 stream << dcmFindNameOfUID(sopClass.c_str(), "unknown composite object");
                 stream << "</a>";
                 /* try to get the purpose of reference code (at least the code meaning) */
@@ -2080,7 +2080,7 @@ OFCondition DSRDocument::renderHTML(STD_NAMESPACE ostream &stream,
             }
             if (usesGeneralSRModules)
             {
-                /* preliminary flag */
+                /* Preliminary Flag */
                 if (!PreliminaryFlag.isEmpty())
                 {
                     stream << "<tr>" << OFendl;
@@ -2088,12 +2088,12 @@ OFCondition DSRDocument::renderHTML(STD_NAMESPACE ostream &stream,
                     stream << "<td>" << getStringValueFromElement(PreliminaryFlag, tmpString) << "</td>" << OFendl;
                     stream << "</tr>" << OFendl;
                 }
-                /* completion flag */
+                /* Completion Flag */
                 stream << "<tr>" << OFendl;
                 stream << "<td><b>Completion Flag:</b></td>" << OFendl;
                 stream << "<td>" << getStringValueFromElement(CompletionFlag, tmpString) << "</td>" << OFendl;
                 stream << "</tr>" << OFendl;
-                /* completion flag description */
+                /* Completion Flag Description */
                 if (!CompletionFlagDescription.isEmpty())
                 {
                     stream << "<tr>" << OFendl;
@@ -2129,7 +2129,7 @@ OFCondition DSRDocument::renderHTML(STD_NAMESPACE ostream &stream,
             }
             if (usesGeneralSRModules)
             {
-                /* verification flag */
+                /* Verification Flag */
                 stream << "<tr>" << OFendl;
                 stream << "<td><b>Verification Flag:</b></td>" << OFendl;
                 stream << "<td>" << getStringValueFromElement(VerificationFlag, tmpString) << "</td>" << OFendl;
@@ -2405,7 +2405,7 @@ OFCondition DSRDocument::getVerifyingObserver(const size_t idx,
 
 DSRSOPInstanceReferenceList &DSRDocument::getPredecessorDocuments()
 {
-    /* pass current value of specific character set */
+    /* pass current value of Specific Character Set */
     PredecessorDocuments.setSpecificCharacterSet(getSpecificCharacterSet());
     return PredecessorDocuments;
 }
@@ -2413,7 +2413,7 @@ DSRSOPInstanceReferenceList &DSRDocument::getPredecessorDocuments()
 
 DSRSOPInstanceReferenceList &DSRDocument::getIdenticalDocuments()
 {
-    /* pass current value of specific character set */
+    /* pass current value of Specific Character Set */
     IdenticalDocuments.setSpecificCharacterSet(getSpecificCharacterSet());
     return IdenticalDocuments;
 }
@@ -2421,7 +2421,7 @@ DSRSOPInstanceReferenceList &DSRDocument::getIdenticalDocuments()
 
 DSRSOPInstanceReferenceList &DSRDocument::getCurrentRequestedProcedureEvidence()
 {
-    /* pass current value of specific character set */
+    /* pass current value of Specific Character Set */
     CurrentRequestedProcedureEvidence.setSpecificCharacterSet(getSpecificCharacterSet());
     return CurrentRequestedProcedureEvidence;
 }
@@ -2429,7 +2429,7 @@ DSRSOPInstanceReferenceList &DSRDocument::getCurrentRequestedProcedureEvidence()
 
 DSRSOPInstanceReferenceList &DSRDocument::getPertinentOtherEvidence()
 {
-    /* pass current value of specific character set */
+    /* pass current value of Specific Character Set */
     PertinentOtherEvidence.setSpecificCharacterSet(getSpecificCharacterSet());
     return PertinentOtherEvidence;
 }
@@ -2459,7 +2459,7 @@ DSRReferencedInstanceList &DSRDocument::getReferencedInstances()
 
 DSRCodingSchemeIdentificationList &DSRDocument::getCodingSchemeIdentification()
 {
-    /* pass current value of specific character set */
+    /* pass current value of Specific Character Set */
     CodingSchemeIdentification.setSpecificCharacterSet(getSpecificCharacterSet());
     return CodingSchemeIdentification;
 }
@@ -3098,7 +3098,7 @@ void DSRDocument::createNewStudy()
     PatientAge.clear();
     PatientSize.clear();
     PatientWeight.clear();
-    /* the following method also creates new a study (since UID is empty) and SOP instance */
+    /* the following method also creates new a study (since UID is empty) and SOP Instance */
     createNewSeries();
 }
 
@@ -3127,7 +3127,7 @@ OFCondition DSRDocument::createNewSeriesInStudy(const OFString &studyUID,
         if (result.good())
         {
             StudyInstanceUID.putOFStringArray(studyUID);
-            /* also creates new SOP instance */
+            /* also creates new SOP Instance */
             createNewSeries();
         }
     }
@@ -3160,7 +3160,7 @@ OFCondition DSRDocument::createNewDocument(const E_DocumentType documentType)
     {
         /* clear object (all member variables) */
         clear();
-        /* set initial values for a new SOP instance */
+        /* set initial values for a new SOP Instance */
         createNewSOPInstance();
     }
     return result;
@@ -3200,7 +3200,7 @@ OFCondition DSRDocument::createRevisedVersion(const OFBool clearList)
             if (result.good())
             {
                 IdenticalDocuments.clear();
-                /* reset completion flag, delete description */
+                /* reset Completion Flag, delete description */
                 CompletionFlagEnum = CF_invalid;
                 CompletionFlagDescription.clear();
                 /* clear content date/time, will be set automatically in updateAttributes() */
@@ -3242,7 +3242,7 @@ OFCondition DSRDocument::completeDocument(const OFString &description,
             {
                 /* completed for now and ever */
                 CompletionFlagEnum = CF_Complete;
-                /* completion flag description */
+                /* Completion Flag Description */
                 setCompletionFlagDescription(description);
             }
         }
@@ -3359,7 +3359,7 @@ void DSRDocument::updateAttributes(const OFBool updateAll,
     if (verboseMode)
         DCMSR_DEBUG("Updating " << (updateAll ? "all " : "") << "DICOM header attributes");
     const E_DocumentType documentType = getDocumentType();
-    /* retrieve SOP class UID from internal document type */
+    /* retrieve SOP Class UID from internal document type */
     SOPClassUID.putString(documentTypeToSOPClassUID(documentType));
     /* put modality string depending on document type */
     Modality.putString(documentTypeToModality(documentType));
@@ -3381,7 +3381,7 @@ void DSRDocument::updateAttributes(const OFBool updateAll,
             SeriesNumber.putString("1");
 
         char uid[100];
-        /* create new SOP instance UID if required */
+        /* create new SOP Instance UID if required */
         if (SOPInstanceUID.isEmpty())
         {
             if (verboseMode)
@@ -3392,14 +3392,14 @@ void DSRDocument::updateAttributes(const OFBool updateAll,
             /* set instance creation time to current time (HHMMSS) */
             InstanceCreationTime.putOFStringArray(currentTime(tmpString));
         }
-        /* create new study instance UID if required */
+        /* create new Study Instance UID if required */
         if (StudyInstanceUID.isEmpty())
         {
             if (verboseMode)
                 DCMSR_DEBUG("  Generating new value for StudyInstanceUID");
             StudyInstanceUID.putString(dcmGenerateUniqueIdentifier(uid, SITE_STUDY_UID_ROOT));
         }
-        /* create new series instance UID if required */
+        /* create new Series Instance UID if required */
         if (SeriesInstanceUID.isEmpty())
         {
             if (verboseMode)
@@ -3417,13 +3417,13 @@ void DSRDocument::updateAttributes(const OFBool updateAll,
     /* not all SR IODs contain the SR Document General Module */
     if (usesSRDocumentGeneralModule(documentType))
     {
-        /* set preliminary flag */
+        /* set Preliminary Flag */
         PreliminaryFlag.putString(preliminaryFlagToEnumeratedValue(PreliminaryFlagEnum));
-        /* check and adjust completion flag if required */
+        /* check and adjust Completion Flag if required */
         if (CompletionFlagEnum == CF_invalid)
             CompletionFlagEnum = CF_Partial;
         CompletionFlag.putString(completionFlagToEnumeratedValue(CompletionFlagEnum));
-        /* check and adjust verification flag if required */
+        /* check and adjust Verification Flag if required */
         if (VerificationFlagEnum == VF_invalid)
             VerificationFlagEnum = VF_Unverified;
         VerificationFlag.putString(verificationFlagToEnumeratedValue(VerificationFlagEnum));

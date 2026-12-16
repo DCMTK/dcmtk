@@ -289,7 +289,7 @@ OFCondition TID1411_VolumetricROIMeasurements<T1, T2, T3, T4>::setReferencedSegm
     {
         const char *annotationText = "TID 1411 - Row 7";
         const DSRBasicCodedEntry conceptName(CODE_DCM_ReferencedSegment);
-        /* check for supported segmentation SOP classes */
+        /* check for supported segmentation SOP Classes */
         if (!segment.isSegmentation())
         {
             DCMSR_CMR_WARN("Cannot set value of '" << conceptName.CodeMeaning << "' content item (" << annotationText << ") ... wrong SOP Class");
@@ -413,7 +413,7 @@ OFCondition TID1411_VolumetricROIMeasurements<T1, T2, T3, T4>::setRealWorldValue
     {
         const char *annotationText = "TID 1411 - Row 14";
         const DSRBasicCodedEntry conceptName(CODE_DCM_RealWorldValueMapUsedForMeasurement);
-        /* check for real world value mapping SOP classes */
+        /* check for real world value mapping SOP Classes */
         if (valueMap.getSOPClassUID() != UID_RealWorldValueMappingStorage)
         {
             DCMSR_CMR_WARN("Cannot set value of '" << conceptName.CodeMeaning << "' content item (" << annotationText << ") ... wrong SOP Class");
