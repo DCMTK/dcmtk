@@ -33,13 +33,13 @@
 OFTEST(dcmsr_checkWaveformSOPClasses)
 {
     DcmUIDProperties properties;
-    /* each waveform storage SOP Class of the DICOM standard (incl. retired ones) known to "dcmdata" should be accepted, and no other SOP Class */
+    /* each waveform storage SOP Class of the DICOM standard (incl. retired ones) and of DICONDE known to "dcmdata" should be accepted, and no other SOP Class */
     for (int i = 0; i < numberOfDcmAllStorageSOPClassUIDs; ++i)
     {
         const char *sopClassUID = dcmAllStorageSOPClassUIDs[i];
         DSRWaveformReferenceValue wavValue;
         const OFBool accepted = wavValue.setSOPClassUID(sopClassUID, OFTrue /*check*/).good();
-        if (dcmGetPropertiesOfUID(sopClassUID, properties) && (properties.iodType == EUIT_Waveform) && (properties.standard == EUS_DICOM) &&
+        if (dcmGetPropertiesOfUID(sopClassUID, properties) && (properties.iodType == EUIT_Waveform) && ((properties.standard == EUS_DICOM) || (properties.standard == EUS_DICONDE)) &&
             ((properties.validity == EUV_Standard) || (properties.validity == EUV_Retired)))
         {
             OFCHECK_MSG(accepted, OFString("waveform SOP Class not accepted: ") + sopClassUID);
