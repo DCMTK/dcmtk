@@ -127,6 +127,7 @@ OFTEST_REGISTER(dcmsr_useBasicCodedEntry);
 OFTEST_REGISTER(dcmsr_createMonochromeIconImage);
 OFTEST_REGISTER(dcmsr_createColorIconImage);
 OFTEST_REGISTER(dcmsr_checkPresentationStateSOPClasses);
+OFTEST_REGISTER(dcmsr_checkWaveformSOPClasses);
 OFTEST_REGISTER(dcmsr_setNumericMeasurementValue);
 OFTEST_REGISTER(dcmsr_emptyMeasurementValueSequence);
 OFTEST_REGISTER(dcmsr_setAndGetFloatingPointRepresentation);
