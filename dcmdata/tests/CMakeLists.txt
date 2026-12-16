@@ -27,6 +27,7 @@ DCMTK_ADD_TEST_EXECUTABLE(dcmdata_tests
   tspchrs.cc
   tstrval.cc
   ttag.cc
+  tuidprop.cc
   tvrat.cc
   tvrcomp.cc
   tvrdatim.cc
