@@ -30,6 +30,7 @@ DCMTK_ADD_TEST_EXECUTABLE(dcmdata_tests
   tvrcomp.cc
   tvrdatim.cc
   tvrds.cc
+  tvris.cc
   tvrfd.cc
   tvrol.cc
   tvrov.cc
