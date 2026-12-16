@@ -92,7 +92,7 @@ OFBool DSRContainerTreeNode::isValid() const
 {
     /* Concept Name Code Sequence required for root node container */
     return DSRDocumentTreeNode::isValid() && hasValidValue() &&
-        ((getRelationshipType() != RT_isRoot) || getConceptName().isValid());
+           ((getRelationshipType() != RT_isRoot) || getConceptName().isValid());
 }
 
 

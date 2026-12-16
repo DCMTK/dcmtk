@@ -80,7 +80,7 @@ OFBool TID1501_MeasurementGroup<T1, T2, T3, T4, T5>::isValid() const
 {
     /* check whether base class is valid and all required content items are present */
     return DSRSubTemplate::isValid() &&
-        hasMeasurementGroup() && hasMeasurements(OFTrue /*checkChildren*/);
+           hasMeasurementGroup() && hasMeasurements(OFTrue /*checkChildren*/);
 }
 
 

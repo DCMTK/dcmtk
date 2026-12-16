@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2022, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Source file for class TID1500_MeasurementReport
@@ -81,12 +81,12 @@ OFBool TID1500_MeasurementReport::isValid() const
 {
     /* check whether base class is valid and all required content items are present */
     return DSRRootTemplate::isValid() &&
-        ObservationContext->isValid() &&
-        (hasImagingMeasurements() || hasQualitativeEvaluations()) &&
-        (Language->isEmpty() || Language->isValid()) &&
-        (ImageLibrary->isEmpty() || ImageLibrary->isValid()) &&
-        (VolumetricROIMeasurements->isEmpty() || VolumetricROIMeasurements->isValid()) &&
-        (MeasurementGroup->isEmpty() || MeasurementGroup->isValid());
+           ObservationContext->isValid() &&
+           (hasImagingMeasurements() || hasQualitativeEvaluations()) &&
+           (Language->isEmpty() || Language->isValid()) &&
+           (ImageLibrary->isEmpty() || ImageLibrary->isValid()) &&
+           (VolumetricROIMeasurements->isEmpty() || VolumetricROIMeasurements->isValid()) &&
+           (MeasurementGroup->isEmpty() || MeasurementGroup->isValid());
 }
 
 

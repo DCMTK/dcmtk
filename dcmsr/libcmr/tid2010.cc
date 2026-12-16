@@ -125,8 +125,8 @@ OFBool TID2010_KeyObjectSelection::isValid() const
     }
     /* check included templates (if any content items are present) */
     return result &&
-        (Language->isEmpty() || Language->isValid()) &&
-        (ObserverContext->isEmpty() || ObserverContext->isValid());
+           (Language->isEmpty() || Language->isValid()) &&
+           (ObserverContext->isEmpty() || ObserverContext->isValid());
 }
 
 

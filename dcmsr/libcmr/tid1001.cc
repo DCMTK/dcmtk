@@ -57,8 +57,8 @@ OFBool TID1001_ObservationContext::isValid() const
     /* check whether base class is valid, at least one observer has been added and the
      * current instance of TID 1002 is either empty or valid */
     return DSRSubTemplate::isValid() &&
-        (countNodes(OFTrue /*searchIntoSubTemplates*/, OFFalse /*countIncludedTemplateNodes*/) > 0) &&
-        (ObserverContext->isEmpty() || ObserverContext->isValid());
+           (countNodes(OFTrue /*searchIntoSubTemplates*/, OFFalse /*countIncludedTemplateNodes*/) > 0) &&
+           (ObserverContext->isEmpty() || ObserverContext->isValid());
 }
 
 
