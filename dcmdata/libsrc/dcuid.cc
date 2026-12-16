@@ -1217,12 +1217,10 @@ const int numberOfDcmShortSCUStorageSOPClassUIDs = OFstatic_cast(int, sizeof(dcm
 /*
 ** The global variable dcmImageSOPClassUIDs is an array of
 ** string pointers containing the UIDs of all known Image SOP
-** Classes.  The instances of SOP Classes in this list can be
-** referenced from DICOMDIR IMAGE records.
-**
-** The dcmgpdir/dcmmkdir program uses this list to determine
-** what kind of objects can be referenced from IMAGE records.
-** Be _very_ careful when adding SOP Classes to this list!!
+** Classes, i.e. all Storage SOP Classes that are listed with
+** the UID Type "Image Storage SOP Class" in DICOM PS3.6.
+** These SOP Classes should also have the IOD type "EUIT_Image"
+** in the above UID name map.
 **
 ** The global variable numberOfDcmImageSOPClassUIDs defines the
 ** size of the array.
