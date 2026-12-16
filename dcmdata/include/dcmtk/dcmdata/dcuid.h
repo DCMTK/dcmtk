@@ -1034,6 +1034,20 @@ DCMTK_DCMDATA_EXPORT unsigned long dcmGuessModalityBytes(const char *sopClassUID
 
 // Coding Schemes
 #define UID_DICOMControlledTerminologyCodingScheme                 "1.2.840.10008.2.16.4"
+#define UID_AdultMouseAnatomyOntologyCodingScheme                  "1.2.840.10008.2.16.5"
+#define UID_UberonOntologyCodingScheme                             "1.2.840.10008.2.16.6"
+#define UID_IntegratedTaxonomicInformationSystemTaxonomicSerialNumberCodingScheme "1.2.840.10008.2.16.7"
+#define UID_MouseGenomeInitiativeCodingScheme                      "1.2.840.10008.2.16.8"
+#define UID_PubChemCompoundCIDCodingScheme                         "1.2.840.10008.2.16.9"
+#define UID_DublinCoreCodingScheme                                 "1.2.840.10008.2.16.10"
+#define UID_NewYorkUniversityMelanomaClinicalCooperativeGroupCodingScheme "1.2.840.10008.2.16.11"
+#define UID_MayoClinicNonradiologicalImagesSpecificBodyStructureAnatomicalSurfaceRegionGuideCodingScheme "1.2.840.10008.2.16.12"
+#define UID_ImageBiomarkerStandardisationInitiativeCodingScheme    "1.2.840.10008.2.16.13"
+#define UID_RadiomicsOntologyCodingScheme                          "1.2.840.10008.2.16.14"
+#define UID_RadElementCodingScheme                                 "1.2.840.10008.2.16.15"
+#define UID_ICD11CodingScheme                                      "1.2.840.10008.2.16.16"
+#define UID_UnifiedNumberingSystemForMetalsAndAlloysCodingScheme   "1.2.840.10008.2.16.17"
+#define UID_ResearchResourceIdentificationCodingScheme             "1.2.840.10008.2.16.18"
 #define UID_DICOMUIDRegistryCodingScheme                           "1.2.840.10008.2.6.1"
 
 // Configuration Management LDAP UIDs
