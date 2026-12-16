@@ -19,6 +19,10 @@ Epilepsieforschung: The Gesellschaft fuer Epilepsieforschung e.V. (Bielefeld,
 GE Aviation: GE Aviation supported DCMTK by sponsoring the development of the
   "dcmect" library and basic concatenation support in "dcmfg".
 
+Hamamatsu Photonics: Hamamatsu Photonics K.K. (Hamamatsu City, Japan) supported
+  the DCMTK by funding the initial implementation of the Key Object Selection
+  Document (TID 2010), including the required SR templates and context groups.
+
 ICSMED: From 2006 to 2012, the work on the DCMTK was supported by employees of
   the ICSMED AG (Oldenburg, Germany), a spin-off from the OFFIS institute.
 
@@ -86,4 +90,4 @@ YXLON: The work on the initial version of the DICONDE data dictionary was
 Please note that this list does not claim to be exhaustive.  Just send us an
 email if you think that you or your company/organization should also be listed.
 
-DCMTK Team, 2026-10-15
+DCMTK Team, 2026-12-16
