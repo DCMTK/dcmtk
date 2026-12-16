@@ -696,9 +696,8 @@ OFBool DSRImageReferenceValue::appliesToSegment(const Uint16 segmentNumber) cons
 
 OFBool DSRImageReferenceValue::isSegmentationObject(const OFString &sopClassUID) const
 {
-    /* check for all segmentation SOP Classes (according to DICOM PS 3.6-2024d) */
-    return (sopClassUID == UID_SegmentationStorage) || (sopClassUID == UID_SurfaceSegmentationStorage) ||
-           (sopClassUID == UID_HeightMapSegmentationStorage) || (sopClassUID == UID_LabelMapSegmentationStorage);
+    /* check for all segmentation SOP Classes known to "dcmdata" */
+    return dcmIsStorageSOPClassUIDWithCategory(sopClassUID.c_str(), UID_CAT_SEGMENTATION);
 }
 
 

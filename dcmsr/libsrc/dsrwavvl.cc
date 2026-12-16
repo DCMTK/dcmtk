@@ -272,24 +272,8 @@ OFCondition DSRWaveformReferenceValue::checkSOPClassUID(const OFString &sopClass
     OFCondition result = DSRCompositeReferenceValue::checkSOPClassUID(sopClassUID);
     if (result.good())
     {
-        /* check for all valid/known SOP Classes (according to DICOM PS 3.6-2026e, incl. DICONDE) */
-        if ((sopClassUID != UID_TwelveLeadECGWaveformStorage) &&
-            (sopClassUID != UID_GeneralECGWaveformStorage) &&
-            (sopClassUID != UID_AmbulatoryECGWaveformStorage) &&
-            (sopClassUID != UID_HemodynamicWaveformStorage) &&
-            (sopClassUID != UID_CardiacElectrophysiologyWaveformStorage) &&
-            (sopClassUID != UID_BasicVoiceAudioWaveformStorage) &&
-            (sopClassUID != UID_GeneralAudioWaveformStorage) &&
-            (sopClassUID != UID_ArterialPulseWaveformStorage) &&
-            (sopClassUID != UID_RespiratoryWaveformStorage) &&
-            (sopClassUID != UID_MultichannelRespiratoryWaveformStorage) &&
-            (sopClassUID != UID_RoutineScalpElectroencephalogramWaveformStorage) &&
-            (sopClassUID != UID_ElectromyogramWaveformStorage) &&
-            (sopClassUID != UID_ElectrooculogramWaveformStorage) &&
-            (sopClassUID != UID_SleepElectroencephalogramWaveformStorage) &&
-            (sopClassUID != UID_BodyPositionWaveformStorage) &&
-            (sopClassUID != UID_General32BitECGWaveformStorage) &&
-            (sopClassUID != UID_DICONDE_UltrasoundWaveformStorage))
+        /* check for all waveform storage SOP Classes known to "dcmdata" (except for draft ones) */
+        if (!dcmIsStorageSOPClassUIDWithIODType(sopClassUID.c_str(), EUIT_Waveform))
         {
             REPORT_WARNING("Invalid or unknown waveform SOP Class referenced from WAVEFORM content item")
             result = SR_EC_InvalidValue;

@@ -228,8 +228,8 @@ class DCMTK_DCMSR_EXPORT DSRWaveformReferenceValue
 
     /** check the specified SOP Class UID for validity.
      *  This method further specializes the checks performed in the base class
-     *  DSRCompositeReferenceValue.  All waveform SOP Classes that are defined
-     *  in DICOM PS 3.6-2023c are allowed.
+     *  DSRCompositeReferenceValue.  All waveform storage SOP Classes that are
+     *  known to the "dcmdata" module are allowed, except for draft ones.
      ** @param  sopClassUID     SOP Class UID to be checked
      *  @param  reportWarnings  if enabled, report warning messages to the logger
      ** @return status, EC_Normal if value is valid, an error code otherwise
