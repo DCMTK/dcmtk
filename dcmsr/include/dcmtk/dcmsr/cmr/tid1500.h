@@ -332,8 +332,8 @@ class DCMTK_CMR_EXPORT TID1500_MeasurementReport
   protected:
 
     /** create the mandatory and other supported content items of this template,
-     *  i.e.\ TID 1500 - Row 1 to 6 and 8.  It is expected that the tree is currently
-     *  empty.
+     *  i.e.\ TID 1500 - Row 1 to 6 and 8.  The tree has to be empty, otherwise
+     *  SR_EC_InvalidTemplateStructure is returned.
      ** @param  title  coded entry that specifies the document title to be set
      *  @param  check  if enabled, check value for validity before setting it
      ** @return status, EC_Normal if successful, an error code otherwise

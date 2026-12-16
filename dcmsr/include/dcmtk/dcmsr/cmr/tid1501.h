@@ -289,7 +289,7 @@ class DCMTK_CMR_EXPORT TID1501_MeasurementGroup
   protected:
 
     /** create the mandatory root content item of this template, i.e.\ TID 1501 - Row 1.
-     *  It is expected that the tree is currently empty.
+     *  The tree has to be empty, otherwise SR_EC_InvalidTemplateStructure is returned.
      ** @return status, EC_Normal if successful, an error code otherwise
      */
     OFCondition createMeasurementGroup();

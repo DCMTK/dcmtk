@@ -36,7 +36,7 @@
  *  "TID 1003 - Row [n]".
  *  The values passed to the setter methods are checked (if enabled) and again when the
  *  content items are created.  An empty value resets the respective attribute.
- ** @note Please note that the optional content item TID 1003 Row 5 (Identifier within
+ ** @note Please note that the optional content item TID 1003 - Row 5 (Identifier within
  *        Person Observer's Role) is not yet supported.
  */
 class DCMTK_CMR_EXPORT TID1003_PersonObserverIdentifyingAttributes_Value

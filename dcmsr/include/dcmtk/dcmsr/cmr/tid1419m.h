@@ -229,7 +229,7 @@ class DCMTK_CMR_EXPORT TID1419_ROIMeasurements_Measurement
   protected:
 
     /** create the mandatory root content item of this template, i.e.\ TID 1419 - Row 5.
-     *  It is expected that the tree is currently empty.
+     *  The tree has to be empty, otherwise SR_EC_InvalidTemplateStructure is returned.
      ** @param  conceptName   coded entry specifying the concept name of the measurement
      *                        (e.g. from the given context group 'T_Measurement')
      *  @param  numericValue  numeric measurement value to be set.  The measurement unit

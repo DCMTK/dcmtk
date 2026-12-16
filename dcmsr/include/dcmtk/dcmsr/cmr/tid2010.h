@@ -346,7 +346,8 @@ class DCMTK_CMR_EXPORT TID2010_KeyObjectSelection
   protected:
 
     /** create the mandatory and other supported content items of this template,
-     *  i.e.\ TID 2010 - Row 1, 5 and 6.  It is expected that the tree is currently empty.
+     *  i.e.\ TID 2010 - Row 1, 5 and 6.  The tree has to be empty, otherwise
+     *  SR_EC_InvalidTemplateStructure is returned.
      ** @param  title  coded entry that specifies the document title to be set
      *  @param  check  if enabled, check value for validity before setting it
      ** @return status, EC_Normal if successful, an error code otherwise

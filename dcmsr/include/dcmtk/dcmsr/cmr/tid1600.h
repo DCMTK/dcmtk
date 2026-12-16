@@ -44,7 +44,7 @@ extern DCMTK_CMR_EXPORT const OFConditionConst CMR_EC_NoImageLibrary;
 extern DCMTK_CMR_EXPORT const OFConditionConst CMR_EC_NoImageLibraryGroup;
 /// error: there is no image library entry to add descriptors to
 extern DCMTK_CMR_EXPORT const OFConditionConst CMR_EC_NoImageLibraryEntry;
-/// error: cannot add multiple image library group descriptors (see TID 1600 Row 3)
+/// error: cannot add multiple image library group descriptors (see TID 1600 - Row 3)
 extern DCMTK_CMR_EXPORT const OFConditionConst CMR_EC_CannotAddMultipleImageLibraryGroupDescriptors;
 /// error: the current (most recently added) image library entry has no modality descriptor
 extern DCMTK_CMR_EXPORT const OFConditionConst CMR_EC_MissingImageLibraryEntryDescriptorModality;
@@ -259,7 +259,8 @@ class DCMTK_CMR_EXPORT TID1600_ImageLibrary
   protected:
 
     /** create the mandatory content item 'Image Library' (TID 1600 - Row 1) as the root
-     *  node of this template.  It is expected that the tree is currently empty.
+     *  node of this template.  The tree has to be empty, otherwise
+     *  SR_EC_InvalidTemplateStructure is returned.
      ** @return status, EC_Normal if successful, an error code otherwise
      */
     OFCondition createImageLibrary();

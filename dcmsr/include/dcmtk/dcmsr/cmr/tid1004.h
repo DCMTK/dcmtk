@@ -35,7 +35,7 @@
  *  "TID 1004 - Row [n]".
  *  The values passed to the setter methods are checked (if enabled) and again when the
  *  content items are created.  An empty value resets the respective attribute.
- ** @note Please note that the optional content items TID 1004 Row 9 (Device Observer
+ ** @note Please note that the optional content items TID 1004 - Row 9 (Device Observer
  *        Manufacturer Class UID) and Row 10 to 12 (Unique Device Identifiers) are not
  *        yet supported.
  */

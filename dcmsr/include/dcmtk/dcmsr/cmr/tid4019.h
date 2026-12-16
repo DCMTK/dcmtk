@@ -38,7 +38,7 @@ class DCMTK_CMR_EXPORT TID4019_AlgorithmIdentification
      */
     TID4019_AlgorithmIdentification();
 
-    /** set mandatory identification of the algorithm (according to TID 4019 Row 1 and 2).
+    /** set mandatory identification of the algorithm (according to TID 4019 - Row 1 and 2).
      *  Any previously added algorithm parameters are removed if the passed values are valid.
      ** @param  algorithmName     name assigned by the manufacturer to the software algorithm
      *                            (VR=UT, mandatory)
@@ -51,7 +51,7 @@ class DCMTK_CMR_EXPORT TID4019_AlgorithmIdentification
                                   const OFString &algorithmVersion,
                                   const OFBool check = OFTrue);
 
-    /** add optional algorithm parameter (according to TID 4019 Row 3).
+    /** add optional algorithm parameter (according to TID 4019 - Row 3).
      *  Calling this method requires that the mandatory identification has already been set.
      ** @param  algorithmParameter  input parameter used to configure the behavior of the
      *                              software algorithm (VR=UT, mandatory)
