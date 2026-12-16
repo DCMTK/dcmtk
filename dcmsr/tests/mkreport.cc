@@ -536,8 +536,8 @@ static void generate_02(DSRDocument *doc, OFString &studyUID_01)
     // add additional information on UCUM coding scheme
     doc->getCodingSchemeIdentification().addItem(CODE_UCUM_CodingSchemeDesignator);
     doc->getCodingSchemeIdentification().setCodingSchemeUID(CODE_UCUM_CodingSchemeUID);
-    doc->getCodingSchemeIdentification().setCodingSchemeName(CODE_UCUM_CodingSchemeDescription);
-    doc->getCodingSchemeIdentification().setCodingSchemeResponsibleOrganization("Regenstrief Institute for Health Care, Indianapolis");
+    doc->getCodingSchemeIdentification().setCodingSchemeName(CODE_UCUM_CodingSchemeName);
+    doc->getCodingSchemeIdentification().setCodingSchemeResponsibleOrganization(CODE_UCUM_CodingSchemeResponsibleOrganization);
 }
 
 
