@@ -136,7 +136,12 @@ typedef enum {
     EUIT_other
 } E_UIDIODType;
 
-/// UID properties
+/** UID properties.
+ *  The members 'categories' and 'otherFlags' are bit masks.  Currently, only the
+ *  lower 32 bits are used, since this is the guaranteed size of the type "size_t"
+ *  on all platforms.  If more bits are needed, the type might be changed in the
+ *  future.
+ */
 struct DcmUIDProperties {
     /// standard that defines the UID
     E_UIDStandard standard;
@@ -148,15 +153,70 @@ struct DcmUIDProperties {
     E_UIDSubType subType;
     /// UID IOD type
     E_UIDIODType iodType;
-    /// other flags
+    /// UID categories (see UID_CAT_xxx, can be combined)
+    size_t categories;
+    /// other flags (see UID_PROP_xxx, can be combined)
     size_t otherFlags;
 };
 
-// UID property flags
+/** @name UID categories.
+ *  These categories are mainly based on the definitions in DICOM PS3.3 and PS3.4.
+ *  A UID can belong to none, one or more categories.  Currently, only Storage SOP
+ *  Classes are assigned to categories.
+ */
+//@{
+/// no category
+#define UID_CAT_NONE              0x0000UL
+/** Classic Image Storage SOP Class (see PS3.4).
+ *  The IOD stores a single frame and defines most Attributes in the top-level Data Set.
+ */
+#define UID_CAT_CLASSIC_IMAGE     0x0001UL
+/** Multi-frame Image Storage SOP Class.
+ *  The IOD allows for storing more than one frame (see Multi-frame Image in PS3.3).
+ */
+#define UID_CAT_MULTI_FRAME       0x0002UL
+/** Enhanced Image Storage SOP Class (see PS3.4).
+ *  The IOD stores multiple frames and defines most Attributes in Functional Group
+ *  Sequences.  Each SOP Class in this category is also in UID_CAT_MULTI_FRAME.
+ */
+#define UID_CAT_ENHANCED_IMAGE    0x0004UL
+/** Legacy Converted Enhanced Image Storage SOP Class (see PS3.4).
+ *  Each SOP Class in this category is also in UID_CAT_ENHANCED_IMAGE.
+ */
+#define UID_CAT_LEGACY_CONVERTED  0x0008UL
+/** Segmentation Storage SOP Class.
+ *  The instances contain segments that can be referenced by Referenced Segment
+ *  Number (0062,000B).
+ */
+#define UID_CAT_SEGMENTATION      0x0010UL
+/** "For Presentation" Storage SOP Class.
+ *  The value of Presentation Intent Type (0008,0068), if present, is FOR PRESENTATION.
+ */
+#define UID_CAT_FOR_PRESENTATION  0x0020UL
+/** "For Processing" Storage SOP Class.
+ *  The value of Presentation Intent Type (0008,0068) is FOR PROCESSING.
+ */
+#define UID_CAT_FOR_PROCESSING    0x0040UL
+/** Non-Patient Object Storage SOP Class (see PS3.4).
+ *  The IOD does not have the Patient IE as its root, e.g. Hanging Protocol or
+ *  Color Palette.
+ */
+#define UID_CAT_NON_PATIENT       0x0080UL
+//@}
+
+/** @name UID property flags.
+ *  These flags describe further properties of a UID, mainly with regard to its
+ *  handling in DCMTK.  A UID can have none, one or more of these flags.
+ */
+//@{
+/// no property flag
 #define UID_PROP_NONE          0x0000UL
-#define UID_PROP_NON_PATIENT   0x0001UL
+/** No directory record type is defined for this Storage SOP Class.
+ *  Instances of this SOP Class cannot be referenced from a DICOMDIR (see PS3.3),
+ *  i.e. they are rejected when creating or updating a DICOMDIR.
+ */
 #define UID_PROP_NO_DIR_RECORD 0x0002UL
-#define UID_PROP_ENHANCED_MF   0x0004UL
+//@}
 
 
 /** return the name of a UID.

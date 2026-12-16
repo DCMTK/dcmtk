@@ -47,3 +47,64 @@ OFTEST(dcmdata_checkImageStorageSOPClasses)
   for (int i = 0; i < numberOfDcmImageSOPClassUIDs; ++i)
     OFCHECK_MSG(dcmIsaStorageSOPClassUID(dcmImageSOPClassUIDs[i], ESSC_Patient), OFString("image SOP Class not listed as a storage SOP Class: ") + dcmImageSOPClassUIDs[i]);
 }
+
+
+OFTEST(dcmdata_checkUIDCategories)
+{
+  DcmUIDProperties properties;
+  /* check the consistency of the categories of all storage SOP Classes */
+  for (int i = 0; i < numberOfDcmAllStorageSOPClassUIDs; ++i)
+  {
+    const char *sopClassUID = dcmAllStorageSOPClassUIDs[i];
+    if (dcmGetPropertiesOfUID(sopClassUID, properties))
+    {
+      const size_t categories = properties.categories;
+      const OFBool isImage = (properties.iodType == EUIT_Image);
+      const OFString details = OFString(dcmFindNameOfUID(sopClassUID, "unknown")) + " (" + sopClassUID + ")";
+      /* check for subsets and mutually exclusive categories */
+      if (categories & UID_CAT_ENHANCED_IMAGE)
+        OFCHECK_MSG(categories & UID_CAT_MULTI_FRAME, OFString("enhanced but not multi-frame: ") + details);
+      if (categories & UID_CAT_LEGACY_CONVERTED)
+        OFCHECK_MSG(categories & UID_CAT_ENHANCED_IMAGE, OFString("legacy converted but not enhanced: ") + details);
+      OFCHECK_MSG(!((categories & UID_CAT_CLASSIC_IMAGE) && (categories & UID_CAT_MULTI_FRAME)), OFString("classic and multi-frame: ") + details);
+      OFCHECK_MSG(!((categories & UID_CAT_FOR_PRESENTATION) && (categories & UID_CAT_FOR_PROCESSING)), OFString("for presentation and for processing: ") + details);
+      /* this list only contains patient objects */
+      OFCHECK_MSG(!(categories & UID_CAT_NON_PATIENT), OFString("non-patient object in list of all storage SOP Classes: ") + details);
+      /* some categories are only used for images */
+      if (!isImage)
+        OFCHECK_MSG(!(categories & (UID_CAT_CLASSIC_IMAGE | UID_CAT_MULTI_FRAME | UID_CAT_ENHANCED_IMAGE | UID_CAT_FOR_PRESENTATION | UID_CAT_FOR_PROCESSING)), OFString("image category for non-image: ") + details);
+      /* each image of the DICOM standard should be either a classic or a multi-frame image */
+      else if (properties.standard == EUS_DICOM)
+        OFCHECK_MSG(((categories & UID_CAT_CLASSIC_IMAGE) != 0) != ((categories & UID_CAT_MULTI_FRAME) != 0), OFString("neither classic nor multi-frame: ") + details);
+    } else
+      OFCHECK_FAIL(OFString("no properties for storage SOP Class: ") + sopClassUID);
+  }
+  /* check some selected SOP Classes */
+  OFCHECK(dcmGetPropertiesOfUID(UID_CTImageStorage, properties));
+  OFCHECK_EQUAL(properties.categories, UID_CAT_CLASSIC_IMAGE | UID_CAT_FOR_PRESENTATION);
+  OFCHECK(dcmGetPropertiesOfUID(UID_CTImageStorageForProcessing, properties));
+  OFCHECK_EQUAL(properties.categories, UID_CAT_CLASSIC_IMAGE | UID_CAT_FOR_PROCESSING);
+  OFCHECK(dcmGetPropertiesOfUID(UID_EnhancedCTImageStorage, properties));
+  OFCHECK_EQUAL(properties.categories, UID_CAT_MULTI_FRAME | UID_CAT_ENHANCED_IMAGE | UID_CAT_FOR_PRESENTATION);
+  OFCHECK(dcmGetPropertiesOfUID(UID_LegacyConvertedEnhancedCTImageStorageForProcessing, properties));
+  OFCHECK_EQUAL(properties.categories, UID_CAT_MULTI_FRAME | UID_CAT_ENHANCED_IMAGE | UID_CAT_LEGACY_CONVERTED | UID_CAT_FOR_PROCESSING);
+  OFCHECK(dcmGetPropertiesOfUID(UID_DigitalXRayImageStorageForPresentation, properties));
+  OFCHECK_EQUAL(properties.categories, UID_CAT_CLASSIC_IMAGE | UID_CAT_FOR_PRESENTATION);
+  OFCHECK(dcmGetPropertiesOfUID(UID_UltrasoundMultiframeImageStorage, properties));
+  OFCHECK_EQUAL(properties.categories, UID_CAT_MULTI_FRAME);
+  OFCHECK(dcmGetPropertiesOfUID(UID_SegmentationStorage, properties));
+  OFCHECK_EQUAL(properties.categories, UID_CAT_MULTI_FRAME | UID_CAT_ENHANCED_IMAGE | UID_CAT_SEGMENTATION);
+  OFCHECK(dcmGetPropertiesOfUID(UID_SurfaceSegmentationStorage, properties));
+  OFCHECK_EQUAL(properties.categories, UID_CAT_SEGMENTATION);
+  OFCHECK(dcmGetPropertiesOfUID(UID_MRSpectroscopyStorage, properties));
+  OFCHECK_EQUAL(properties.categories, UID_CAT_MULTI_FRAME | UID_CAT_ENHANCED_IMAGE);
+  OFCHECK(dcmGetPropertiesOfUID(UID_HangingProtocolStorage, properties));
+  OFCHECK_EQUAL(properties.categories, UID_CAT_NON_PATIENT);
+  OFCHECK(dcmGetPropertiesOfUID(UID_CTDefinedProcedureProtocolStorage, properties));
+  OFCHECK_EQUAL(properties.categories, UID_CAT_NON_PATIENT);
+  OFCHECK_EQUAL(properties.otherFlags, UID_PROP_NO_DIR_RECORD);
+  OFCHECK(dcmGetPropertiesOfUID(UID_ComprehensiveSRStorage, properties));
+  OFCHECK_EQUAL(properties.categories, UID_CAT_NONE);
+  OFCHECK(dcmGetPropertiesOfUID(UID_LittleEndianExplicitTransferSyntax, properties));
+  OFCHECK_EQUAL(properties.categories, UID_CAT_NONE);
+}
