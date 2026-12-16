@@ -267,6 +267,11 @@ class DCMTK_CMR_EXPORT TID1419_ROIMeasurements_Measurement
 
     // shared pointer to included template "Algorithm Identification" (TID 4019)
     DSRSharedSubTemplate AlgorithmIdentification;
+
+ // --- declaration of copy constructor and assignment operator
+
+    TID1419_ROIMeasurements_Measurement(const TID1419_ROIMeasurements_Measurement &);
+    TID1419_ROIMeasurements_Measurement &operator=(const TID1419_ROIMeasurements_Measurement &);
 };
 
 

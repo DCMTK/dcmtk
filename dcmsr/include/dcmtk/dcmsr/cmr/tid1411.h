@@ -380,6 +380,11 @@ class DCMTK_CMR_EXPORT TID1411_VolumetricROIMeasurements
 
     // shared pointer to included template "ROI Measurements" (TID 1419, Row 5)
     DSRSharedSubTemplate Measurement;
+
+ // --- declaration of copy constructor and assignment operator
+
+    TID1411_VolumetricROIMeasurements(const TID1411_VolumetricROIMeasurements &);
+    TID1411_VolumetricROIMeasurements &operator=(const TID1411_VolumetricROIMeasurements &);
 };
 
 

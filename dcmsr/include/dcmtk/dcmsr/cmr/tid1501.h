@@ -320,6 +320,11 @@ class DCMTK_CMR_EXPORT TID1501_MeasurementGroup
 
     // shared pointer to included template "Measurement" (TID 300)
     DSRSharedSubTemplate Measurement;
+
+ // --- declaration of copy constructor and assignment operator
+
+    TID1501_MeasurementGroup(const TID1501_MeasurementGroup &);
+    TID1501_MeasurementGroup &operator=(const TID1501_MeasurementGroup &);
 };
 
 

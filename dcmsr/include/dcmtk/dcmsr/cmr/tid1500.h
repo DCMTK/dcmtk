@@ -360,6 +360,11 @@ class DCMTK_CMR_EXPORT TID1500_MeasurementReport
     DSRSharedSubTemplate VolumetricROIMeasurements;
     // shared pointer to included template "Measurement Group" (TID 1501)
     DSRSharedSubTemplate MeasurementGroup;
+
+ // --- declaration of copy constructor and assignment operator
+
+    TID1500_MeasurementReport(const TID1500_MeasurementReport &);
+    TID1500_MeasurementReport &operator=(const TID1500_MeasurementReport &);
 };
 
 
