@@ -132,6 +132,15 @@ OFTEST(dcmdata_checkStringValue)
   CHECK_GOOD( "DT-33", DcmDateTime::checkStringValue("20161231235960"));
   CHECK_GOOD( "DT-34", DcmDateTime::checkStringValue("20161231235960.000000+0000"));
   CHECK_BAD ( "DT-35", DcmDateTime::checkStringValue("20161231235961"));
+  /* the offset may be included regardless of null components (PS3.5 Table 6.2-1) */
+  CHECK_GOOD( "DT-36", DcmDateTime::checkStringValue("2007-0500"));
+  CHECK_GOOD( "DT-37", DcmDateTime::checkStringValue("200701+0100"));
+  CHECK_GOOD( "DT-38", DcmDateTime::checkStringValue("20070102-1200"));
+  CHECK_BAD ( "DT-39", DcmDateTime::checkStringValue("2007-0000"));
+  /* the same applies to years before 1850 or after 2049 (dubious DT pattern) */
+  CHECK_GOOD( "DT-40", DcmDateTime::checkStringValue("1820-0500"));
+  CHECK_GOOD( "DT-41", DcmDateTime::checkStringValue("210012+0100"));
+  CHECK_BAD ( "DT-42", DcmDateTime::checkStringValue("1820+1500"));
 
   /* test "Decimal String" */
   CHECK_GOOD( "DS-01", DcmDecimalString::checkStringValue(" 0", "1") )
