@@ -30,6 +30,7 @@ Currently, the following SR templates are implemented (see notes for details):
 \li \b TID1500_MeasurementReport
 \li \b TID1501_MeasurementGroup
 \li \b TID1600_ImageLibrary
+\li \b TID2010_KeyObjectSelection
 \li \b TID4019_AlgorithmIdentification
 
 \section dcmsr_tools Tools
@@ -153,7 +154,7 @@ if (tree.gotoMatchingNode(filter))
 }
 \endcode
 
-The final example shows how to deal with SR templates, e.g. when creating a
+The following example shows how to deal with SR templates, e.g. when creating a
 DICOM Structured Report that is based on TID 1500 (Measurement Report):
 
 \code
@@ -173,6 +174,28 @@ DSRDocument document;
 document.setPatientName("Last Name^First Name");
 /* ... */
 if (document.setTreeFromRootTemplate(report).good())
+  document.print(cout, DSRTypes::PF_printTemplateIdentification);
+else
+  cerr << "Error: cannot set template content as document tree" << endl;
+\endcode
+
+The final example creates the same Key Object Selection Document as the third
+example above, but this time based on TID 2010 (Key Object Selection):
+
+\code
+TID2010_KeyObjectSelection kos(CMR_CID7010::OfInterest);
+DSRImageReferenceValue imageRef(UID_UltrasoundMultiframeImageStorage, /* image UID */,
+                                UID_GrayscaleSoftcopyPresentationStateStorage, /* GSPS UID */);
+imageRef.getFrameList().addItem(2);
+imageRef.getFrameList().addItem(5);
+kos.addImageReference(imageRef);
+kos.addPersonObserver(TID2010_KeyObjectSelection::PersonObserver("Doe^Jane"));
+/* ... */
+DSRDocument document;
+/* add all referenced objects to the Current Requested Procedure Evidence, e.g. by
+   calling addItem() with the dataset of each object, and verify with checkEvidence() */
+/* ... */
+if (document.setTreeFromRootTemplate(kos).good())
   document.print(cout, DSRTypes::PF_printTemplateIdentification);
 else
   cerr << "Error: cannot set template content as document tree" << endl;

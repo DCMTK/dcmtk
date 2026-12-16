@@ -54,6 +54,7 @@
 #include "dcmtk/dcmsr/cmr/tid1204.h"
 #include "dcmtk/dcmsr/cmr/tid1500.h"
 #include "dcmtk/dcmsr/cmr/tid1600.h"
+#include "dcmtk/dcmsr/cmr/tid2010.h"
 #include "dcmtk/dcmsr/cmr/srnumvl.h"
 #include "dcmtk/dcmsr/cmr/srnumvlu.h"
 
@@ -905,6 +906,155 @@ OFTEST(dcmsr_TID1600_ImageLibrary)
     OFCHECK(library.isValid());
     OFCHECK(library.hasImageLibrary());
     OFCHECK(library.addImageGroup().good());
+}
+
+
+// get annotations of the child nodes of the root (separated by ", ")
+static OFString getAnnotationsOfChildNodes(TID2010_KeyObjectSelection &kos)
+{
+    OFString result;
+    if ((kos.gotoRoot() > 0) && (kos.gotoChild() > 0))
+    {
+        do {
+            if (!result.empty())
+                result += ", ";
+            result += kos.getCurrentContentItem().getAnnotationText();
+        } while (kos.gotoNext() > 0);
+    }
+    return result;
+}
+
+
+OFTEST(dcmsr_TID2010_KeyObjectSelection)
+{
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    TID2010_KeyObjectSelection kos(CMR_CID7010::OfInterest);
+    DSRCodedEntryValue title;
+    /* check initial settings */
+    OFCHECK(!kos.isValid());
+    OFCHECK(kos.getDocumentTitle(title).good());
+    OFCHECK(title == CODE_DCM_OfInterest);
+    OFCHECK(kos.compareTemplateIdentication("2010", "DCMR"));
+    OFCHECK(!kos.hasDocumentTitleModifier());
+    OFCHECK(!kos.hasProcedureCode());
+    OFCHECK(!kos.hasKeyObjectDescription());
+    OFCHECK(!kos.hasObjectReferences());
+    OFCHECK_EQUAL(getAnnotationsOfChildNodes(kos), "TID 2010 - Row 5, TID 2010 - Row 6");
+    /* the document title "Manifest with Description" is not yet supported */
+    TID2010_KeyObjectSelection kos2(CMR_CID7010::ManifestWithDescription);
+    OFCHECK(kos2.isEmpty());
+    OFCHECK(kos2.createNewKeyObjectSelection(CMR_CID7010::ManifestWithDescription) == CMR_EC_UnsupportedDocumentTitle);
+    OFCHECK(kos2.isEmpty());
+    OFCHECK(kos2.setKeyObjectDescription("no document") == CMR_EC_NoKeyObjectSelection);
+    OFCHECK(kos2.addPersonObserver(TID2010_KeyObjectSelection::PersonObserver("Doe^Jane")) == CMR_EC_NoKeyObjectSelection);
+    /* create a new document */
+    OFCHECK(kos.createNewKeyObjectSelection(CMR_CID7010::RejectedForQualityReasons).good());
+    OFCHECK(kos.getDocumentTitle(title).good());
+    OFCHECK(title == CODE_DCM_RejectedForQualityReasons);
+    /* add content items in reverse order of the template table */
+    OFCHECK(kos.addCompositeReference(DSRCompositeReferenceValue(UID_EncapsulatedPDFStorage, "1.2.3.4.5.6.7.1")).good());
+    OFCHECK(kos.addWaveformReference(DSRWaveformReferenceValue(UID_TwelveLeadECGWaveformStorage, "1.2.3.4.5.6.7.2")).good());
+    OFCHECK(kos.addImageReference(DSRImageReferenceValue(UID_CTImageStorage, "1.2.3.4.5.6.7.3")).good());
+    OFCHECK(kos.setKeyObjectDescription("Some description").good());
+    OFCHECK(kos.addPersonObserver(TID2010_KeyObjectSelection::PersonObserver("Doe^Jane")).good());
+    OFCHECK(kos.addDeviceObserver(TID2010_KeyObjectSelection::DeviceObserver("1.2.3.4.5.6.7.8")).good());
+    OFCHECK(kos.setLanguage(CID5000_Language::English_US).good());
+    OFCHECK(kos.addProcedureCode(DSRCodedEntryValue("4711", "99TEST", "Some procedure")).good());
+    OFCHECK(kos.setDocumentTitleModifier(CMR_CID7011::MotionBlur).good());
+    OFCHECK(kos.addDocumentTitleModifier(DSRCodedEntryValue("0815", "99TEST", "Some modifier")).good());
+    OFCHECK(kos.addDocumentTitleModifier(DSRCodedEntryValue("0816", "99TEST", "Another modifier")).good());
+    OFCHECK_EQUAL(getAnnotationsOfChildNodes(kos), "TID 2010 - Row 2, TID 2010 - Row 2, TID 2010 - Row 3, TID 2010 - Row 4b, "
+        "TID 2010 - Row 5, TID 2010 - Row 6, TID 2010 - Row 6, TID 2010 - Row 7, TID 2010 - Row 10, TID 2010 - Row 9, TID 2010 - Row 8");
+    /* replace values of existing content items */
+    OFCHECK(kos.setDocumentTitleModifier(CMR_CID7011::Positioning).good());
+    OFCHECK(kos.setKeyObjectDescription("Another description").good());
+    OFCHECK_EQUAL(kos.countNodes(), 12);
+    OFCHECK(kos.hasDocumentTitleModifier());
+    OFCHECK(kos.hasProcedureCode());
+    OFCHECK(kos.hasKeyObjectDescription());
+    OFCHECK(kos.hasObjectReferences());
+    OFCHECK(kos.isValid());
+    /* check some error cases */
+    OFCHECK(kos.setDocumentTitleModifier(CMR_CID7012::Series) == CMR_EC_WrongDocumentTitle);
+    OFCHECK(kos.addDocumentTitleModifier(DSRCodedEntryValue()) == EC_IllegalParameter);
+    OFCHECK(kos.addDocumentTitleModifier(DSRCodedEntryValue("08\\17", "99TEST", "Invalid modifier", DSRTypes::CVT_auto, OFFalse /*check*/)) == SR_EC_InvalidValue);
+    OFCHECK(kos.addProcedureCode(DSRCodedEntryValue("4712", "99\\TEST", "Invalid procedure", DSRTypes::CVT_auto, OFFalse /*check*/)) == SR_EC_InvalidValue);
+    OFCHECK(kos.setKeyObjectDescription("") == EC_IllegalParameter);
+    OFCHECK(kos.addImageReference(DSRImageReferenceValue()) == EC_IllegalParameter);
+    OFCHECK(kos.addImageReference(DSRImageReferenceValue(UID_TwelveLeadECGWaveformStorage, "1.2.3.4.5.6.7.4", OFFalse /*check*/)) == SR_EC_InvalidValue);
+    OFCHECK(kos.addWaveformReference(DSRWaveformReferenceValue(UID_CTImageStorage, "1.2.3.4.5.6.7.5", OFFalse /*check*/)) == SR_EC_InvalidValue);
+    OFCHECK(kos.addCompositeReference(DSRCompositeReferenceValue("1.2.3.4.5.6.7.x", "1.2.3.4.5.6.7.6", OFFalse /*check*/)) == SR_EC_InvalidValue);
+    OFCHECK_EQUAL(kos.countNodes(), 12);
+
+    /* add references to objects from a dataset */
+    DcmDataset dataset;
+    OFCHECK(kos.addObjectReference(dataset).bad());
+    OFCHECK(dataset.putAndInsertString(DCM_SOPClassUID, UID_MRImageStorage).good());
+    OFCHECK(dataset.putAndInsertString(DCM_SOPInstanceUID, "1.2.3.4.5.6.7.11").good());
+    OFCHECK(kos.addObjectReference(dataset).good());
+    OFCHECK(kos.getCurrentContentItem().getValueType() == DSRTypes::VT_Image);
+    OFCHECK(dataset.putAndInsertString(DCM_SOPClassUID, UID_GeneralAudioWaveformStorage).good());
+    OFCHECK(kos.addObjectReference(dataset).good());
+    OFCHECK(kos.getCurrentContentItem().getValueType() == DSRTypes::VT_Waveform);
+    OFCHECK(dataset.putAndInsertString(DCM_SOPClassUID, UID_GrayscaleSoftcopyPresentationStateStorage).good());
+    OFCHECK(kos.addObjectReference(dataset).good());
+    OFCHECK(kos.getCurrentContentItem().getValueType() == DSRTypes::VT_Composite);
+    OFCHECK(dataset.putAndInsertString(DCM_SOPClassUID, UID_SurfaceSegmentationStorage).good());
+    OFCHECK(kos.addObjectReference(dataset).good());
+    OFCHECK(kos.getCurrentContentItem().getValueType() == DSRTypes::VT_Composite);
+    OFCHECK(dataset.putAndInsertString(DCM_SOPClassUID, UID_DICONDE_UltrasoundWaveformStorage).good());
+    OFCHECK(kos.addObjectReference(dataset).good());
+    OFCHECK(kos.getCurrentContentItem().getValueType() == DSRTypes::VT_Composite);
+    OFCHECK(dataset.putAndInsertString(DCM_SOPClassUID, "1.2.3.4.5.6.7.99").good());
+    OFCHECK(kos.addObjectReference(dataset).good());
+    OFCHECK(kos.getCurrentContentItem().getValueType() == DSRTypes::VT_Composite);
+    OFCHECK(kos.addObjectReference(dataset, TID2010_KeyObjectSelection::ImageObject) == SR_EC_InvalidValue);
+    /* add a reference to selected frames of an image with a presentation state */
+    DSRImageReferenceValue imageRef(UID_UltrasoundMultiframeImageStorage, "1.2.3.4.5.6.7.21", UID_GrayscaleSoftcopyPresentationStateStorage, "1.2.3.4.5.6.7.22");
+    imageRef.getFrameList().addItem(2);
+    imageRef.getFrameList().addItem(5);
+    OFCHECK(kos.addImageReference(imageRef).good());
+    OFCHECK_EQUAL(kos.getCurrentContentItem().getImageReference().getFrameList().getNumberOfItems(), 2);
+    OFCHECK_EQUAL(kos.getCurrentContentItem().getImageReference().getPresentationState().getSOPInstanceUID(), "1.2.3.4.5.6.7.22");
+    /* an invalid reference to a presentation state is rejected (and not silently ignored) */
+    OFCHECK(kos.addImageReference(DSRImageReferenceValue(UID_CTImageStorage, "1.2.3.4.5.6.7.23", UID_CTImageStorage, "1.2.3.4.5.6.7.24", OFFalse /*check*/)) == SR_EC_InvalidValue);
+    OFCHECK_EQUAL(kos.countNodes(), 19);
+    OFCHECK(kos.isValid());
+
+    /* try to insert the root template into an SR document */
+    DSRDocument doc;
+    OFCHECK(doc.setTreeFromRootTemplate(kos, OFTrue /*expandTree*/).good());
+    OFCHECK_EQUAL(doc.getDocumentType(), DSRTypes::DT_KeyObjectSelectionDocument);
+    OFCHECK(doc.isValid());
+    OFCHECK(doc.getTree().hasConstraintChecker());
+    /* write the SR document to a dataset */
+    DcmDataset outputDataset;
+    OFCHECK(doc.write(outputDataset).good());
+    /* the type of the referenced object can also be specified (without checking it) */
+    OFCHECK(kos.addObjectReference(dataset, TID2010_KeyObjectSelection::ImageObject, OFFalse /*check*/).good());
+    OFCHECK(kos.getCurrentContentItem().getValueType() == DSRTypes::VT_Image);
+    OFCHECK_EQUAL(kos.countNodes(), 20);
+
+    /* "Best In Set" requires the document title modifier from CID 7012 */
+    OFCHECK(kos.createNewKeyObjectSelection(CMR_CID7010::BestInSet).good());
+    OFCHECK(kos.addImageReference(DSRImageReferenceValue(UID_CTImageStorage, "1.2.3.4.5.6.7.3")).good());
+    OFCHECK(!kos.isValid());
+    OFCHECK(kos.setDocumentTitleModifier(CMR_CID7011::MotionBlur) == CMR_EC_WrongDocumentTitle);
+    OFCHECK(kos.setDocumentTitleModifier(CMR_CID7012::Series).good());
+    OFCHECK(kos.isValid());
+    OFCHECK_EQUAL(getAnnotationsOfChildNodes(kos), "TID 2010 - Row 4, TID 2010 - Row 5, TID 2010 - Row 6, TID 2010 - Row 8");
+
+    /* output content of both the tree and the SR document (in debug mode only) */
+    if (DCM_dcmsrCmrLogger.isEnabledFor(OFLogger::DEBUG_LOG_LEVEL))
+    {
+        kos.print(COUT, DSRTypes::PF_printTemplateIdentification | DSRTypes::PF_printAllCodes | DSRTypes::PF_printSOPInstanceUID |
+                        DSRTypes::PF_printNodeID | DSRTypes::PF_printAnnotation | DSRTypes::PF_printLongSOPClassName);
+        COUT << "---" << OFendl;
+        doc.print(COUT, DSRTypes::PF_printTemplateIdentification | DSRTypes::PF_printAllCodes | DSRTypes::PF_printSOPInstanceUID |
+                        DSRTypes::PF_printNodeID | DSRTypes::PF_printAnnotation | DSRTypes::PF_printLongSOPClassName);
+    }
 }
 
 

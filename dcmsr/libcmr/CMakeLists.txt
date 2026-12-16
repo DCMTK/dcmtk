@@ -47,6 +47,7 @@ DCMTK_ADD_LIBRARY(cmr
   tid1501.cc
   tid15def.cc
   tid1600.cc
+  tid2010.cc
   tid300.cc
   tid4019.cc
 )
