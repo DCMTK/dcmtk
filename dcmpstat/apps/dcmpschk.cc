@@ -68,7 +68,7 @@ enum ErrorMode
 #define MSGe_wrongDType    "Error: Attribute value does not conform to data type definition."
 #define MSGi_wrongDType    "Informational: Attribute value does not conform to data type definition."
 #define MSGw_wrongDType    "Warning: Attribute value uses retired form."
-#define MSGw_dubiousDate   "Warning: Dubious date (year before 1850 or after 2050)."
+#define MSGw_dubiousDate   "Warning: Dubious date (year before 1850 or after 2049)."
 
 static void printVRError(
   ErrorMode mode,
@@ -474,7 +474,7 @@ static int checkelem(
                      printVRError(EM_ok, value, dictRef, NULL);
                      dderrors++;
                   } else {
-                     printVRError(EM_error, value, dictRef, "[0-9]{8}[0-9]{2}([0-9]{2}([0-9]{2}(\\.[0-9]{1,6})?)?)?([\\+\\-][0-9]{4})?");
+                     printVRError(EM_error, value, dictRef, "[0-9]{4}([0-9]{2}([0-9]{2}([0-9]{2}([0-9]{2}([0-9]{2}(\\.[0-9]{1,6})?)?)?)?)?)?([\\+\\-][0-9]{4})? with valid values for date, time and offset");
                      dderrors++;
                   }
                 }
