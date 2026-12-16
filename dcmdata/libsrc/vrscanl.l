@@ -118,7 +118,7 @@ lo{lo-sh}?(\\{lo-sh}?)*    {return 12; /* LO | SH */}
 ae{ae}?(\\{ae}?)*          {return 13; /* AE */}
 lt{lt-st-ut}               {return 14; /* LT | ST | UT */}
 ur{ur}                     {return 19; /* UR */}
-uc{uc}                     {return 20; /* UC */}
+uc{uc}?                    {return 20; /* UC */}
                            /* . doesn't match \n, this needs a special case! */
 \n                         |
 .                          {return 16; /* UNKNOWN */;}
