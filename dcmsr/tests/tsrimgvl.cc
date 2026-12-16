@@ -127,3 +127,26 @@ OFTEST(dcmsr_createColorIconImage)
     imgNode.deleteIconImage();
     OFCHECK(!imgNode.hasIconImage());
 }
+
+
+OFTEST(dcmsr_checkPresentationStateSOPClasses)
+{
+    OFBool typeFound[DSRTypes::PT_last + 1] = { OFFalse };
+    DcmUIDProperties properties;
+    /* each presentation state storage SOP Class of the DICOM standard (incl. retired ones) known to "dcmdata" should be mapped to a presentation state type, and vice versa */
+    for (int i = 0; i < numberOfDcmAllStorageSOPClassUIDs; ++i)
+    {
+        const char *sopClassUID = dcmAllStorageSOPClassUIDs[i];
+        const DSRTypes::E_PresentationStateType pstateType = DSRTypes::sopClassUIDToPresentationStateType(sopClassUID);
+        if (dcmGetPropertiesOfUID(sopClassUID, properties) && (properties.iodType == EUIT_PresentationState) && (properties.standard == EUS_DICOM) &&
+            ((properties.validity == EUV_Standard) || (properties.validity == EUV_Retired)))
+        {
+            OFCHECK_MSG(pstateType != DSRTypes::PT_invalid, OFString("presentation state SOP Class not mapped: ") + sopClassUID);
+            typeFound[pstateType] = OFTrue;
+        } else
+            OFCHECK_MSG(pstateType == DSRTypes::PT_invalid, OFString("SOP Class mapped although not a presentation state: ") + sopClassUID);
+    }
+    /* check that all presentation state types have been found */
+    for (int type = DSRTypes::PT_invalid + 1; type <= DSRTypes::PT_last; ++type)
+        OFCHECK_MSG(typeFound[type], OFString("presentation state type not found: ") + DSRTypes::presentationStateTypeToShortName(OFstatic_cast(DSRTypes::E_PresentationStateType, type)));
+}
