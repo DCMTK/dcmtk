@@ -308,7 +308,7 @@ OFCondition DSRDocumentTreeNode::readXML(const DSRXMLDocument &doc,
             }
             /* get SR value type from current XML node, also supports "by-reference" detection */
             E_ValueType valueType = doc.getValueTypeFromNode(cursor);
-            /* unknown value types and included templates are reported, invalid types are silently ignored */
+            /* unknown value types and included templates are reported, other XML elements (e.g. "concept" of the parent content item) are silently ignored */
             if ((valueType == VT_unknown) || (valueType == VT_includedTemplate))
                 doc.printUnexpectedNodeWarning(cursor);
             else if (valueType != VT_invalid)
