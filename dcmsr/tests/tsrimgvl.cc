@@ -150,3 +150,21 @@ OFTEST(dcmsr_checkPresentationStateSOPClasses)
     for (int type = DSRTypes::PT_invalid + 1; type <= DSRTypes::PT_last; ++type)
         OFCHECK_MSG(typeFound[type], OFString("presentation state type not found: ") + DSRTypes::presentationStateTypeToShortName(OFstatic_cast(DSRTypes::E_PresentationStateType, type)));
 }
+
+
+OFTEST(dcmsr_checkImageSOPClasses)
+{
+    DcmUIDProperties properties;
+    /* each image storage SOP Class known to "dcmdata" as well as each segmentation SOP Class should be accepted, and no other SOP Class */
+    for (int i = 0; i < numberOfDcmAllStorageSOPClassUIDs; ++i)
+    {
+        const char *sopClassUID = dcmAllStorageSOPClassUIDs[i];
+        DSRImageReferenceValue imageValue;
+        const OFBool accepted = imageValue.setSOPClassUID(sopClassUID, OFTrue /*check*/).good();
+        if (dcmGetPropertiesOfUID(sopClassUID, properties) && ((properties.iodType == EUIT_Image) || (properties.categories & UID_CAT_SEGMENTATION)))
+        {
+            OFCHECK_MSG(accepted, OFString("image SOP Class not accepted: ") + sopClassUID);
+        } else
+            OFCHECK_MSG(!accepted, OFString("SOP Class accepted although not an image: ") + sopClassUID);
+    }
+}

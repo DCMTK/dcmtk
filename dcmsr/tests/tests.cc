@@ -127,6 +127,7 @@ OFTEST_REGISTER(dcmsr_getDefaultCodingSchemeVersion);
 OFTEST_REGISTER(dcmsr_useBasicCodedEntry);
 OFTEST_REGISTER(dcmsr_createMonochromeIconImage);
 OFTEST_REGISTER(dcmsr_createColorIconImage);
+OFTEST_REGISTER(dcmsr_checkImageSOPClasses);
 OFTEST_REGISTER(dcmsr_checkPresentationStateSOPClasses);
 OFTEST_REGISTER(dcmsr_checkWaveformSOPClasses);
 OFTEST_REGISTER(dcmsr_setNumericMeasurementValue);
