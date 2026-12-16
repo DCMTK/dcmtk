@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2024, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -109,7 +109,7 @@ class DCMTK_DCMSR_EXPORT DSRContainerTreeNode
     virtual OFBool hasValidValue() const;
 
     /** check whether the content is short.
-     *  A container content item is defined to be never short (return always OFFalse).
+     *  A container content item is defined to be never short (return always false).
      ** @param  flags  flag used to customize the output (see DSRTypes::HF_xxx)
      ** @return OFTrue if the content is short, OFFalse otherwise
      */

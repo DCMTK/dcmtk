@@ -142,7 +142,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
 
     /** check whether the content is short.
      *  This method is used to check whether the rendered output of this content item can be
-     *  expanded inline or not (used for renderHTML()).  This base class always returns OFTrue.
+     *  expanded inline or not (used for renderHTML()).  This base class always returns true.
      ** @param  flags  flag used to customize the output (see DSRTypes::HF_xxx)
      ** @return OFTrue if the content is short, OFFalse otherwise
      */
