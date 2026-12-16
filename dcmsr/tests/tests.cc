@@ -105,6 +105,7 @@ OFTEST_REGISTER(dcmsr_readXMLWithEmptyPatientData);
 OFTEST_REGISTER(dcmsr_readByReferenceRelationshipNotAllowed);
 OFTEST_REGISTER(dcmsr_checkAndCollectInstances);
 OFTEST_REGISTER(dcmsr_checkEvidence);
+OFTEST_REGISTER(dcmsr_checkStructuredReportSOPClasses);
 OFTEST_REGISTER(dcmsr_rootTemplate);
 OFTEST_REGISTER(dcmsr_subTemplate_1);
 OFTEST_REGISTER(dcmsr_subTemplate_2);

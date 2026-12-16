@@ -491,3 +491,30 @@ OFTEST(dcmsr_checkEvidence)
     OFCHECK_EQUAL(superfluousObjects.size(), 1);
     OFCHECK(superfluousObjects.front() == DSRCompositeReferenceValue(UID_CTImageStorage, "1.2.3.4.2"));
 }
+
+
+OFTEST(dcmsr_checkStructuredReportSOPClasses)
+{
+    OFBool typeFound[DSRTypes::DT_last + 1] = { OFFalse };
+    DcmUIDProperties properties;
+    /* each SR storage SOP Class of the DICOM standard (incl. retired ones) known to "dcmdata" should be mapped to an SR document type, and vice versa */
+    for (int i = 0; i < numberOfDcmAllStorageSOPClassUIDs; ++i)
+    {
+        const char *sopClassUID = dcmAllStorageSOPClassUIDs[i];
+        const DSRTypes::E_DocumentType documentType = DSRTypes::sopClassUIDToDocumentType(sopClassUID);
+        if (dcmGetPropertiesOfUID(sopClassUID, properties) && (properties.iodType == EUIT_StructuredReport) && (properties.standard == EUS_DICOM) &&
+            ((properties.validity == EUV_Standard) || (properties.validity == EUV_Retired)))
+        {
+            OFCHECK_MSG(documentType != DSRTypes::DT_invalid, OFString("SR storage SOP Class not mapped: ") + sopClassUID);
+            typeFound[documentType] = OFTrue;
+        } else
+            OFCHECK_MSG(documentType == DSRTypes::DT_invalid, OFString("SOP Class mapped although not an SR document: ") + sopClassUID);
+    }
+    /* check that all SR document types with a storage SOP Class (i.e. not Rendition Selection Document) have been found */
+    for (int type = DSRTypes::DT_invalid + 1; type <= DSRTypes::DT_last; ++type)
+    {
+        const DSRTypes::E_DocumentType documentType = OFstatic_cast(DSRTypes::E_DocumentType, type);
+        if (!dcmGetPropertiesOfUID(DSRTypes::documentTypeToSOPClassUID(documentType), properties) || (properties.subType == EUST_Storage))
+            OFCHECK_MSG(typeFound[type], OFString("SR document type not found: ") + DSRTypes::documentTypeToReadableName(documentType));
+    }
+}
