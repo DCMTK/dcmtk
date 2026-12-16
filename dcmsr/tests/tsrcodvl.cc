@@ -92,6 +92,11 @@ OFTEST(dcmsr_determineCodeValueType)
     OFCHECK_EQUAL(codedEntry.getCodeValueType(), DSRTypes::CVT_URN);
     OFCHECK(codedEntry.setCode("http://dcmtk.org/code/0815", "99TEST", "URL test code").good());
     OFCHECK_EQUAL(codedEntry.getCodeValueType(), DSRTypes::CVT_URN);
+    /* the scheme name of a URN is case-insensitive */
+    OFCHECK(codedEntry.setCode("URN:oid:1.2.840.10008.2.16.4", "99TEST", "URN test code").good());
+    OFCHECK_EQUAL(codedEntry.getCodeValueType(), DSRTypes::CVT_URN);
+    OFCHECK(codedEntry.setCode("Urn:oid:1.2.3", "99TEST", "Short URN test code").good());
+    OFCHECK_EQUAL(codedEntry.getCodeValueType(), DSRTypes::CVT_URN);
     /* also check an empty code */
     codedEntry.clear();
     OFCHECK(!codedEntry.isValid());

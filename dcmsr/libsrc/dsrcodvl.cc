@@ -838,8 +838,9 @@ OFCondition DSRCodedEntryValue::checkCode(const OFString &codeValue,
 DSRTypes::E_CodeValueType DSRCodedEntryValue::determineCodeValueType(const OFString &codeValue)
 {
     DSRTypes::E_CodeValueType codeValueType = DSRTypes::CVT_auto;
-    /* first, check for URN or URL scheme (not perfect but should do in most cases) */
-    if ((codeValue.compare(0, 4, "urn:") == 0) || (codeValue.find("://") != OFString_npos))
+    OFString urnScheme;
+    /* first, check for URN or URL scheme (not perfect but should do in most cases), the URN scheme name is case-insensitive */
+    if ((OFStandard::toLower(urnScheme, codeValue.substr(0, 4)) == "urn:") || (codeValue.find("://") != OFString_npos))
         codeValueType = DSRTypes::CVT_URN;
     /* then, check maximum value length (tbd: should be characters not bytes!) */
     else if (codeValue.length() > 16)

@@ -716,11 +716,11 @@ class DCMTK_DCMSR_EXPORT DSRCodedEntryValue
 
     /** try to determine the type of the given code value.
      *  Please note that the check that is currently performed is very simple.  So, the user
-     *  is advised to passed the correct type (short, long or URN) to the appropriate method
+     *  is advised to pass the correct type (short, long or URN) to the appropriate method
      *  and should not rely on this automatic detection.  Specifically, URN values are only
-     *  detected by the prefix "urn:" or by the substring "://".  The maximum length of a
-     *  short code value is determined based on the number of bytes (not characters, since
-     *  the character set is unknown to this function - and to this class).
+     *  detected by the prefix "urn:" (case-insensitive) or by the substring "://".  The
+     *  maximum length of a short code value is determined based on the number of bytes (not
+     *  characters, since the character set is unknown to this function - and to this class).
      ** @param  codeValue  code value to be checked
      ** @return automatically determined type that should be used for the given code value
      */
