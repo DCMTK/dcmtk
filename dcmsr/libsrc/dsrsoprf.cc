@@ -900,6 +900,23 @@ OFBool DSRSOPInstanceReferenceList::isEmpty() const
 }
 
 
+size_t DSRSOPInstanceReferenceList::getNumberOfStudies() const
+{
+    size_t result = 0;
+    OFListConstIterator(StudyStruct *) iter = StudyList.begin();
+    const OFListConstIterator(StudyStruct *) last = StudyList.end();
+    /* for all studies in the list */
+    while (iter != last)
+    {
+        /* count only studies with at least one instance */
+        if ((*iter != NULL) && ((*iter)->getNumberOfInstances() > 0))
+            ++result;
+        ++iter;
+    }
+    return result;
+}
+
+
 size_t DSRSOPInstanceReferenceList::getNumberOfInstances() const
 {
     size_t result = 0;

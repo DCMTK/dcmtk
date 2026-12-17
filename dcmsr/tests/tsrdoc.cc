@@ -233,6 +233,40 @@ OFTEST(dcmsr_writeKeyObjectSelectionWithoutEvidence)
     OFCHECK(doc.getCurrentRequestedProcedureEvidence().isEmpty());
 }
 
+
+OFTEST(dcmsr_writeKeyObjectSelectionWithoutIdenticalDocuments)
+{
+    DcmDataset dataset;
+    /* create a Key Object Selection Document with references to images of two studies */
+    DSRDocument doc(DSRTypes::DT_KeyObjectSelectionDocument);
+    DSRDocumentTree &tree = doc.getTree();
+    OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container, DSRCodedEntryValue("113000", "DCM", "Of Interest")).good());
+    OFCHECK(tree.addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Image, DSRCodedEntryValue()).good());
+    OFCHECK(tree.getCurrentContentItem().setImageReference(DSRImageReferenceValue(UID_CTImageStorage, "1.2.3.4.1")).good());
+    OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Image, DSRTypes::AM_afterCurrent) > 0);
+    OFCHECK(tree.getCurrentContentItem().setImageReference(DSRImageReferenceValue(UID_MRImageStorage, "1.2.6.7.1")).good());
+    DSRSOPInstanceReferenceList &evidence = doc.getCurrentRequestedProcedureEvidence();
+    OFCHECK_EQUAL(evidence.getNumberOfStudies(), 0);
+    OFCHECK(evidence.addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.1").good());
+    OFCHECK_EQUAL(evidence.getNumberOfStudies(), 1);
+    OFCHECK(evidence.addItem("1.2.6", "1.2.6.7", UID_MRImageStorage, "1.2.6.7.1").good());
+    OFCHECK_EQUAL(evidence.getNumberOfStudies(), 2);
+    /* the Identical Documents Sequence is required if instances of more than one study are referenced */
+    OFCHECK(doc.getIdenticalDocuments().isEmpty());
+    OFCHECK(doc.write(dataset) == SR_EC_MandatoryAttributeMissing);
+    /* now, with a reference to the duplicate in the other study */
+    OFCHECK(doc.getIdenticalDocuments().addItem("1.2.6", "1.2.6.8", UID_KeyObjectSelectionDocumentStorage, "1.2.6.8.1").good());
+    dataset.clear();
+    OFCHECK(doc.write(dataset).good());
+    OFCHECK(dataset.tagExists(DCM_IdenticalDocumentsSequence));
+    OFCHECK(doc.read(dataset).good());
+    OFCHECK_EQUAL(doc.getIdenticalDocuments().getNumberOfInstances(), 1);
+    /* reading a document without this sequence succeeds (with a warning) */
+    OFCHECK(dataset.findAndDeleteElement(DCM_IdenticalDocumentsSequence).good());
+    OFCHECK(doc.read(dataset).good());
+    OFCHECK(doc.getIdenticalDocuments().isEmpty());
+}
+
 OFTEST(dcmsr_readCodingSchemeIdentificationWithWrongTag)
 {
     /* check that the data dictionary is loaded (required by this test) */

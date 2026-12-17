@@ -240,6 +240,22 @@ static OFCondition checkSRDocumentEvidence(const OFList<DSRCompositeReferenceVal
 }
 
 
+/* check condition of Identical Documents Sequence in Key Object Document Module */
+static OFBool checkKeyObjectDocumentIdenticalDocuments(const DSRSOPInstanceReferenceList &identicalDocuments,
+                                                       const DSRSOPInstanceReferenceList &evidence)
+{
+    OFBool result = OFTrue;
+    /* type 1C: required if instances of more than one study are referenced */
+    if (identicalDocuments.isEmpty() && (evidence.getNumberOfStudies() > 1))
+    {
+        DCMSR_WARN(DcmTagWithName(DCM_IdenticalDocumentsSequence) << " missing or empty in KeyObjectDocumentModule (type 1C), "
+            << "although instances of more than one study are referenced");
+        result = OFFalse;
+    }
+    return result;
+}
+
+
 /*------------------*
  *  implementation  *
  *------------------*/
@@ -838,6 +854,7 @@ OFCondition DSRDocument::readKeyObjectDocumentModule(DcmItem &dataset,
     getAndCheckElementFromDataset(dataset, ContentTime, "1", "1", "KeyObjectDocumentModule");
     IdenticalDocuments.read(dataset, "1C", flags);
     CurrentRequestedProcedureEvidence.read(dataset, "1", flags);
+    checkKeyObjectDocumentIdenticalDocuments(IdenticalDocuments, CurrentRequestedProcedureEvidence);
     /* always return success */
     return EC_Normal;
 }
@@ -1100,7 +1117,13 @@ OFCondition DSRDocument::writeKeyObjectDocumentModule(DcmItem &dataset)
     addElementToDataset(result, dataset, new DcmDate(ContentDate), "1", "1", "KeyObjectDocumentModule");
     addElementToDataset(result, dataset, new DcmTime(ContentTime), "1", "1", "KeyObjectDocumentModule");
     if (result.good())
-        IdenticalDocuments.write(dataset);      /* optional */
+    {
+        /* type 1C, condition not checked by the write() method of the list */
+        if (checkKeyObjectDocumentIdenticalDocuments(IdenticalDocuments, CurrentRequestedProcedureEvidence))
+            IdenticalDocuments.write(dataset);
+        else
+            result = SR_EC_MandatoryAttributeMissing;
+    }
     if (result.good())
     {
         /* type 1, but not checked by the write() method of the list */

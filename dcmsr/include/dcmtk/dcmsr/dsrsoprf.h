@@ -62,6 +62,12 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
      */
     OFBool isEmpty() const;
 
+    /** get number of studies stored in the list of references.
+     *  Only studies with at least one instance are counted.
+     ** @return number of studies
+     */
+    size_t getNumberOfStudies() const;
+
     /** get number of instance stored in the list of references
      ** @return number of instances
      */
