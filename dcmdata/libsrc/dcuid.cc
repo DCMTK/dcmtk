@@ -1910,14 +1910,18 @@ static const char* const nonPatientUIDs[] = {
 
 
 /*
-** Check whether the given UID is contained in the given list (terminated by NULL).
+** Add the given category to the entries of the UID mapping table that are
+** contained in the given list (terminated by NULL).
 */
-static OFBool isUIDInList(const char* uid, const char* const list[])
+static void addCategoryToUIDs(OFVector<size_t> &categories, const char* const list[], const size_t category)
 {
-    OFBool found = OFFalse;
-    for (int i = 0; !found && (list[i] != NULL); i++)
-        found = (strcmp(uid, list[i]) == 0);
-    return found;
+    for (int i = 0; list[i] != NULL; i++)
+    {
+        /* search for the UID in the mapping table (the first entry is used in case of duplicates) */
+        const int index = findIndexOfUID(list[i]);
+        if (index >= 0)
+            categories[OFstatic_cast(size_t, index)] |= category;
+    }
 }
 
 
@@ -1927,31 +1931,14 @@ static OFBool isUIDInList(const char* uid, const char* const list[])
 static OFVector<size_t> computeCategoriesOfUIDs()
 {
     OFVector<size_t> result(OFstatic_cast(size_t, uidNameMap_size), UID_CAT_NONE);
-    for (int i = 0; i < uidNameMap_size; i++)
-    {
-        const char* uid = uidNameMap[i].uid;
-        if (uid != NULL)
-        {
-            size_t categories = UID_CAT_NONE;
-            if (isUIDInList(uid, classicImageUIDs))
-                categories |= UID_CAT_CLASSIC_IMAGE;
-            if (isUIDInList(uid, multiFrameImageUIDs))
-                categories |= UID_CAT_MULTI_FRAME;
-            if (isUIDInList(uid, enhancedImageUIDs))
-                categories |= UID_CAT_MULTI_FRAME | UID_CAT_ENHANCED_IMAGE;
-            if (isUIDInList(uid, legacyConvertedImageUIDs))
-                categories |= UID_CAT_MULTI_FRAME | UID_CAT_ENHANCED_IMAGE | UID_CAT_LEGACY_CONVERTED;
-            if (isUIDInList(uid, segmentationUIDs))
-                categories |= UID_CAT_SEGMENTATION;
-            if (isUIDInList(uid, forPresentationUIDs))
-                categories |= UID_CAT_FOR_PRESENTATION;
-            if (isUIDInList(uid, forProcessingUIDs))
-                categories |= UID_CAT_FOR_PROCESSING;
-            if (isUIDInList(uid, nonPatientUIDs))
-                categories |= UID_CAT_NON_PATIENT;
-            result[OFstatic_cast(size_t, i)] = categories;
-        }
-    }
+    addCategoryToUIDs(result, classicImageUIDs, UID_CAT_CLASSIC_IMAGE);
+    addCategoryToUIDs(result, multiFrameImageUIDs, UID_CAT_MULTI_FRAME);
+    addCategoryToUIDs(result, enhancedImageUIDs, UID_CAT_MULTI_FRAME | UID_CAT_ENHANCED_IMAGE);
+    addCategoryToUIDs(result, legacyConvertedImageUIDs, UID_CAT_MULTI_FRAME | UID_CAT_ENHANCED_IMAGE | UID_CAT_LEGACY_CONVERTED);
+    addCategoryToUIDs(result, segmentationUIDs, UID_CAT_SEGMENTATION);
+    addCategoryToUIDs(result, forPresentationUIDs, UID_CAT_FOR_PRESENTATION);
+    addCategoryToUIDs(result, forProcessingUIDs, UID_CAT_FOR_PROCESSING);
+    addCategoryToUIDs(result, nonPatientUIDs, UID_CAT_NON_PATIENT);
     return result;
 }
 
