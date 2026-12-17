@@ -123,15 +123,15 @@ OFTEST(dcmsr_treeNodeCounterOverflow)
     OFCHECK(TreeNodeCounter::setNextNodeID(maxNodeID - 2));
     OFCHECK_EQUAL(tree.getNextNodeID(), maxNodeID - 2);
     /* the last two identifiers are still valid (nodes on the same level) */
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), maxNodeID - 2);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), maxNodeID - 1);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode()), maxNodeID - 2);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode()), maxNodeID - 1);
     /* but no more identifiers can be created */
     OFCHECK_EQUAL(tree.getNextNodeID(), 0);
     DSRTreeNode *node = new DSRTreeNode();
     OFCHECK(!node->hasValidNodeID());
     OFCHECK_EQUAL(node->getIdent(), 0);
     /* a node with an invalid identifier is never added to a tree */
-    OFCHECK_EQUAL(tree.addNode(node), 0);
+    OFCHECK_EQUAL_ONCE(tree.addNode(node), 0);
     OFCHECK_EQUAL(tree.countNodes(), 2);
     OFCHECK_EQUAL(tree.getNodeID(), maxNodeID - 1);
     delete node;
@@ -140,6 +140,6 @@ OFTEST(dcmsr_treeNodeCounterOverflow)
     /* restore the tree node counter, so valid identifiers can be created again */
     OFCHECK(TreeNodeCounter::setNextNodeID(nodeID));
     OFCHECK_EQUAL(tree.getNextNodeID(), nodeID);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), nodeID);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode()), nodeID);
     OFCHECK_EQUAL(tree.countNodes(), 3);
 }

@@ -267,7 +267,7 @@ OFTEST(dcmsr_addContentItem_4)
      *   1.1  contains TEXT  (nodeID)
      */
     OFCHECK(DocumentTreeNodeCounter::setNextNodeID(nodeID));
-    OFCHECK_EQUAL(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent), nodeID);
+    OFCHECK_EQUAL_ONCE(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRTypes::AM_belowCurrent), nodeID);
     OFCHECK_EQUAL(tree.countNodes(), 2);
 }
 
@@ -791,7 +791,7 @@ OFTEST(dcmsr_contentItemFlags)
     OFCHECK(doc.write(dataset, &stack).good());
     OFCHECK_EQUAL(stack.card(), 1);
     /* and the target of the by-reference relationship is known */
-    OFCHECK_EQUAL(tree.gotoNode(nodeID), nodeID);
+    OFCHECK_EQUAL_ONCE(tree.gotoNode(nodeID), nodeID);
     const DSRDocumentTreeNode *treeNode = tree.getCurrentNode();
     if (treeNode != NULL)
     {

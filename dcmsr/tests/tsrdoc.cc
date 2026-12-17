@@ -439,7 +439,7 @@ OFTEST(dcmsr_checkAndCollectInstances)
     OFString uid;
     /* check empty list */
     OFCHECK(!refList.hasItem(UID_CTImageStorage, "1.2.3.4.1"));
-    OFCHECK_EQUAL(refList.collectInstances(instanceList), 0);
+    OFCHECK_EQUAL_ONCE(refList.collectInstances(instanceList), 0);
     OFCHECK(instanceList.empty());
     /* add some instances to different studies and series */
     OFCHECK(refList.addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.1").good());
@@ -458,12 +458,12 @@ OFTEST(dcmsr_checkAndCollectInstances)
     OFCHECK(!refList.hasItem("", "1.2.3.4.1"));
     OFCHECK(!refList.hasItem(UID_CTImageStorage, ""));
     /* collect all instances */
-    OFCHECK_EQUAL(refList.collectInstances(instanceList), 4);
+    OFCHECK_EQUAL_ONCE(refList.collectInstances(instanceList), 4);
     OFCHECK_EQUAL(instanceList.size(), 4);
     OFCHECK(instanceList.front() == DSRCompositeReferenceValue(UID_CTImageStorage, "1.2.3.4.1"));
     OFCHECK(instanceList.back() == DSRCompositeReferenceValue(UID_MRImageStorage, "1.2.6.7.1"));
     /* existing entries are not removed */
-    OFCHECK_EQUAL(refList.collectInstances(instanceList), 4);
+    OFCHECK_EQUAL_ONCE(refList.collectInstances(instanceList), 4);
     OFCHECK_EQUAL(instanceList.size(), 8);
     /* the current item has not been changed by the above calls */
     OFCHECK_EQUAL(refList.getSOPInstanceUID(uid), "1.2.3.4.2");

@@ -97,13 +97,13 @@ static OFBool checkChildNodes(DSRTree<T> &tree)
 inline DSRTypes::NodeID createSimpleTree(DSRTree<> &tree)
 {
     const DSRTypes::NodeID nodeID = tree.getNextNodeID();
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), nodeID + 0);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 1);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 2);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 3);
-    OFCHECK_EQUAL(tree.gotoPrevious(), nodeID + 2);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 4);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 5);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode()), nodeID + 0);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 1);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 2);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 3);
+    OFCHECK_EQUAL_ONCE(tree.gotoPrevious(), nodeID + 2);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 4);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 5);
     OFCHECK_EQUAL(tree.countNodes(), 6);
     return nodeID;
 }

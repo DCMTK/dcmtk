@@ -43,26 +43,26 @@ OFTEST(dcmsr_replaceTreeNode)
      *   1.2.2  (nodeID + 5)
      *   1.3    (nodeID + 3)
      */
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), nodeID + 0);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 1);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 2);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 3);
-    OFCHECK_EQUAL(tree.gotoPrevious(), nodeID + 2);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 4);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 5);
-    OFCHECK_EQUAL(tree.gotoPrevious(), nodeID + 4);
-    OFCHECK_EQUAL(tree.goUp(), nodeID + 2);
-    OFCHECK_EQUAL(tree.gotoPrevious(), nodeID + 1);
-    OFCHECK_EQUAL(tree.goUp(), nodeID + 0);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode()), nodeID + 0);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 1);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 2);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 3);
+    OFCHECK_EQUAL_ONCE(tree.gotoPrevious(), nodeID + 2);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 4);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 5);
+    OFCHECK_EQUAL_ONCE(tree.gotoPrevious(), nodeID + 4);
+    OFCHECK_EQUAL_ONCE(tree.goUp(), nodeID + 2);
+    OFCHECK_EQUAL_ONCE(tree.gotoPrevious(), nodeID + 1);
+    OFCHECK_EQUAL_ONCE(tree.goUp(), nodeID + 0);
     OFCHECK_EQUAL(tree.countNodes(), 6);
     /* then, replace one of the nodes */
-    OFCHECK_EQUAL(tree.gotoNode(nodeID + 2), nodeID + 2);
-    OFCHECK_EQUAL(tree.replaceNode(new DSRTreeNode()), nodeID + 6);
+    OFCHECK_EQUAL_ONCE(tree.gotoNode(nodeID + 2), nodeID + 2);
+    OFCHECK_EQUAL_ONCE(tree.replaceNode(new DSRTreeNode()), nodeID + 6);
     /* a subtree of 3 nodes has been replaced by 1 node */
     OFCHECK_EQUAL(tree.countNodes(), 4);
     /* finally, replace the root node */
-    OFCHECK_EQUAL(tree.gotoRoot(), nodeID + 0);
-    OFCHECK_EQUAL(tree.replaceNode(new DSRTreeNode()), nodeID + 7);
+    OFCHECK_EQUAL_ONCE(tree.gotoRoot(), nodeID + 0);
+    OFCHECK_EQUAL_ONCE(tree.replaceNode(new DSRTreeNode()), nodeID + 7);
     OFCHECK_EQUAL(tree.countNodes(), 1);
     /* check parent node of all tree nodes */
     OFCHECK(checkParentNodes(tree));
@@ -81,21 +81,21 @@ OFTEST(dcmsr_getPosition)
      *   1.2    (nodeID + 2)
      *   1.3    (nodeID + 3)
      */
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), nodeID + 0);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode()), nodeID + 0);
     OFCHECK_EQUAL(tree.getPosition(posString), "1");
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 1);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 1);
     OFCHECK_EQUAL(tree.getPosition(posString), "1.1");
-    OFCHECK_EQUAL(tree.goUp(), nodeID + 0);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 2);
+    OFCHECK_EQUAL_ONCE(tree.goUp(), nodeID + 0);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 2);
     OFCHECK_EQUAL(tree.getPosition(posString), "1.2");
-    OFCHECK_EQUAL(tree.goUp(), nodeID + 0);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 3);
+    OFCHECK_EQUAL_ONCE(tree.goUp(), nodeID + 0);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 3);
     OFCHECK_EQUAL(tree.getPosition(posString), "1.3");
     /* also try to go to a node based on its position */
-    OFCHECK_EQUAL(tree.gotoNode("1.1"), nodeID + 1);
-    OFCHECK_EQUAL(tree.gotoNode("1"), nodeID + 0);
-    OFCHECK_EQUAL(tree.gotoNode("1.3", OFFalse /*startFromRoot*/), nodeID + 3);
-    OFCHECK_EQUAL(tree.gotoNode("2"), 0 /* not found */);
+    OFCHECK_EQUAL_ONCE(tree.gotoNode("1.1"), nodeID + 1);
+    OFCHECK_EQUAL_ONCE(tree.gotoNode("1"), nodeID + 0);
+    OFCHECK_EQUAL_ONCE(tree.gotoNode("1.3", OFFalse /*startFromRoot*/), nodeID + 3);
+    OFCHECK_EQUAL_ONCE(tree.gotoNode("2"), 0 /* not found */);
 }
 
 
@@ -146,19 +146,19 @@ OFTEST(dcmsr_countChildNodes)
      *   1.3    (nodeID + 3)
      *   1.3.1  (nodeID + 6)
      */
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), nodeID + 0);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 1);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 2);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 3);
-    OFCHECK_EQUAL(tree.gotoPrevious(), nodeID + 2);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 4);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 5);
-    OFCHECK_EQUAL(tree.goUp(), nodeID + 2);
-    OFCHECK_EQUAL(tree.gotoNext(), nodeID + 3);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 6);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode()), nodeID + 0);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 1);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 2);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 3);
+    OFCHECK_EQUAL_ONCE(tree.gotoPrevious(), nodeID + 2);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 4);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 5);
+    OFCHECK_EQUAL_ONCE(tree.goUp(), nodeID + 2);
+    OFCHECK_EQUAL_ONCE(tree.gotoNext(), nodeID + 3);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 6);
     OFCHECK_EQUAL(tree.countNodes(), 7);
     /* then, check the number of children for all level-1 and -2 nodes */
-    OFCHECK_EQUAL(tree.gotoRoot(), nodeID + 0);
+    OFCHECK_EQUAL_ONCE(tree.gotoRoot(), nodeID + 0);
     OFCHECK_EQUAL(tree.countChildNodes(), 6);
     OFCHECK_EQUAL(tree.countChildNodes(OFFalse /*searchIntoSub*/), 3);
     tree.gotoNode(nodeID + 1);
@@ -186,14 +186,14 @@ OFTEST(dcmsr_treeWithoutRoot)
      *   2.2    (nodeID + 4)
      *   3      (nodeID + 2)
      */
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), nodeID + 0);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 1);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 2);
-    OFCHECK_EQUAL(tree.gotoPrevious(), nodeID + 1);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 3);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 4);
-    OFCHECK_EQUAL(tree.gotoPrevious(), nodeID + 3);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 5);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode()), nodeID + 0);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 1);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 2);
+    OFCHECK_EQUAL_ONCE(tree.gotoPrevious(), nodeID + 1);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 3);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 4);
+    OFCHECK_EQUAL_ONCE(tree.gotoPrevious(), nodeID + 3);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 5);
     OFCHECK_EQUAL(tree.countNodes(), 6);
     /* then clear the tree; should be empty now */
     tree.clear();
@@ -217,13 +217,13 @@ OFTEST(dcmsr_copyTree)
      *   1.2.2  (nodeID + 5)
      *   1.3    (nodeID + 3)
      */
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), nodeID + 0);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 1);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 2);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 3);
-    OFCHECK_EQUAL(tree.gotoPrevious(), nodeID + 2);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 4);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 5);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode()), nodeID + 0);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 1);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 2);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 3);
+    OFCHECK_EQUAL_ONCE(tree.gotoPrevious(), nodeID + 2);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 4);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 5);
     /* then, copy this tree and check the nodes */
     OFString posString;
     DSRTree<> newTree(tree);
@@ -271,7 +271,7 @@ OFTEST(dcmsr_copyTree)
     } while (newTree.iterate());
     OFCHECK_EQUAL(count, 6);
     /* and the original tree should be unchanged */
-    OFCHECK_EQUAL(tree.gotoRoot(), nodeID + 0);
+    OFCHECK_EQUAL_ONCE(tree.gotoRoot(), nodeID + 0);
     OFCHECK_EQUAL(tree.countNodes(), 6);
     /* check parent node of all tree nodes */
     OFCHECK(checkParentNodes(tree));
@@ -293,13 +293,13 @@ OFTEST(dcmsr_assignTree)
      *   1.2.2  (nodeID + 5)
      *   1.3    (nodeID + 3)
      */
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), nodeID + 0);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 1);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 2);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 3);
-    OFCHECK_EQUAL(tree.gotoPrevious(), nodeID + 2);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 4);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 5);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode()), nodeID + 0);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 1);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 2);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 3);
+    OFCHECK_EQUAL_ONCE(tree.gotoPrevious(), nodeID + 2);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 4);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 5);
     OFCHECK_EQUAL(tree.countNodes(), 6);
     /* then, assign this tree to a new variable and check the nodes */
     DSRTree<> newTree = tree;
@@ -307,7 +307,7 @@ OFTEST(dcmsr_assignTree)
     OFCHECK_EQUAL(newTree.countNodes(), 6);
     /* the assigned nodes should have new (unique) IDs */
     OFCHECK(newTree.gotoRoot() >= nodeID + 6);
-    OFCHECK_EQUAL(newTree.gotoNode(nodeID + 2), 0 /* not found */);
+    OFCHECK_EQUAL_ONCE(newTree.gotoNode(nodeID + 2), 0 /* not found */);
     /* also assign the tree to an existing (non-empty) tree */
     DSRTree<> otherTree;
     OFCHECK(otherTree.addNode(new DSRTreeNode()) > 0);
@@ -334,13 +334,13 @@ OFTEST(dcmsr_cloneSubTree_1)
      *   1.2.2  (nodeID + 5)
      *   1.3    (nodeID + 3)
      */
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), nodeID + 0);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 1);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 2);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 3);
-    OFCHECK_EQUAL(tree.gotoPrevious(), nodeID + 2);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 4);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 5);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode()), nodeID + 0);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 1);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 2);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 3);
+    OFCHECK_EQUAL_ONCE(tree.gotoPrevious(), nodeID + 2);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 4);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 5);
     /* then, clone a subtree and check its nodes */
     tree.gotoNode(nodeID + 1);
     OFString posString;
@@ -394,13 +394,13 @@ OFTEST(dcmsr_cloneSubTree_2)
      *   1.2.2  (nodeID + 5)
      *   1.3    (nodeID + 3)
      */
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), nodeID + 0);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 1);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 2);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 3);
-    OFCHECK_EQUAL(tree.gotoPrevious(), nodeID + 2);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 4);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 5);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode()), nodeID + 0);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 1);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 2);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 3);
+    OFCHECK_EQUAL_ONCE(tree.gotoPrevious(), nodeID + 2);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 4);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 5);
     /* then, clone a subtree and check its nodes */
     tree.gotoNode(nodeID + 2);
     OFString posString;
@@ -448,13 +448,13 @@ OFTEST(dcmsr_extractSubTree)
      *   1.2.2  (nodeID + 5)
      *   1.3    (nodeID + 3)
      */
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode()), nodeID + 0);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 1);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 2);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 3);
-    OFCHECK_EQUAL(tree.gotoPrevious(), nodeID + 2);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 4);
-    OFCHECK_EQUAL(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 5);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode()), nodeID + 0);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 1);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 2);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 3);
+    OFCHECK_EQUAL_ONCE(tree.gotoPrevious(), nodeID + 2);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_belowCurrent), nodeID + 4);
+    OFCHECK_EQUAL_ONCE(tree.addNode(new DSRTreeNode(), DSRTypes::AM_afterCurrent), nodeID + 5);
     /* then, extract a subtree and check its nodes */
     tree.gotoNode(nodeID + 2);
     DSRTree<> *subTree = tree.extractSubTree();
@@ -462,8 +462,8 @@ OFTEST(dcmsr_extractSubTree)
     {
         OFCHECK_EQUAL(subTree->countNodes(), 3);
         OFCHECK_EQUAL(subTree->getNodeID(), nodeID + 2);
-        OFCHECK_EQUAL(subTree->iterate(), nodeID + 4);
-        OFCHECK_EQUAL(subTree->iterate(), nodeID + 5);
+        OFCHECK_EQUAL_ONCE(subTree->iterate(), nodeID + 4);
+        OFCHECK_EQUAL_ONCE(subTree->iterate(), nodeID + 5);
         OFCHECK(checkParentNodes(*subTree));
         OFCHECK(checkChildNodes(*subTree));
         delete subTree;
@@ -471,9 +471,9 @@ OFTEST(dcmsr_extractSubTree)
         OFCHECK_FAIL("could not extract subtree");
     /* and check the original tree (again) */
     OFCHECK_EQUAL(tree.countNodes(), 3);
-    OFCHECK_EQUAL(tree.gotoRoot(), nodeID + 0);
-    OFCHECK_EQUAL(tree.iterate(), nodeID + 1);
-    OFCHECK_EQUAL(tree.iterate(), nodeID + 3);
+    OFCHECK_EQUAL_ONCE(tree.gotoRoot(), nodeID + 0);
+    OFCHECK_EQUAL_ONCE(tree.iterate(), nodeID + 1);
+    OFCHECK_EQUAL_ONCE(tree.iterate(), nodeID + 3);
     /* check parent node of all tree nodes */
     OFCHECK(checkParentNodes(tree));
     OFCHECK(checkChildNodes(tree));

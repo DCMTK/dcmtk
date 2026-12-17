@@ -417,7 +417,7 @@ OFTEST(dcmsr_collectReferencedCompositeObjects)
     DSRImageReferenceValue imageRef(UID_CTImageStorage, "1.2.3.4.1", UID_GrayscaleSoftcopyPresentationStateStorage, "1.2.3.5.1");
     OFCHECK(imageRef.setRealWorldValueMapping(DSRCompositeReferenceValue(UID_RealWorldValueMappingStorage, "1.2.3.6.1")).good());
     /* check empty tree */
-    OFCHECK_EQUAL(tree.collectReferencedCompositeObjects(objectList), 0);
+    OFCHECK_EQUAL_ONCE(tree.collectReferencedCompositeObjects(objectList), 0);
     OFCHECK(objectList.empty());
     /* add some content items:
      *   CONTAINER
@@ -443,7 +443,7 @@ OFTEST(dcmsr_collectReferencedCompositeObjects)
     OFCHECK(tree.getCurrentContentItem().setImageReference(DSRImageReferenceValue(UID_MRImageStorage, "1.2.3.4.1")).good());
     OFCHECK(tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text) > 0);
     /* collect all referenced objects */
-    OFCHECK_EQUAL(tree.collectReferencedCompositeObjects(objectList), 5);
+    OFCHECK_EQUAL_ONCE(tree.collectReferencedCompositeObjects(objectList), 5);
     OFCHECK_EQUAL(objectList.size(), 5);
     /* check the referenced objects (in the order of their occurrence) */
     OFListConstIterator(DSRCompositeReferenceValue) iter = objectList.begin();
@@ -453,13 +453,13 @@ OFTEST(dcmsr_collectReferencedCompositeObjects)
     OFCHECK(*(++iter) == DSRCompositeReferenceValue(UID_TwelveLeadECGWaveformStorage, "1.2.3.7.1"));
     OFCHECK(*(++iter) == DSRCompositeReferenceValue(UID_EncapsulatedPDFStorage, "1.2.3.8.1"));
     /* existing entries are considered when checking for duplicates */
-    OFCHECK_EQUAL(tree.collectReferencedCompositeObjects(objectList), 0);
+    OFCHECK_EQUAL_ONCE(tree.collectReferencedCompositeObjects(objectList), 0);
     OFCHECK_EQUAL(objectList.size(), 5);
     /* the method is also available for templates (with or without searching into
      * the included sub-templates) */
     SRTestRootTemplateWithImage templ;
-    OFCHECK_EQUAL(templ.collectReferencedCompositeObjects(objectList, OFFalse /*searchIntoSubTemplates*/), 0);
-    OFCHECK_EQUAL(templ.collectReferencedCompositeObjects(objectList), 1);
+    OFCHECK_EQUAL_ONCE(templ.collectReferencedCompositeObjects(objectList, OFFalse /*searchIntoSubTemplates*/), 0);
+    OFCHECK_EQUAL_ONCE(templ.collectReferencedCompositeObjects(objectList), 1);
     OFCHECK_EQUAL(objectList.size(), 6);
     OFCHECK(objectList.back() == DSRCompositeReferenceValue(UID_CTImageStorage, "1.2.3.4.9"));
 }
