@@ -2256,6 +2256,8 @@ OFCondition DSRDocument::setTree(const DSRDocumentTree &tree)
     {
         /* replace current tree with given one */
         DocumentTree = tree;
+        /* reset FinalizedFlag */
+        FinalizedFlag = OFFalse;
         /* update IOD-specific DICOM attributes */
         updateAttributes(OFFalse /*updateAll*/);
         result = EC_Normal;
@@ -2277,7 +2279,11 @@ OFCondition DSRDocument::setTreeFromRootTemplate(DSRRootTemplate &rootTemplate,
         if (result.good())
             result = DocumentTree.changeDocumentType(rootTemplate.getDocumentType(), OFTrue /*deleteTree*/);
         if (result.good())
+        {
+            /* reset FinalizedFlag (since the tree has been deleted) */
+            FinalizedFlag = OFFalse;
             result = DocumentTree.insertSubTree(tree, AM_belowCurrent, RT_unknown, OFFalse /*deleteIfFail*/);
+        }
         /* update IOD-specific DICOM attributes */
         updateAttributes(OFFalse /*updateAll*/);
         /* in case of error, free memory */
@@ -3169,10 +3175,14 @@ OFCondition DSRDocument::createNewDocument(const E_DocumentType documentType)
 
 OFCondition DSRDocument::changeDocumentType(const E_DocumentType documentType)
 {
+    const E_DocumentType oldDocumentType = getDocumentType();
     /* document type is stored only once (namely in the document tree) */
     OFCondition result = DocumentTree.changeDocumentType(documentType, OFFalse /*deleteTree*/);
     if (result.good())
     {
+        /* reset FinalizedFlag (if document type has changed) */
+        if (documentType != oldDocumentType)
+            FinalizedFlag = OFFalse;
         /* update IOD-specific DICOM attributes */
         updateAttributes(OFFalse /*updateAll*/);
     }

@@ -280,6 +280,14 @@ OFTEST(dcmsr_rootTemplate)
     OFCHECK(doc.getTree().compareTemplateIdentification("2000", "DCMR", UID_DICOMContentMappingResource));
     OFCHECK(!doc.getTree().compareTemplateIdentification("200", "DCMR"));
     OFCHECK(!doc.getTree().compareTemplateIdentification("2000", "DCM"));
+    /* replacing the document tree resets the finalized flag (with and without expanding) */
+    OFCHECK(doc.completeDocument().good());
+    OFCHECK(doc.finalizeDocument().good());
+    OFCHECK(doc.setTreeFromRootTemplate(templ, OFFalse /*expandTree*/).good());
+    OFCHECK(!doc.isFinalized());
+    OFCHECK(doc.finalizeDocument().good());
+    OFCHECK(doc.setTreeFromRootTemplate(templ).good());
+    OFCHECK(!doc.isFinalized());
 }
 
 

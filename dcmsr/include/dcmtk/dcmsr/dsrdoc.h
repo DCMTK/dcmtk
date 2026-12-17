@@ -240,7 +240,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
      *  given 'tree' is checked before setting it, i.e. only a valid document tree is accepted.
      *  However, a new SOP Instance is never created.  If needed, this has to be done with
      *  createNewSOPInstance() in addition to or with createNewDocument() before this method
-     *  is called.
+     *  is called.  If successful, the finalized flag is reset (set to false).
      ** @param  tree  document tree to be set (content will be copied)
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -1108,7 +1108,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
 
     /** create a new SOP Instance.
      *  Generate a new SOP Instance UID, set the instance creation date/time and reset the
-     *  finalized flag (OFFalse).
+     *  finalized flag (set to false).
      *  This method is used internally for createNewDocument(), createRevisedVersion()
      *  and during object initialization.
      *  It could also be used explicitly from the calling application if a new UID should
@@ -1141,7 +1141,8 @@ class DCMTK_DCMSR_EXPORT DSRDocument
      *  SOP Instance is created.  If needed, this has to be done with createNewSOPInstance()
      *  in addition to this method or by calling createNewDocument() instead of this method.
      *  Before changing the document type, it is checked whether the currently stored document
-     *  tree complies with the relationship content constraints of the new SR IOD.
+     *  tree complies with the relationship content constraints of the new SR IOD.  If the
+     *  document type is actually changed, the finalized flag is reset (set to false).
      ** @param  documentType  new type of the SR document (see DSRTypes::E_DocumentType)
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -1158,8 +1159,8 @@ class DCMTK_DCMSR_EXPORT DSRDocument
      *  the Verification Flag is set to UNVERIFIED, the Completion Flag is set to PARTIAL
      *  (i.e. not complete), the Completion Flag Description is deleted, all digital
      *  signatures contained in the document tree are deleted and the finalized flag is
-     *  reset (OFFalse).  The Preliminary Flag is not modified by this method.  Also the
-     *  various lists of referenced instances remain unchanged, i.e. they have to be
+     *  reset (set to false).  The Preliminary Flag is not modified by this method.  Also
+     *  the various lists of referenced instances remain unchanged, i.e. they have to be
      *  adapted manually if needed.
      *  @note Not applicable to document types that use the Key Object Document Module.
      *  @param  clearList  clear list of predecessor documents before adding the current
@@ -1196,7 +1197,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     /** verify the current document by a specific observer.
      *  A document can be verified more than once.  The observer information is added to a
      *  sequence stored in the dataset.  The Verification Flag is automatically set to
-     *  VERIFIED (if not already done) and the finalized flag is reset (set to OFFalse).
+     *  VERIFIED (if not already done) and the finalized flag is reset (set to false).
      *  Please note that only completed documents (see Completion Flag) can be verified and that
      *  a new SOP Instance UID has to be generated (manually) according to the DICOM standard when
      *  creating a dataset/file from this document.
@@ -1217,7 +1218,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     /** verify the current document by a specific observer.
      *  A document can be verified more than once.  The observer information is added to a
      *  sequence stored in the dataset.  The Verification Flag is automatically set to
-     *  VERIFIED (if not already done) and the finalized flag is reset (set to OFFalse).
+     *  VERIFIED (if not already done) and the finalized flag is reset (set to false).
      *  Please note that only completed documents (see Completion Flag) can be verified and that
      *  a new SOP Instance UID has to be generated (manually) according to the DICOM standard when
      *  creating a dataset/file from this document.
@@ -1239,7 +1240,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
 
     /** remove verification information.
      *  The list of verifying observers is cleared, the Verification Flag is set to UNVERIFIED and
-     *  the finalized flag is reset (set to OFFalse).
+     *  the finalized flag is reset (set to false).
      *  Normally, there should be no need to call this method.  On the other hand, it is useful to
      *  guarantee a consistent state when processing documents which have not been created with this
      *  module/toolkit.
@@ -1251,7 +1252,7 @@ class DCMTK_DCMSR_EXPORT DSRDocument
      *  This internal flag is e.g. used to indicate whether the entire document is digitally signed
      *  and, therefore, each newly added verifying observer would corrupt all previous signatures.
      *  NB: A document needs to be completed first in order to be finalized.  Some of the above
-     *      document management functions do reset the flag (i.e. set the FinalizedFlag to OFFalse),
+     *      document management functions do reset the flag (i.e. set the flag to false),
      *      other methods (e.g. setXXX) do not change the flag though the state of the document is
      *      not finalized any more after they have been called.
      *  @note Not applicable to document types that use the Key Object Document Module since there

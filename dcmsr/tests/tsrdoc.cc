@@ -172,6 +172,42 @@ OFTEST(dcmsr_setDocumentTree)
 }
 
 
+OFTEST(dcmsr_resetFinalizedFlag)
+{
+    /* first, create an SR document with some content items */
+    DSRDocument doc(DSRTypes::DT_BasicTextSR);
+    DSRDocumentTree &tree = doc.getTree();
+    OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container, DSRCodedEntryValue("121111", "DCM", "Summary")).good());
+    OFCHECK(tree.addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRCodedEntryValue("121111", "DCM", "Summary")).good());
+    /* a new document is not finalized, and only a completed document can be finalized */
+    OFCHECK(!doc.isFinalized());
+    OFCHECK(doc.finalizeDocument().bad());
+    OFCHECK(doc.completeDocument().good());
+    OFCHECK(doc.finalizeDocument().good());
+    OFCHECK(doc.isFinalized());
+    /* "changing" to the same document type does not reset the flag */
+    OFCHECK(doc.changeDocumentType(DSRTypes::DT_BasicTextSR).good());
+    OFCHECK(doc.isFinalized());
+    /* but changing to another document type does */
+    OFCHECK(doc.changeDocumentType(DSRTypes::DT_EnhancedSR).good());
+    OFCHECK(!doc.isFinalized());
+    /* the same applies to a document type without Completion Flag */
+    OFCHECK(doc.finalizeDocument().good());
+    OFCHECK(doc.isFinalized());
+    OFCHECK(doc.changeDocumentType(DSRTypes::DT_KeyObjectSelectionDocument).good());
+    OFCHECK(!doc.isFinalized());
+    OFCHECK(doc.finalizeDocument().bad());
+    /* replacing the document tree also resets the flag */
+    OFCHECK(doc.changeDocumentType(DSRTypes::DT_BasicTextSR).good());
+    OFCHECK(doc.completeDocument().good());
+    OFCHECK(doc.finalizeDocument().good());
+    OFCHECK(doc.isFinalized());
+    DSRDocumentTree newTree(DSRTypes::DT_BasicTextSR);
+    OFCHECK(newTree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container, DSRCodedEntryValue("121111", "DCM", "Summary")).good());
+    OFCHECK(doc.setTree(newTree).good());
+    OFCHECK(!doc.isFinalized());
+}
+
 OFTEST(dcmsr_readCodingSchemeIdentificationWithWrongTag)
 {
     /* check that the data dictionary is loaded (required by this test) */
