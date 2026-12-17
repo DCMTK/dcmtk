@@ -104,19 +104,27 @@ typedef enum {
     EUT_other
 } E_UIDType;
 
-/// UID sub type
+/** UID sub type.
+ *  The sub type is mainly based on the service class (see DICOM PS3.4) that the UID
+ *  belongs to.  Well-known SOP Instances get the sub type of their service class,
+ *  except for the Color Palette SOP Instances (see EUST_ColorPalette).
+ */
 typedef enum {
     /// Storage
     EUST_Storage,
     /// Media Storage (only used for files, not for network transfer)
     EUST_MediaStorage,
+    /// Storage Commitment
+    EUST_StorageCommitment,
     /// Query/Retrieve
     EUST_QueryRetrieve,
+    /// Query (without Retrieve)
+    EUST_Query,
     /// Worklist
     EUST_Worklist,
     /// Print Management
     EUST_PrintManagement,
-    /// Color Palette
+    /// Color Palette (well-known Color Palette SOP Instances)
     EUST_ColorPalette,
     /// anything else
     EUST_other

@@ -110,6 +110,39 @@ OFTEST(dcmdata_checkUIDCategories)
 }
 
 
+
+OFTEST(dcmdata_checkUIDSubTypes)
+{
+  DcmUIDProperties properties;
+  /* check some selected UIDs */
+  OFCHECK(dcmGetPropertiesOfUID(UID_CTImageStorage, properties));
+  OFCHECK_EQUAL(properties.subType, EUST_Storage);
+  OFCHECK(dcmGetPropertiesOfUID(UID_MediaStorageDirectoryStorage, properties));
+  OFCHECK_EQUAL(properties.subType, EUST_MediaStorage);
+  OFCHECK(dcmGetPropertiesOfUID(UID_FINDStudyRootQueryRetrieveInformationModel, properties));
+  OFCHECK_EQUAL(properties.subType, EUST_QueryRetrieve);
+  OFCHECK(dcmGetPropertiesOfUID(UID_RepositoryQuery, properties));
+  OFCHECK_EQUAL(properties.subType, EUST_QueryRetrieve);
+  OFCHECK(dcmGetPropertiesOfUID(UID_GeneralRelevantPatientInformationQuery, properties));
+  OFCHECK_EQUAL(properties.subType, EUST_Query);
+  OFCHECK(dcmGetPropertiesOfUID(UID_ProductCharacteristicsQuerySOPClass, properties));
+  OFCHECK_EQUAL(properties.subType, EUST_Query);
+  OFCHECK(dcmGetPropertiesOfUID(UID_FINDModalityWorklistInformationModel, properties));
+  OFCHECK_EQUAL(properties.subType, EUST_Worklist);
+  OFCHECK(dcmGetPropertiesOfUID(UID_ModalityPerformedProcedureStepSOPClass, properties));
+  OFCHECK_EQUAL(properties.subType, EUST_Worklist);
+  OFCHECK(dcmGetPropertiesOfUID(UID_UnifiedProcedureStepPullSOPClass, properties));
+  OFCHECK_EQUAL(properties.subType, EUST_Worklist);
+  OFCHECK(dcmGetPropertiesOfUID(UID_StorageCommitmentPushModelSOPClass, properties));
+  OFCHECK_EQUAL(properties.subType, EUST_StorageCommitment);
+  OFCHECK(dcmGetPropertiesOfUID(UID_StorageCommitmentPushModelSOPInstance, properties));
+  OFCHECK_EQUAL(properties.subType, EUST_StorageCommitment);
+  OFCHECK(dcmGetPropertiesOfUID(UID_HotIronColorPaletteSOPInstance, properties));
+  OFCHECK_EQUAL(properties.subType, EUST_ColorPalette);
+  OFCHECK(dcmGetPropertiesOfUID(UID_VerificationSOPClass, properties));
+  OFCHECK_EQUAL(properties.subType, EUST_other);
+}
+
 OFTEST(dcmdata_checkStorageSOPClassUIDWithProperties)
 {
   DcmUIDProperties properties;
