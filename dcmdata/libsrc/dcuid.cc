@@ -1937,7 +1937,7 @@ dcmGetPropertiesOfUID(const char* uid, DcmUIDProperties &properties)
 
 /*
 ** dcmIsaStorageSOPClassUID(const char* uid)
-** Returns true if the uid is one of the Storage SOP Classes.
+** Returns true if the UID is one of the Storage SOP Classes.
 ** Performs a table lookup in the dcmAllStorageSOPClassUIDs,
 ** dcmNonPatientStorageSOPClassUIDs and/or dcmImageSOPClassUIDs table.
 */
@@ -1975,12 +1975,48 @@ dcmIsaStorageSOPClassUID(const char* uid, const E_StorageSOPClassType type)
 
 /*
 ** dcmIsImageStorageSOPClassUID(const char* uid)
-** Returns true if the uid is one of the Image Storage SOP Classes.
+** Returns true if the UID is one of the Image Storage SOP Classes.
 */
 OFBool
 dcmIsImageStorageSOPClassUID(const char* uid)
 {
     return dcmIsaStorageSOPClassUID(uid, ESSC_Image);
+}
+
+
+/*
+** dcmIsStorageSOPClassUIDWithIODType(const char* uid, const E_UIDIODType iodType, const OFBool includeDraft)
+** Returns true if the UID is a known Storage SOP Class with the given IOD type.
+*/
+OFBool
+dcmIsStorageSOPClassUIDWithIODType(const char* uid, const E_UIDIODType iodType, const OFBool includeDraft)
+{
+    OFBool result = OFFalse;
+    DcmUIDProperties properties;
+    if (dcmGetPropertiesOfUID(uid, properties))
+    {
+        result = (properties.uidType == EUT_SOPClass) && (properties.subType == EUST_Storage) &&
+                 (properties.iodType == iodType) && (includeDraft || (properties.validity != EUV_Draft));
+    }
+    return result;
+}
+
+
+/*
+** dcmIsStorageSOPClassUIDWithCategory(const char* uid, const size_t categories, const OFBool includeDraft)
+** Returns true if the UID is a known Storage SOP Class with the given category (or categories).
+*/
+OFBool
+dcmIsStorageSOPClassUIDWithCategory(const char* uid, const size_t categories, const OFBool includeDraft)
+{
+    OFBool result = OFFalse;
+    DcmUIDProperties properties;
+    if ((categories != UID_CAT_NONE) && dcmGetPropertiesOfUID(uid, properties))
+    {
+        result = (properties.uidType == EUT_SOPClass) && (properties.subType == EUST_Storage) &&
+                 ((properties.categories & categories) == categories) && (includeDraft || (properties.validity != EUV_Draft));
+    }
+    return result;
 }
 
 // ********************************

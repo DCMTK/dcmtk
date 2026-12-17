@@ -108,3 +108,43 @@ OFTEST(dcmdata_checkUIDCategories)
   OFCHECK(dcmGetPropertiesOfUID(UID_LittleEndianExplicitTransferSyntax, properties));
   OFCHECK_EQUAL(properties.categories, UID_CAT_NONE);
 }
+
+
+OFTEST(dcmdata_checkStorageSOPClassUIDWithProperties)
+{
+  DcmUIDProperties properties;
+  /* check the helper functions for all storage SOP Classes */
+  for (int i = 0; i < numberOfDcmAllStorageSOPClassUIDs; ++i)
+  {
+    const char *sopClassUID = dcmAllStorageSOPClassUIDs[i];
+    if (dcmGetPropertiesOfUID(sopClassUID, properties))
+    {
+      const OFBool isDraft = (properties.validity == EUV_Draft);
+      const OFString details = OFString(dcmFindNameOfUID(sopClassUID, "unknown")) + " (" + sopClassUID + ")";
+      OFCHECK_MSG(dcmIsStorageSOPClassUIDWithIODType(sopClassUID, properties.iodType, OFTrue /*includeDraft*/), OFString("IOD type not recognized: ") + details);
+      OFCHECK_MSG(dcmIsStorageSOPClassUIDWithIODType(sopClassUID, properties.iodType) != isDraft, OFString("draft status not considered for IOD type: ") + details);
+      OFCHECK_MSG(!dcmIsStorageSOPClassUIDWithIODType(sopClassUID, (properties.iodType == EUIT_Image) ? EUIT_Waveform : EUIT_Image, OFTrue /*includeDraft*/), OFString("wrong IOD type recognized: ") + details);
+      if (properties.categories != UID_CAT_NONE)
+      {
+        OFCHECK_MSG(dcmIsStorageSOPClassUIDWithCategory(sopClassUID, properties.categories, OFTrue /*includeDraft*/), OFString("categories not recognized: ") + details);
+        OFCHECK_MSG(dcmIsStorageSOPClassUIDWithCategory(sopClassUID, properties.categories) != isDraft, OFString("draft status not considered for categories: ") + details);
+      }
+    } else
+      OFCHECK_FAIL(OFString("no properties for storage SOP Class: ") + sopClassUID);
+  }
+  /* check some selected UIDs */
+  OFCHECK(dcmIsStorageSOPClassUIDWithIODType(UID_TwelveLeadECGWaveformStorage, EUIT_Waveform));
+  OFCHECK(dcmIsStorageSOPClassUIDWithIODType(UID_DICONDE_UltrasoundWaveformStorage, EUIT_Waveform));
+  OFCHECK(!dcmIsStorageSOPClassUIDWithIODType(UID_DRAFT_WaveformStorage, EUIT_Waveform));
+  OFCHECK(dcmIsStorageSOPClassUIDWithIODType(UID_DRAFT_WaveformStorage, EUIT_Waveform, OFTrue /*includeDraft*/));
+  OFCHECK(!dcmIsStorageSOPClassUIDWithIODType(UID_CTImageStorage, EUIT_Waveform));
+  OFCHECK(!dcmIsStorageSOPClassUIDWithIODType(UID_VerificationSOPClass, EUIT_other));
+  OFCHECK(!dcmIsStorageSOPClassUIDWithIODType("1.2.3.4", EUIT_Image));
+  OFCHECK(!dcmIsStorageSOPClassUIDWithIODType(NULL, EUIT_Image));
+  OFCHECK(dcmIsStorageSOPClassUIDWithCategory(UID_SegmentationStorage, UID_CAT_SEGMENTATION));
+  OFCHECK(dcmIsStorageSOPClassUIDWithCategory(UID_SegmentationStorage, UID_CAT_SEGMENTATION | UID_CAT_ENHANCED_IMAGE));
+  OFCHECK(!dcmIsStorageSOPClassUIDWithCategory(UID_SegmentationStorage, UID_CAT_SEGMENTATION | UID_CAT_LEGACY_CONVERTED));
+  OFCHECK(dcmIsStorageSOPClassUIDWithCategory(UID_HangingProtocolStorage, UID_CAT_NON_PATIENT));
+  OFCHECK(!dcmIsStorageSOPClassUIDWithCategory(UID_CTImageStorage, UID_CAT_NONE));
+  OFCHECK(!dcmIsStorageSOPClassUIDWithCategory(NULL, UID_CAT_CLASSIC_IMAGE));
+}

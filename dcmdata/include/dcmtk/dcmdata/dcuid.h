@@ -294,7 +294,7 @@ extern DCMTK_DCMDATA_EXPORT const char* dcmShortSCUStorageSOPClassUIDs[];
 /// number of entries in dcmShortSCUStorageSOPClassUIDs.
 extern DCMTK_DCMDATA_EXPORT const int numberOfDcmShortSCUStorageSOPClassUIDs;
 
-/** returns true if the uid is one of the Storage SOP Classes.
+/** returns true if the UID is one of the Storage SOP Classes.
  *  Performs a table lookup in the dcmAllStorageSOPClassUIDs, dcmImageSOPClassUIDs
  *  and/or other tables depending on the requested type of Storage SOP Class.
  *  Please note that, by default, this function only covers those Storage SOP
@@ -318,12 +318,35 @@ extern DCMTK_DCMDATA_EXPORT const char* dcmImageSOPClassUIDs[];
 /// number of entries in dcmImageSOPClassUIDs
 extern DCMTK_DCMDATA_EXPORT const int numberOfDcmImageSOPClassUIDs;
 
-/** returns true if the uid is one of the Image Storage SOP Classes.
+/** returns true if the UID is one of the Image Storage SOP Classes.
  *  This is just a shortcut for dcmIsaStorageSOPClassUID(uid, ESSC_Image).
  *  @param uid UID string
  *  @return true if UID is a known Image Storage SOP Class, false otherwise
  */
 DCMTK_DCMDATA_EXPORT OFBool dcmIsImageStorageSOPClassUID(const char* uid);
+
+/** returns true if the UID is a known Storage SOP Class with the given IOD type.
+ *  Performs a table lookup (see dcmGetPropertiesOfUID()).  Retired SOP Classes are
+ *  always taken into account, draft SOP Classes only if requested.
+ *  @param uid UID string
+ *  @param iodType IOD type of the Storage SOP Class, e.g. EUIT_Waveform
+ *  @param includeDraft take draft SOP Classes into account if OFTrue
+ *  @return true if UID is a known Storage SOP Class with the given IOD type,
+ *    false otherwise
+ */
+DCMTK_DCMDATA_EXPORT OFBool dcmIsStorageSOPClassUIDWithIODType(const char* uid, const E_UIDIODType iodType, const OFBool includeDraft = OFFalse);
+
+/** returns true if the UID is a known Storage SOP Class with the given category.
+ *  Performs a table lookup (see dcmGetPropertiesOfUID()).  Retired SOP Classes are
+ *  always taken into account, draft SOP Classes only if requested.
+ *  @param uid UID string
+ *  @param categories category of the Storage SOP Class (see UID_CAT_xxx).  If more
+ *    than one category is specified, the SOP Class has to belong to all of them.
+ *  @param includeDraft take draft SOP Classes into account if OFTrue
+ *  @return true if UID is a known Storage SOP Class with the given category, false
+ *    otherwise (also if UID_CAT_NONE is specified)
+ */
+DCMTK_DCMDATA_EXPORT OFBool dcmIsStorageSOPClassUIDWithCategory(const char* uid, const size_t categories, const OFBool includeDraft = OFFalse);
 
 /** creates a Unique Identifier in uid and returns uid.
  *  uid must be at least 65 bytes. Care is taken to make sure
