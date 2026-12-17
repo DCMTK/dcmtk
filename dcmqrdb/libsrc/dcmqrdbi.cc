@@ -2850,7 +2850,6 @@ OFCondition DcmQueryRetrieveIndexDatabaseHandle::storeRequest (
     DcmTagKey descrTag = DCM_ImageComments;
     if (SOPClassUID != NULL)
     {
-        DcmUIDProperties properties;
         /* fill in value depending on SOP class UID (content might be improved) */
         if (strcmp(SOPClassUID, UID_GrayscaleSoftcopyPresentationStateStorage) == 0)
         {
@@ -2859,8 +2858,7 @@ OFCondition DcmQueryRetrieveIndexDatabaseHandle::storeRequest (
         {
             OFStandard::strlcpy(idxRec.InstanceDescription, "Hardcopy Grayscale Image", DESCRIPTION_MAX_LENGTH+1);
             useDescrTag = OFFalse;
-        } else if (dcmGetPropertiesOfUID(SOPClassUID, properties) && (properties.uidType == EUT_SOPClass) &&
-            (properties.subType == EUST_Storage) && (properties.iodType == EUIT_StructuredReport))
+        } else if (dcmIsStorageSOPClassUIDWithIODType(SOPClassUID, EUIT_StructuredReport, OFTrue /*includeDraft*/))
         {
             /* this is one of the known SR Storage SOP Classes */
             OFString string;
