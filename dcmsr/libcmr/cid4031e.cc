@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2024, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Source file for class CID4031e_CommonAnatomicRegion
@@ -30,7 +30,7 @@ struct DefinedTermTypeMapStruct
  *  constant definitions  *
  *------------------------*/
 
-// mapping extracted manually from DICOM PS 3.16-2023b Table L-1
+// mapping extracted manually from DICOM PS 3.16-2026e Table L-1
 
 static const DefinedTermTypeMapStruct DefinedTermTypeMap[] =
 {
@@ -38,15 +38,18 @@ static const DefinedTermTypeMapStruct DefinedTermTypeMap[] =
     {"ABDOMENPELVIS",    CID4031_CommonAnatomicRegion::AbdomenAndPelvis},
     {"ACJOINT",          CID4031_CommonAnatomicRegion::AcromioclavicularJoint},
     {"ANKLE",            CID4031_CommonAnatomicRegion::AnkleJoint},
+    {"ANUS",             CID4031_CommonAnatomicRegion::Anus},
     {"BILEDUCT",         CID4031_CommonAnatomicRegion::BileDuct},
     {"BILIARYTRACT",     CID4031_CommonAnatomicRegion::BiliaryTract},
     {"BLADDER",          CID4031_CommonAnatomicRegion::Bladder},
     {"BREAST",           CID4031_CommonAnatomicRegion::Breast},
     {"BRONCHUS",         CID4031_CommonAnatomicRegion::Bronchus},
     {"CALCANEUS",        CID4031_CommonAnatomicRegion::Calcaneus},
+    {"CARDIOVASCSYS",    CID4031_CommonAnatomicRegion::CardiovascularSystem},
     {"CSPINE",           CID4031_CommonAnatomicRegion::CervicalSpine},
     {"CTSPINE",          CID4031_CommonAnatomicRegion::CervicoThoracicSpine},
     {"CHEST",            CID4031_CommonAnatomicRegion::Chest},
+    {"THORAX",           CID4031_CommonAnatomicRegion::Chest},
     {"CHESTABDOMEN",     CID4031_CommonAnatomicRegion::ChestAndAbdomen},
     {"CHESTABDPELVIS",   CID4031_CommonAnatomicRegion::ChestAbdomenAndPelvis},
     {"CLAVICLE",         CID4031_CommonAnatomicRegion::Clavicle},
@@ -57,6 +60,7 @@ static const DefinedTermTypeMapStruct DefinedTermTypeMap[] =
     {"ELBOW",            CID4031_CommonAnatomicRegion::ElbowJoint},
     {"WHOLEBODY",        CID4031_CommonAnatomicRegion::EntireBody},
     {"ESOPHAGUS",        CID4031_CommonAnatomicRegion::Esophagus},
+    {"ENDOESOPHAGEAL",   CID4031_CommonAnatomicRegion::Esophagus},  // code meaning in Table L-1: "Endo-esophageal"
     {"EXTREMITY",        CID4031_CommonAnatomicRegion::Extremity},
     {"EYE",              CID4031_CommonAnatomicRegion::Eye},
     {"FEMUR",            CID4031_CommonAnatomicRegion::Femur},
@@ -69,7 +73,8 @@ static const DefinedTermTypeMapStruct DefinedTermTypeMap[] =
     {"HEAD",             CID4031_CommonAnatomicRegion::Head},
     {"HEADNECK",         CID4031_CommonAnatomicRegion::HeadAndNeck},
     {"HEART",            CID4031_CommonAnatomicRegion::Heart},
-    {"HIP",              CID4031_CommonAnatomicRegion::HipJoint},
+    {"ENDOCARDIAC",      CID4031_CommonAnatomicRegion::Heart},      // code meaning in Table L-1: "Endo-cardiac"
+    {"HIP",              CID4031_CommonAnatomicRegion::HipJoint},   // code meaning in Table L-1: "Hip joint"
     {"HUMERUS",          CID4031_CommonAnatomicRegion::Humerus},
     {"ILEUM",            CID4031_CommonAnatomicRegion::Ileum},
     {"ILIUM",            CID4031_CommonAnatomicRegion::Ilium},
@@ -81,6 +86,7 @@ static const DefinedTermTypeMapStruct DefinedTermTypeMap[] =
     {"LARYNX",           CID4031_CommonAnatomicRegion::Larynx},
     {"LOWERLEG",         CID4031_CommonAnatomicRegion::LowerLeg},
     {"LOWERLIMB",        CID4031_CommonAnatomicRegion::LowerLimb},
+    {"LOWERTRUNK",       CID4031_CommonAnatomicRegion::LowerTrunk},
     {"LSPINE",           CID4031_CommonAnatomicRegion::LumbarSpine},
     {"LSSPINE",          CID4031_CommonAnatomicRegion::LumboSacralSpine},
     {"MANDIBLE",         CID4031_CommonAnatomicRegion::Mandible},
@@ -96,6 +102,7 @@ static const DefinedTermTypeMapStruct DefinedTermTypeMap[] =
     {"PANCREAS",         CID4031_CommonAnatomicRegion::Pancreas},
     {"PANCREATICDUCT",   CID4031_CommonAnatomicRegion::PancreaticDuct},
     {"PANCBILEDUCT",     CID4031_CommonAnatomicRegion::PancreaticDuctAndBileDuctSystems},
+    {"SINUS",            CID4031_CommonAnatomicRegion::ParanasalSinus},  // added by CP-2232, but in the wrong column of Table L-1
     {"PAROTID",          CID4031_CommonAnatomicRegion::ParotidGland},
     {"PATELLA",          CID4031_CommonAnatomicRegion::Patella},
     {"PELVIS",           CID4031_CommonAnatomicRegion::Pelvis},
@@ -103,6 +110,7 @@ static const DefinedTermTypeMapStruct DefinedTermTypeMap[] =
     {"PHANTOM",          CID4031_CommonAnatomicRegion::Phantom},
     {"PROSTATE",         CID4031_CommonAnatomicRegion::Prostate},
     {"RECTUM",           CID4031_CommonAnatomicRegion::Rectum},
+    {"ENDORECTAL",       CID4031_CommonAnatomicRegion::Rectum},     // code meaning in Table L-1: "Endo-rectal"
     {"RIB",              CID4031_CommonAnatomicRegion::Rib},
     {"SIJOINT",          CID4031_CommonAnatomicRegion::SacroiliacJoint},
     {"SSPINE",           CID4031_CommonAnatomicRegion::Sacrum},
@@ -124,11 +132,15 @@ static const DefinedTermTypeMapStruct DefinedTermTypeMap[] =
     {"THUMB",            CID4031_CommonAnatomicRegion::Thumb},
     {"TOE",              CID4031_CommonAnatomicRegion::Toe},
     {"TRACHEA",          CID4031_CommonAnatomicRegion::Trachea},
+    {"TRUNK",            CID4031_CommonAnatomicRegion::Trunk},
     {"UPPERARM",         CID4031_CommonAnatomicRegion::UpperArm},
     {"UPPERLIMB",        CID4031_CommonAnatomicRegion::UpperLimb},
+    {"UPPERTRUNK",       CID4031_CommonAnatomicRegion::UpperTrunk},
     {"UPRURINARYTRACT",  CID4031_CommonAnatomicRegion::UpperUrinaryTract},
     {"URETER",           CID4031_CommonAnatomicRegion::Ureter},
+    {"ENDOURETERIC",     CID4031_CommonAnatomicRegion::Ureter},     // code meaning in Table L-1: "Endo-ureteric"
     {"URETHRA",          CID4031_CommonAnatomicRegion::Urethra},
+    {"ENDOURETHRAL",     CID4031_CommonAnatomicRegion::Urethra},    // code meaning in Table L-1: "Endo-urethral"
     {"WRIST",            CID4031_CommonAnatomicRegion::WristJoint},
     {"ZYGOMA",           CID4031_CommonAnatomicRegion::Zygoma}
 };

@@ -119,6 +119,10 @@ OFTEST(dcmsr_CID4031e_CommonAnatomicRegion)
     OFCHECK_EQUAL(CMR_CID4031e::mapBodyPartExamined("ABDOMEN").getCodeMeaning(), "Abdomen");
     OFCHECK_EQUAL(CMR_CID4031e::mapBodyPartExamined("KNEE").getCodeMeaning(), "Knee");
     OFCHECK_EQUAL(CMR_CID4031e::mapBodyPartExamined("ZYGOMA").getCodeMeaning(), "Zygoma");
+    OFCHECK_EQUAL(CMR_CID4031e::mapBodyPartExamined("THORAX").getCodeMeaning(), "Chest");
+    OFCHECK_EQUAL(CMR_CID4031e::mapBodyPartExamined("TRUNK").getCodeMeaning(), "Trunk");
+    /* code meaning is taken from the context group (differs from Table L-1) */
+    OFCHECK_EQUAL(CMR_CID4031e::mapBodyPartExamined("ENDOCARDIAC").getCodeMeaning(), "Heart");
     /* invalid/unknown defined terms */
     OFCHECK(CMR_CID4031e::mapBodyPartExamined("XYZ").isEmpty());
     OFCHECK(CMR_CID4031e::mapBodyPartExamined("").isEmpty());

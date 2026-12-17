@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2022, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Header file for class CID4031e_CommonAnatomicRegion
@@ -24,6 +24,8 @@
 
 /** DCMR Context Group with enhanced functionality:
  *  CID 4031 - Common Anatomic Region.
+ *  The mapping of the defined terms for Body Part Examined (0018,0015) to codes is based
+ *  on DICOM PS 3.16-2026e, Table L-1.
  */
 class DCMTK_CMR_EXPORT CID4031e_CommonAnatomicRegion
   : public CID4031_CommonAnatomicRegion
@@ -68,7 +70,9 @@ class DCMTK_CMR_EXPORT CID4031e_CommonAnatomicRegion
 
     /** map a defined term for Body Part Examined (0018,0015) to the associated coded entry.
      *  See DICOM PS 3.16 Annex L (Correspondence of Anatomic Region Codes and Body Part
-     *  Examined Defined Terms) for details on this mapping.
+     *  Examined Defined Terms) for details on this mapping.  Only those defined terms are
+     *  supported whose code is contained in this context group, and the coded entry
+     *  (including the code meaning) is taken from this context group.
      ** @param  definedTerm           defined term that should be mapped to a coded entry
      *  @param  enhancedEncodingMode  set enhanced encoding mode for coded entry (if enabled)
      ** @return coded entry that is associated with the given defined term, or an empty value
@@ -79,7 +83,9 @@ class DCMTK_CMR_EXPORT CID4031e_CommonAnatomicRegion
 
     /** map a defined term for Body Part Examined (0018,0015) to the associated coded entry.
      *  See DICOM PS 3.16 Annex L (Correspondence of Anatomic Region Codes and Body Part
-     *  Examined Defined Terms) for details on this mapping.
+     *  Examined Defined Terms) for details on this mapping.  Only those defined terms are
+     *  supported whose code is contained in this context group, and the coded entry
+     *  (including the code meaning) is taken from this context group.
      ** @param  definedTerm           defined term that should be mapped to a coded entry
      *  @param  codedEntryValue       reference to variable where the resulting coded entry is
      *                                stored.  This variable is not cleared in case of error.
