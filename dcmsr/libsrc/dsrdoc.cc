@@ -650,8 +650,6 @@ OFCondition DSRDocument::read(DcmItem &dataset,
     if (result.good())
     {
         OFString tmpString;
-        OFCondition searchCond = EC_Normal;
-        OFCondition obsSearchCond = EC_Normal;
 
         /* type 3 element and attributes which have already been checked are not checked */
 
@@ -705,102 +703,20 @@ OFCondition DSRDocument::read(DcmItem &dataset,
         }
 
         // --- SR Document Series Module / Key Object Document Series Module ---
-        getElementFromDataset(dataset, Modality);   /* already checked */
         if (usesKeyObjectDocumentSeriesModule(documentType))
-        {
-            getAndCheckElementFromDataset(dataset, SeriesInstanceUID, "1", "1", "KeyObjectDocumentSeriesModule");
-            getAndCheckElementFromDataset(dataset, SeriesNumber, "1", "1", "KeyObjectDocumentSeriesModule");
-            getAndCheckElementFromDataset(dataset, SeriesDate, "1", "3", "KeyObjectDocumentSeriesModule");
-            getAndCheckElementFromDataset(dataset, SeriesTime, "1", "3", "KeyObjectDocumentSeriesModule");
-            getAndCheckElementFromDataset(dataset, ProtocolName, "1", "3", "KeyObjectDocumentSeriesModule");
-            getAndCheckElementFromDataset(dataset, SeriesDescription, "1", "3", "KeyObjectDocumentSeriesModule");
-            /* need to check sequence in two steps (avoids additional getAndCheck... method) */
-            searchCond = getElementFromDataset(dataset, ReferencedPerformedProcedureStep);
-            checkElementValue(ReferencedPerformedProcedureStep, "1", "2", searchCond, "KeyObjectDocumentSeriesModule");
-        } else {
-            getAndCheckElementFromDataset(dataset, SeriesInstanceUID, "1", "1", "SRDocumentSeriesModule");
-            getAndCheckElementFromDataset(dataset, SeriesNumber, "1", "1", "SRDocumentSeriesModule");
-            getAndCheckElementFromDataset(dataset, SeriesDate, "1", "3", "SRDocumentSeriesModule");
-            getAndCheckElementFromDataset(dataset, SeriesTime, "1", "3", "SRDocumentSeriesModule");
-            getAndCheckElementFromDataset(dataset, ProtocolName, "1", "3", "SRDocumentSeriesModule");
-            getAndCheckElementFromDataset(dataset, SeriesDescription, "1", "3", "SRDocumentSeriesModule");
-            /* need to check sequence in two steps (avoids additional getAndCheck... method) */
-            searchCond = getElementFromDataset(dataset, ReferencedPerformedProcedureStep);
-            checkElementValue(ReferencedPerformedProcedureStep, "1", "2", searchCond, "SRDocumentSeriesModule");
-        }
-        /* remove possible signature sequences */
-        removeAttributeFromSequence(ReferencedPerformedProcedureStep, DCM_MACParametersSequence);
-        removeAttributeFromSequence(ReferencedPerformedProcedureStep, DCM_DigitalSignaturesSequence);
+            readKeyObjectDocumentSeriesModule(dataset, flags);
+        else
+            readSRDocumentSeriesModule(dataset, flags);
 
         // --- SR Document General Module / Key Object Document Module ---
         if (usesKeyObjectDocumentModule(documentType))
-        {
-            getAndCheckElementFromDataset(dataset, InstanceNumber, "1", "1", "KeyObjectDocumentModule");
-            getAndCheckElementFromDataset(dataset, ContentDate, "1", "1", "KeyObjectDocumentModule");
-            getAndCheckElementFromDataset(dataset, ContentTime, "1", "1", "KeyObjectDocumentModule");
-        } else {
-            getAndCheckElementFromDataset(dataset, InstanceNumber, "1", "1", "SRDocumentGeneralModule");
-            getAndCheckElementFromDataset(dataset, ContentDate, "1", "1", "SRDocumentGeneralModule");
-            getAndCheckElementFromDataset(dataset, ContentTime, "1", "1", "SRDocumentGeneralModule");
-            getAndCheckElementFromDataset(dataset, PreliminaryFlag, "1", "3", "SRDocumentGeneralModule");
-            getAndCheckElementFromDataset(dataset, CompletionFlag, "1", "1", "SRDocumentGeneralModule");
-            getAndCheckElementFromDataset(dataset, CompletionFlagDescription, "1", "3", "SRDocumentGeneralModule");
-            getAndCheckElementFromDataset(dataset, VerificationFlag, "1", "1", "SRDocumentGeneralModule");
-            obsSearchCond = getElementFromDataset(dataset, VerifyingObserver);
-            PredecessorDocuments.read(dataset, "1C", flags);
-            /* need to check sequence in two steps (avoids additional getAndCheck... method) */
-            searchCond = getElementFromDataset(dataset, PerformedProcedureCode);
-            checkElementValue(PerformedProcedureCode, "1-n", "2", searchCond, "SRDocumentGeneralModule");
-            PertinentOtherEvidence.read(dataset, "1C", flags);
-            ReferencedInstances.read(dataset, flags);
-        }
-        IdenticalDocuments.read(dataset, "1C", flags);
-        /* type 1 in Key Object Document Module, type 1C in SR Document General Module */
-        CurrentRequestedProcedureEvidence.read(dataset, usesKeyObjectDocumentModule(documentType) ? "1" : "1C", flags);
-        /* remove possible signature sequences */
-        removeAttributeFromSequence(VerifyingObserver, DCM_MACParametersSequence);
-        removeAttributeFromSequence(VerifyingObserver, DCM_DigitalSignaturesSequence);
-        removeAttributeFromSequence(PerformedProcedureCode, DCM_MACParametersSequence);
-        removeAttributeFromSequence(PerformedProcedureCode, DCM_DigitalSignaturesSequence);
+            readKeyObjectDocumentModule(dataset, flags);
+        else
+            readSRDocumentGeneralModule(dataset, documentType, flags);
 
-        /* update internal enumerated values and perform additional checks */
-
-        /* not all SR IODs contain the SR Document General Module */
-        if (usesSRDocumentGeneralModule(documentType))
-        {
-            /* get and check Preliminary Flag (if present) */
-            if (!PreliminaryFlag.isEmpty())
-            {
-                PreliminaryFlagEnum = enumeratedValueToPreliminaryFlag(getStringValueFromElement(PreliminaryFlag, tmpString));
-                if (PreliminaryFlagEnum == PF_invalid)
-                    printUnknownValueWarningMessage(DCM_PreliminaryFlag, tmpString.c_str());
-            }
-            /* get and check Completion Flag */
-            CompletionFlagEnum = enumeratedValueToCompletionFlag(getStringValueFromElement(CompletionFlag, tmpString));
-            if (CompletionFlagEnum == CF_invalid)
-                printUnknownValueWarningMessage(DCM_CompletionFlag, tmpString.c_str());
-            else if ((documentType == DT_XRayRadiationDoseSR) && (CompletionFlagEnum != CF_Complete))
-                DCMSR_WARN("Invalid value for " << DcmTagWithName(DCM_CompletionFlag) << ", should be 'COMPLETE' for X-Ray Radiation Dose SR");
-            /* get and check Verification Flag / Verifying Observer Sequence */
-            VerificationFlagEnum = enumeratedValueToVerificationFlag(getStringValueFromElement(VerificationFlag, tmpString));
-            if (VerificationFlagEnum == VF_invalid)
-                printUnknownValueWarningMessage(DCM_VerificationFlag, tmpString.c_str());
-            else if ((VerificationFlagEnum == VF_Unverified) && obsSearchCond.good())
-            {
-                /* sequence should be absent (type 1C), check whether it is empty or not */
-                if (VerifyingObserver.isEmpty())
-                    DCMSR_WARN(DcmTagWithName(DCM_VerifyingObserverSequence) << " present but empty although "
-                        << DcmTagWithName(DCM_VerificationFlag) << " is 'UNVERIFIED'");
-                else
-                    DCMSR_WARN(DcmTagWithName(DCM_VerifyingObserverSequence) << " contains items although "
-                        << DcmTagWithName(DCM_VerificationFlag) << " is 'UNVERIFIED'");
-            }
-            else if (VerificationFlagEnum == VF_Verified)
-                checkElementValue(VerifyingObserver, "1-n", "1", obsSearchCond, "SRDocumentGeneralModule");
-        }
+        /* update internal enumerated value and check Specific Character Set */
         getStringValueFromElement(SpecificCharacterSet, tmpString, -1 /* all components */);
         SpecificCharacterSetEnum = definedTermToCharacterSet(tmpString);
-        /* check Specific Character Set */
         if ((SpecificCharacterSetEnum == CS_invalid) && !tmpString.empty())
             printUnknownValueWarningMessage(DCM_SpecificCharacterSet, tmpString.c_str());
 
@@ -809,6 +725,121 @@ OFCondition DSRDocument::read(DcmItem &dataset,
             result = DocumentTree.read(dataset, documentType, flags);
     }
     return result;
+}
+
+
+OFCondition DSRDocument::readSRDocumentSeriesModule(DcmItem &dataset,
+                                                    const size_t /*flags*/)
+{
+    getElementFromDataset(dataset, Modality);   /* already checked */
+    getAndCheckElementFromDataset(dataset, SeriesInstanceUID, "1", "1", "SRDocumentSeriesModule");
+    getAndCheckElementFromDataset(dataset, SeriesNumber, "1", "1", "SRDocumentSeriesModule");
+    getAndCheckElementFromDataset(dataset, SeriesDate, "1", "3", "SRDocumentSeriesModule");
+    getAndCheckElementFromDataset(dataset, SeriesTime, "1", "3", "SRDocumentSeriesModule");
+    getAndCheckElementFromDataset(dataset, ProtocolName, "1", "3", "SRDocumentSeriesModule");
+    getAndCheckElementFromDataset(dataset, SeriesDescription, "1", "3", "SRDocumentSeriesModule");
+    /* need to check sequence in two steps (avoids additional getAndCheck... method) */
+    const OFCondition searchCond = getElementFromDataset(dataset, ReferencedPerformedProcedureStep);
+    checkElementValue(ReferencedPerformedProcedureStep, "1", "2", searchCond, "SRDocumentSeriesModule");
+    /* remove possible signature sequences */
+    removeAttributeFromSequence(ReferencedPerformedProcedureStep, DCM_MACParametersSequence);
+    removeAttributeFromSequence(ReferencedPerformedProcedureStep, DCM_DigitalSignaturesSequence);
+    /* always return success */
+    return EC_Normal;
+}
+
+
+OFCondition DSRDocument::readKeyObjectDocumentSeriesModule(DcmItem &dataset,
+                                                           const size_t /*flags*/)
+{
+    getElementFromDataset(dataset, Modality);   /* already checked */
+    getAndCheckElementFromDataset(dataset, SeriesInstanceUID, "1", "1", "KeyObjectDocumentSeriesModule");
+    getAndCheckElementFromDataset(dataset, SeriesNumber, "1", "1", "KeyObjectDocumentSeriesModule");
+    getAndCheckElementFromDataset(dataset, SeriesDate, "1", "3", "KeyObjectDocumentSeriesModule");
+    getAndCheckElementFromDataset(dataset, SeriesTime, "1", "3", "KeyObjectDocumentSeriesModule");
+    getAndCheckElementFromDataset(dataset, ProtocolName, "1", "3", "KeyObjectDocumentSeriesModule");
+    getAndCheckElementFromDataset(dataset, SeriesDescription, "1", "3", "KeyObjectDocumentSeriesModule");
+    /* need to check sequence in two steps (avoids additional getAndCheck... method) */
+    const OFCondition searchCond = getElementFromDataset(dataset, ReferencedPerformedProcedureStep);
+    checkElementValue(ReferencedPerformedProcedureStep, "1", "2", searchCond, "KeyObjectDocumentSeriesModule");
+    /* remove possible signature sequences */
+    removeAttributeFromSequence(ReferencedPerformedProcedureStep, DCM_MACParametersSequence);
+    removeAttributeFromSequence(ReferencedPerformedProcedureStep, DCM_DigitalSignaturesSequence);
+    /* always return success */
+    return EC_Normal;
+}
+
+
+OFCondition DSRDocument::readSRDocumentGeneralModule(DcmItem &dataset,
+                                                     const E_DocumentType documentType,
+                                                     const size_t flags)
+{
+    OFString tmpString;
+    getAndCheckElementFromDataset(dataset, InstanceNumber, "1", "1", "SRDocumentGeneralModule");
+    getAndCheckElementFromDataset(dataset, ContentDate, "1", "1", "SRDocumentGeneralModule");
+    getAndCheckElementFromDataset(dataset, ContentTime, "1", "1", "SRDocumentGeneralModule");
+    getAndCheckElementFromDataset(dataset, PreliminaryFlag, "1", "3", "SRDocumentGeneralModule");
+    getAndCheckElementFromDataset(dataset, CompletionFlag, "1", "1", "SRDocumentGeneralModule");
+    getAndCheckElementFromDataset(dataset, CompletionFlagDescription, "1", "3", "SRDocumentGeneralModule");
+    getAndCheckElementFromDataset(dataset, VerificationFlag, "1", "1", "SRDocumentGeneralModule");
+    const OFCondition obsSearchCond = getElementFromDataset(dataset, VerifyingObserver);
+    PredecessorDocuments.read(dataset, "1C", flags);
+    /* need to check sequence in two steps (avoids additional getAndCheck... method) */
+    const OFCondition searchCond = getElementFromDataset(dataset, PerformedProcedureCode);
+    checkElementValue(PerformedProcedureCode, "1-n", "2", searchCond, "SRDocumentGeneralModule");
+    PertinentOtherEvidence.read(dataset, "1C", flags);
+    ReferencedInstances.read(dataset, flags);
+    IdenticalDocuments.read(dataset, "1C", flags);
+    CurrentRequestedProcedureEvidence.read(dataset, "1C", flags);
+    /* remove possible signature sequences */
+    removeAttributeFromSequence(VerifyingObserver, DCM_MACParametersSequence);
+    removeAttributeFromSequence(VerifyingObserver, DCM_DigitalSignaturesSequence);
+    removeAttributeFromSequence(PerformedProcedureCode, DCM_MACParametersSequence);
+    removeAttributeFromSequence(PerformedProcedureCode, DCM_DigitalSignaturesSequence);
+    /* get and check Preliminary Flag (if present) */
+    if (!PreliminaryFlag.isEmpty())
+    {
+        PreliminaryFlagEnum = enumeratedValueToPreliminaryFlag(getStringValueFromElement(PreliminaryFlag, tmpString));
+        if (PreliminaryFlagEnum == PF_invalid)
+            printUnknownValueWarningMessage(DCM_PreliminaryFlag, tmpString.c_str());
+    }
+    /* get and check Completion Flag */
+    CompletionFlagEnum = enumeratedValueToCompletionFlag(getStringValueFromElement(CompletionFlag, tmpString));
+    if (CompletionFlagEnum == CF_invalid)
+        printUnknownValueWarningMessage(DCM_CompletionFlag, tmpString.c_str());
+    else if ((documentType == DT_XRayRadiationDoseSR) && (CompletionFlagEnum != CF_Complete))
+        DCMSR_WARN("Invalid value for " << DcmTagWithName(DCM_CompletionFlag) << ", should be 'COMPLETE' for X-Ray Radiation Dose SR");
+    /* get and check Verification Flag / Verifying Observer Sequence */
+    VerificationFlagEnum = enumeratedValueToVerificationFlag(getStringValueFromElement(VerificationFlag, tmpString));
+    if (VerificationFlagEnum == VF_invalid)
+        printUnknownValueWarningMessage(DCM_VerificationFlag, tmpString.c_str());
+    else if ((VerificationFlagEnum == VF_Unverified) && obsSearchCond.good())
+    {
+        /* sequence should be absent (type 1C), check whether it is empty or not */
+        if (VerifyingObserver.isEmpty())
+            DCMSR_WARN(DcmTagWithName(DCM_VerifyingObserverSequence) << " present but empty although "
+                << DcmTagWithName(DCM_VerificationFlag) << " is 'UNVERIFIED'");
+        else
+            DCMSR_WARN(DcmTagWithName(DCM_VerifyingObserverSequence) << " contains items although "
+                << DcmTagWithName(DCM_VerificationFlag) << " is 'UNVERIFIED'");
+    }
+    else if (VerificationFlagEnum == VF_Verified)
+        checkElementValue(VerifyingObserver, "1-n", "1", obsSearchCond, "SRDocumentGeneralModule");
+    /* always return success */
+    return EC_Normal;
+}
+
+
+OFCondition DSRDocument::readKeyObjectDocumentModule(DcmItem &dataset,
+                                                     const size_t flags)
+{
+    getAndCheckElementFromDataset(dataset, InstanceNumber, "1", "1", "KeyObjectDocumentModule");
+    getAndCheckElementFromDataset(dataset, ContentDate, "1", "1", "KeyObjectDocumentModule");
+    getAndCheckElementFromDataset(dataset, ContentTime, "1", "1", "KeyObjectDocumentModule");
+    IdenticalDocuments.read(dataset, "1C", flags);
+    CurrentRequestedProcedureEvidence.read(dataset, "1", flags);
+    /* always return success */
+    return EC_Normal;
 }
 
 
@@ -856,10 +887,6 @@ OFCondition DSRDocument::write(DcmItem &dataset,
         DCMSR_DEBUG("Writing SR document to DICOM dataset");
         /* update all DICOM attributes */
         updateAttributes();
-
-        /* checking particular values */
-        if ((getDocumentType() == DT_XRayRadiationDoseSR) && (CompletionFlagEnum != CF_Complete))
-            DCMSR_WARN("Invalid value for " << DcmTagWithName(DCM_CompletionFlag) << ", should be 'COMPLETE' for X-Ray Radiation Dose SR");
 
         /* write general document attributes */
 
@@ -928,70 +955,21 @@ OFCondition DSRDocument::write(DcmItem &dataset,
         }
 
         // --- SR Document Series Module / Key Object Document Series Module ---
-        if (usesKeyObjectDocumentSeriesModule(getDocumentType()))
+        if (result.good())
         {
-            addElementToDataset(result, dataset, new DcmCodeString(Modality), "1", "1", "KeyObjectDocumentSeriesModule");
-            addElementToDataset(result, dataset, new DcmUniqueIdentifier(SeriesInstanceUID), "1", "1", "KeyObjectDocumentSeriesModule");
-            addElementToDataset(result, dataset, new DcmIntegerString(SeriesNumber), "1", "1", "KeyObjectDocumentSeriesModule");
-            addElementToDataset(result, dataset, new DcmDate(SeriesDate), "1", "3", "KeyObjectDocumentSeriesModule");
-            addElementToDataset(result, dataset, new DcmTime(SeriesTime), "1", "3", "KeyObjectDocumentSeriesModule");
-            addElementToDataset(result, dataset, new DcmLongString(ProtocolName), "1", "3", "KeyObjectDocumentSeriesModule");
-            addElementToDataset(result, dataset, new DcmLongString(SeriesDescription), "1", "3", "KeyObjectDocumentSeriesModule");
-            /* always write empty sequence since not yet fully supported */
-            ReferencedPerformedProcedureStep.clear();
-            addElementToDataset(result, dataset, new DcmSequenceOfItems(ReferencedPerformedProcedureStep), "1", "2", "KeyObjectDocumentSeriesModule");
-        } else {
-            addElementToDataset(result, dataset, new DcmCodeString(Modality), "1", "1", "SRDocumentSeriesModule");
-            addElementToDataset(result, dataset, new DcmUniqueIdentifier(SeriesInstanceUID), "1", "1", "SRDocumentSeriesModule");
-            addElementToDataset(result, dataset, new DcmIntegerString(SeriesNumber), "1", "1", "SRDocumentSeriesModule");
-            addElementToDataset(result, dataset, new DcmDate(SeriesDate), "1", "3", "SRDocumentSeriesModule");
-            addElementToDataset(result, dataset, new DcmTime(SeriesTime), "1", "3", "SRDocumentSeriesModule");
-            addElementToDataset(result, dataset, new DcmLongString(ProtocolName), "1", "3", "SRDocumentSeriesModule");
-            addElementToDataset(result, dataset, new DcmLongString(SeriesDescription), "1", "3", "SRDocumentSeriesModule");
-            /* always write empty sequence since not yet fully supported */
-            ReferencedPerformedProcedureStep.clear();
-            addElementToDataset(result, dataset, new DcmSequenceOfItems(ReferencedPerformedProcedureStep), "1", "2", "SRDocumentSeriesModule");
+            if (usesKeyObjectDocumentSeriesModule(getDocumentType()))
+                result = writeKeyObjectDocumentSeriesModule(dataset);
+            else
+                result = writeSRDocumentSeriesModule(dataset);
         }
 
         // --- SR Document General Module / Key Object Document Module ---
-        if (usesKeyObjectDocumentModule(getDocumentType()))
-        {
-            addElementToDataset(result, dataset, new DcmIntegerString(InstanceNumber), "1", "1", "KeyObjectDocumentModule");
-            addElementToDataset(result, dataset, new DcmDate(ContentDate), "1", "1", "KeyObjectDocumentModule");
-            addElementToDataset(result, dataset, new DcmTime(ContentTime), "1", "1", "KeyObjectDocumentModule");
-        } else {
-            addElementToDataset(result, dataset, new DcmIntegerString(InstanceNumber), "1", "1", "SRDocumentGeneralModule");
-            addElementToDataset(result, dataset, new DcmDate(ContentDate), "1", "1", "SRDocumentGeneralModule");
-            addElementToDataset(result, dataset, new DcmTime(ContentTime), "1", "1", "SRDocumentGeneralModule");
-            addElementToDataset(result, dataset, new DcmCodeString(PreliminaryFlag), "1", "3", "SRDocumentGeneralModule");
-            addElementToDataset(result, dataset, new DcmCodeString(CompletionFlag), "1", "1", "SRDocumentGeneralModule");
-            addElementToDataset(result, dataset, new DcmLongString(CompletionFlagDescription), "1", "3", "SRDocumentGeneralModule");
-            addElementToDataset(result, dataset, new DcmCodeString(VerificationFlag), "1", "1", "SRDocumentGeneralModule");
-            if (VerificationFlagEnum == VF_Verified)
-                addElementToDataset(result, dataset, new DcmSequenceOfItems(VerifyingObserver), "1-n", "1", "SRDocumentGeneralModule");
-            if (result.good())
-                PredecessorDocuments.write(dataset);    /* optional */
-            /* always write empty sequence since not yet fully supported */
-            PerformedProcedureCode.clear();
-            addElementToDataset(result, dataset, new DcmSequenceOfItems(PerformedProcedureCode), "1-n", "2", "SRDocumentGeneralModule");
-            if (result.good())
-                result = PertinentOtherEvidence.write(dataset);
-            if (result.good())
-                result = ReferencedInstances.write(dataset);
-        }
-
-        if (result.good())
-            IdenticalDocuments.write(dataset);          /* optional */
         if (result.good())
         {
-            /* type 1 in Key Object Document Module (not checked by the write() method of the list) */
-            if (usesKeyObjectDocumentModule(getDocumentType()) && CurrentRequestedProcedureEvidence.isEmpty())
-            {
-                /* report missing "type 1" attribute (same message as in addElementToDataset()) */
-                result = SR_EC_MandatoryAttributeMissing;
-                checkElementValue(NULL, DCM_CurrentRequestedProcedureEvidenceSequence, "1-n", "1", result, "KeyObjectDocumentModule");
-            } else
-                result = CurrentRequestedProcedureEvidence.write(dataset);
+            if (usesKeyObjectDocumentModule(getDocumentType()))
+                result = writeKeyObjectDocumentModule(dataset);
+            else
+                result = writeSRDocumentGeneralModule(dataset);
         }
 
         /* write SR document tree */
@@ -1044,6 +1022,95 @@ OFCondition DSRDocument::readXML(const OFString &filename,
                 }
             }
         }
+    }
+    return result;
+}
+
+
+OFCondition DSRDocument::writeSRDocumentSeriesModule(DcmItem &dataset)
+{
+    OFCondition result = EC_Normal;
+    addElementToDataset(result, dataset, new DcmCodeString(Modality), "1", "1", "SRDocumentSeriesModule");
+    addElementToDataset(result, dataset, new DcmUniqueIdentifier(SeriesInstanceUID), "1", "1", "SRDocumentSeriesModule");
+    addElementToDataset(result, dataset, new DcmIntegerString(SeriesNumber), "1", "1", "SRDocumentSeriesModule");
+    addElementToDataset(result, dataset, new DcmDate(SeriesDate), "1", "3", "SRDocumentSeriesModule");
+    addElementToDataset(result, dataset, new DcmTime(SeriesTime), "1", "3", "SRDocumentSeriesModule");
+    addElementToDataset(result, dataset, new DcmLongString(ProtocolName), "1", "3", "SRDocumentSeriesModule");
+    addElementToDataset(result, dataset, new DcmLongString(SeriesDescription), "1", "3", "SRDocumentSeriesModule");
+    /* always write empty sequence since not yet fully supported */
+    ReferencedPerformedProcedureStep.clear();
+    addElementToDataset(result, dataset, new DcmSequenceOfItems(ReferencedPerformedProcedureStep), "1", "2", "SRDocumentSeriesModule");
+    return result;
+}
+
+
+OFCondition DSRDocument::writeKeyObjectDocumentSeriesModule(DcmItem &dataset)
+{
+    OFCondition result = EC_Normal;
+    addElementToDataset(result, dataset, new DcmCodeString(Modality), "1", "1", "KeyObjectDocumentSeriesModule");
+    addElementToDataset(result, dataset, new DcmUniqueIdentifier(SeriesInstanceUID), "1", "1", "KeyObjectDocumentSeriesModule");
+    addElementToDataset(result, dataset, new DcmIntegerString(SeriesNumber), "1", "1", "KeyObjectDocumentSeriesModule");
+    addElementToDataset(result, dataset, new DcmDate(SeriesDate), "1", "3", "KeyObjectDocumentSeriesModule");
+    addElementToDataset(result, dataset, new DcmTime(SeriesTime), "1", "3", "KeyObjectDocumentSeriesModule");
+    addElementToDataset(result, dataset, new DcmLongString(ProtocolName), "1", "3", "KeyObjectDocumentSeriesModule");
+    addElementToDataset(result, dataset, new DcmLongString(SeriesDescription), "1", "3", "KeyObjectDocumentSeriesModule");
+    /* always write empty sequence since not yet fully supported */
+    ReferencedPerformedProcedureStep.clear();
+    addElementToDataset(result, dataset, new DcmSequenceOfItems(ReferencedPerformedProcedureStep), "1", "2", "KeyObjectDocumentSeriesModule");
+    return result;
+}
+
+
+OFCondition DSRDocument::writeSRDocumentGeneralModule(DcmItem &dataset)
+{
+    OFCondition result = EC_Normal;
+    /* check particular values */
+    if ((getDocumentType() == DT_XRayRadiationDoseSR) && (CompletionFlagEnum != CF_Complete))
+        DCMSR_WARN("Invalid value for " << DcmTagWithName(DCM_CompletionFlag) << ", should be 'COMPLETE' for X-Ray Radiation Dose SR");
+    addElementToDataset(result, dataset, new DcmIntegerString(InstanceNumber), "1", "1", "SRDocumentGeneralModule");
+    addElementToDataset(result, dataset, new DcmDate(ContentDate), "1", "1", "SRDocumentGeneralModule");
+    addElementToDataset(result, dataset, new DcmTime(ContentTime), "1", "1", "SRDocumentGeneralModule");
+    addElementToDataset(result, dataset, new DcmCodeString(PreliminaryFlag), "1", "3", "SRDocumentGeneralModule");
+    addElementToDataset(result, dataset, new DcmCodeString(CompletionFlag), "1", "1", "SRDocumentGeneralModule");
+    addElementToDataset(result, dataset, new DcmLongString(CompletionFlagDescription), "1", "3", "SRDocumentGeneralModule");
+    addElementToDataset(result, dataset, new DcmCodeString(VerificationFlag), "1", "1", "SRDocumentGeneralModule");
+    if (VerificationFlagEnum == VF_Verified)
+        addElementToDataset(result, dataset, new DcmSequenceOfItems(VerifyingObserver), "1-n", "1", "SRDocumentGeneralModule");
+    if (result.good())
+        PredecessorDocuments.write(dataset);    /* optional */
+    /* always write empty sequence since not yet fully supported */
+    PerformedProcedureCode.clear();
+    addElementToDataset(result, dataset, new DcmSequenceOfItems(PerformedProcedureCode), "1-n", "2", "SRDocumentGeneralModule");
+    if (result.good())
+        result = PertinentOtherEvidence.write(dataset);
+    if (result.good())
+        result = ReferencedInstances.write(dataset);
+    if (result.good())
+        IdenticalDocuments.write(dataset);      /* optional */
+    if (result.good())
+        result = CurrentRequestedProcedureEvidence.write(dataset);
+    return result;
+}
+
+
+OFCondition DSRDocument::writeKeyObjectDocumentModule(DcmItem &dataset)
+{
+    OFCondition result = EC_Normal;
+    addElementToDataset(result, dataset, new DcmIntegerString(InstanceNumber), "1", "1", "KeyObjectDocumentModule");
+    addElementToDataset(result, dataset, new DcmDate(ContentDate), "1", "1", "KeyObjectDocumentModule");
+    addElementToDataset(result, dataset, new DcmTime(ContentTime), "1", "1", "KeyObjectDocumentModule");
+    if (result.good())
+        IdenticalDocuments.write(dataset);      /* optional */
+    if (result.good())
+    {
+        /* type 1, but not checked by the write() method of the list */
+        if (CurrentRequestedProcedureEvidence.isEmpty())
+        {
+            /* report missing "type 1" attribute (same message as in addElementToDataset()) */
+            result = SR_EC_MandatoryAttributeMissing;
+            checkElementValue(NULL, DCM_CurrentRequestedProcedureEvidenceSequence, "1-n", "1", result, "KeyObjectDocumentModule");
+        } else
+            result = CurrentRequestedProcedureEvidence.write(dataset);
     }
     return result;
 }

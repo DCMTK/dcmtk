@@ -1265,6 +1265,73 @@ class DCMTK_DCMSR_EXPORT DSRDocument
 
   protected:
 
+    /** read attributes of the SR Document Series Module from dataset.
+     *  See DICOM PS 3.3, Table C.17-1.  The Modality is expected to be checked already.
+     ** @param  dataset  DICOM dataset from which the attributes should be read
+     *  @param  flags    flag used to customize the reading process (see DSRTypes::RF_xxx)
+     ** @return status, always returns EC_Normal (problems are only reported as warnings)
+     */
+    OFCondition readSRDocumentSeriesModule(DcmItem &dataset,
+                                           const size_t flags);
+
+    /** read attributes of the Key Object Document Series Module from dataset.
+     *  See DICOM PS 3.3, Table C.17.6-1.  The Modality is expected to be checked already.
+     ** @param  dataset  DICOM dataset from which the attributes should be read
+     *  @param  flags    flag used to customize the reading process (see DSRTypes::RF_xxx)
+     ** @return status, always returns EC_Normal (problems are only reported as warnings)
+     */
+    OFCondition readKeyObjectDocumentSeriesModule(DcmItem &dataset,
+                                                  const size_t flags);
+
+    /** read attributes of the SR Document General Module from dataset.
+     *  See DICOM PS 3.3, Table C.17-2.  Also updates the enumerated values of the flags.
+     ** @param  dataset       DICOM dataset from which the attributes should be read
+     *  @param  documentType  type of the SR document to be read (used for additional checks)
+     *  @param  flags         flag used to customize the reading process (see DSRTypes::RF_xxx)
+     ** @return status, always returns EC_Normal (problems are only reported as warnings)
+     */
+    OFCondition readSRDocumentGeneralModule(DcmItem &dataset,
+                                            const E_DocumentType documentType,
+                                            const size_t flags);
+
+    /** read attributes of the Key Object Document Module from dataset.
+     *  See DICOM PS 3.3, Table C.17.6-2.
+     ** @param  dataset  DICOM dataset from which the attributes should be read
+     *  @param  flags    flag used to customize the reading process (see DSRTypes::RF_xxx)
+     ** @return status, always returns EC_Normal (problems are only reported as warnings)
+     */
+    OFCondition readKeyObjectDocumentModule(DcmItem &dataset,
+                                            const size_t flags);
+
+    /** write attributes of the SR Document Series Module to dataset.
+     *  See DICOM PS 3.3, Table C.17-1.
+     ** @param  dataset  DICOM dataset to which the attributes should be written
+     ** @return status, EC_Normal if successful, an error code otherwise
+     */
+    OFCondition writeSRDocumentSeriesModule(DcmItem &dataset);
+
+    /** write attributes of the Key Object Document Series Module to dataset.
+     *  See DICOM PS 3.3, Table C.17.6-1.
+     ** @param  dataset  DICOM dataset to which the attributes should be written
+     ** @return status, EC_Normal if successful, an error code otherwise
+     */
+    OFCondition writeKeyObjectDocumentSeriesModule(DcmItem &dataset);
+
+    /** write attributes of the SR Document General Module to dataset.
+     *  See DICOM PS 3.3, Table C.17-2.
+     ** @param  dataset  DICOM dataset to which the attributes should be written
+     ** @return status, EC_Normal if successful, an error code otherwise
+     */
+    OFCondition writeSRDocumentGeneralModule(DcmItem &dataset);
+
+    /** write attributes of the Key Object Document Module to dataset.
+     *  See DICOM PS 3.3, Table C.17.6-2.
+     ** @param  dataset  DICOM dataset to which the attributes should be written
+     ** @return status, EC_Normal if successful, an error code otherwise
+     *          (e.g. SR_EC_MandatoryAttributeMissing if a type 1 attribute is missing)
+     */
+    OFCondition writeKeyObjectDocumentModule(DcmItem &dataset);
+
     /** read XML document header
      ** @param  doc     document containing the XML file content
      *  @param  cursor  cursor pointing to the starting node
@@ -1409,8 +1476,11 @@ class DCMTK_DCMSR_EXPORT DSRDocument
 
     // DICOM attributes are listed ordered by Module.
     // The comments for each attribute describe "Name: (VR, VM, Type)".
-    // Please note that for particular SR documents (e.g. Key Object Selection)
-    // other rules might apply.  See DICOM standard for further reference.
+    // Attributes that are used in more than one Module are only declared
+    // once, but listed with their particular type in each of these Modules.
+    // See DICOM standard (PS 3.3) for further reference.
+    // Abbreviations used below: KOS = Key Object Selection Document,
+    //                           RSD = Rendition Selection Document
 
     // --- SOP Common Module (M) ---
     // (see SR Document General Module)
@@ -1506,11 +1576,11 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     /// Acquisition Time Synchronized: (CS, 1, 1)
     DcmCodeString       AcquisitionTimeSynchronized;
 
-    // --- SR Document Series / Key Object Document Series Module (M) ---
+    // --- SR Document Series Module (M - for all IODs except KOS and RSD) ---
 
     /// Modality: (CS, 1, 1)
     DcmCodeString       Modality;
-    /// Series Instance Number: (UI, 1, 1)
+    /// Series Instance UID: (UI, 1, 1)
     DcmUniqueIdentifier SeriesInstanceUID;
     /// Series Number: (IS, 1, 1)
     DcmIntegerString    SeriesNumber;
@@ -1526,8 +1596,31 @@ class DCMTK_DCMSR_EXPORT DSRDocument
      // - tbd: optional attribute not yet supported
     /// Referenced Performed Procedure Step Sequence: (SQ, 1, 2)
     DcmSequenceOfItems  ReferencedPerformedProcedureStep;
+    // Treatment Session UID: (UI, 1, 3)
+    // - tbd: optional attribute not yet supported
 
-    // --- SR Document General Module (M) ---
+    // --- Key Object Document Series Module (M - for KOS and RSD only) ---
+
+    // Modality: (CS, 1, 1)
+    // - see 'SR Document Series Module'
+    // Series Instance UID: (UI, 1, 1)
+    // - see 'SR Document Series Module'
+    // Series Number: (IS, 1, 1)
+    // - see 'SR Document Series Module'
+    // Series Date: (DA, 1, 3)
+    // - see 'SR Document Series Module'
+    // Series Time: (TM, 1, 3)
+    // - see 'SR Document Series Module'
+    // Protocol Name: (LO, 1, 3)
+    // - see 'SR Document Series Module'
+    // Series Description: (LO, 1, 3)
+    // - see 'SR Document Series Module'
+    // Series Description Code Sequence: (SQ, 1, 3)
+    // - tbd: optional attribute not yet supported
+    // Referenced Performed Procedure Step Sequence: (SQ, 1, 2)
+    // - see 'SR Document Series Module'
+
+    // --- SR Document General Module (M - for all IODs except KOS and RSD) ---
 
     /// Instance Number: (IS, 1, 1)
     DcmIntegerString    InstanceNumber;
@@ -1565,6 +1658,21 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     DSRSOPInstanceReferenceList PertinentOtherEvidence;
     /// Referenced Instance Sequence: (SQ, 1-n, 1C)
     DSRReferencedInstanceList ReferencedInstances;
+
+    // --- Key Object Document Module (M - for KOS and RSD only) ---
+
+    // Instance Number: (IS, 1, 1)
+    // - see 'SR Document General Module'
+    // Content Date: (DA, 1, 1)
+    // - see 'SR Document General Module'
+    // Content Time: (TM, 1, 1)
+    // - see 'SR Document General Module'
+    // Referenced Request Sequence: (SQ, 1-n, 1C)
+    // - tbd: conditional attribute not yet supported
+    // Current Requested Procedure Evidence Sequence: (SQ, 1-n, 1)
+    // - see 'SR Document General Module'
+    // Identical Documents Sequence: (SQ, 1-n, 1C)
+    // - see 'SR Document General Module'
 
     // --- Timezone Module (M - for some IODs) ---
 
