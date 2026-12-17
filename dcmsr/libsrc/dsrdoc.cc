@@ -747,15 +747,16 @@ OFCondition DSRDocument::read(DcmItem &dataset,
             getAndCheckElementFromDataset(dataset, CompletionFlagDescription, "1", "3", "SRDocumentGeneralModule");
             getAndCheckElementFromDataset(dataset, VerificationFlag, "1", "1", "SRDocumentGeneralModule");
             obsSearchCond = getElementFromDataset(dataset, VerifyingObserver);
-            PredecessorDocuments.read(dataset, flags);
+            PredecessorDocuments.read(dataset, "1C", flags);
             /* need to check sequence in two steps (avoids additional getAndCheck... method) */
             searchCond = getElementFromDataset(dataset, PerformedProcedureCode);
             checkElementValue(PerformedProcedureCode, "1-n", "2", searchCond, "SRDocumentGeneralModule");
-            PertinentOtherEvidence.read(dataset, flags);
+            PertinentOtherEvidence.read(dataset, "1C", flags);
             ReferencedInstances.read(dataset, flags);
         }
-        IdenticalDocuments.read(dataset, flags);
-        CurrentRequestedProcedureEvidence.read(dataset, flags);
+        IdenticalDocuments.read(dataset, "1C", flags);
+        /* type 1 in Key Object Document Module, type 1C in SR Document General Module */
+        CurrentRequestedProcedureEvidence.read(dataset, usesKeyObjectDocumentModule(documentType) ? "1" : "1C", flags);
         /* remove possible signature sequences */
         removeAttributeFromSequence(VerifyingObserver, DCM_MACParametersSequence);
         removeAttributeFromSequence(VerifyingObserver, DCM_DigitalSignaturesSequence);
@@ -982,7 +983,16 @@ OFCondition DSRDocument::write(DcmItem &dataset,
         if (result.good())
             IdenticalDocuments.write(dataset);          /* optional */
         if (result.good())
-            result = CurrentRequestedProcedureEvidence.write(dataset);
+        {
+            /* type 1 in Key Object Document Module (not checked by the write() method of the list) */
+            if (usesKeyObjectDocumentModule(getDocumentType()) && CurrentRequestedProcedureEvidence.isEmpty())
+            {
+                /* report missing "type 1" attribute (same message as in addElementToDataset()) */
+                result = SR_EC_MandatoryAttributeMissing;
+                checkElementValue(NULL, DCM_CurrentRequestedProcedureEvidenceSequence, "1-n", "1", result, "KeyObjectDocumentModule");
+            } else
+                result = CurrentRequestedProcedureEvidence.write(dataset);
+        }
 
         /* write SR document tree */
         if (result.good())

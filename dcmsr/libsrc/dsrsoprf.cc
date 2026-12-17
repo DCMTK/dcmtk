@@ -935,12 +935,13 @@ size_t DSRSOPInstanceReferenceList::collectInstances(OFList<DSRCompositeReferenc
 
 
 OFCondition DSRSOPInstanceReferenceList::read(DcmItem &dataset,
+                                              const OFString &type,
                                               const size_t flags)
 {
     /* first, check whether sequence is present and non-empty */
     DcmSequenceOfItems *sequence = NULL;
     OFCondition result = dataset.findAndGetSequence(SequenceTag, sequence);
-    checkElementValue(sequence, SequenceTag, "1-n", "1C", result);
+    checkElementValue(sequence, SequenceTag, "1-n", type, result);
     if (result.good())
     {
         OFString sequenceName = DcmTag(SequenceTag).getTagName();

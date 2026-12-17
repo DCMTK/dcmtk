@@ -1033,6 +1033,13 @@ OFTEST(dcmsr_TID2010_KeyObjectSelection)
     OFCHECK_EQUAL(doc.getDocumentType(), DSRTypes::DT_KeyObjectSelectionDocument);
     OFCHECK(doc.isValid());
     OFCHECK(doc.getTree().hasConstraintChecker());
+    /* add all referenced objects to the evidence sequence (required for this IOD) */
+    OFList<DSRCompositeReferenceValue> objectList;
+    doc.getTree().collectReferencedCompositeObjects(objectList);
+    OFCHECK_EQUAL(objectList.size(), 6);
+    for (OFListConstIterator(DSRCompositeReferenceValue) iter = objectList.begin(); iter != objectList.end(); ++iter)
+        OFCHECK(doc.getCurrentRequestedProcedureEvidence().addItem("1.2.3.4.5.6.7.100", "1.2.3.4.5.6.7.101", iter->getSOPClassUID(), iter->getSOPInstanceUID()).good());
+    OFCHECK(doc.checkEvidence().good());
     /* write the SR document to a dataset */
     DcmDataset outputDataset;
     OFCHECK(doc.write(outputDataset).good());

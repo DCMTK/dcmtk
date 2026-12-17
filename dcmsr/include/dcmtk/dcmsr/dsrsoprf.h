@@ -83,10 +83,13 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
      *  i.e. the structure might look different when written back to a dataset.  However,
      *  the content is identical and this way of storing information saves storage space.
      ** @param  dataset  DICOM dataset from which the data should be read
+     *  @param  type     type of the sequence attribute to be checked for, e.g. "1" or "1C"
+     *                   (see DSRTypes::checkElementValue() for details)
      *  @param  flags    flag used to customize the reading process (see DSRTypes::RF_xxx)
      ** @return status, EC_Normal if successful, an error code otherwise
      */
     OFCondition read(DcmItem &dataset,
+                     const OFString &type,
                      const size_t flags);
 
     /** write list of referenced SOP Instances.
