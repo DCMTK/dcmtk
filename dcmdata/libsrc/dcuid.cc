@@ -755,7 +755,8 @@ static int findIndexOfUID(const char* uid)
  *  that fit into the conventional PATIENT-STUDY-SERIES-INSTANCE information
  *  model, i.e. everything a Storage SCP might want to store in a PACS.
  *  Special cases such as the Hanging Protocol or Color Palette Storage SOP
- *  Class are not included in this list but in dcmNonPatientStorageSOPClassUIDs.
+ *  Class are not included in this list but in the static list nonPatientUIDs
+ *  (see below), which defines the category UID_CAT_NON_PATIENT.
  *
  *  THIS LIST CONTAINS ALL STORAGE SOP CLASSES INCLUDING RETIRED ONES
  *  AND IS (MUCH) LARGER THAN 64 ENTRIES.
@@ -935,7 +936,7 @@ const char* dcmAllStorageSOPClassUIDs[] = {
     UID_XRayRadiationDoseSRStorage,
     UID_XRayRadiofluoroscopicImageStorage,
     // non-patient DICOM objects:
-    // - do not add them here but in dcmNonPatientStorageSOPClassUIDs
+    // - do not add them here but in nonPatientUIDs (see below)
     // retired
     UID_RETIRED_HardcopyColorImageStorage,
     UID_RETIRED_HardcopyGrayscaleImageStorage,
@@ -976,25 +977,6 @@ const char* dcmAllStorageSOPClassUIDs[] = {
 };
 
 const int numberOfDcmAllStorageSOPClassUIDs = OFstatic_cast(int, sizeof(dcmAllStorageSOPClassUIDs) / sizeof(const char*) - 1);
-
-
-/** an array of const strings containing all known Storage SOP Classes
- *  that do not fit into the conventional PATIENT-STUDY-SERIES-INSTANCE
- *  information model. See function dcmIsaStorageSOPClassUID().
- */
-const char* dcmNonPatientStorageSOPClassUIDs[] = {
-    UID_ColorPaletteStorage,
-    UID_CTDefinedProcedureProtocolStorage,
-    UID_GenericImplantTemplateStorage,
-    UID_HangingProtocolStorage,
-    UID_ImplantAssemblyTemplateStorage,
-    UID_ImplantTemplateGroupStorage,
-    UID_InventoryStorage,
-    UID_ProtocolApprovalStorage,
-    UID_XADefinedProcedureProtocolStorage,
-    // end marker (important!)
-    NULL
-};
 
 
 /*  an array of const strings containing all storage SOP classes that
@@ -1912,6 +1894,20 @@ static const char* const forProcessingUIDs[] = {
     NULL
 };
 
+/* Non-Patient Object Storage SOP Classes (see PS3.4), not contained in dcmAllStorageSOPClassUIDs */
+static const char* const nonPatientUIDs[] = {
+    UID_ColorPaletteStorage,
+    UID_CTDefinedProcedureProtocolStorage,
+    UID_GenericImplantTemplateStorage,
+    UID_HangingProtocolStorage,
+    UID_ImplantAssemblyTemplateStorage,
+    UID_ImplantTemplateGroupStorage,
+    UID_InventoryStorage,
+    UID_ProtocolApprovalStorage,
+    UID_XADefinedProcedureProtocolStorage,
+    NULL
+};
+
 
 /*
 ** Check whether the given UID is contained in the given list (terminated by NULL).
@@ -1951,7 +1947,7 @@ static OFVector<size_t> computeCategoriesOfUIDs()
                 categories |= UID_CAT_FOR_PRESENTATION;
             if (isUIDInList(uid, forProcessingUIDs))
                 categories |= UID_CAT_FOR_PROCESSING;
-            if (isUIDInList(uid, dcmNonPatientStorageSOPClassUIDs))
+            if (isUIDInList(uid, nonPatientUIDs))
                 categories |= UID_CAT_NON_PATIENT;
             result[OFstatic_cast(size_t, i)] = categories;
         }
@@ -1991,40 +1987,24 @@ dcmGetPropertiesOfUID(const char* uid, DcmUIDProperties &properties)
 
 
 /*
-** dcmIsaStorageSOPClassUID(const char* uid)
-** Returns true if the UID is one of the Storage SOP Classes.
-** Performs a table lookup in the dcmAllStorageSOPClassUIDs,
-** dcmNonPatientStorageSOPClassUIDs and/or dcmImageSOPClassUIDs table.
+** dcmIsaStorageSOPClassUID(const char* uid, const E_StorageSOPClassType type)
+** Returns true if the UID is one of the Storage SOP Classes (of the given type).
+** Performs a lookup in the UID table (see dcmGetPropertiesOfUID()).
 */
 OFBool
 dcmIsaStorageSOPClassUID(const char* uid, const E_StorageSOPClassType type)
 {
-    if (uid == NULL) return OFFalse;
-    /* check for patient object */
-    if (type & ESSC_Patient) {
-      for (int i = 0; i < numberOfDcmAllStorageSOPClassUIDs; i++) {
-        if (dcmAllStorageSOPClassUIDs[i] != NULL && strcmp(uid, dcmAllStorageSOPClassUIDs[i]) == 0) {
-          return OFTrue;
-        }
-      }
+    OFBool result = OFFalse;
+    DcmUIDProperties properties;
+    if (dcmGetPropertiesOfUID(uid, properties) && (properties.uidType == EUT_SOPClass) && (properties.subType == EUST_Storage))
+    {
+        const OFBool isNonPatient = ((properties.categories & UID_CAT_NON_PATIENT) != 0);
+        /* check for patient, non-patient and/or image object */
+        result = ((type & ESSC_Patient) && !isNonPatient) ||
+                 ((type & ESSC_NonPatient) && isNonPatient) ||
+                 ((type & ESSC_Image) && (properties.iodType == EUIT_Image));
     }
-    /* check for non-patient object */
-    if (type & ESSC_NonPatient) {
-      for (int i = 0; dcmNonPatientStorageSOPClassUIDs[i] != NULL; i++) {
-        if (strcmp(uid, dcmNonPatientStorageSOPClassUIDs[i]) == 0) {
-          return OFTrue;
-        }
-      }
-    }
-    /* check for image object */
-    if (type & ESSC_Image) {
-      for (int i = 0; i < numberOfDcmImageSOPClassUIDs; i++) {
-        if (dcmImageSOPClassUIDs[i] != NULL && strcmp(uid, dcmImageSOPClassUIDs[i]) == 0) {
-          return OFTrue;
-        }
-      }
-    }
-    return OFFalse;
+    return result;
 }
 
 

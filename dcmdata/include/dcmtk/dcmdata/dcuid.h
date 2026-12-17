@@ -305,8 +305,9 @@ extern DCMTK_DCMDATA_EXPORT const char* dcmShortSCUStorageSOPClassUIDs[];
 extern DCMTK_DCMDATA_EXPORT const int numberOfDcmShortSCUStorageSOPClassUIDs;
 
 /** returns true if the UID is one of the Storage SOP Classes.
- *  Performs a table lookup in the dcmAllStorageSOPClassUIDs, dcmImageSOPClassUIDs
- *  and/or other tables depending on the requested type of Storage SOP Class.
+ *  Performs a table lookup (see dcmGetPropertiesOfUID()), which covers the same
+ *  Storage SOP Classes as the lists dcmAllStorageSOPClassUIDs, dcmImageSOPClassUIDs
+ *  and the internal list of non-patient Storage SOP Classes.
  *  Please note that, by default, this function only covers those Storage SOP
  *  Classes that fit into the conventional PATIENT-STUDY-SERIES-INSTANCE
  *  information model, i.e. non-patient DICOM objects are missing. This can

@@ -142,6 +142,30 @@ OFTEST(dcmdata_checkUIDCategories)
 
 
 
+
+OFTEST(dcmdata_isaStorageSOPClassUID)
+{
+  /* check all patient and all image storage SOP Classes */
+  for (int i = 0; i < numberOfDcmAllStorageSOPClassUIDs; ++i)
+  {
+    OFCHECK_MSG(dcmIsaStorageSOPClassUID(dcmAllStorageSOPClassUIDs[i]), OFString("storage SOP Class not recognized: ") + dcmAllStorageSOPClassUIDs[i]);
+    OFCHECK_MSG(!dcmIsaStorageSOPClassUID(dcmAllStorageSOPClassUIDs[i], ESSC_NonPatient), OFString("storage SOP Class regarded as non-patient object: ") + dcmAllStorageSOPClassUIDs[i]);
+  }
+  for (int i = 0; i < numberOfDcmImageSOPClassUIDs; ++i)
+    OFCHECK_MSG(dcmIsaStorageSOPClassUID(dcmImageSOPClassUIDs[i], ESSC_Image), OFString("image storage SOP Class not recognized: ") + dcmImageSOPClassUIDs[i]);
+  /* check some selected UIDs */
+  OFCHECK(!dcmIsaStorageSOPClassUID(UID_HangingProtocolStorage));
+  OFCHECK(dcmIsaStorageSOPClassUID(UID_HangingProtocolStorage, ESSC_NonPatient));
+  OFCHECK(dcmIsaStorageSOPClassUID(UID_HangingProtocolStorage, ESSC_All));
+  OFCHECK(!dcmIsaStorageSOPClassUID(UID_HangingProtocolStorage, ESSC_Image));
+  OFCHECK(dcmIsaStorageSOPClassUID(UID_DRAFT_WaveformStorage));
+  OFCHECK(!dcmIsaStorageSOPClassUID(UID_ComprehensiveSRStorage, ESSC_Image));
+  OFCHECK(!dcmIsaStorageSOPClassUID(UID_MediaStorageDirectoryStorage, ESSC_All));
+  OFCHECK(!dcmIsaStorageSOPClassUID(UID_VerificationSOPClass, ESSC_All));
+  OFCHECK(!dcmIsaStorageSOPClassUID("1.2.3.4", ESSC_All));
+  OFCHECK(!dcmIsaStorageSOPClassUID(NULL, ESSC_All));
+}
+
 OFTEST(dcmdata_checkUIDSubTypes)
 {
   DcmUIDProperties properties;

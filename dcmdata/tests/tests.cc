@@ -140,6 +140,7 @@ OFTEST_REGISTER(dcmdata_generateUniqueIdentifier);
 OFTEST_REGISTER(dcmdata_checkImageStorageSOPClasses);
 OFTEST_REGISTER(dcmdata_lookupUIDs);
 OFTEST_REGISTER(dcmdata_checkUIDCategories);
+OFTEST_REGISTER(dcmdata_isaStorageSOPClassUID);
 OFTEST_REGISTER(dcmdata_checkUIDSubTypes);
 OFTEST_REGISTER(dcmdata_checkStorageSOPClassUIDWithProperties);
 OFTEST_REGISTER(dcmdata_xferLookup_1);
