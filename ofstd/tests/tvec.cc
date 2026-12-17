@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2010-2022, OFFIS e.V.
+ *  Copyright (C) 2010-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -63,7 +63,7 @@ OFTEST(ofstd_OFVector)
     // verify that the entries where really added
     OFCHECK_EQUAL(m.size(), 6);
     for (i = 1; i <= 6; ++i)
-        OFCHECK_EQUAL(*(it++), i);
+        OFCHECK_EQUAL_ONCE(*(it++), i);
 
     OFCHECK(it == m.end());
 

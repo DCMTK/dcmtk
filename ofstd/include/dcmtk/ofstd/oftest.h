@@ -578,6 +578,40 @@ public: \
     } \
     void OFTest ## testName ::run()
 
+/** helper class for OFCHECK_EQUAL_ONCE(), which prevents that the type of the
+ *  second argument of OFTestCheckEqual() is used for deducing the template type
+ */
+template <typename T>
+struct OFTestTypeIdentity
+{
+    /// the type itself
+    typedef T type;
+};
+
+/** helper function for OFCHECK_EQUAL_ONCE(), should not be used directly.
+ *  The type is only deduced from the first argument, i.e. the second argument
+ *  is converted to this type by the caller (e.g. an integer literal compared
+ *  with a value of type size_t does not cause a warning on signed/unsigned).
+ *  @param val1 first value to compare
+ *  @param val2 second value to compare
+ *  @param file name of the source file where the check is located
+ *  @param line line number where the check is located
+ */
+template <typename T>
+void OFTestCheckEqual(const T& val1,
+                      const typename OFTestTypeIdentity<T>::type& val2,
+                      const char *file,
+                      unsigned long int line)
+{
+    if (val1 != val2)
+    {
+        OFOStringStream oss;
+        oss << "(" << val1 << ") should equal (" << val2 << ")" << OFStringStream_ends;
+        OFSTRINGSTREAM_GETOFSTRING(oss, str)
+        OFTestManager::instance().currentTest().recordFailure(file, line, str);
+    }
+}
+
 /** @name macros for checking conditions in tests
  *  These macros can be used for doing various checks in test cases. In case
  *  their check fails, they emit a descriptive message explaining the problem.
@@ -605,6 +639,9 @@ public: \
 
 /** Check if two values are equal. Can only be used inside OFTEST(). Both
  *  arguments must be compatible with OFOStringStream's operator<<.
+ *  @warning Both arguments are evaluated a second time if the check fails (in
+ *    order to output their values), i.e. they should not have any side effects.
+ *    Otherwise, use OFCHECK_EQUAL_ONCE() instead.
  *  @param val1 first value to compare
  *  @param val2 second value to compare
  */
@@ -617,6 +654,16 @@ public: \
             OFTestManager::instance().currentTest().recordFailure(__FILE__, __LINE__, str___); \
         } \
     } while (0)
+
+/** Check if two values are equal, evaluating each argument only once (e.g. for
+ *  function calls with side effects). Can only be used inside OFTEST(). Both
+ *  arguments must be compatible with OFOStringStream's operator<<, and the
+ *  second argument has to be convertible to the type of the first one.
+ *  @param val1 first value to compare (usually the value to be checked)
+ *  @param val2 second value to compare (usually the expected value)
+ */
+#define OFCHECK_EQUAL_ONCE(val1, val2) \
+    OFTestCheckEqual((val1), (val2), __FILE__, __LINE__)
 
 /** Unconditionally add a failure
  *  @param message string describing the failure
