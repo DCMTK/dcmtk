@@ -49,6 +49,37 @@ OFTEST(dcmdata_checkImageStorageSOPClasses)
 }
 
 
+
+OFTEST(dcmdata_lookupUIDs)
+{
+  /* check the lookup of name and keyword for all storage SOP Classes (and back) */
+  for (int i = 0; i < numberOfDcmAllStorageSOPClassUIDs; ++i)
+  {
+    const char *uid = dcmAllStorageSOPClassUIDs[i];
+    const char *name = dcmFindNameOfUID(uid);
+    const char *keyword = dcmFindKeywordOfUID(uid);
+    OFCHECK_MSG(name != NULL, OFString("no name for UID: ") + uid);
+    OFCHECK_MSG(keyword != NULL, OFString("no keyword for UID: ") + uid);
+    if (name != NULL)
+      OFCHECK_EQUAL(OFString(dcmFindUIDFromName(name)), uid);
+    if (keyword != NULL)
+      OFCHECK_EQUAL(OFString(dcmFindUIDFromKeyword(keyword)), uid);
+  }
+  /* check UIDs with more than one entry in the table */
+  OFCHECK_EQUAL(OFString(dcmFindNameOfUID(UID_ImplantationPlanSRStorage, "")), "ImplantationPlanSRStorage");
+  OFCHECK_EQUAL(OFString(dcmFindUIDFromName("ImplantationPlanSRDocumentStorage")), UID_ImplantationPlanSRStorage);
+  OFCHECK_EQUAL(OFString(dcmFindKeywordOfUID(UID_RETIRED_PrintQueueSOPInstance, "")), "PrintQueueInstance");
+  OFCHECK_EQUAL(OFString(dcmFindUIDFromKeyword("PrintQueue")), UID_RETIRED_PrintQueueSOPInstance);
+  /* check some other UIDs */
+  OFCHECK_EQUAL(OFString(dcmFindNameOfUID(UID_LittleEndianExplicitTransferSyntax, "")), "LittleEndianExplicit");
+  OFCHECK_EQUAL(OFString(dcmFindKeywordOfUID(UID_LittleEndianExplicitTransferSyntax, "")), "ExplicitVRLittleEndian");
+  OFCHECK(dcmFindNameOfUID("1.2.840.10008.5.1.4.1.1") == NULL);
+  OFCHECK(dcmFindNameOfUID("1.2.840.10008.5.1.4.1.1.2.") == NULL);
+  OFCHECK_EQUAL(OFString(dcmFindNameOfUID("1.2.3.4", "unknown")), "unknown");
+  OFCHECK_EQUAL(OFString(dcmFindKeywordOfUID(NULL, "unknown")), "unknown");
+  OFCHECK(dcmFindNameOfUID(NULL) == NULL);
+}
+
 OFTEST(dcmdata_checkUIDCategories)
 {
   DcmUIDProperties properties;

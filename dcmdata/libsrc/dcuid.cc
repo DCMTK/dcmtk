@@ -71,6 +71,8 @@ END_EXTERN_C
 #include "dcmtk/ofstd/ofvector.h"
 #include "dcmtk/ofstd/ofsockad.h"
 
+#include <algorithm>   /* for std::sort() and std::lower_bound() */
+
 /** struct for the properties of a UID that are stored in the mapping table
  *  (see DcmUIDProperties for details)
  */
@@ -81,6 +83,20 @@ struct UIDNameMapProperties {
     E_UIDSubType subType;
     E_UIDIODType iodType;
     size_t otherFlags;
+
+    /** copy the properties to the given struct.
+     *  The categories are not part of the mapping table and, therefore, not copied.
+     *  @param properties struct that is filled with the properties
+     */
+    void copyTo(DcmUIDProperties &properties) const
+    {
+        properties.standard = standard;
+        properties.validity = validity;
+        properties.uidType = uidType;
+        properties.subType = subType;
+        properties.iodType = iodType;
+        properties.otherFlags = otherFlags;
+    }
 };
 
 /** struct for mapping UID values to keywords, names and properties
@@ -674,6 +690,65 @@ static const UIDNameMap uidNameMap[] = {
 };
 
 static const int uidNameMap_size = OFstatic_cast(int, sizeof(uidNameMap) / sizeof(UIDNameMap));
+
+
+/*
+** Helper class for comparing entries of the UID mapping table (given by their
+** index) by UID.  Entries with the same UID are sorted by their index, i.e. the
+** first entry in the table also comes first in the sorted list.
+*/
+struct UIDIndexLess
+{
+    bool operator()(const int index1, const int index2) const
+    {
+        const int cmp = strcmp(uidNameMap[index1].uid, uidNameMap[index2].uid);
+        return (cmp < 0) || ((cmp == 0) && (index1 < index2));
+    }
+    bool operator()(const int index, const char* uid) const
+    {
+        return strcmp(uidNameMap[index].uid, uid) < 0;
+    }
+    bool operator()(const char* uid, const int index) const
+    {
+        return strcmp(uid, uidNameMap[index].uid) < 0;
+    }
+};
+
+
+/*
+** Create a list of all indices of the UID mapping table, sorted by UID.
+*/
+static OFVector<int> computeSortedIndicesOfUIDs()
+{
+    OFVector<int> result(OFstatic_cast(size_t, uidNameMap_size));
+    /* start with the indices in the order of the table */
+    for (int i = 0; i < uidNameMap_size; i++)
+        result[OFstatic_cast(size_t, i)] = i;
+    /* and sort them by UID (entries with the same UID keep their order) */
+    std::sort(result.begin(), result.end(), UIDIndexLess());
+    return result;
+}
+
+
+/*
+** Find the given UID in the UID mapping table (binary search) and return the
+** index of the first matching entry, or -1 if the UID is unknown.
+*/
+static int findIndexOfUID(const char* uid)
+{
+    int result = -1;
+    if (uid != NULL)
+    {
+        /* the sorted list is only created once (initialization is thread-safe since C++11) */
+        static const OFVector<int> sortedIndices = computeSortedIndicesOfUIDs();
+        /* binary search for the first entry that is not less than the given UID */
+        const OFVector<int>::const_iterator iter = std::lower_bound(sortedIndices.begin(), sortedIndices.end(), uid, UIDIndexLess());
+        /* check whether this entry has the given UID */
+        if ((iter != sortedIndices.end()) && (strcmp(uidNameMap[*iter].uid, uid) == 0))
+            result = *iter;
+    }
+    return result;
+}
 
 
 /** an array of const strings containing all known Storage SOP Classes
@@ -1632,13 +1707,8 @@ unsigned long dcmGuessModalityBytes(const char *sopClassUID)
 const char*
 dcmFindNameOfUID(const char* uid, const char* defaultValue)
 {
-    if (uid == NULL) return defaultValue;
-    for (int i = 0; i < uidNameMap_size; i++) {
-      if (uidNameMap[i].uid != NULL && strcmp(uid, uidNameMap[i].uid) == 0) {
-        return uidNameMap[i].name;
-      }
-    }
-    return defaultValue;
+    const int index = findIndexOfUID(uid);
+    return (index >= 0) ? uidNameMap[index].name : defaultValue;
 }
 
 
@@ -1670,13 +1740,8 @@ dcmFindUIDFromName(const char* name)
 const char*
 dcmFindKeywordOfUID(const char* uid, const char* defaultValue)
 {
-    if (uid == NULL) return defaultValue;
-    for (int i = 0; i < uidNameMap_size; i++) {
-      if (uidNameMap[i].uid != NULL && strcmp(uid, uidNameMap[i].uid) == 0) {
-        return uidNameMap[i].keyword;
-      }
-    }
-    return defaultValue;
+    const int index = findIndexOfUID(uid);
+    return (index >= 0) ? uidNameMap[index].keyword : defaultValue;
 }
 
 
@@ -1915,23 +1980,13 @@ static size_t getCategoriesOfUID(const int index)
 OFBool
 dcmGetPropertiesOfUID(const char* uid, DcmUIDProperties &properties)
 {
-    if (uid != NULL)
+    const int index = findIndexOfUID(uid);
+    if (index >= 0)
     {
-      for (int i = 0; i < uidNameMap_size; i++) {
-        if (uidNameMap[i].uid != NULL && strcmp(uid, uidNameMap[i].uid) == 0) {
-          const UIDNameMapProperties &mapProperties = uidNameMap[i].properties;
-          properties.standard = mapProperties.standard;
-          properties.validity = mapProperties.validity;
-          properties.uidType = mapProperties.uidType;
-          properties.subType = mapProperties.subType;
-          properties.iodType = mapProperties.iodType;
-          properties.categories = getCategoriesOfUID(i);
-          properties.otherFlags = mapProperties.otherFlags;
-          return OFTrue;
-        }
-      }
+        uidNameMap[index].properties.copyTo(properties);
+        properties.categories = getCategoriesOfUID(index);
     }
-    return OFFalse;
+    return (index >= 0);
 }
 
 

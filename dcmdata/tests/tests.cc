@@ -138,6 +138,7 @@ OFTEST_REGISTER(dcmdata_attribute_matching_manyWildcards);
 OFTEST_REGISTER(dcmdata_newDicomElementPrivate);
 OFTEST_REGISTER(dcmdata_generateUniqueIdentifier);
 OFTEST_REGISTER(dcmdata_checkImageStorageSOPClasses);
+OFTEST_REGISTER(dcmdata_lookupUIDs);
 OFTEST_REGISTER(dcmdata_checkUIDCategories);
 OFTEST_REGISTER(dcmdata_checkUIDSubTypes);
 OFTEST_REGISTER(dcmdata_checkStorageSOPClassUIDWithProperties);
