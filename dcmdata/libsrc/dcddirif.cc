@@ -1700,12 +1700,14 @@ OFCondition DicomDirInterface::checkSOPClassAndXfer(DcmMetaInfo *metainfo,
                             /* otherwise: is it one of the known Storage SOP Classes? */
                             DcmUIDProperties uidProperties;
                             if (dcmGetPropertiesOfUID(mediaSOPClassUID.c_str(), uidProperties))
-                                found = (uidProperties.uidType == EUT_SOPClass) && (uidProperties.subType == EUST_Storage);
-                            /* check whether a directory record type is defined or not */
-                            found &= ((uidProperties.otherFlags & UID_PROP_NO_DIR_RECORD) != UID_PROP_NO_DIR_RECORD);
-                            /* check whether retired SOP Classes should be supported or not */
-                            if (found && !RetiredSOPClassSupport)
-                                found = (uidProperties.validity != EUV_Retired);
+                            {
+                                /* also check whether a directory record type is defined or not */
+                                found = (uidProperties.uidType == EUT_SOPClass) && (uidProperties.subType == EUST_Storage) &&
+                                        ((uidProperties.otherFlags & UID_PROP_NO_DIR_RECORD) == 0);
+                                /* check whether retired SOP Classes should be supported or not */
+                                if (found && !RetiredSOPClassSupport)
+                                    found = (uidProperties.validity != EUV_Retired);
+                            }
                         }
                     }
                 }
