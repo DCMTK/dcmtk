@@ -171,6 +171,18 @@ OFCondition DSRDocumentTree::write(DcmItem &dataset,
             DSRDocumentTreeNode *node = getRoot();
             if (node != NULL)
             {
+                /* check for missing template identification on the root container (if expected) */
+                if (hasConstraintChecker() && !hasTemplateIdentification())
+                {
+                    OFString expectedTemplateIdentifier;
+                    OFString expectedMappingResource;
+                    ConstraintChecker->getRootTemplateIdentification(expectedTemplateIdentifier, expectedMappingResource);
+                    if (!expectedTemplateIdentifier.empty())
+                    {
+                        DCMSR_WARN(DcmTagWithName(DCM_ContentTemplateSequence) << " missing or empty, TemplateIdentifier "
+                            << expectedTemplateIdentifier << " (" << expectedMappingResource << ") expected");
+                    }
+                }
                 /* check and update by-reference relationships (if applicable) */
                 checkByReferenceRelationships<DSRDocumentTreeNodeCursor>(CM_updatePositionString);
                 /* update the document tree for output (if needed) */

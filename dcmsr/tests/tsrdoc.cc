@@ -267,6 +267,31 @@ OFTEST(dcmsr_writeKeyObjectSelectionWithoutIdenticalDocuments)
     OFCHECK(doc.getIdenticalDocuments().isEmpty());
 }
 
+
+OFTEST(dcmsr_writeKeyObjectSelectionWithoutTemplateIdentification)
+{
+    DcmDataset dataset;
+    /* create a Key Object Selection Document without template identification */
+    DSRDocument doc(DSRTypes::DT_KeyObjectSelectionDocument);
+    DSRDocumentTree &tree = doc.getTree();
+    OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container, DSRCodedEntryValue("113000", "DCM", "Of Interest")).good());
+    OFCHECK(tree.addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Image, DSRCodedEntryValue()).good());
+    OFCHECK(tree.getCurrentContentItem().setImageReference(DSRImageReferenceValue(UID_CTImageStorage, "1.2.3.4.1")).good());
+    OFCHECK(doc.getCurrentRequestedProcedureEvidence().addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.1").good());
+    /* the Content Template Sequence is expected for this IOD, but writing succeeds (with a warning) */
+    OFCHECK(!tree.hasTemplateIdentification());
+    OFCHECK(doc.write(dataset).good());
+    OFCHECK(!dataset.tagExists(DCM_ContentTemplateSequence));
+    /* now, with the expected template identification */
+    OFCHECK(tree.gotoRoot() > 0);
+    OFCHECK(tree.getCurrentContentItem().setTemplateIdentification("2010", "DCMR").good());
+    OFCHECK(tree.hasTemplateIdentification());
+    dataset.clear();
+    OFCHECK(doc.write(dataset).good());
+    OFCHECK(dataset.tagExists(DCM_ContentTemplateSequence));
+}
+
+
 OFTEST(dcmsr_readCodingSchemeIdentificationWithWrongTag)
 {
     /* check that the data dictionary is loaded (required by this test) */

@@ -102,6 +102,7 @@ OFTEST_REGISTER(dcmsr_setDocumentTree);
 OFTEST_REGISTER(dcmsr_resetFinalizedFlag);
 OFTEST_REGISTER(dcmsr_writeKeyObjectSelectionWithoutEvidence);
 OFTEST_REGISTER(dcmsr_writeKeyObjectSelectionWithoutIdenticalDocuments);
+OFTEST_REGISTER(dcmsr_writeKeyObjectSelectionWithoutTemplateIdentification);
 OFTEST_REGISTER(dcmsr_readCodingSchemeIdentificationWithWrongTag);
 OFTEST_REGISTER(dcmsr_getRootTemplateIdentification);
 OFTEST_REGISTER(dcmsr_checkRootConceptName);
