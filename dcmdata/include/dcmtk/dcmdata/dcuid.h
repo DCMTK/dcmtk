@@ -108,6 +108,8 @@ typedef enum {
 typedef enum {
     /// Storage
     EUST_Storage,
+    /// Media Storage (only used for files, not for network transfer)
+    EUST_MediaStorage,
     /// Query/Retrieve
     EUST_QueryRetrieve,
     /// Worklist

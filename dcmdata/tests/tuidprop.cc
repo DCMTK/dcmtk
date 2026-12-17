@@ -139,6 +139,9 @@ OFTEST(dcmdata_checkStorageSOPClassUIDWithProperties)
   OFCHECK(dcmIsStorageSOPClassUIDWithIODType(UID_DRAFT_WaveformStorage, EUIT_Waveform, OFTrue /*includeDraft*/));
   OFCHECK(!dcmIsStorageSOPClassUIDWithIODType(UID_CTImageStorage, EUIT_Waveform));
   OFCHECK(!dcmIsStorageSOPClassUIDWithIODType(UID_VerificationSOPClass, EUIT_other));
+  OFCHECK(!dcmIsStorageSOPClassUIDWithIODType(UID_MediaStorageDirectoryStorage, EUIT_other, OFTrue /*includeDraft*/));
+  OFCHECK(dcmGetPropertiesOfUID(UID_MediaStorageDirectoryStorage, properties));
+  OFCHECK_EQUAL(properties.subType, EUST_MediaStorage);
   OFCHECK(!dcmIsStorageSOPClassUIDWithIODType("1.2.3.4", EUIT_Image));
   OFCHECK(!dcmIsStorageSOPClassUIDWithIODType(NULL, EUIT_Image));
   OFCHECK(dcmIsStorageSOPClassUIDWithCategory(UID_SegmentationStorage, UID_CAT_SEGMENTATION));
