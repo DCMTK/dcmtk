@@ -50,6 +50,18 @@ OFBool DSRKeyObjectSelectionDocumentConstraintChecker::isTemplateSupportRequired
 }
 
 
+OFBool DSRKeyObjectSelectionDocumentConstraintChecker::isTemplateCheckedByIODClass() const
+{
+    return OFTrue;
+}
+
+
+const char *DSRKeyObjectSelectionDocumentConstraintChecker::getIODClassName() const
+{
+    return "DSRKeyObjectSelectionDocumentIOD";
+}
+
+
 OFCondition DSRKeyObjectSelectionDocumentConstraintChecker::getRootTemplateIdentification(OFString &templateIdentifier,
                                                                                           OFString &mappingResource) const
 {
@@ -146,7 +158,9 @@ OFBool DSRKeyObjectSelectionDocumentConstraintChecker::checkContentRelationship(
 
 OFCondition DSRKeyObjectSelectionDocumentConstraintChecker::checkRootConceptName(const DSRCodedEntryValue &conceptName) const
 {
-    /* TODO: need to check for codes from CID 7010 "Key Object Selection Document Title" */
+    /* the document title should be a code from CID 7010 "Key Object Selection Document Title", but
+     * this is checked by the dedicated IOD class, since the context group classes are part of the
+     * submodule "cmr" (also see isTemplateCheckedByIODClass()) */
     return isExpectedConceptName(conceptName, CODE_DCM_ManifestWithDescription) ?
         SR_EC_UnsupportedRootConceptName : DSRIODConstraintChecker::checkRootConceptName(conceptName);
 }

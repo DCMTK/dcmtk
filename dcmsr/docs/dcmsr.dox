@@ -33,6 +33,12 @@ Currently, the following SR templates are implemented (see notes for details):
 \li \b TID2010_KeyObjectSelection
 \li \b TID4019_AlgorithmIdentification
 
+The following SR IODs are supported by dedicated classes (see base class
+\b DSRBaseIOD), which only provide the methods applicable to the IOD and
+create the content of a new document based on the root template (e.g.
+TID 2010 for the Key Object Selection Document):
+\li \b DSRKeyObjectSelectionDocumentIOD
+
 \section dcmsr_tools Tools
 
 This module contains the following command line tools:
@@ -49,6 +55,9 @@ The following sample files are provided:
 \li \ref file_reportx_css
 
 \section dcmsr_examples Examples
+
+Most error handling code has been omitted from the following examples for
+better readability.
 
 The following example shows how to load a DICOM Structured Report and render
 its content in HTML format:
@@ -179,7 +188,7 @@ else
   cerr << "Error: cannot set template content as document tree" << endl;
 \endcode
 
-The final example creates the same Key Object Selection Document as the third
+The next example creates the same Key Object Selection Document as the third
 example above, but this time based on TID 2010 (Key Object Selection):
 
 \code
@@ -199,6 +208,25 @@ if (document.setTreeFromRootTemplate(kos).good())
   document.print(cout, DSRTypes::PF_printTemplateIdentification);
 else
   cerr << "Error: cannot set template content as document tree" << endl;
+\endcode
+
+\anchor dcmsr_example_kos
+The final example uses the dedicated class for the Key Object Selection Document
+IOD, which also adds the referenced objects to the Current Requested Procedure
+Evidence and checks the evidence before writing the document:
+
+\code
+DSRKeyObjectSelectionDocumentIOD kos;
+kos.createNewDocument(CMR_CID7010::OfInterest);
+kos.readStudyData(imageDataset);   /* patient and study of the referenced image */
+kos.addObjectReference(imageDataset);
+kos.getTemplateContent().setKeyObjectDescription("Some description");
+/* ... */
+DcmFileFormat fileformat;
+if (kos.write(*fileformat.getDataset()).good())
+  fileformat.saveFile("kos.dcm", EXS_LittleEndianExplicit);
+else
+  cerr << "Error: cannot write Key Object Selection Document" << endl;
 \endcode
 
 */

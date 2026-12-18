@@ -321,6 +321,7 @@ makeOFConditionConst(SR_EC_IncompleteEvidence,                  OFM_dcmsr, 40, O
 makeOFConditionConst(SR_EC_InconsistentEvidence,                OFM_dcmsr, 41, OF_error, "Inconsistent Evidence");
 
 // NOTE:
+// error codes 500 and above are reserved for the SR IOD classes (see "cmr/ioddef.h"),
 // the submodule "cmr" uses its own module number (OFM_dcmsr_cmr)
 
 

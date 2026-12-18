@@ -62,6 +62,19 @@ class DCMTK_DCMSR_EXPORT DSRKeyObjectSelectionDocumentConstraintChecker
      */
     virtual OFBool isTemplateSupportRequired() const;
 
+    /** check whether the template constraints of this SR IOD are checked by a dedicated
+     *  IOD class (see DSRKeyObjectSelectionDocumentIOD)
+     ** @return always returns OFTrue, i.e. the template constraints are checked by a
+     *          dedicated IOD class
+     */
+    virtual OFBool isTemplateCheckedByIODClass() const;
+
+    /** get name of the dedicated IOD class that checks the template constraints of this
+     *  SR IOD
+     ** @return always returns "DSRKeyObjectSelectionDocumentIOD"
+     */
+    virtual const char *getIODClassName() const;
+
     /** get identifier and mapping resource of the root template
      ** @param  templateIdentifier  identifier of the root template
      *  @param  mappingResource     mapping resource that defines the root template
@@ -88,7 +101,12 @@ class DCMTK_DCMSR_EXPORT DSRKeyObjectSelectionDocumentConstraintChecker
                                             const E_ValueType targetValueType,
                                             const OFBool byReference = OFFalse) const;
 
-    /** check whether the specified root concept name is allowed/supported for this IOD
+    /** check whether the specified root concept name is allowed/supported for this IOD.
+     *  The document title "Manifest with Description" (from CID 7010) is not yet
+     *  supported.  Please note that it is not checked whether the concept name is
+     *  contained in CID 7010 (Key Object Selection Document Title), since this is done by
+     *  the dedicated IOD class DSRKeyObjectSelectionDocumentIOD (see
+     *  isTemplateCheckedByIODClass()).
      ** @param  conceptName  coded entry specifying the concept name of the root content
      *                       item to be checked
      ** @return status, EC_Normal if the root concept name is valid and supported,

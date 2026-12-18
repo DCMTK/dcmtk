@@ -36,6 +36,20 @@ DSRIODConstraintChecker::~DSRIODConstraintChecker()
 }
 
 
+OFBool DSRIODConstraintChecker::isTemplateCheckedByIODClass() const
+{
+    /* by default, there is no dedicated IOD class */
+    return OFFalse;
+}
+
+
+const char *DSRIODConstraintChecker::getIODClassName() const
+{
+    /* by default, there is no dedicated IOD class */
+    return "";
+}
+
+
 OFCondition DSRIODConstraintChecker::checkRootConceptName(const DSRCodedEntryValue &conceptName) const
 {
     /* the root concept name should never be empty */

@@ -25,6 +25,9 @@
 
 #include "dcmtk/ofstd/oftest.h"
 #include "dcmtk/ofstd/ofdiag.h"
+#include "dcmtk/ofstd/oftempf.h"
+#include "dcmtk/ofstd/ofstd.h"
+#include "dcmtk/ofstd/ofstream.h"
 
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcdatset.h"
@@ -55,6 +58,7 @@
 #include "dcmtk/dcmsr/cmr/tid1500.h"
 #include "dcmtk/dcmsr/cmr/tid1600.h"
 #include "dcmtk/dcmsr/cmr/tid2010.h"
+#include "dcmtk/dcmsr/cmr/iodkos.h"
 #include "dcmtk/dcmsr/cmr/srnumvl.h"
 #include "dcmtk/dcmsr/cmr/srnumvlu.h"
 
@@ -1066,6 +1070,217 @@ OFTEST(dcmsr_TID2010_KeyObjectSelection)
         doc.print(COUT, DSRTypes::PF_printTemplateIdentification | DSRTypes::PF_printAllCodes | DSRTypes::PF_printSOPInstanceUID |
                         DSRTypes::PF_printNodeID | DSRTypes::PF_printAnnotation | DSRTypes::PF_printLongSOPClassName);
     }
+}
+
+
+// create a dataset with the UIDs of a (referenced) composite object
+static void createCompositeObject(DcmDataset &dataset,
+                                  const char *sopClassUID,
+                                  const char *sopInstanceUID,
+                                  const char *seriesInstanceUID,
+                                  const char *studyInstanceUID)
+{
+    dataset.clear();
+    OFCHECK(dataset.putAndInsertString(DCM_SOPClassUID, sopClassUID).good());
+    OFCHECK(dataset.putAndInsertString(DCM_SOPInstanceUID, sopInstanceUID).good());
+    OFCHECK(dataset.putAndInsertString(DCM_SeriesInstanceUID, seriesInstanceUID).good());
+    OFCHECK(dataset.putAndInsertString(DCM_StudyInstanceUID, studyInstanceUID).good());
+}
+
+
+OFTEST(dcmsr_KeyObjectSelectionDocumentIOD)
+{
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    DSRKeyObjectSelectionDocumentIOD kos;
+    /* check initial settings */
+    OFCHECK_EQUAL(kos.getDocumentType(), DSRTypes::DT_KeyObjectSelectionDocument);
+    OFCHECK(!kos.hasTemplateContent());
+    OFCHECK(!kos.isValid());
+    /* create a new document */
+    OFCHECK(kos.createNewDocument(CMR_CID7010::OfInterest).good());
+    OFCHECK(kos.hasTemplateContent());
+    OFCHECK(!kos.isValid());
+    OFCHECK_EQUAL(kos.getDocumentTree().countNodes(), 1);
+    /* the document title "Manifest with Description" is not yet supported */
+    DSRKeyObjectSelectionDocumentIOD kos2;
+    OFCHECK(kos2.createNewDocument(CMR_CID7010::ManifestWithDescription) == CMR_EC_UnsupportedDocumentTitle);
+    OFCHECK(!kos2.hasTemplateContent());
+    /* add references to objects from two series of the same study */
+    DcmDataset object;
+    createCompositeObject(object, UID_CTImageStorage, "1.2.3.4.5.6.7.11", "1.2.3.4.5.6.7.101", "1.2.3.4.5.6.7.100");
+    OFCHECK(kos.addObjectReference(object).good());
+    createCompositeObject(object, UID_MRImageStorage, "1.2.3.4.5.6.7.12", "1.2.3.4.5.6.7.102", "1.2.3.4.5.6.7.100");
+    OFCHECK(kos.addObjectReference(object).good());
+    createCompositeObject(object, UID_TwelveLeadECGWaveformStorage, "1.2.3.4.5.6.7.13", "1.2.3.4.5.6.7.102", "1.2.3.4.5.6.7.100");
+    OFCHECK(kos.addObjectReference(object).good());
+    OFCHECK_EQUAL(kos.getCurrentRequestedProcedureEvidence().getNumberOfStudies(), 1);
+    OFCHECK_EQUAL(kos.getCurrentRequestedProcedureEvidence().getNumberOfInstances(), 3);
+    /* referencing the same object twice does not add a second entry to the evidence */
+    OFCHECK(kos.addObjectReference(object).good());
+    OFCHECK_EQUAL(kos.getCurrentRequestedProcedureEvidence().getNumberOfInstances(), 3);
+    /* nothing is added if one of the steps fails */
+    createCompositeObject(object, UID_TwelveLeadECGWaveformStorage, "1.2.3.4.5.6.7.14", "1.2.3.4.5.6.7.102", "1.2.3.4.5.6.7.100");
+    OFCHECK(kos.addObjectReference(object, TID2010_KeyObjectSelection::ImageObject) == SR_EC_InvalidValue);
+    OFCHECK(object.putAndInsertString(DCM_StudyInstanceUID, "").good());
+    OFCHECK(kos.addObjectReference(object).bad());
+    OFCHECK_EQUAL(kos.getCurrentRequestedProcedureEvidence().getNumberOfInstances(), 3);
+    OFCHECK(kos.isValid());
+    /* use the template class for further content items */
+    OFCHECK(kos.getTemplateContent().setKeyObjectDescription("Some description").good());
+    OFCHECK(kos.getTemplateContent().addPersonObserver(TID2010_KeyObjectSelection::PersonObserver("Doe^Jane")).good());
+    /* set some patient and study data (methods of the base class) */
+    OFCHECK(kos.setPatientName("Doe^John").good());
+    OFCHECK(kos.setStudyDescription("Some study").good());
+    OFCHECK(kos.createNewSeriesInStudy("1.2.3.4.5.6.7.100").good());
+    /* write the document to a dataset (the template content is transferred first) */
+    DcmDataset dataset;
+    OFCHECK(kos.write(dataset).good());
+    OFCHECK(!kos.getDocumentTree().isEmpty());
+    OFCHECK_EQUAL(kos.getDocumentTree().countNodes(), 8);
+    OFCHECK(kos.isValid());
+    /* references added with the template class are not listed in the evidence */
+    OFCHECK(kos.getTemplateContent().addImageReference(DSRImageReferenceValue(UID_CTImageStorage, "1.2.3.4.5.6.7.15")).good());
+    DcmDataset dataset2;
+    OFCHECK(kos.write(dataset2) == SR_EC_IncompleteEvidence);
+    OFCHECK(kos.getCurrentRequestedProcedureEvidence().addItem("1.2.3.4.5.6.7.100", "1.2.3.4.5.6.7.101", UID_CTImageStorage, "1.2.3.4.5.6.7.15").good());
+    OFCHECK(kos.write(dataset2).good());
+
+    /* read the document from the first dataset */
+    DSRKeyObjectSelectionDocumentIOD kos3;
+    OFCHECK(kos3.read(dataset).good());
+    OFCHECK(!kos3.hasTemplateContent());
+    OFCHECK(kos3.isValid());
+    OFCHECK_EQUAL(kos3.getDocumentTree().countNodes(), 8);
+    OFCHECK_EQUAL(kos3.getCurrentRequestedProcedureEvidence().getNumberOfInstances(), 3);
+    OFString value;
+    OFCHECK(kos3.getPatientName(value).good());
+    OFCHECK_EQUAL(value, "Doe^John");
+    OFCHECK(kos3.getStudyInstanceUID(value).good());
+    OFCHECK_EQUAL(value, "1.2.3.4.5.6.7.100");
+    /* a read-only access to the (empty) template content does not affect writing */
+    OFCHECK(!kos3.getTemplateContent().hasObjectReferences());
+    DcmDataset dataset3;
+    OFCHECK(kos3.write(dataset3).good());
+    OFCHECK_EQUAL(kos3.getDocumentTree().countNodes(), 8);
+
+    /* output content of the document (in debug mode only) */
+    if (DCM_dcmsrCmrLogger.isEnabledFor(OFLogger::DEBUG_LOG_LEVEL))
+    {
+        kos.print(COUT, DSRTypes::PF_printTemplateIdentification | DSRTypes::PF_printAllCodes | DSRTypes::PF_printSOPInstanceUID |
+                        DSRTypes::PF_printNodeID | DSRTypes::PF_printAnnotation | DSRTypes::PF_printLongSOPClassName);
+    }
+}
+
+
+OFTEST(dcmsr_KeyObjectSelectionDocumentIOD_readOtherDocuments)
+{
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    /* create a document of another type */
+    DSRDocument doc(DSRTypes::DT_BasicTextSR);
+    OFCHECK(doc.getTree().addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container) > 0);
+    OFCHECK(doc.getTree().getCurrentContentItem().setConceptName(DSRCodedEntryValue("121060", "DCM", "History")).good());
+    DcmDataset dataset;
+    OFCHECK(doc.write(dataset).good());
+    /* reading it with the IOD class fails */
+    DSRKeyObjectSelectionDocumentIOD kos;
+    OFCHECK(kos.createNewDocument(CMR_CID7010::OfInterest).good());
+    OFCondition status = kos.read(dataset);
+    OFCHECK(status == SR_IOD_EC_WrongDocumentType);
+    OFCHECK(!kos.hasTemplateContent());
+    OFCHECK(kos.getDocumentTree().isEmpty());
+    /* a dataset without SOP Class UID is rejected by the base class */
+    OFCHECK(dataset.putAndInsertString(DCM_SOPClassUID, "").good());
+    status = kos.read(dataset);
+    OFCHECK(status.bad());
+    OFCHECK(status != SR_IOD_EC_WrongDocumentType);
+
+    /* create a key object selection document with a title that is not contained in CID 7010 */
+    DSRDocument doc2(DSRTypes::DT_KeyObjectSelectionDocument);
+    OFCHECK(doc2.getTree().addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container) > 0);
+    OFCHECK(doc2.getTree().getCurrentContentItem().setConceptName(DSRCodedEntryValue("4711", "99TEST", "Some title")).good());
+    OFCHECK(doc2.getTree().addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Image, DSRTypes::AM_belowCurrent) > 0);
+    OFCHECK(doc2.getTree().getCurrentContentItem().setImageReference(DSRImageReferenceValue(UID_CTImageStorage, "1.2.3.4.5.6.7.11")).good());
+    OFCHECK(doc2.getCurrentRequestedProcedureEvidence().addItem("1.2.3.4.5.6.7.100", "1.2.3.4.5.6.7.101", UID_CTImageStorage, "1.2.3.4.5.6.7.11").good());
+    DcmDataset dataset2;
+    OFCHECK(doc2.write(dataset2).good());
+    /* reading it with the IOD class only reports a warning (since CID 7010 is extensible) */
+    OFCHECK(kos.read(dataset2).good());
+    OFCHECK_EQUAL(kos.getDocumentTree().countNodes(), 2);
+
+#ifdef WITH_LIBXML
+    /* the same applies to reading from XML */
+    OFString filename;
+    if (OFTempFile::createFile(filename, NULL /*fd_out*/, O_RDWR, "" /*dir*/, "tsrcmr_" /*prefix*/, ".xml" /*postfix*/).good())
+    {
+        STD_NAMESPACE ofstream stream(filename.c_str());
+        OFCHECK(doc.writeXML(stream).good());
+        stream.close();
+        status = kos.readXML(filename);
+        OFCHECK(status == SR_IOD_EC_WrongDocumentType);
+        OFCHECK(kos.getDocumentTree().isEmpty());
+        stream.open(filename.c_str());
+        OFCHECK(doc2.writeXML(stream).good());
+        stream.close();
+        OFCHECK(kos.readXML(filename).good());
+        OFCHECK_EQUAL(kos.getDocumentType(), DSRTypes::DT_KeyObjectSelectionDocument);
+        OFCHECK_EQUAL(kos.getDocumentTree().countNodes(), 2);
+        OFStandard::deleteFile(filename);
+    } else
+        OFCHECK_FAIL("cannot create temporary file");
+#endif
+}
+
+
+OFTEST(dcmsr_KeyObjectSelectionDocumentIOD_transferTemplateContent)
+{
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    DSRKeyObjectSelectionDocumentIOD kos;
+    DcmDataset object;
+    createCompositeObject(object, UID_CTImageStorage, "1.2.3.4.5.6.7.11", "1.2.3.4.5.6.7.101", "1.2.3.4.5.6.7.100");
+    OFCHECK(!kos.isSynchronized());
+    OFCHECK(kos.createNewDocument(CMR_CID7010::OfInterest).good());
+    OFCHECK(kos.addObjectReference(object).good());
+    OFCHECK(!kos.isSynchronized());
+    /* the template content is transferred automatically when accessing the document tree */
+    OFCHECK_EQUAL(kos.getDocumentTree().countNodes(), 2);
+    OFCHECK(kos.isSynchronized());
+    /* any access to the template content is regarded as a modification */
+    OFCHECK(kos.getTemplateContent().setKeyObjectDescription("Some description").good());
+    OFCHECK(!kos.isSynchronized());
+    /* the template content is also transferred when checking the document */
+    OFCHECK(kos.isValid());
+    OFCHECK(kos.isSynchronized());
+    OFCHECK_EQUAL(kos.getDocumentTree().countNodes(), 3);
+    OFCHECK(kos.getTemplateContent().hasKeyObjectDescription());
+    OFCHECK(!kos.isSynchronized());
+    OFCHECK(kos.checkEvidence().good());
+    OFCHECK(kos.isSynchronized());
+    OFCHECK(kos.getTemplateContent().hasKeyObjectDescription());
+    OFCHECK_EQUAL(kos.getDocument().getDocumentType(), DSRTypes::DT_KeyObjectSelectionDocument);
+    OFCHECK(kos.isSynchronized());
+    /* the document tree can be copied to another document, e.g. for modifying it */
+    DSRDocument doc;
+    OFCHECK(doc.setTree(kos.getDocumentTree()).good());
+    OFCHECK_EQUAL(doc.getDocumentType(), DSRTypes::DT_KeyObjectSelectionDocument);
+    OFCHECK_EQUAL(doc.getTree().countNodes(), 3);
+    /* after reading a document, the template content is empty */
+    DcmDataset dataset;
+    OFCHECK(kos.write(dataset).good());
+    OFCHECK(kos.read(dataset).good());
+    OFCHECK(!kos.hasTemplateContent());
+    OFCHECK(!kos.isSynchronized());
+    OFCHECK_EQUAL(kos.getDocumentTree().countNodes(), 3);
+    /* i.e. accessing it does not replace the document tree */
+    OFCHECK(!kos.getTemplateContent().hasKeyObjectDescription());
+    OFCHECK_EQUAL(kos.getDocumentTree().countNodes(), 3);
+    OFCHECK(!kos.isSynchronized());
+    OFCHECK(kos.isValid());
 }
 
 

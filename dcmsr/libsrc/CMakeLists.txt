@@ -2,6 +2,7 @@
 DCMTK_ADD_LIBRARY(dcmsr
   dsracqcc.cc
   dsrbascc.cc
+  dsrbiod.cc
   dsrc3dcc.cc
   dsrchecc.cc
   dsrcitem.cc

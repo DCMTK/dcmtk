@@ -60,6 +60,20 @@ class DCMTK_DCMSR_EXPORT DSRIODConstraintChecker
      */
     virtual OFBool isTemplateSupportRequired() const = 0;
 
+    /** check whether the template constraints of this SR IOD are checked by a dedicated
+     *  IOD class.  Such a class is derived from DSRBaseIOD and part of the submodule
+     *  "cmr", since it requires the template and context group classes from there.
+     ** @return OFTrue if the template constraints are checked by a dedicated IOD class,
+     *          OFFalse otherwise (default)
+     */
+    virtual OFBool isTemplateCheckedByIODClass() const;
+
+    /** get name of the dedicated IOD class that checks the template constraints of this
+     *  SR IOD (see isTemplateCheckedByIODClass())
+     ** @return name of the dedicated IOD class, empty string if there is none (default)
+     */
+    virtual const char *getIODClassName() const;
+
     /** get identifier and mapping resource of the root template (if any)
      ** @param  templateIdentifier  identifier of the root template (empty if none)
      *  @param  mappingResource     mapping resource that defines the root template

@@ -34,6 +34,8 @@ DCMTK_ADD_LIBRARY(cmr
   cid7469.cc
   cid7551.cc
   init.cc
+  ioddef.cc
+  iodkos.cc
   logger.cc
   srnumvl.cc
   tid1001.cc
