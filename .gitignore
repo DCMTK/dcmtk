@@ -41,6 +41,8 @@ dcmtls/tests/*.pem
 # Ignore HTML documentation
 doxygen/htmldocs/
 doxygen/dcmtk.tag
+doxygen/moddeps.dot
+doxygen/moddeps_*.html
 
 # Ignore built binary files
 */tests/tests

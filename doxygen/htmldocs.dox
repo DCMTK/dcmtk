@@ -42,6 +42,8 @@ DCMTK consists of the following modules, each in its own sub-directory:
 \if MODULE_DCMPPSCU \li \ref mod_dcmppscu \endif
 \if MODULE_DCMSTCOM \li \ref mod_dcmstcom \endif
 
+The dependencies between the modules are shown on the page
+\ref dcmtk_modules_dependencies "DCMTK Modules".
 
 Most modules contain further sub-directories for application source code
 (\e apps), library source code (\e libsrc), library include files

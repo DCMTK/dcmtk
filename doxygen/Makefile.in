@@ -27,6 +27,7 @@ html:
 	    -e "s/@DOXYGEN_INPUT_DIR@/../" -e "s/@DOXYGEN_TAGFILE@/$(TAGFILE_NAME)/" \
 	    -e "s/@DOXYGEN_HAVE_DOT@/$(DOXYGEN_HAVE_DOT)/" -e "s|@DOXYGEN_DOT_PATH@|$(DOXYGEN_DOT_PATH)|" \
 	    htmldocs.cfg > htmldocs.tmp
+	./moddeps.sh .. `cat $(configdir)/modules`
 	$(DOXYGEN) htmldocs.tmp
 
 man:
@@ -74,7 +75,7 @@ install-html:
 
 
 clean:
-	rm -f *.log *.tmp $(TRASH)
+	rm -f *.log *.tmp moddeps.dot moddeps_*.html $(TRASH)
 
 distclean:
-	rm -rf *.log *.tmp htmldocs man2text $(DISTTRASH)
+	rm -rf *.log *.tmp moddeps.dot moddeps_*.html htmldocs man2text $(DISTTRASH)

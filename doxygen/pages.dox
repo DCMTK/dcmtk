@@ -27,6 +27,33 @@
     \li \subpage mod_oficonv
     \li \subpage mod_oflog
     \li \subpage mod_ofstd
+
+    \section dcmtk_modules_dependencies Dependencies
+
+    \if HAVE_DOT_YES
+    The following graph shows the dependencies between the modules.  An arrow
+    from one module to another means that the first module depends on the
+    second.  Indirect dependencies (i.e. those implied by other ones) are not
+    shown.  Modules with command line tools are shown with a thicker border.
+    The colors of the modules correspond to the groups listed below.
+
+    \dotfile moddeps.dot
+    \else
+    The graph of the dependencies between the modules is only available if the
+    documentation is created with Graphviz (see \ref file_install "INSTALL").
+    \endif
+
+    The following tables show the groups to which the modules are assigned and
+    the external libraries that are used by some modules (if available and
+    enabled):
+
+    \htmlonly[block] <div class="moddeps"> \endhtmlonly
+    \htmlinclude moddeps_groups.html
+    \htmlinclude moddeps_libs.html
+    \htmlonly[block] </div> \endhtmlonly
+
+    The graph and the tables are created automatically from the build files of
+    the modules.
 */
 
 /*!

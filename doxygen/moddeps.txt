@@ -1,0 +1,30 @@
+# Groups of modules and names of external libraries for the dependency graph
+# on the page "DCMTK Modules" of the HTML documentation (see moddeps.sh and
+# moddeps.cmake).  Modules that are not listed here are shown in white.
+#
+# group <color> <name>: <module> ...
+# note <module or CMake variable of external library> <text>
+# library <CMake variable> <name>
+
+group #e0e0e0 Basic libraries without DICOM reference: ofstd oficonv oflog
+group #cfe2f3 DICOM core libraries: dcmdata dcmnet
+group #d9ead3 Image processing: dcmimgle dcmimage
+group #b6d7a8 Compression codecs: dcmjpeg dcmjpls
+group #f4cccc Security: dcmtls dcmsign
+group #fff2cc Basic libraries for information objects: dcmiod dcmfg
+group #ffe599 Information objects: dcmseg dcmpmap dcmect dcmtract dcmrt dcmsr
+group #d9d2e9 Network services: dcmqrdb dcmwlm
+group #f9cb9c Applications: dcmapps dcmpstat
+
+note dcmapps Does not provide a library, so the dependencies of its command line tools are shown.
+note dcmpstat Also provides a library, which is mainly used by the command line tools of this module and by DICOMscope.
+
+library ZLIB_LIBS zlib
+library LIBXML_LIBS libxml2
+library LIBTIFF_LIBS libtiff
+library LIBPNG_LIBS libpng
+library OPENSSL_LIBS OpenSSL
+library WRAP_LIBS libwrap
+library CHARSET_CONVERSION_LIBS libiconv
+
+note CHARSET_CONVERSION_LIBS Alternative to oficonv and, on some systems, to the iconv functions of the C standard library.

@@ -52,3 +52,37 @@ pre.fragment {
   padding: 8px;
   margin: 10px 8px 12px 0px;
 }
+
+/* tables below the graph of module dependencies side by side (if possible) */
+div.moddeps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: 3em;
+}
+
+/* the width of the notes below these tables is determined by the tables,
+   smaller spacing between the notes, hanging indent after the number */
+div.moddeps p {
+  width: 0;
+  min-width: 100%;
+  margin: 2px 0px;
+  box-sizing: border-box;
+  padding-left: 18px;
+  text-indent: -18px;
+}
+
+div.moddeps p > sup:first-child {
+  display: inline-block;
+  width: 18px;
+  text-indent: 0px;
+}
+
+div.moddeps table + p {
+  margin-top: 8px;
+}
+
+/* note numbers without increasing the line height */
+div.moddeps sup {
+  line-height: 0;
+}
