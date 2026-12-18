@@ -775,6 +775,111 @@ class DCMTK_OFSTD_EXPORT OFStandard
     static size_t decodeBase64(const OFString &data,
                                unsigned char *&result);
 
+    /** converts a signed integer number from its ASCII representation to a
+     *  64-bit integer and checks that it lies within the given range.  Unlike
+     *  sscanf(), this function never lets a value that is too large or too
+     *  small wrap around silently.  Leading whitespace and any characters
+     *  following the number are ignored.
+     *  @param str character string to be converted (might be NULL)
+     *  @param val variable in which the result is stored (unchanged in case
+     *    of error)
+     *  @param minVal minimum value permitted
+     *  @param maxVal maximum value permitted
+     *  @param base numerical base of the number, e.g.\ 10 for decimal or 16
+     *    for hexadecimal numbers (the latter with an optional "0x" prefix)
+     *  @param endPtr if not NULL, receives a pointer to the first character
+     *    following the number (unchanged in case of error)
+     *  @return OFTrue if successful, OFFalse if the string does not start
+     *    with a number or if the number is out of range
+     */
+    static OFBool stringToSint64(const char *str,
+                                 Sint64 &val,
+                                 const Sint64 minVal = OFnumeric_limits<Sint64>::min(),
+                                 const Sint64 maxVal = OFnumeric_limits<Sint64>::max(),
+                                 const int base = 10,
+                                 const char **endPtr = NULL);
+
+    /** converts an unsigned integer number from its ASCII representation to
+     *  a 64-bit integer and checks that it does not exceed the given maximum.
+     *  Unlike sscanf(), this function never lets a value that is too large
+     *  wrap around silently, and it rejects negative numbers.  Leading
+     *  whitespace and any characters following the number are ignored.
+     *  @param str character string to be converted (might be NULL)
+     *  @param val variable in which the result is stored (unchanged in case
+     *    of error)
+     *  @param maxVal maximum value permitted
+     *  @param base numerical base of the number, e.g.\ 10 for decimal or 16
+     *    for hexadecimal numbers (the latter with an optional "0x" prefix)
+     *  @param endPtr if not NULL, receives a pointer to the first character
+     *    following the number (unchanged in case of error)
+     *  @return OFTrue if successful, OFFalse if the string does not start
+     *    with a number or if the number is out of range
+     */
+    static OFBool stringToUint64(const char *str,
+                                 Uint64 &val,
+                                 const Uint64 maxVal = OFnumeric_limits<Uint64>::max(),
+                                 const int base = 10,
+                                 const char **endPtr = NULL);
+
+#ifdef DOXYGEN
+    /** converts an integer number from its ASCII representation to the given
+     *  integer type and checks that it lies within the value range of this
+     *  type.  This is a convenience function for stringToSint64() and
+     *  stringToUint64(), which are used for signed and unsigned types,
+     *  respectively.  See these functions for details.
+     *  @tparam T the type of the resulting value, e.g.\ Uint16.  Must be an
+     *    integer type, i.e.\ OFnumeric_limits<T>::is_integer must be OFTrue.
+     *  @param str character string to be converted (might be NULL)
+     *  @param val variable in which the result is stored (unchanged in case
+     *    of error)
+     *  @param base numerical base of the number, e.g.\ 10 for decimal or 16
+     *    for hexadecimal numbers (the latter with an optional "0x" prefix)
+     *  @param endPtr if not NULL, receives a pointer to the first character
+     *    following the number (unchanged in case of error)
+     *  @return OFTrue if successful, OFFalse if the string does not start
+     *    with a number or if the number does not fit into the given type
+     */
+    template<typename T>
+    static OFBool stringToInteger(const char *str,
+                                  T &val,
+                                  const int base = 10,
+                                  const char **endPtr = NULL);
+#else
+    template<typename T>
+    static OFTypename OFenable_if
+    <
+        OFnumeric_limits<T>::is_integer && OFnumeric_limits<T>::is_signed,
+        OFBool
+    >::type stringToInteger(const char *str,
+                            T &val,
+                            const int base = 10,
+                            const char **endPtr = NULL)
+    {
+        Sint64 value = 0;
+        if (!stringToSint64(str, value, OFnumeric_limits<T>::min(), OFnumeric_limits<T>::max(), base, endPtr))
+            return OFFalse;
+        val = OFstatic_cast(T, value);
+        return OFTrue;
+    }
+
+    template<typename T>
+    static OFTypename OFenable_if
+    <
+        OFnumeric_limits<T>::is_integer && !OFnumeric_limits<T>::is_signed,
+        OFBool
+    >::type stringToInteger(const char *str,
+                            T &val,
+                            const int base = 10,
+                            const char **endPtr = NULL)
+    {
+        Uint64 value = 0;
+        if (!stringToUint64(str, value, OFnumeric_limits<T>::max(), base, endPtr))
+            return OFFalse;
+        val = OFstatic_cast(T, value);
+        return OFTrue;
+    }
+#endif
+
     /** converts a floating-point number from an ASCII
      *  decimal representation to internal double-precision format.
      *  Unlike the atof() function defined in Posix, this implementation

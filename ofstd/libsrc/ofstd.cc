@@ -115,6 +115,7 @@ END_EXTERN_C
 #include "dcmtk/ofstd/oftimer.h"
 
 
+#include <cerrno>
 #include <cmath>
 #include <clocale>
 #include <cstring>       /* for memset() */
@@ -1902,6 +1903,62 @@ size_t OFStandard::decodeBase64(const OFString &data,
         result = NULL;
     return count;
 }
+
+OFBool OFStandard::stringToSint64(const char *str,
+                                  Sint64 &val,
+                                  const Sint64 minVal,
+                                  const Sint64 maxVal,
+                                  const int base,
+                                  const char **endPtr)
+{
+    OFBool result = OFFalse;
+    if (str != NULL)
+    {
+        char *end = NULL;
+        errno = 0;
+        const long long value = strtoll(str, &end, base);
+        /* reject strings without a number and values that do not fit into the given range */
+        if ((end != str) && (errno != ERANGE) && (value >= minVal) && (value <= maxVal))
+        {
+            val = OFstatic_cast(Sint64, value);
+            if (endPtr != NULL)
+                *endPtr = end;
+            result = OFTrue;
+        }
+    }
+    return result;
+}
+
+
+OFBool OFStandard::stringToUint64(const char *str,
+                                  Uint64 &val,
+                                  const Uint64 maxVal,
+                                  const int base,
+                                  const char **endPtr)
+{
+    OFBool result = OFFalse;
+    if (str != NULL)
+    {
+        /* skip leading whitespace in order to detect a minus sign, since strtoull()
+         * silently negates the value instead of reporting an error
+         */
+        while (OFStandard::isspace(*str))
+            ++str;
+        char *end = NULL;
+        errno = 0;
+        const unsigned long long value = strtoull(str, &end, base);
+        /* reject strings without a number, negative numbers and values that are too large */
+        if ((end != str) && (errno != ERANGE) && (value <= maxVal) && ((*str != '-') || (value == 0)))
+        {
+            val = OFstatic_cast(Uint64, value);
+            if (endPtr != NULL)
+                *endPtr = end;
+            result = OFTrue;
+        }
+    }
+    return result;
+}
+
 
 #ifndef ENABLE_OLD_OFSTD_ATOF_IMPLEMENTATION
 

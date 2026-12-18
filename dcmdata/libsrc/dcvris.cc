@@ -24,10 +24,7 @@
 #include "dcmtk/dcmdata/dcvris.h"
 #include "dcmtk/dcmdata/dcjson.h"
 #include "dcmtk/ofstd/ofstring.h"
-#include "dcmtk/ofstd/oflimits.h"
-
-#include <cerrno>
-#include <cstdlib>
+#include "dcmtk/ofstd/ofstd.h"
 
 #define MAX_IS_LENGTH 12
 
@@ -106,15 +103,8 @@ OFCondition DcmIntegerString::getSint32(Sint32 &sintVal,
     if (l_error.good())
     {
         /* convert string to integer value (reject values that do not fit into 32 bits) */
-        char *end = NULL;
-        errno = 0;
-        const long value = strtol(str.c_str(), &end, 10);
-        if ((end == str.c_str()) || (errno == ERANGE) ||
-            (value < OFnumeric_limits<Sint32>::min()) || (value > OFnumeric_limits<Sint32>::max()))
-        {
+        if (!OFStandard::stringToInteger(str.c_str(), sintVal))
             l_error = EC_CorruptedData;
-        } else
-            sintVal = OFstatic_cast(Sint32, value);
     }
     return l_error;
 }

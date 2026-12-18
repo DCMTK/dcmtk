@@ -498,6 +498,112 @@ OFTEST(ofstd_OFStandard_sanitizeFilename)
     OFCHECK_EQUAL(s, "_");
 }
 
+/* check that OFStandard::stringToSint64(), stringToUint64() and stringToInteger() convert
+ * valid numbers, respect the given range (or the range of the given type) and base, report
+ * the end of the number and reject values that are out of range (including negative values
+ * for the unsigned variants) */
+OFTEST(ofstd_OFStandard_stringToInteger)
+{
+    Sint64 s = 42;
+    Uint64 u = 42;
+    const char *end = NULL;
+    /* full 64-bit range */
+    OFCHECK(OFStandard::stringToSint64("-9223372036854775808", s));
+    OFCHECK_EQUAL(s, OFnumeric_limits<Sint64>::min());
+    OFCHECK(OFStandard::stringToSint64("9223372036854775807", s));
+    OFCHECK_EQUAL(s, OFnumeric_limits<Sint64>::max());
+    OFCHECK(OFStandard::stringToUint64("18446744073709551615", u));
+    OFCHECK_EQUAL(u, OFnumeric_limits<Uint64>::max());
+    /* values that do not fit into 64 bits, the result variable is not modified */
+    s = 42;
+    u = 42;
+    OFCHECK(!OFStandard::stringToSint64("-9223372036854775809", s));
+    OFCHECK(!OFStandard::stringToSint64("9223372036854775808", s));
+    OFCHECK(!OFStandard::stringToUint64("18446744073709551616", u));
+    OFCHECK_EQUAL(s, 42);
+    OFCHECK_EQUAL(u, 42);
+    /* user-defined range */
+    OFCHECK(OFStandard::stringToSint64("-32768", s, -32768, 32767));
+    OFCHECK_EQUAL(s, -32768);
+    OFCHECK(!OFStandard::stringToSint64("-32769", s, -32768, 32767));
+    OFCHECK(!OFStandard::stringToSint64("32768", s, -32768, 32767));
+    OFCHECK(OFStandard::stringToUint64("65535", u, 65535));
+    OFCHECK_EQUAL(u, 65535);
+    OFCHECK(!OFStandard::stringToUint64("65536", u, 65535));
+    /* negative numbers are rejected for unsigned values, also if they would wrap around */
+    OFCHECK(!OFStandard::stringToUint64("-1", u));
+    OFCHECK(!OFStandard::stringToUint64("  -1", u));
+    OFCHECK(!OFStandard::stringToUint64("-18446744073709551615", u));
+    OFCHECK(OFStandard::stringToUint64("-0", u));
+    OFCHECK_EQUAL(u, 0);
+    /* leading whitespace, plus sign and trailing characters */
+    OFCHECK(OFStandard::stringToSint64(" +12abc", s, -100, 100, 10, &end));
+    OFCHECK_EQUAL(s, 12);
+    OFCHECK_EQUAL(OFString(end), "abc");
+    OFCHECK(OFStandard::stringToUint64(" +34 ", u, 100, 10, &end));
+    OFCHECK_EQUAL(u, 34);
+    OFCHECK_EQUAL(OFString(end), " ");
+    /* hexadecimal numbers */
+    OFCHECK(OFStandard::stringToUint64("ffff,0010", u, 0xffff, 16, &end));
+    OFCHECK_EQUAL(u, 0xffff);
+    OFCHECK_EQUAL(OFString(end), ",0010");
+    OFCHECK(OFStandard::stringToUint64("0x7F", u, 0xff, 16));
+    OFCHECK_EQUAL(u, 0x7f);
+    OFCHECK(!OFStandard::stringToUint64("10000", u, 0xffff, 16));
+    OFCHECK(OFStandard::stringToSint64("-ff", s, -255, 255, 16));
+    OFCHECK_EQUAL(s, -255);
+    /* no number at all, the end pointer is not modified */
+    end = NULL;
+    OFCHECK(!OFStandard::stringToSint64(NULL, s));
+    OFCHECK(!OFStandard::stringToSint64("", s));
+    OFCHECK(!OFStandard::stringToSint64("abc", s, -100, 100, 10, &end));
+    OFCHECK(!OFStandard::stringToUint64(NULL, u));
+    OFCHECK(!OFStandard::stringToUint64(" ", u));
+    OFCHECK(!OFStandard::stringToUint64("-", u, 100, 10, &end));
+    OFCHECK(end == NULL);
+    /* range is derived from the given integer type */
+    Sint8 s8 = 42;
+    Uint8 u8 = 42;
+    Sint16 s16 = 42;
+    Uint16 u16 = 42;
+    Sint32 s32 = 42;
+    Uint32 u32 = 42;
+    OFCHECK(OFStandard::stringToInteger("-128", s8));
+    OFCHECK_EQUAL(s8, OFnumeric_limits<Sint8>::min());
+    OFCHECK(OFStandard::stringToInteger("ff", u8, 16));
+    OFCHECK_EQUAL(u8, OFnumeric_limits<Uint8>::max());
+    OFCHECK(OFStandard::stringToInteger("-32768", s16));
+    OFCHECK_EQUAL(s16, OFnumeric_limits<Sint16>::min());
+    OFCHECK(OFStandard::stringToInteger("65535", u16));
+    OFCHECK_EQUAL(u16, OFnumeric_limits<Uint16>::max());
+    OFCHECK(OFStandard::stringToInteger("2147483647", s32));
+    OFCHECK_EQUAL(s32, OFnumeric_limits<Sint32>::max());
+    OFCHECK(OFStandard::stringToInteger("4294967295", u32));
+    OFCHECK_EQUAL(u32, OFnumeric_limits<Uint32>::max());
+    OFCHECK(OFStandard::stringToInteger("-9223372036854775808", s));
+    OFCHECK_EQUAL(s, OFnumeric_limits<Sint64>::min());
+    OFCHECK(OFStandard::stringToInteger("18446744073709551615", u));
+    OFCHECK_EQUAL(u, OFnumeric_limits<Uint64>::max());
+    OFCHECK(OFStandard::stringToInteger("ffff,0010", u16, 16, &end));
+    OFCHECK_EQUAL(u16, 0xffff);
+    OFCHECK_EQUAL(OFString(end), ",0010");
+    /* values that do not fit into the type, the result variable is not modified */
+    s8 = 42;
+    u8 = 42;
+    OFCHECK(!OFStandard::stringToInteger("128", s8));
+    OFCHECK(!OFStandard::stringToInteger("-129", s8));
+    OFCHECK(!OFStandard::stringToInteger("100", u8, 16));
+    OFCHECK(!OFStandard::stringToInteger("-1", u8));
+    OFCHECK_EQUAL(s8, 42);
+    OFCHECK_EQUAL(u8, 42);
+    OFCHECK(!OFStandard::stringToInteger("32768", s16));
+    OFCHECK(!OFStandard::stringToInteger("65536", u16));
+    OFCHECK(!OFStandard::stringToInteger("-2147483649", s32));
+    OFCHECK(!OFStandard::stringToInteger("4294967296", u32));
+    OFCHECK(!OFStandard::stringToInteger("9223372036854775808", s));
+    OFCHECK(!OFStandard::stringToInteger("18446744073709551616", u));
+}
+
 OFTEST(ofstd_safeSubtractAddMult)
 {
   // --------------- Subtraction ----------------

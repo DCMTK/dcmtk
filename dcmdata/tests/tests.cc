@@ -195,5 +195,6 @@ OFTEST_REGISTER(dcmdata_jsonReader_urlDecode);
 OFTEST_REGISTER(dcmdata_jsonReader_fileURI);
 OFTEST_REGISTER(dcmdata_rleDecoderNoOp);
 OFTEST_REGISTER(dcmdata_integerString_getSint32);
+OFTEST_REGISTER(dcmdata_integerVR_putStringRange);
 
 OFTEST_MAIN("dcmdata")

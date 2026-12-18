@@ -348,18 +348,9 @@ OFCondition DcmSignedLong::putString(const char *stringVal,
         {
             /* get specified value from multi-valued string */
             pos = DcmElement::getValueFromString(stringVal, pos, stringLen, value);
-            if (value.empty() ||
-#ifdef SCNd32
-                (sscanf(value.c_str(), "%" SCNd32, &field[i]) != 1)
-#elif SIZEOF_LONG == 8
-                (sscanf(value.c_str(), "%d", &field[i]) != 1)
-#else
-                (sscanf(value.c_str(), "%ld", &field[i]) != 1)
-#endif
-                )
-            {
+            /* convert it to an integer (reject values that do not fit into the type) */
+            if (!OFStandard::stringToInteger(value.c_str(), field[i]))
                 errorFlag = EC_CorruptedData;
-            }
         }
         /* set binary data as the element value */
         if (errorFlag.good())

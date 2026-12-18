@@ -334,7 +334,8 @@ OFCondition DcmUnsignedShort::putString(const char *stringVal,
         {
             /* get specified value from multi-valued string */
             pos = DcmElement::getValueFromString(stringVal, pos, stringLen, value);
-            if (value.empty() || (sscanf(value.c_str(), "%hu", &field[i]) != 1))
+            /* convert it to an integer (reject values that do not fit into the type) */
+            if (!OFStandard::stringToInteger(value.c_str(), field[i]))
                 errorFlag = EC_CorruptedData;
         }
         /* set binary data as the element value */
