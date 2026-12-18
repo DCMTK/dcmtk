@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2015, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -28,6 +28,16 @@
 
 #include "dcmtk/dcmsr/dsrtypes.h"
 #include "dcmtk/dcmsr/dsrtlist.h"
+
+
+/** get the default item which is returned in DSRReferencedDateTimeList::getItem() if the
+ *  index is invalid.  This explicit specialization of the function template is declared
+ *  here, so it is also exported from the dcmsr library (e.g. when built as a shared
+ *  library).
+ *  @return a reference to an empty item of type OFString.
+ */
+template<>
+DCMTK_DCMSR_EXPORT const OFString& DSRgetEmptyItem<OFString>();
 
 
 /*---------------------*

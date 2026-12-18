@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2024, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -101,6 +101,16 @@ class DCMTK_DCMSR_EXPORT DSRWaveformChannelItem
     /// channel number value (VR=US)
     Uint16 ChannelNumber;
 };
+
+
+/** get the default item which is returned in DSRWaveformChannelList::getItem() if the
+ *  index is invalid.  This explicit specialization of the function template is declared
+ *  here, so it is also exported from the dcmsr library (e.g. when built as a shared
+ *  library).
+ *  @return a reference to an empty item of type DSRWaveformChannelItem.
+ */
+template<>
+DCMTK_DCMSR_EXPORT const DSRWaveformChannelItem& DSRgetEmptyItem<DSRWaveformChannelItem>();
 
 
 /** Class for waveform channel lists

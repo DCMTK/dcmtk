@@ -39,6 +39,8 @@
 
 /** get the default item which is returned in DSRListOfItems::getItem() if the index is invalid.
  *  This function needs to be specialized and instantiated for each different use of DSRListOfItems.
+ *  If the list class is used outside of the dcmsr library, the specialization should also
+ *  be declared with DCMTK_DCMSR_EXPORT in the header file of this class.
  *  @tparam T the type of the object that will be returned.
  *  @return a reference to an object of type T.
  */

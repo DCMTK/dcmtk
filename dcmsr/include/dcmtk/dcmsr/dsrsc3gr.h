@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2010-2024, OFFIS e.V.
+ *  Copyright (C) 2010-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -88,6 +88,15 @@ class DCMTK_DCMSR_EXPORT DSRGraphicData3DItem
     /// z value (VR=FL)
     Float32 ZCoord;
 };
+
+
+/** get the default item which is returned in DSRGraphicData3DList::getItem() if the index
+ *  is invalid.  This explicit specialization of the function template is declared here,
+ *  so it is also exported from the dcmsr library (e.g. when built as a shared library).
+ *  @return a reference to an empty item of type DSRGraphicData3DItem.
+ */
+template<>
+DCMTK_DCMSR_EXPORT const DSRGraphicData3DItem& DSRgetEmptyItem<DSRGraphicData3DItem>();
 
 
 /** Class for graphic data (3D) lists

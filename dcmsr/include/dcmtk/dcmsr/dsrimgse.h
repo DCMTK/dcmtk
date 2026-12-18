@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2013-2015, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2013-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -28,6 +28,15 @@
 
 #include "dcmtk/dcmsr/dsrtypes.h"
 #include "dcmtk/dcmsr/dsrtlist.h"
+
+
+/** get the default item which is returned in DSRImageSegmentList::getItem() if the index
+ *  is invalid.  This explicit specialization of the function template is declared here,
+ *  so it is also exported from the dcmsr library (e.g. when built as a shared library).
+ *  @return a reference to an empty item of type Uint16.
+ */
+template<>
+DCMTK_DCMSR_EXPORT const Uint16& DSRgetEmptyItem<Uint16>();
 
 
 /*---------------------*
