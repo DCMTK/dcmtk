@@ -323,43 +323,15 @@ OFCondition DcmFloatingPointSingle::putString(const char *stringVal)
 OFCondition DcmFloatingPointSingle::putString(const char *stringVal,
                                               const Uint32 stringLen)
 {
-    errorFlag = EC_Normal;
-    /* determine VM of the string */
-    const unsigned long vm = DcmElement::determineVM(stringVal, stringLen);
-    if (vm > 0)
-    {
-        /* reject values whose overall length would exceed the 32-bit DICOM value length
-         * limit; this also prevents an integer overflow in the allocation size below
-         */
-        if (vm > DCM_UndefinedLength / sizeof(Float32))
-        {
-            errorFlag = EC_ElemLengthExceeds32BitField;
-            return errorFlag;
-        }
-        Float32 *field = new Float32[vm];
-        OFBool success = OFFalse;
-        OFString value;
-        size_t pos = 0;
-        /* retrieve float data from character string */
-        for (unsigned long i = 0; (i < vm) && errorFlag.good(); i++)
-        {
-            /* get specified value from multi-valued string */
-            pos = DcmElement::getValueFromString(stringVal, pos, stringLen, value);
-            if (!value.empty())
-            {
-                field[i] = OFstatic_cast(Float32, OFStandard::atof(value.c_str(), &success));
-                if (!success)
-                    errorFlag = EC_CorruptedData;
-            } else
-                errorFlag = EC_CorruptedData;
-        }
-        /* set binary data as the element value */
-        if (errorFlag.good())
-            errorFlag = putFloat32Array(field, vm);
-        /* delete temporary buffer */
-        delete[] field;
-    } else
-        errorFlag = putValue(NULL, 0);
+    Float32 *field = NULL;
+    unsigned long vm = 0;
+    /* retrieve float data from character string */
+    errorFlag = createArrayFromString(stringVal, stringLen, floatFromString<Float32>, field, vm);
+    /* set binary data as the element value (an empty string clears the value) */
+    if (errorFlag.good())
+        errorFlag = putFloat32Array(field, vm);
+    /* delete temporary buffer */
+    delete[] field;
     return errorFlag;
 }
 

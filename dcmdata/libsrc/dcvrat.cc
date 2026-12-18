@@ -394,48 +394,34 @@ OFCondition DcmAttributeTag::putString(const char *stringVal)
 }
 
 
+/* Conversion function for putString(): parse "(gggg,eeee)" and store the group and
+ * element number in two array fields (numbers that do not fit into 16 bits are rejected).
+ */
+static OFBool tagFromString(const OFString &value,
+                            Uint16 *field)
+{
+    DcmTagKey tagKey;
+    const char *p = value.c_str();
+    if ((*p != '(') || !tagKey.fromString(p))
+        return OFFalse;
+    field[0] = tagKey.getGroup();
+    field[1] = tagKey.getElement();
+    return OFTrue;
+}
+
+
 OFCondition DcmAttributeTag::putString(const char *stringVal,
                                        const Uint32 stringLen)
 {
-    errorFlag = EC_Normal;
-    /* determine VM of the string */
-    unsigned long vm = DcmElement::determineVM(stringVal, stringLen);
-    if (vm > 0)
-    {
-        /* reject values whose overall length would exceed the 32-bit DICOM value length
-         * limit; this also prevents an integer overflow in the allocation size below
-         * (each attribute tag value occupies two Uint16 words)
-         */
-        if (vm > DCM_UndefinedLength / (2 * sizeof(Uint16)))
-        {
-            errorFlag = EC_ElemLengthExceeds32BitField;
-            return errorFlag;
-        }
-        Uint16 * field = new Uint16[2 * vm];
-        OFString value;
-        DcmTagKey tagKey;
-        size_t pos = 0;
-        /* retrieve attribute tag data from character string */
-        for (unsigned long i = 0; (i < 2 * vm) && errorFlag.good(); i += 2)
-        {
-            /* get specified value from multi-valued string */
-            pos = DcmElement::getValueFromString(stringVal, pos, stringLen, value);
-            /* parse "(gggg,eeee)" (reject group or element numbers that do not fit into 16 bits) */
-            const char *p = value.c_str();
-            if ((*p == '(') && tagKey.fromString(p))
-            {
-                field[i] = tagKey.getGroup();
-                field[i + 1] = tagKey.getElement();
-            } else
-                errorFlag = EC_CorruptedData;
-        }
-        /* set binary data as the element value */
-        if (errorFlag.good())
-            errorFlag = putUint16Array(field, vm);
-        /* delete temporary buffer */
-        delete[] field;
-    } else
-        putValue(NULL, 0);
+    Uint16 *field = NULL;
+    unsigned long vm = 0;
+    /* retrieve attribute tag data from character string (a value occupies two array fields) */
+    errorFlag = createArrayFromString(stringVal, stringLen, tagFromString, field, vm, 2);
+    /* set binary data as the element value (an empty string clears the value) */
+    if (errorFlag.good())
+        errorFlag = putUint16Array(field, vm);
+    /* delete temporary buffer */
+    delete[] field;
     return errorFlag;
 }
 

@@ -196,6 +196,7 @@ OFTEST_REGISTER(dcmdata_jsonReader_fileURI);
 OFTEST_REGISTER(dcmdata_rleDecoderNoOp);
 OFTEST_REGISTER(dcmdata_integerString_getSint32);
 OFTEST_REGISTER(dcmdata_integerVR_putStringRange);
+OFTEST_REGISTER(dcmdata_binaryVR_putString);
 OFTEST_REGISTER(dcmdata_otherByteOtherWord_putStringRange);
 OFTEST_REGISTER(dcmdata_attributeTag_putStringRange);
 OFTEST_REGISTER(dcmdata_tagKeyFromString);

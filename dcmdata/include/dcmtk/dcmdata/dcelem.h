@@ -26,6 +26,7 @@
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 
 #include "dcmtk/dcmdata/dcobject.h"
+#include "dcmtk/ofstd/ofstd.h"
 #include "dcmtk/ofstd/ofstring.h"
 #include "dcmtk/ofstd/oftypes.h"
 
@@ -969,6 +970,95 @@ class DCMTK_DCMDATA_EXPORT DcmElement
       Uint16 bitsStored) const;
 
   protected:
+
+    /** create an array of binary values from a string that consists of multiple values
+     *  separated by a backslash.  This is the common part of the putString() methods of
+     *  the VR classes with binary values.  The array is allocated with new[] and has to
+     *  be deleted by the caller.
+     *  @param str character string (might be NULL)
+     *  @param len length of the string (number of characters without the trailing NULL byte)
+     *  @param convert function that converts a single value.  It receives the value as a
+     *    string together with a pointer to the array fields of this value (their number
+     *    is given by 'fieldsPerValue'), and returns OFTrue if the conversion succeeded.
+     *  @param field variable in which the pointer to the new array is stored (NULL if the
+     *    string contains no value or in case of error)
+     *  @param numValues variable in which the number of values in the string, i.e.\ the
+     *    value multiplicity, is stored (0 in case of error)
+     *  @param fieldsPerValue number of array fields that a single value consists of
+     *  @return EC_Normal if successful (also if the string contains no value),
+     *    EC_CorruptedData if one of the values could not be converted,
+     *    EC_ElemLengthExceeds32BitField if the array would exceed the 32-bit DICOM value
+     *    length limit
+     */
+    template<typename T>
+    static OFCondition createArrayFromString(const char *str,
+                                             const size_t len,
+                                             OFBool (*convert)(const OFString &value, T *field),
+                                             T *&field,
+                                             unsigned long &numValues,
+                                             const size_t fieldsPerValue = 1)
+    {
+        OFCondition result = EC_Normal;
+        field = NULL;
+        numValues = 0;
+        /* determine VM of the string */
+        const unsigned long vm = determineVM(str, len);
+        if (vm > 0)
+        {
+            /* reject values whose overall length would exceed the 32-bit DICOM value length
+             * limit; this also prevents an integer overflow in the allocation size below
+             */
+            if (vm > DCM_UndefinedLength / (fieldsPerValue * sizeof(T)))
+                return EC_ElemLengthExceeds32BitField;
+            T *array = new T[fieldsPerValue * vm];
+            OFString value;
+            size_t pos = 0;
+            for (unsigned long i = 0; (i < vm) && result.good(); i++)
+            {
+                /* get specified value from multi-valued string */
+                pos = getValueFromString(str, pos, len, value);
+                /* convert it and store the result in the array */
+                if (!convert(value, array + fieldsPerValue * i))
+                    result = EC_CorruptedData;
+            }
+            if (result.good())
+            {
+                field = array;
+                numValues = vm;
+            } else
+                delete[] array;
+        }
+        return result;
+    }
+
+    /** convert a string to an integer value.  Values that do not fit into the integer
+     *  type are rejected.  To be used as conversion function of createArrayFromString().
+     *  @param value string with a decimal number
+     *  @param field pointer to the variable in which the result is stored
+     *  @return OFTrue if successful, OFFalse otherwise
+     */
+    template<typename T>
+    static OFBool integerFromString(const OFString &value,
+                                    T *field)
+    {
+        return OFStandard::stringToInteger(value.c_str(), *field);
+    }
+
+    /** convert a string to a floating point value.  An empty string is rejected.
+     *  To be used as conversion function of createArrayFromString().
+     *  @param value string with a floating point number
+     *  @param field pointer to the variable in which the result is stored
+     *  @return OFTrue if successful, OFFalse otherwise
+     */
+    template<typename T>
+    static OFBool floatFromString(const OFString &value,
+                                  T *field)
+    {
+        OFBool success = OFFalse;
+        if (!value.empty())
+            *field = OFstatic_cast(T, OFStandard::atof(value.c_str(), &success));
+        return success;
+    }
 
     /** This function returns this element's value. The returned value corresponds to the
      *  byte ordering (little or big endian) that was passed.

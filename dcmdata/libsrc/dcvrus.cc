@@ -313,38 +313,15 @@ OFCondition DcmUnsignedShort::putString(const char *stringVal)
 OFCondition DcmUnsignedShort::putString(const char *stringVal,
                                         const Uint32 stringLen)
 {
-    errorFlag = EC_Normal;
-    /* determine VM of the string */
-    const unsigned long vm = DcmElement::determineVM(stringVal, stringLen);
-    if (vm > 0)
-    {
-        /* reject values whose overall length would exceed the 32-bit DICOM value length
-         * limit; this also prevents an integer overflow in the allocation size below
-         */
-        if (vm > DCM_UndefinedLength / sizeof(Uint16))
-        {
-            errorFlag = EC_ElemLengthExceeds32BitField;
-            return errorFlag;
-        }
-        Uint16 *field = new Uint16[vm];
-        OFString value;
-        size_t pos = 0;
-        /* retrieve unsigned integer data from character string */
-        for (unsigned long i = 0; (i < vm) && errorFlag.good(); i++)
-        {
-            /* get specified value from multi-valued string */
-            pos = DcmElement::getValueFromString(stringVal, pos, stringLen, value);
-            /* convert it to an integer (reject values that do not fit into the type) */
-            if (!OFStandard::stringToInteger(value.c_str(), field[i]))
-                errorFlag = EC_CorruptedData;
-        }
-        /* set binary data as the element value */
-        if (errorFlag.good())
-            errorFlag = putUint16Array(field, vm);
-        /* delete temporary buffer */
-        delete[] field;
-    } else
-        errorFlag = putValue(NULL, 0);
+    Uint16 *field = NULL;
+    unsigned long vm = 0;
+    /* retrieve unsigned integer data from character string (values that do not fit are rejected) */
+    errorFlag = createArrayFromString(stringVal, stringLen, integerFromString<Uint16>, field, vm);
+    /* set binary data as the element value (an empty string clears the value) */
+    if (errorFlag.good())
+        errorFlag = putUint16Array(field, vm);
+    /* delete temporary buffer */
+    delete[] field;
     return errorFlag;
 }
 

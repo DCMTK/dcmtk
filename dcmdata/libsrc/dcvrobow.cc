@@ -425,57 +425,41 @@ OFCondition DcmOtherByteOtherWord::putString(const char *stringVal)
 }
 
 
+/* Conversion function for putString(): convert a hexadecimal number to a byte or word
+ * (values that do not fit into the type are rejected).
+ */
+template<typename T>
+static OFBool hexValueFromString(const OFString &value,
+                                 T *field)
+{
+    return OFStandard::stringToInteger(value.c_str(), *field, 16);
+}
+
+
 OFCondition DcmOtherByteOtherWord::putString(const char *stringVal,
                                              const Uint32 stringLen)
 {
-    errorFlag = EC_Normal;
-    /* determine VM of the string */
-    unsigned long vm = DcmElement::determineVM(stringVal, stringLen);
-    if (vm > 0)
+    const DcmEVR evr = getTag().getEVR();
+    unsigned long vm = 0;
+    /* retrieve binary data from hexa-decimal string and set it as the element value
+     * (an empty string clears the value)
+     */
+    if (evr == EVR_OW || evr == EVR_lt)
     {
-        const DcmEVR evr = getTag().getEVR();
-        Uint8 *byteField = NULL;
         Uint16 *wordField = NULL;
-        /* reject values whose overall length would exceed the 32-bit DICOM value length
-         * limit; this also prevents an integer overflow in the allocation size below
-         */
-        const size_t bytesPerValue = (evr == EVR_OW || evr == EVR_lt) ? sizeof(Uint16) : sizeof(Uint8);
-        if (vm > DCM_UndefinedLength / bytesPerValue)
-        {
-            errorFlag = EC_ElemLengthExceeds32BitField;
-            return errorFlag;
-        }
-        /* create new value field */
-        if (evr == EVR_OW || evr == EVR_lt)
-            wordField = new Uint16[vm];
-        else
-            byteField = new Uint8[vm];
-        OFString value;
-        size_t pos = 0;
-        /* retrieve binary data from hexa-decimal string */
-        for (unsigned long i = 0; (i < vm) && errorFlag.good(); i++)
-        {
-            /* get specified value from multi-valued string */
-            pos = DcmElement::getValueFromString(stringVal, pos, stringLen, value);
-            /* convert it to an integer (reject values that do not fit into a word or byte) */
-            const OFBool success = (wordField != NULL) ? OFStandard::stringToInteger(value.c_str(), wordField[i], 16)
-                                                       : OFStandard::stringToInteger(value.c_str(), byteField[i], 16);
-            if (!success)
-                errorFlag = EC_CorruptedData;
-        }
-        /* set binary data as the element value */
+        errorFlag = createArrayFromString(stringVal, stringLen, hexValueFromString<Uint16>, wordField, vm);
         if (errorFlag.good())
-        {
-            if (evr == EVR_OW || evr == EVR_lt)
-                errorFlag = putUint16Array(wordField, vm);
-            else
-                errorFlag = putUint8Array(byteField, vm);
-        }
-        /* delete temporary buffers */
-        delete[] byteField;
+            errorFlag = putUint16Array(wordField, vm);
+        /* delete temporary buffer */
         delete[] wordField;
-    } else
-        putValue(NULL, 0);
+    } else {
+        Uint8 *byteField = NULL;
+        errorFlag = createArrayFromString(stringVal, stringLen, hexValueFromString<Uint8>, byteField, vm);
+        if (errorFlag.good())
+            errorFlag = putUint8Array(byteField, vm);
+        /* delete temporary buffer */
+        delete[] byteField;
+    }
     return errorFlag;
 }
 

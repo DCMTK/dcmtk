@@ -321,43 +321,15 @@ OFCondition DcmFloatingPointDouble::putString(const char *stringVal)
 OFCondition DcmFloatingPointDouble::putString(const char *stringVal,
                                               const Uint32 stringLen)
 {
-    errorFlag = EC_Normal;
-    /* determine VM of the string */
-    const unsigned long vm = DcmElement::determineVM(stringVal, stringLen);
-    if (vm > 0)
-    {
-        /* reject values whose overall length would exceed the 32-bit DICOM value length
-         * limit; this also prevents an integer overflow in the allocation size below
-         */
-        if (vm > DCM_UndefinedLength / sizeof(Float64))
-        {
-            errorFlag = EC_ElemLengthExceeds32BitField;
-            return errorFlag;
-        }
-        Float64 *field = new Float64[vm];
-        OFBool success = OFFalse;
-        OFString value;
-        size_t pos = 0;
-        /* retrieve double data from character string */
-        for (unsigned long i = 0; (i < vm) && errorFlag.good(); i++)
-        {
-            /* get specified value from multi-valued string */
-            pos = DcmElement::getValueFromString(stringVal, pos, stringLen, value);
-            if (!value.empty())
-            {
-                field[i] = OFStandard::atof(value.c_str(), &success);
-                if (!success)
-                    errorFlag = EC_CorruptedData;
-            } else
-                errorFlag = EC_CorruptedData;
-        }
-        /* set binary data as the element value */
-        if (errorFlag == EC_Normal)
-            errorFlag = putFloat64Array(field, vm);
-        /* delete temporary buffer */
-        delete[] field;
-    } else
-        putValue(NULL, 0);
+    Float64 *field = NULL;
+    unsigned long vm = 0;
+    /* retrieve double data from character string */
+    errorFlag = createArrayFromString(stringVal, stringLen, floatFromString<Float64>, field, vm);
+    /* set binary data as the element value (an empty string clears the value) */
+    if (errorFlag.good())
+        errorFlag = putFloat64Array(field, vm);
+    /* delete temporary buffer */
+    delete[] field;
     return errorFlag;
 }
 
