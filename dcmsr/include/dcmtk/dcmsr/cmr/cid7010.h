@@ -6,7 +6,7 @@
  *  Header file for class CID7010_KeyObjectSelectionDocumentTitle
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-12-14 19:08:45 by J. Riesmeier
+ *  File created on 2026-12-20 02:23:55 by J. Riesmeier
  *
  */
 
@@ -237,10 +237,29 @@ class DCMTK_CMR_EXPORT CID7010_KeyObjectSelectionDocumentTitle
     static DSRCodedEntryValue getCodedEntry(const EnumType value,
                                             const OFBool enhancedEncodingMode = OFFalse);
 
+    /** get keyword of the given type.
+     *  The keyword is the name of the enumerated value, which is derived from the code
+     *  meaning by DCMTK (there are no official keywords for codes in the DICOM standard
+     *  yet).  It can be used for selecting a coded entry by name, e.g. in a command line
+     *  tool.
+     ** @param  value  type for which the keyword is requested
+     ** @return keyword of the given type, empty string if the type is invalid
+     */
+    static const char *getKeyword(const EnumType value);
+
+    /** find type for the given keyword (see getKeyword())
+     ** @param  keyword  keyword to be searched for (case-sensitive)
+     *  @param  value    variable in which the type is stored (if found)
+     ** @return status, EC_Normal if found, SR_EC_KeywordNotInContextGroup otherwise
+     */
+    static OFCondition findKeyword(const OFString &keyword,
+                                   EnumType &value);
+
   // --- reintroduce methods from base class
 
      using DSRContextGroup::selectValue;
      using DSRContextGroup::findCodedEntry;
+     using DSRContextGroup::getKeyword;
 
 
   protected:

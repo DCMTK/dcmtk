@@ -319,6 +319,7 @@ makeOFConditionConst(SR_EC_CannotCreateUniqueNodeID,            OFM_dcmsr, 38, O
 makeOFConditionConst(SR_EC_NoRootTemplate,                      OFM_dcmsr, 39, OF_ok,    "No particular Root Template prescribed");
 makeOFConditionConst(SR_EC_IncompleteEvidence,                  OFM_dcmsr, 40, OF_error, "Incomplete Evidence");
 makeOFConditionConst(SR_EC_InconsistentEvidence,                OFM_dcmsr, 41, OF_error, "Inconsistent Evidence");
+makeOFConditionConst(SR_EC_KeywordNotInContextGroup,            OFM_dcmsr, 42, OF_error, "Keyword not in Context Group");
 
 // NOTE:
 // error codes 500 and above are reserved for the SR IOD classes (see "cmr/ioddef.h"),

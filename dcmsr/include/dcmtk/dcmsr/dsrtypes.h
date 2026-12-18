@@ -246,6 +246,9 @@ extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_IncompleteEvidence;
 /// error: composite object listed in the evidence sequence(s) although it should not be
 extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_InconsistentEvidence;
 
+/// error: a given keyword is not contained in the context group
+extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_KeywordNotInContextGroup;
+
 ///@}
 
 

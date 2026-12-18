@@ -6,7 +6,7 @@
  *  Source file for class CID7011_RejectedForQualityReason
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-12-14 23:02:29 by J. Riesmeier
+ *  File created on 2026-12-19 00:23:36 by J. Riesmeier
  *
  */
 
@@ -31,6 +31,7 @@
 struct CID7011_CodedEntryStruct
 {
     CID7011_RejectedForQualityReason::EnumType Type;
+    const char *Keyword;
     const char *CodeValue;
     const char *CodingSchemeDesignator;
     const char *CodeMeaning;
@@ -45,22 +46,22 @@ struct CID7011_CodedEntryStruct
 
 static const CID7011_CodedEntryStruct StandardCodes[] =
 {
-    {CID7011_RejectedForQualityReason::ImageArtifacts,                           "111207", "DCM", "Image artifact(s)"},
-    {CID7011_RejectedForQualityReason::GridArtifacts,                            "111208", "DCM", "Grid artifact(s)"},
-    {CID7011_RejectedForQualityReason::Positioning,                              "111209", "DCM", "Positioning"},
-    {CID7011_RejectedForQualityReason::MotionBlur,                               "111210", "DCM", "Motion blur"},
-    {CID7011_RejectedForQualityReason::UnderExposed,                             "111211", "DCM", "Under exposed"},
-    {CID7011_RejectedForQualityReason::OverExposed,                              "111212", "DCM", "Over exposed"},
-    {CID7011_RejectedForQualityReason::NoImage,                                  "111213", "DCM", "No image"},
-    {CID7011_RejectedForQualityReason::DetectorArtifacts,                        "111214", "DCM", "Detector artifact(s)"},
-    {CID7011_RejectedForQualityReason::ArtifactsOtherThanGridOrDetectorArtifact, "111215", "DCM", "Artifact(s) other than grid or detector artifact"},
-    {CID7011_RejectedForQualityReason::MechanicalFailure,                        "111216", "DCM", "Mechanical failure"},
-    {CID7011_RejectedForQualityReason::ElectricalFailure,                        "111217", "DCM", "Electrical failure"},
-    {CID7011_RejectedForQualityReason::SoftwareFailure,                          "111218", "DCM", "Software failure"},
-    {CID7011_RejectedForQualityReason::InappropriateImageProcessing,             "111219", "DCM", "Inappropriate image processing"},
-    {CID7011_RejectedForQualityReason::OtherFailure,                             "111220", "DCM", "Other failure"},
-    {CID7011_RejectedForQualityReason::UnknownFailure,                           "111221", "DCM", "Unknown failure"},
-    {CID7011_RejectedForQualityReason::DoubleExposure,                           "113026", "DCM", "Double exposure"}
+    {CID7011_RejectedForQualityReason::ImageArtifacts,                           "ImageArtifacts",                           "111207", "DCM", "Image artifact(s)"},
+    {CID7011_RejectedForQualityReason::GridArtifacts,                            "GridArtifacts",                            "111208", "DCM", "Grid artifact(s)"},
+    {CID7011_RejectedForQualityReason::Positioning,                              "Positioning",                              "111209", "DCM", "Positioning"},
+    {CID7011_RejectedForQualityReason::MotionBlur,                               "MotionBlur",                               "111210", "DCM", "Motion blur"},
+    {CID7011_RejectedForQualityReason::UnderExposed,                             "UnderExposed",                             "111211", "DCM", "Under exposed"},
+    {CID7011_RejectedForQualityReason::OverExposed,                              "OverExposed",                              "111212", "DCM", "Over exposed"},
+    {CID7011_RejectedForQualityReason::NoImage,                                  "NoImage",                                  "111213", "DCM", "No image"},
+    {CID7011_RejectedForQualityReason::DetectorArtifacts,                        "DetectorArtifacts",                        "111214", "DCM", "Detector artifact(s)"},
+    {CID7011_RejectedForQualityReason::ArtifactsOtherThanGridOrDetectorArtifact, "ArtifactsOtherThanGridOrDetectorArtifact", "111215", "DCM", "Artifact(s) other than grid or detector artifact"},
+    {CID7011_RejectedForQualityReason::MechanicalFailure,                        "MechanicalFailure",                        "111216", "DCM", "Mechanical failure"},
+    {CID7011_RejectedForQualityReason::ElectricalFailure,                        "ElectricalFailure",                        "111217", "DCM", "Electrical failure"},
+    {CID7011_RejectedForQualityReason::SoftwareFailure,                          "SoftwareFailure",                          "111218", "DCM", "Software failure"},
+    {CID7011_RejectedForQualityReason::InappropriateImageProcessing,             "InappropriateImageProcessing",             "111219", "DCM", "Inappropriate image processing"},
+    {CID7011_RejectedForQualityReason::OtherFailure,                             "OtherFailure",                             "111220", "DCM", "Other failure"},
+    {CID7011_RejectedForQualityReason::UnknownFailure,                           "UnknownFailure",                           "111221", "DCM", "Unknown failure"},
+    {CID7011_RejectedForQualityReason::DoubleExposure,                           "DoubleExposure",                           "113026", "DCM", "Double exposure"}
 };
 
 static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID7011_CodedEntryStruct);
@@ -71,6 +72,14 @@ static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID70
 static const Uint16 SortedStandardCodeIndices[] =
 {
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
+};
+
+
+// indices of the standard coded entries (sorted by keyword)
+
+static const Uint16 SortedKeywordIndices[] =
+{
+    8, 7, 15, 10, 1, 0, 12, 9, 3, 6, 13, 5, 2, 11, 4, 14
 };
 
 
@@ -168,6 +177,32 @@ DSRCodedEntryValue CID7011_RejectedForQualityReason::getCodedEntry(const EnumTyp
             setEnhancedEncodingMode(codedEntry);
     }
     return codedEntry;
+}
+
+
+const char *CID7011_RejectedForQualityReason::getKeyword(const EnumType value)
+{
+    const char *keyword = "";
+    /* the enumerated value is used as an index to the list (check for a valid value) */
+    const size_t index = OFstatic_cast(size_t, value);
+    if ((index < NumberOfStandardCodes) && (StandardCodes[index].Type == value))
+        keyword = StandardCodes[index].Keyword;
+    return keyword;
+}
+
+
+OFCondition CID7011_RejectedForQualityReason::findKeyword(const OFString &keyword,
+                                                          EnumType &value)
+{
+    OFCondition result = SR_EC_KeywordNotInContextGroup;
+    /* search for the keyword in the list of standard coded entries */
+    const CID7011_CodedEntryStruct *code = findStandardKeyword(keyword, StandardCodes, NumberOfStandardCodes, SortedKeywordIndices);
+    if (code != NULL)
+    {
+        value = code->Type;
+        result = EC_Normal;
+    }
+    return result;
 }
 
 

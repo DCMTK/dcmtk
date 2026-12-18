@@ -71,6 +71,23 @@ static void checkStandardCodes()
 }
 
 
+// check that all keywords of the given context group class can be found
+template<class T>
+static void checkKeywords()
+{
+    const size_t count = OFstatic_cast(size_t, T::last) + 1;
+    for (size_t i = 0; i < count; ++i)
+    {
+        const typename T::EnumType value = OFstatic_cast(typename T::EnumType, i);
+        const OFString keyword = T::getKeyword(value);
+        typename T::EnumType foundValue = T::last;
+        OFCHECK(!keyword.empty());
+        OFCHECK(T::findKeyword(keyword, foundValue).good());
+        OFCHECK(foundValue == value);
+    }
+}
+
+
 OFTEST(dcmsr_findCodedEntryWithDuplicates)
 {
     CID11_AdministrationRoute ctxGroup;
@@ -207,4 +224,28 @@ OFTEST(dcmsr_findAllStandardCodesInContextGroups)
     checkStandardCodes<CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement>();
     checkStandardCodes<CID10013_CTAcquisitionType>();
     checkStandardCodes<CID10033_CTReconstructionAlgorithm>();
+}
+
+
+OFTEST(dcmsr_findKeywordsInContextGroups)
+{
+    /* each enumerated value has to be found by its keyword */
+    checkKeywords<CID7010_KeyObjectSelectionDocumentTitle>();
+    checkKeywords<CID7011_RejectedForQualityReason>();
+    checkKeywords<CID7012_BestInSet>();
+    /* check some particular keywords */
+    CID7010_KeyObjectSelectionDocumentTitle::EnumType value = CID7010_KeyObjectSelectionDocumentTitle::last;
+    OFCHECK_EQUAL(OFString(CID7010_KeyObjectSelectionDocumentTitle::getKeyword(CID7010_KeyObjectSelectionDocumentTitle::OfInterest)), "OfInterest");
+    OFCHECK(CID7010_KeyObjectSelectionDocumentTitle::findKeyword("OfInterest", value).good());
+    OFCHECK(value == CID7010_KeyObjectSelectionDocumentTitle::OfInterest);
+    /* the search is case-sensitive, and the value is not changed if not found */
+    OFCHECK(CID7010_KeyObjectSelectionDocumentTitle::findKeyword("ofinterest", value) == SR_EC_KeywordNotInContextGroup);
+    OFCHECK(CID7010_KeyObjectSelectionDocumentTitle::findKeyword("", value) == SR_EC_KeywordNotInContextGroup);
+    OFCHECK(CID7010_KeyObjectSelectionDocumentTitle::findKeyword("AAA", value) == SR_EC_KeywordNotInContextGroup);
+    OFCHECK(CID7010_KeyObjectSelectionDocumentTitle::findKeyword("zzz", value) == SR_EC_KeywordNotInContextGroup);
+    OFCHECK(value == CID7010_KeyObjectSelectionDocumentTitle::OfInterest);
+    /* an invalid enumerated value results in an empty keyword */
+    OFCHECK_EQUAL(OFString(CID7012_BestInSet::getKeyword(OFstatic_cast(CID7012_BestInSet::EnumType, CID7012_BestInSet::last + 1))), "");
+    /* the keyword of the context group itself is still available */
+    OFCHECK_EQUAL(CID7010_KeyObjectSelectionDocumentTitle().getKeyword(), "KeyObjectSelectionDocumentTitle");
 }

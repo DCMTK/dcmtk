@@ -6,7 +6,7 @@
  *  Source file for class CID7012_BestInSet
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-12-14 23:02:29 by J. Riesmeier
+ *  File created on 2026-12-19 00:23:36 by J. Riesmeier
  *
  */
 
@@ -31,6 +31,7 @@
 struct CID7012_CodedEntryStruct
 {
     CID7012_BestInSet::EnumType Type;
+    const char *Keyword;
     const char *CodeValue;
     const char *CodingSchemeDesignator;
     const char *CodeMeaning;
@@ -45,10 +46,10 @@ struct CID7012_CodedEntryStruct
 
 static const CID7012_CodedEntryStruct StandardCodes[] =
 {
-    {CID7012_BestInSet::Study,                  "113014", "DCM", "Study"},
-    {CID7012_BestInSet::Series,                 "113015", "DCM", "Series"},
-    {CID7012_BestInSet::PerformedProcedureStep, "113016", "DCM", "Performed Procedure Step"},
-    {CID7012_BestInSet::StageView,              "113017", "DCM", "Stage-View"}
+    {CID7012_BestInSet::Study,                  "Study",                  "113014", "DCM", "Study"},
+    {CID7012_BestInSet::Series,                 "Series",                 "113015", "DCM", "Series"},
+    {CID7012_BestInSet::PerformedProcedureStep, "PerformedProcedureStep", "113016", "DCM", "Performed Procedure Step"},
+    {CID7012_BestInSet::StageView,              "StageView",              "113017", "DCM", "Stage-View"}
 };
 
 static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID7012_CodedEntryStruct);
@@ -59,6 +60,14 @@ static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID70
 static const Uint16 SortedStandardCodeIndices[] =
 {
     0, 1, 2, 3
+};
+
+
+// indices of the standard coded entries (sorted by keyword)
+
+static const Uint16 SortedKeywordIndices[] =
+{
+    2, 1, 3, 0
 };
 
 
@@ -156,6 +165,32 @@ DSRCodedEntryValue CID7012_BestInSet::getCodedEntry(const EnumType value,
             setEnhancedEncodingMode(codedEntry);
     }
     return codedEntry;
+}
+
+
+const char *CID7012_BestInSet::getKeyword(const EnumType value)
+{
+    const char *keyword = "";
+    /* the enumerated value is used as an index to the list (check for a valid value) */
+    const size_t index = OFstatic_cast(size_t, value);
+    if ((index < NumberOfStandardCodes) && (StandardCodes[index].Type == value))
+        keyword = StandardCodes[index].Keyword;
+    return keyword;
+}
+
+
+OFCondition CID7012_BestInSet::findKeyword(const OFString &keyword,
+                                           EnumType &value)
+{
+    OFCondition result = SR_EC_KeywordNotInContextGroup;
+    /* search for the keyword in the list of standard coded entries */
+    const CID7012_CodedEntryStruct *code = findStandardKeyword(keyword, StandardCodes, NumberOfStandardCodes, SortedKeywordIndices);
+    if (code != NULL)
+    {
+        value = code->Type;
+        result = EC_Normal;
+    }
+    return result;
 }
 
 

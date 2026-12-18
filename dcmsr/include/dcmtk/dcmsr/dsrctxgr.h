@@ -329,6 +329,25 @@ class DCMTK_DCMSR_EXPORT DSRContextGroup
                                            const CodingSchemeRangeStruct *codingSchemeRanges,
                                            const size_t numberOfCodingSchemeRanges);
 
+    /** search for a given keyword in a constant table of standard coded entries.
+     *  This helper function is used by the derived context group classes that support
+     *  keywords.  It performs a binary search based on the sorted list of indices.
+     ** @param  keyword               keyword to be searched for (case-sensitive)
+     *  @param  standardCodes         table of standard coded entries.  The type 'T' has to
+     *                                provide the member 'Keyword' (of type 'const char *').
+     *  @param  numberOfStandardCodes number of entries in 'standardCodes' (and in
+     *                                'sortedKeywordIndices').  Used to avoid reading beyond
+     *                                the end of these tables if they are inconsistent.
+     *  @param  sortedKeywordIndices  indices of the standard coded entries, sorted by
+     *                                keyword (based on a byte-wise comparison)
+     ** @return pointer to the matching entry in 'standardCodes' if found, NULL otherwise
+     */
+    template<typename T>
+    static const T *findStandardKeyword(const OFString &keyword,
+                                        const T *standardCodes,
+                                        const size_t numberOfStandardCodes,
+                                        const Uint16 *sortedKeywordIndices);
+
     /** check whether a given coded entry is valid.
      *  Internally, the method hasCodedEntry() is used if 'definedContextGroup' is OFTrue.
      ** @param  codedEntryValue      coded entry to be checked
@@ -451,6 +470,41 @@ const T *DSRContextGroup::findStandardCodedEntry(const DSRCodedEntryValue &searc
             /* each coding scheme is listed only once, so exit loop */
             break;
         }
+    }
+    return result;
+}
+
+
+template<typename T>
+const T *DSRContextGroup::findStandardKeyword(const OFString &keyword,
+                                              const T *standardCodes,
+                                              const size_t numberOfStandardCodes,
+                                              const Uint16 *sortedKeywordIndices)
+{
+    const T *result = NULL;
+    size_t first = 0;
+    size_t last = numberOfStandardCodes;
+    /* binary search for the first keyword that is not less than the given one */
+    while (first < last)
+    {
+        const size_t middle = first + (last - first) / 2;
+        const size_t index = sortedKeywordIndices[middle];
+        /* stop searching in case of an invalid index (should never happen) */
+        if (index >= numberOfStandardCodes)
+        {
+            first = numberOfStandardCodes;
+            break;
+        }
+        if (keyword.compare(standardCodes[index].Keyword) > 0)
+            first = middle + 1;
+        else
+            last = middle;
+    }
+    /* check whether the keyword has been found (keywords are unique) */
+    if ((first < numberOfStandardCodes) && (sortedKeywordIndices[first] < numberOfStandardCodes) &&
+        (keyword == standardCodes[sortedKeywordIndices[first]].Keyword))
+    {
+        result = &standardCodes[sortedKeywordIndices[first]];
     }
     return result;
 }
