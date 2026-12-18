@@ -413,14 +413,8 @@
 /* Select LFS mode (defined above) that shall be used or don't define it */
 #cmakedefine DCMTK_ENABLE_LFS @DCMTK_LFS_MODE@
 
-/* The size of a `int', as computed by sizeof. */
-#cmakedefine SIZEOF_INT @SIZEOF_INT@
-
 /* The size of a `long', as computed by sizeof. */
 #cmakedefine SIZEOF_LONG @SIZEOF_LONG@
-
-/* The size of a `void *', as computed by sizeof. */
-#cmakedefine SIZEOF_VOID_P @SIZEOF_VOID_P@
 
 /* The size of a `fpos_t', as computed by sizeof. */
 #cmakedefine SIZEOF_FPOS_T @SIZEOF_FPOS_T@
@@ -795,7 +789,9 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 #pragma GCC poison SIZEOF_CHAR
 #pragma GCC poison SIZEOF_DOUBLE
 #pragma GCC poison SIZEOF_FLOAT
+#pragma GCC poison SIZEOF_INT
 #pragma GCC poison SIZEOF_SHORT
+#pragma GCC poison SIZEOF_VOID_P
 #pragma GCC poison STDC_HEADERS
 #endif
 
@@ -1062,7 +1058,9 @@ DCMTK was configured to use C++20 features, but your compiler does not or was no
 /* #undef __CHAR_UNSIGNED__ */
 #define SIZEOF_DOUBLE 8
 #define SIZEOF_FLOAT 4
+#define SIZEOF_INT 4
 #define SIZEOF_SHORT 2
+#define SIZEOF_VOID_P @CMAKE_SIZEOF_VOID_P@
 #endif
 
 /* Historical feature tests for BSD socket functions, which exist on POSIX

@@ -231,6 +231,7 @@ dnl Check for some types and compiler features
 dnl --------------------------------------------------------
 
 AC_CHECK_TYPES(long long)
+dnl variable-length arrays are only checked for external modules (DCMJP2K)
 CHECK_VLA
 
 dnl File access stuff
@@ -240,6 +241,7 @@ AC_CHECK_TYPES(off64_t)
 dnl stdint.h is only defined in ANSI C, not in C++
 AC_CHECK_HEADERS(stdint.h)
 
+dnl int64_t is only checked for external modules (DCMJP2K)
 AC_CHECK_TYPES(int64_t)
 
 dnl -------------------------------------------------------
@@ -249,6 +251,7 @@ dnl -------------------------------------------------------
 AC_FUNC_MEMCMP
 AC_CHECK_FUNCS(gethostid sysinfo)
 AC_CHECK_FUNCS(atoll)
+dnl mkstemp is only checked for external modules (DCMJP2K)
 AC_CHECK_FUNCS(mkstemp)
 AC_CHECK_FUNCS(uname cuserid getlogin getlogin_r)
 AC_CHECK_FUNCS(usleep)
@@ -504,6 +507,7 @@ dnl -------------------------------------------------------
 AC_HEADER_SYS_WAIT
 AC_HEADER_DIRENT
 AC_CHECK_TCP_H
+dnl alloca.h is only checked for external modules
 AC_CHECK_HEADERS(alloca.h)
 AC_CHECK_HEADERS(arpa/inet.h)
 AC_CHECK_HEADERS(fnmatch.h)
@@ -756,9 +760,7 @@ dnl ------------------------------------------------------------
 
 AC_TYPEDEF(ssize_t, long)
 AC_TYPEDEF(pid_t, int)
-AC_CHECK_SIZEOF(int)
 AC_CHECK_SIZEOF(long)
-AC_CHECK_SIZEOF(void *)
 AC_MY_SYMBOL_EXISTS([__FUNCTION__])
 AC_MY_SYMBOL_EXISTS([__PRETTY_FUNCTION__])
 AC_MY_SYMBOL_EXISTS([__func__])

@@ -598,14 +598,8 @@ typedef long ssize_t;
 /* Define path separator. */
 #define PATH_SEPARATOR '/'
 
-/* The size of 'int', as computed by sizeof. */
-#undef SIZEOF_INT
-
 /* The size of 'long', as computed by sizeof. */
 #undef SIZEOF_LONG
-
-/* The size of 'void *', as computed by sizeof. */
-#undef SIZEOF_VOID_P
 
 /* Define to 1 if all of the C89 standard headers exist (not just the ones
    required in a freestanding environment). This macro is provided for

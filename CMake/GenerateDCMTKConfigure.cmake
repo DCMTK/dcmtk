@@ -227,9 +227,7 @@ endif()
 
 # Check the sizes of various types
 include(CheckTypeSize)
-CHECK_TYPE_SIZE("int" SIZEOF_INT)
 CHECK_TYPE_SIZE("long" SIZEOF_LONG)
-CHECK_TYPE_SIZE("void*" SIZEOF_VOID_P)
 
 # Check for include files, libraries, and functions
 include("${DCMTK_CMAKE_INCLUDE}CMake/dcmtkTryCompile.cmake")
@@ -285,7 +283,7 @@ if(WIN32 AND NOT CYGWIN)
   CHECK_INCLUDE_FILE_CXX("winsock.h" HAVE_WINSOCK_H)
 endif()
 
-  CHECK_INCLUDE_FILE_CXX("alloca.h" HAVE_ALLOCA_H)
+  CHECK_INCLUDE_FILE_CXX("alloca.h" HAVE_ALLOCA_H) # only needed by external modules
   CHECK_INCLUDE_FILE_CXX("arpa/inet.h" HAVE_ARPA_INET_H)
   CHECK_INCLUDE_FILE_CXX("dirent.h" HAVE_DIRENT_H)
   CHECK_INCLUDE_FILE_CXX("err.h" HAVE_ERR_H)
@@ -518,7 +516,7 @@ endif()
   DCMTK_CHECK_FUNCTION_EXISTS(localtime_r HAVE_LOCALTIME_R)
   DCMTK_CHECK_FUNCTION_EXISTS(lockf HAVE_LOCKF)
   DCMTK_CHECK_FUNCTION_EXISTS(lstat HAVE_LSTAT)
-  DCMTK_CHECK_FUNCTION_EXISTS(mkstemp HAVE_MKSTEMP)
+  DCMTK_CHECK_FUNCTION_EXISTS(mkstemp HAVE_MKSTEMP) # only needed by DCMJP2K module
   DCMTK_CHECK_FUNCTION_EXISTS(nanosleep HAVE_NANOSLEEP)
   DCMTK_CHECK_FUNCTION_EXISTS(setuid HAVE_SETUID)
   DCMTK_CHECK_FUNCTION_EXISTS(sleep HAVE_SLEEP)
@@ -638,7 +636,7 @@ else()
   set(HAVE_CHARP_STRERROR_R 1 CACHE INTERNAL "Set if strerror_r() returns a char*")
 endif()
 
-# Check if variable length arrays are supported.
+# Check if variable length arrays are supported (only needed by DCMJP2K module).
 DCMTK_TRY_COMPILE(HAVE_VLA "variable length arrays are supported"
     "int main()
 {
