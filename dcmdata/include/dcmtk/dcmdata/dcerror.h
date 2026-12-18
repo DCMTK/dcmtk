@@ -33,46 +33,60 @@
  *  @brief error handling, codes and strings for the dcmdata module
  */
 
-/*
+/** @name module numbers.
  *  DCMTK module numbers for modules which create their own error codes.
  *  Module numbers > 1023 are reserved for user code.
  */
+///@{
 
-const unsigned short OFM_dcmdata  =  1;
-const unsigned short OFM_ctndisp  =  2;   /* retired */
-const unsigned short OFM_dcmimgle =  3;
-const unsigned short OFM_dcmimage =  4;
-const unsigned short OFM_dcmjpeg  =  5;
-const unsigned short OFM_dcmnet   =  6;
-const unsigned short OFM_dcmprint =  7;
-const unsigned short OFM_dcmpstat =  8;
-const unsigned short OFM_dcmsign  =  9;
-const unsigned short OFM_dcmsr    = 10;
-const unsigned short OFM_dcmtls   = 11;
-const unsigned short OFM_dcmqrdb  = 12;
-const unsigned short OFM_wlistctn = 13;   /* retired */
-const unsigned short OFM_dcmwlm   = 14;
-const unsigned short OFM_dcmpps   = 15;
-const unsigned short OFM_dcmdbsup = 16;
-const unsigned short OFM_dcmppswm = 17;
-const unsigned short OFM_dcmjp2k  = 18;
-const unsigned short OFM_dcmjpls  = 19;
-const unsigned short OFM_dcmwave  = 20;
-const unsigned short OFM_dcmrt    = 21;
-const unsigned short OFM_dcmloco  = 22;
-const unsigned short OFM_dcmstcom = 23;
-const unsigned short OFM_dcmppscu = 24;
-const unsigned short OFM_dcmstscp = 25;
-const unsigned short OFM_dcmqrdbx = 26;
-const unsigned short OFM_dcmkosel = 27;
-const unsigned short OFM_dcmenc   = 28;
-const unsigned short OFM_dcmiod   = 29;
-const unsigned short OFM_dcmseg   = 30;
-const unsigned short OFM_dcmfg    = 31;
-const unsigned short OFM_dcmtract = 32;
-const unsigned short OFM_dcmpmap  = 33;
-const unsigned short OFM_dcmelekt = 34;
-const unsigned short OFM_dcmect   = 35;
+const unsigned short OFM_dcmdata  =  1;   ///< module dcmdata
+const unsigned short OFM_ctndisp  =  2;   ///< module ctndisp (retired)
+const unsigned short OFM_dcmimgle =  3;   ///< module dcmimgle
+const unsigned short OFM_dcmimage =  4;   ///< module dcmimage
+const unsigned short OFM_dcmjpeg  =  5;   ///< module dcmjpeg
+const unsigned short OFM_dcmnet   =  6;   ///< module dcmnet
+const unsigned short OFM_dcmprint =  7;   ///< module dcmprint (non-public)
+const unsigned short OFM_dcmpstat =  8;   ///< module dcmpstat
+const unsigned short OFM_dcmsign  =  9;   ///< module dcmsign
+const unsigned short OFM_dcmsr    = 10;   ///< module dcmsr
+const unsigned short OFM_dcmtls   = 11;   ///< module dcmtls
+const unsigned short OFM_dcmqrdb  = 12;   ///< module dcmqrdb
+const unsigned short OFM_wlistctn = 13;   ///< module wlistctn (retired)
+const unsigned short OFM_dcmwlm   = 14;   ///< module dcmwlm
+const unsigned short OFM_dcmpps   = 15;   ///< module dcmpps (non-public)
+const unsigned short OFM_dcmdbsup = 16;   ///< module dcmdbsup (non-public)
+const unsigned short OFM_dcmppswm = 17;   ///< module dcmppswm (non-public)
+const unsigned short OFM_dcmjp2k  = 18;   ///< module dcmjp2k (non-public)
+const unsigned short OFM_dcmjpls  = 19;   ///< module dcmjpls
+const unsigned short OFM_dcmwave  = 20;   ///< module dcmwave (non-public)
+const unsigned short OFM_dcmrt    = 21;   ///< module dcmrt
+const unsigned short OFM_dcmloco  = 22;   ///< module dcmloco (non-public, experimental)
+const unsigned short OFM_dcmstcom = 23;   ///< module dcmstcom (non-public)
+const unsigned short OFM_dcmppscu = 24;   ///< module dcmppscu (non-public)
+const unsigned short OFM_dcmstscp = 25;   ///< module dcmstscp (non-public, experimental)
+const unsigned short OFM_dcmqrdbx = 26;   ///< module dcmqrdbx (non-public, experimental)
+const unsigned short OFM_dcmkosel = 27;   ///< module dcmkosel (non-public)
+const unsigned short OFM_dcmenc   = 28;   ///< module dcmenc (non-public, experimental)
+const unsigned short OFM_dcmiod   = 29;   ///< module dcmiod
+const unsigned short OFM_dcmseg   = 30;   ///< module dcmseg
+const unsigned short OFM_dcmfg    = 31;   ///< module dcmfg
+const unsigned short OFM_dcmtract = 32;   ///< module dcmtract
+const unsigned short OFM_dcmpmap  = 33;   ///< module dcmpmap
+const unsigned short OFM_dcmelekt = 34;   ///< module dcmelekt (non-public)
+const unsigned short OFM_dcmect   = 35;   ///< module dcmect
+
+///@}
+
+/** @name module numbers for submodules.
+ *  DCMTK module numbers for submodules which create their own error codes.
+ *  The last two digits are the number of the base module, the hundreds digit
+ *  counts the submodules of this module (2 = first, 3 = second, etc.).
+ */
+///@{
+
+const unsigned short OFM_dcmsr_cmr = 210;   ///< submodule dcmsr/cmr
+
+///@}
 
 // condition constants
 

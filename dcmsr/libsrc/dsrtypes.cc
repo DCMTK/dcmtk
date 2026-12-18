@@ -321,7 +321,7 @@ makeOFConditionConst(SR_EC_IncompleteEvidence,                  OFM_dcmsr, 40, O
 makeOFConditionConst(SR_EC_InconsistentEvidence,                OFM_dcmsr, 41, OF_error, "Inconsistent Evidence");
 
 // NOTE:
-// error codes 1000 and above are reserved for the submodule "cmr"
+// the submodule "cmr" uses its own module number (OFM_dcmsr_cmr)
 
 
 /* extended IOD modules (only used internally) */

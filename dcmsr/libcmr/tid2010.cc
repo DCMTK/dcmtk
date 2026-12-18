@@ -50,9 +50,9 @@
 
 
 // conditions constants
-makeOFConditionConst(CMR_EC_NoKeyObjectSelection,     OFM_dcmsr, 2010, OF_error, "No Key Object Selection");
-makeOFConditionConst(CMR_EC_WrongDocumentTitle,       OFM_dcmsr, 2011, OF_error, "Wrong Document Title");
-makeOFConditionConst(CMR_EC_UnsupportedDocumentTitle, OFM_dcmsr, 2012, OF_error, "Unsupported Document Title");
+makeOFConditionConst(CMR_EC_NoKeyObjectSelection,     OFM_dcmsr_cmr, 2010, OF_error, "No Key Object Selection");
+makeOFConditionConst(CMR_EC_WrongDocumentTitle,       OFM_dcmsr_cmr, 2011, OF_error, "Wrong Document Title");
+makeOFConditionConst(CMR_EC_UnsupportedDocumentTitle, OFM_dcmsr_cmr, 2012, OF_error, "Unsupported Document Title");
 
 
 // report a warning (and some details on debug level) about an invalid coded entry
