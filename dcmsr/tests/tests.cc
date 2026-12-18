@@ -25,6 +25,7 @@
 
 OFTEST_REGISTER(dcmsr_addItems);
 OFTEST_REGISTER(dcmsr_getItems);
+OFTEST_REGISTER(dcmsr_getItemOfLists);
 OFTEST_REGISTER(dcmsr_putStringRange);
 OFTEST_REGISTER(dcmsr_addTreeNode_1);
 OFTEST_REGISTER(dcmsr_addTreeNode_2);
