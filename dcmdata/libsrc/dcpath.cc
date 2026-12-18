@@ -701,8 +701,11 @@ OFCondition DcmPathProcessor::findOrCreateItemPath(DcmItem* item, OFString& path
     if (status.bad())
         return EC_CorruptedData; // should not happen
 
-    // start recursion if element was a sequence
-    if (tag.getEVR() == EVR_SQ)
+    // start recursion if element is a sequence. This is decided by the element that is
+    // actually stored and not by the VR from the data dictionary: an existing element
+    // may have been stored with another VR, and a private sequence may be unknown to
+    // the dictionary
+    if (elem->ident() == EVR_SQ)
     {
         DcmSequenceOfItems* seq = NULL;
         seq                     = OFstatic_cast(DcmSequenceOfItems*, elem);

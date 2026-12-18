@@ -182,6 +182,46 @@ OFTEST(dcmdata_pathItemNo)
   OFCHECK(DcmPath::parseItemNoFromPath(path, itemNo, wasWildcard).bad());
 }
 
+/* check that DcmPathProcessor decides by the element that is actually stored whether a
+ * path can be continued into a sequence: an element that is a sequence according to the
+ * data dictionary but is stored with another VR must not be treated as a sequence, and a
+ * sequence that is unknown to the dictionary can be traversed */
+OFTEST(dcmdata_pathSequenceType)
+{
+  /* check that the data dictionary is loaded (required by this test) */
+  DCMDATA_REQUIRE_DICTIONARY();
+
+  DcmDataset dset;
+  DcmPathProcessor proc;
+  OFList<DcmPath*> results;
+  /* Referenced Image Sequence stored as a Long String */
+  DcmElement *elem = new DcmLongString(DcmTag(DCM_ReferencedImageSequence, EVR_LO));
+  OFCHECK(elem->putString("not a sequence").good());
+  OFCHECK(dset.insert(elem).good());
+  OFCHECK(proc.findOrCreatePath(&dset, "ReferencedImageSequence[0].ReferencedSOPInstanceUID", OFFalse /*only find*/).bad());
+  OFCHECK(proc.findOrCreatePath(&dset, "ReferencedImageSequence[0].ReferencedSOPInstanceUID", OFTrue /*create*/).bad());
+  OFCHECK(proc.findOrCreatePath(&dset, "ReferencedImageSequence[0]", OFFalse /*only find*/).bad());
+  /* the element is still stored as it was and can be addressed itself */
+  OFCHECK_EQUAL(dset.card(), 1);
+  OFCHECK(proc.findOrCreatePath(&dset, "ReferencedImageSequence", OFFalse /*only find*/).good());
+  OFCHECK_EQUAL(proc.getResults(results), 1);
+  if (!results.empty() && (results.front()->back() != NULL))
+    OFCHECK(results.front()->back()->m_obj == elem);
+
+  /* private sequence without an entry in the data dictionary */
+  DcmSequenceOfItems *seq = new DcmSequenceOfItems(DcmTag(DcmTagKey(0x0029, 0x1010), EVR_SQ));
+  DcmItem *item = new DcmItem();
+  OFCHECK(item->putAndInsertString(DCM_PatientName, "Doe^John").good());
+  OFCHECK(seq->insert(item).good());
+  OFCHECK(dset.insert(seq).good());
+  results.clear();
+  OFCHECK(proc.findOrCreatePath(&dset, "(0029,1010)[0].PatientName", OFFalse /*only find*/).good());
+  OFCHECK_EQUAL(proc.getResults(results), 1);
+  if (!results.empty() && (results.front()->back() != NULL))
+    OFCHECK(results.front()->back()->m_obj == item->getElement(0));
+  OFCHECK(proc.findOrCreatePath(&dset, "(0029,1010)[1].PatientName", OFFalse /*only find*/).bad());
+}
+
 OFTEST(dcmdata_pathAccess)
 {
   /* check that the data dictionary is loaded (required by this test) */
