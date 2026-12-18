@@ -80,7 +80,7 @@ IP protocol version:
 
 override matching keys:
 
-  -k    --key  [k]ey: gggg,eeee="str" or dictionary name="str"
+  -k    --key  [k]ey: gggg,eeee="str", path or dictionary name="str"
           override matching key
 
 query information model:
@@ -521,8 +521,10 @@ will, when sent to the SCP caesar at TCP/IP port 5678, cause any PatientID
 attribute in patqry.dcm to have the value 'PAT002'.  If such an attribute is
 present it will be replaced, if absent it will be inserted.  The \e -k option
 can be present more than once.  The value part (after the '=') may be absent
-causing the attribute to be sent with zero length.  It is not possible to
-replace or insert attributes within sequences using the \e -k option.
+causing the attribute to be sent with zero length.  It is also possible to
+specify sequences, items and nested attributes using the \e -k option.  In
+these cases, a special "path" notation has to be used.  Details can be found
+in the \b dcmodify documentation.
 
 If no file is specified on the command line, the query must be specified
 completely with one or more \e -k options.  If multiple query files are

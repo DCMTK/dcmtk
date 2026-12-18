@@ -34,6 +34,7 @@
 #include "dcmtk/dcmdata/dcmetinf.h"
 #include "dcmtk/dcmdata/dcuid.h"      /* for dcmtk version name */
 #include "dcmtk/dcmdata/dcostrmz.h"   /* for dcmZlibCompressionLevel */
+#include "dcmtk/dcmdata/dcpath.h"     /* for class DcmPathProcessor */
 #include "dcmtk/ofstd/ofstd.h"
 #include "dcmtk/dcmtls/tlsopt.h"      /* for DcmTLSOptions */
 #include "dcmtk/dcmnet/useridopt.h"   /* for DcmUserIdentityOptions */
@@ -120,7 +121,7 @@ OFCmdUnsignedInt  opt_compressionLevel = 0;
 #endif
 
 static T_ASC_Network *net = NULL; /* the global DICOM network */
-static DcmDataset *overrideKeys = NULL;
+static OFList<OFString> overrideKeys; /* override keys in path syntax */
 static QuerySyntax querySyntax[3] = {
     { UID_FINDPatientRootQueryRetrieveInformationModel,
       UID_MOVEPatientRootQueryRetrieveInformationModel },
@@ -131,60 +132,36 @@ static QuerySyntax querySyntax[3] = {
 };
 
 
-static void
-addOverrideKey(OFConsoleApplication& app, const char *s)
+/* Apply the override keys (see option --key) to the given dataset. In case of
+ * error, "errorMsg" describes the key that could not be applied.
+ */
+static OFCondition
+applyOverrideKeys(DcmDataset *dset, OFString& errorMsg)
 {
-    unsigned int g = 0xffff;
-    unsigned int e = 0xffff;
-    OFString dicName, valStr;
-    OFString msg;
-    char msg2[200];
-
-    // split the key into the attribute and the value (if given)
-    const OFString toParse = s;
-    const size_t eqPos = toParse.find('=');
-    dicName = toParse.substr(0, eqPos);
-    if (eqPos != OFString_npos)
-      valStr = toParse.substr(eqPos + 1);
-    // the attribute is given as group and element number or as a dictionary name
-    DcmTag parsedTag;
-    if (DcmTag::findTagFromName(dicName.c_str(), parsedTag).good())
+    OFCondition cond;
+    DcmPathProcessor proc;
+    /* disable item wildcards since they don't make sense for Q/R where always
+       a single item is sent in the query. Further, do not check for private
+       reservations in query dataset.
+     */
+    proc.setItemWildcardSupport(OFFalse);
+    proc.checkPrivateReservations(OFFalse);
+    OFListConstIterator(OFString) path = overrideKeys.begin();
+    OFListConstIterator(OFString) endOfList = overrideKeys.end();
+    while (path != endOfList)
     {
-      g = parsedTag.getGroup();
-      e = parsedTag.getElement();
-    }
-    else {
-      // neither a tag nor found in dictionary
-      msg = "bad key format or dictionary name not found in dictionary: ";
-      msg += dicName;
-      app.printError(msg.c_str());
-    }
-    DcmTag tag(OFstatic_cast(Uint16, g), OFstatic_cast(Uint16, e));
-    if (tag.error() != EC_Normal) {
-        OFStandard::snprintf(msg2, sizeof(msg2), "unknown tag: (%04x,%04x)", g, e);
-        app.printError(msg2);
-    }
-    DcmElement *elem = DcmItem::newDicomElement(tag);
-    if (elem == NULL) {
-        OFStandard::snprintf(msg2, sizeof(msg2), "cannot create element for tag: (%04x,%04x)", g, e);
-        app.printError(msg2);
-    }
-    if (!valStr.empty()) {
-        if (elem->putString(valStr.c_str()).bad())
+        cond = proc.applyPathWithValue(dset, *path);
+        if (cond.bad())
         {
-            OFStandard::snprintf(msg2, sizeof(msg2), "cannot put tag value: (%04x,%04x)=\"", g, e);
-            msg = msg2;
-            msg += valStr;
-            msg += "\"";
-            app.printError(msg.c_str());
+            errorMsg = "bad override key/path: ";
+            errorMsg += *path;
+            errorMsg += ": ";
+            errorMsg += cond.text();
+            return cond;
         }
+        ++path;
     }
-
-    if (overrideKeys == NULL) overrideKeys = new DcmDataset;
-    if (overrideKeys->insert(elem, OFTrue).bad()) {
-        OFStandard::snprintf(msg2, sizeof(msg2), "cannot insert tag: (%04x,%04x)", g, e);
-        app.printError(msg2);
-    }
+    return cond;
 }
 
 static OFCondition cmove(T_ASC_Association *assoc, const char *fname, OFBool secureConnection);
@@ -211,15 +188,6 @@ main(int argc, char *argv[])
   DcmTLSOptions tlsOptions(NET_ACCEPTORREQUESTOR);
   DcmUserIdentityOptions userIdentOptions;
 
-  // RAII guard: free the override keys accumulated from --key options
-  // on every return path, i.e. also in case of an error
-  struct OverrideKeysGuard {
-      ~OverrideKeysGuard() {
-          delete overrideKeys;
-          overrideKeys = NULL;
-      }
-  } overrideKeysGuard;
-
   OFStandard::initializeNetwork();
 
   char tempstr[20];
@@ -244,7 +212,7 @@ main(int argc, char *argv[])
       cmd.addOption("--ipv6",                "-i6",     "use IPv6 only");
       cmd.addOption("--ip-auto",             "-i0",     "use IPv6/IPv4 dual stack");
     cmd.addSubGroup("override matching keys:");
-      cmd.addOption("--key",                 "-k",   1, "[k]ey: gggg,eeee=\"str\" or dict. name=\"str\"",
+      cmd.addOption("--key",                 "-k",   1, "[k]ey: gggg,eeee=\"str\", path or dict. name=\"str\"",
                                                         "override matching key");
     cmd.addSubGroup("query information model:");
       cmd.addOption("--patient",             "-P",      "use patient root information model (default)");
@@ -444,8 +412,13 @@ main(int argc, char *argv[])
         const char *ovKey = NULL;
         do {
           app.checkValue(cmd.getValue(ovKey));
-          addOverrideKey(app, ovKey);
+          overrideKeys.push_back(ovKey);
         } while (cmd.findOption("--key", 0, OFCommandLine::FOM_Next));
+        /* check the keys now, i.e. before an association is requested */
+        DcmDataset dset;
+        OFString errorMsg;
+        if (applyOverrideKeys(&dset, errorMsg).bad())
+          app.printError(errorMsg.c_str());
       }
       cmd.beginOptionBlock();
       if (cmd.findOption("--patient")) opt_queryModel = QMPatientRoot;
@@ -776,7 +749,7 @@ main(int argc, char *argv[])
         fileNameList.push_back(currentFilename);
       }
 
-      if ((fileNameList.empty()) && (overrideKeys == NULL))
+      if ((fileNameList.empty()) && (overrideKeys.empty()))
       {
         app.printError("either query file or override keys (or both) must be specified");
       }
@@ -1726,26 +1699,6 @@ moveCallback(void *callbackData, T_DIMSE_C_MoveRQ *request,
 }
 
 
-static void
-substituteOverrideKeys(DcmDataset *dset)
-{
-    if (overrideKeys == NULL) {
-        return; /* nothing to do */
-    }
-
-    /* copy the override keys */
-    DcmDataset keys(*overrideKeys);
-
-    /* put the override keys into dset replacing existing tags */
-    unsigned long elemCount = keys.card();
-    for (unsigned long i = 0; i < elemCount; i++) {
-        DcmElement *elem = keys.remove(OFstatic_cast(unsigned long, 0));
-
-        dset->insert(elem, OFTrue);
-    }
-}
-
-
 static  OFCondition
 moveSCU(T_ASC_Association *assoc, const char *fname, OFBool secureConnection)
 {
@@ -1769,7 +1722,10 @@ moveSCU(T_ASC_Association *assoc, const char *fname, OFBool secureConnection)
     }
 
     /* replace specific keys by those in overrideKeys */
-    substituteOverrideKeys(dcmff.getDataset());
+    if (applyOverrideKeys(dcmff.getDataset(), temp_str).bad()) {
+        OFLOG_ERROR(movescuLogger, temp_str);
+        return DIMSE_BADDATA;
+    }
 
     sopClass = querySyntax[opt_queryModel].moveSyntax;
 
