@@ -11,11 +11,12 @@
  *    D-26121 Oldenburg, Germany
  *
  *
- *  Module:  dcmsr
+ *  Module: dcmsr
  *
- *  Author:  Michael Onken
+ *  Author: Michael Onken
  *
- *  Purpose: test program for the string conversion of the integer list classes
+ *  Purpose:
+ *    test program for the string conversion of the integer list classes
  *
  */
 
@@ -32,32 +33,39 @@
 #include "dcmtk/dcmsr/dsrwavch.h"
 
 
-/* check that putString() of the integer list classes accepts the full value range of
- * the respective item type and rejects values outside of it (including negative values
- * for the unsigned types) instead of letting them wrap around silently; the same applies
- * to DSRTypes::stringToNumber(), which returns 0 in case of error */
 OFTEST(dcmsr_putStringRange)
 {
+    /* check that putString() of the integer list classes accepts the full value range
+     * of the respective item type and rejects values outside of it (including negative
+     * values for the unsigned types) instead of letting them wrap around silently
+     */
     DSRImageFrameList frameList;
+    Sint32 frame = 0;
     OFCHECK(frameList.putString("1,-2147483648,2147483647").good());
     OFCHECK_EQUAL(frameList.getNumberOfItems(), 3);
-    OFCHECK_EQUAL(frameList.getItem(2), OFnumeric_limits<Sint32>::min());
-    OFCHECK_EQUAL(frameList.getItem(3), OFnumeric_limits<Sint32>::max());
+    OFCHECK(frameList.getItem(2, frame).good());
+    OFCHECK_EQUAL(frame, OFnumeric_limits<Sint32>::min());
+    OFCHECK(frameList.getItem(3, frame).good());
+    OFCHECK_EQUAL(frame, OFnumeric_limits<Sint32>::max());
     OFCHECK(frameList.putString("1,2147483648").bad());
     OFCHECK(frameList.putString("-2147483649").bad());
     OFCHECK(frameList.putString("4294967298").bad());
 
     DSRImageSegmentList segmentList;
+    Uint16 segment = 0;
     OFCHECK(segmentList.putString("0,65535").good());
     OFCHECK_EQUAL(segmentList.getNumberOfItems(), 2);
-    OFCHECK_EQUAL(segmentList.getItem(2), OFnumeric_limits<Uint16>::max());
+    OFCHECK(segmentList.getItem(2, segment).good());
+    OFCHECK_EQUAL(segment, OFnumeric_limits<Uint16>::max());
     OFCHECK(segmentList.putString("1,65536").bad());
     OFCHECK(segmentList.putString("-1").bad());
 
     DSRReferencedSamplePositionList positionList;
+    Uint32 position = 0;
     OFCHECK(positionList.putString("0,4294967295").good());
     OFCHECK_EQUAL(positionList.getNumberOfItems(), 2);
-    OFCHECK_EQUAL(positionList.getItem(2), OFnumeric_limits<Uint32>::max());
+    OFCHECK(positionList.getItem(2, position).good());
+    OFCHECK_EQUAL(position, OFnumeric_limits<Uint32>::max());
     OFCHECK(positionList.putString("1,4294967296").bad());
     OFCHECK(positionList.putString("-1").bad());
 
@@ -77,6 +85,7 @@ OFTEST(dcmsr_putStringRange)
     OFCHECK(channelList.putString("1/-1").bad());
     OFCHECK(channelList.putString("1,2").bad());
 
+    /* the same applies to DSRTypes::stringToNumber(), which returns 0 in case of error */
     OFCHECK_EQUAL(DSRTypes::stringToNumber("12345"), 12345);
     OFCHECK_EQUAL(DSRTypes::stringToNumber("-1"), 0);
     OFCHECK_EQUAL(DSRTypes::stringToNumber("99999999999999999999999"), 0);
