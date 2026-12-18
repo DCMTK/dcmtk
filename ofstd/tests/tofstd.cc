@@ -502,7 +502,7 @@ OFTEST(ofstd_OFStandard_sanitizeFilename)
  * valid numbers, respect the given range (or the range of the given type) and base, report
  * the end of the number and reject values that are out of range (including negative values
  * for the unsigned variants) */
-OFTEST(ofstd_OFStandard_stringToInteger)
+OFTEST(ofstd_OFStandard_stringToNumber)
 {
     Sint64 s = 42;
     Uint64 u = 42;
