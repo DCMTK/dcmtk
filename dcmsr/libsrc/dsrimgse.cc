@@ -27,6 +27,7 @@
 
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcvrus.h"
+#include "dcmtk/ofstd/ofstd.h"
 
 template<>
 const Uint16& DSRgetEmptyItem<Uint16>()
@@ -144,7 +145,8 @@ OFCondition DSRImageSegmentList::putString(const char *stringValue)
         /* retrieve segment values from string */
         while (result.good() && (ptr != NULL))
         {
-            if (sscanf(ptr, "%hu", &value) == 1)
+            /* reject values that do not fit into the type */
+            if (OFStandard::stringToInteger(ptr, value))
             {
                 addItem(value);
                 /* jump to next segment value */

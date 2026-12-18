@@ -1440,13 +1440,8 @@ const char *DSRTypes::numberToString(const size_t number,
 size_t DSRTypes::stringToNumber(const char *stringValue)
 {
     size_t result = 0;
-    if (stringValue != NULL)
-    {
-        unsigned long lu_value = 0;
-        /* unsigned long */
-        if (sscanf(stringValue, "%lu", &lu_value) == 1)
-            result = OFstatic_cast(size_t, lu_value);
-    }
+    /* the result remains 0 if the string is NULL, not a number or out of range */
+    OFStandard::stringToInteger(stringValue, result);
     return result;
 }
 

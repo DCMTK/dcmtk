@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2024, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -28,6 +28,7 @@
 
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcvrus.h"
+#include "dcmtk/ofstd/ofstd.h"
 
 // global empty item object so it gets initialized and cleaned up by the linker
 const DSRWaveformChannelItem DSRWaveformChannelEmptyItem(0, 0);
@@ -177,10 +178,13 @@ OFCondition DSRWaveformChannelList::putString(const char *stringValue)
         Uint16 group = 0;
         Uint16 channel = 0;
         const char *ptr = stringValue;
+        const char *end = NULL;
         /* retrieve channel pairs from string */
         while (result.good() && (ptr != NULL))
         {
-            if (sscanf(ptr, "%hu/%hu", &group, &channel) == 2)
+            /* both numbers are separated by a slash, reject values that do not fit into the type */
+            if (OFStandard::stringToInteger(ptr, group, 10, &end) && (*end == '/') &&
+                OFStandard::stringToInteger(end + 1, channel))
             {
                 addItem(group, channel);
                 /* jump to next channel pair */

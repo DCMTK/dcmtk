@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2021, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -27,6 +27,7 @@
 
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcvrul.h"
+#include "dcmtk/ofstd/ofstd.h"
 
 
 template<>
@@ -144,13 +145,8 @@ OFCondition DSRReferencedSamplePositionList::putString(const char *stringValue)
         /* retrieve sample positions from string */
         while (result.good() && (ptr != NULL))
         {
-#ifdef SCNu32
-            if (sscanf(ptr, "%" SCNu32, &value) == 1)
-#elif SIZEOF_LONG == 8
-            if (sscanf(ptr, "%u", &value) == 1)
-#else
-            if (sscanf(ptr, "%lu", &value) == 1)
-#endif
+            /* reject values that do not fit into the type */
+            if (OFStandard::stringToInteger(ptr, value))
             {
                 addItem(value);
                 /* jump to next time offset */

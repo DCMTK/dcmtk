@@ -11,6 +11,7 @@ DCMTK_ADD_TEST_EXECUTABLE(dcmsr_tests
   tsrlist.cc
   tsrimgvl.cc
   tsrnumvl.cc
+  tsrputs.cc
   tsrtpl.cc
   tsrtradd.cc
   tsrtree.cc

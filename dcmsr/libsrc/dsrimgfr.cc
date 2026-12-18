@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2024, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -156,13 +156,8 @@ OFCondition DSRImageFrameList::putString(const char *stringValue)
         /* retrieve frame values from string */
         while (result.good() && (ptr != NULL))
         {
-#ifdef SCNd32
-            if (sscanf(ptr, "%" SCNd32, &value) == 1)
-#elif SIZEOF_LONG == 8
-            if (sscanf(ptr, "%d", &value) == 1)
-#else
-            if (sscanf(ptr, "%ld", &value) == 1)
-#endif
+            /* reject values that do not fit into the type */
+            if (OFStandard::stringToInteger(ptr, value))
             {
                 addItem(value);
                 /* jump to next frame value */
