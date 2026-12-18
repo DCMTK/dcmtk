@@ -2367,11 +2367,15 @@ OFCondition DSRDocument::setTree(const DSRDocumentTree &tree)
 
 
 OFCondition DSRDocument::setTreeFromRootTemplate(DSRRootTemplate &rootTemplate,
-                                                 const OFBool expandTree)
+                                                 const OFBool expandTree,
+                                                 const OFBool checkTemplate)
 {
     OFCondition result = EC_Normal;
-    /* check whether to expand the included templates (if any) */
-    if (expandTree)
+    /* make sure that the root template is valid (if not disabled) and
+     * check whether to expand the included templates (if any) */
+    if (checkTemplate && !rootTemplate.isValid())
+        result = SR_EC_InvalidTemplateStructure;
+    else if (expandTree)
     {
         DSRDocumentSubTree *tree = NULL;
         /* expand tree managed by the template and replace the currently stored tree */

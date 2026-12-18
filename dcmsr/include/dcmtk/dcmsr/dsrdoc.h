@@ -260,10 +260,16 @@ class DCMTK_DCMSR_EXPORT DSRDocument
      *                        document tree before setting it.  Please note that various
      *                        output methods like write() or renderHTML() do not yet work on
      *                        such trees.
-     ** @return status, EC_Normal if successful, an error code otherwise
+     *  @param  checkTemplate optional flag that allows for disabling the check of the
+     *                        root template (see DSRRootTemplate::isValid()), e.g. for
+     *                        setting the tree of an incomplete document.  If the check
+     *                        fails, the currently stored document tree remains unchanged.
+     ** @return status, EC_Normal if successful, an error code otherwise (e.g.
+     *          SR_EC_InvalidTemplateStructure if the root template is invalid)
      */
     virtual OFCondition setTreeFromRootTemplate(DSRRootTemplate &rootTemplate,
-                                                const OFBool expandTree = OFTrue);
+                                                const OFBool expandTree = OFTrue,
+                                                const OFBool checkTemplate = OFTrue);
 
     /** get Specific Character Set type.
      *  If the type is unknown, the original DICOM defined term can be retrieved

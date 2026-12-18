@@ -1037,6 +1037,16 @@ OFTEST(dcmsr_TID2010_KeyObjectSelection)
     OFCHECK_EQUAL(doc.getDocumentType(), DSRTypes::DT_KeyObjectSelectionDocument);
     OFCHECK(doc.isValid());
     OFCHECK(doc.getTree().hasConstraintChecker());
+    /* an invalid root template is rejected by default (and the document tree remains unchanged) */
+    TID2010_KeyObjectSelection kos3(CMR_CID7010::OfInterest);
+    OFCHECK(!kos3.isValid());
+    OFCHECK_EQUAL(doc.getTree().countNodes(), 21);
+    OFCHECK(doc.setTreeFromRootTemplate(kos3, OFTrue /*expandTree*/) == SR_EC_InvalidTemplateStructure);
+    OFCHECK_EQUAL(doc.getTree().countNodes(), 21);
+    /* unless the check is disabled */
+    OFCHECK(doc.setTreeFromRootTemplate(kos3, OFTrue /*expandTree*/, OFFalse /*checkTemplate*/).good());
+    OFCHECK_EQUAL(doc.getTree().countNodes(), 1);
+    OFCHECK(doc.setTreeFromRootTemplate(kos, OFTrue /*expandTree*/).good());
     /* add all referenced objects to the evidence sequence (required for this IOD) */
     OFList<DSRCompositeReferenceValue> objectList;
     doc.getTree().collectReferencedCompositeObjects(objectList);

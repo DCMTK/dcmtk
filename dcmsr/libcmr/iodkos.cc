@@ -224,8 +224,9 @@ OFCondition DSRKeyObjectSelectionDocumentIOD::updateDocumentTree()
     if ((TemplateContentStatus == modified) && hasTemplateContent())
     {
         DCMSR_CMR_DEBUG("Transferring template content (TID 2010) to document tree");
-        /* expand the included templates (if any), since they cannot be written otherwise */
-        result = DSRDocument::setTreeFromRootTemplate(TemplateContent, OFTrue /*expandTree*/);
+        /* expand the included templates (if any), since they cannot be written otherwise,
+         * but do not check the template content, since the document might be incomplete */
+        result = DSRDocument::setTreeFromRootTemplate(TemplateContent, OFTrue /*expandTree*/, OFFalse /*checkTemplate*/);
         if (result.good())
             TemplateContentStatus = synchronized;
         else
