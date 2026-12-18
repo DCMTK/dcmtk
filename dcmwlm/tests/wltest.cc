@@ -88,15 +88,16 @@ addOverrideKey(DcmDataset& overrideKeys, char* s)
 {
     unsigned int g = 0xffff;
     unsigned int e = 0xffff;
-    int n = 0;
 
-    n = sscanf(s, "%x,%x=", &g, &e);
+    DcmTagKey tagKey;
     OFString toParse = s;
     size_t eqPos = toParse.find('=');
-    if (n < 2) {
+    if (!tagKey.fromString(s)) {
         errmsg("bad key format: %s", s);
         usage(); /* does not return */
     }
+    g = tagKey.getGroup();
+    e = tagKey.getElement();
 
     DcmTag tag(OFstatic_cast(Uint16, g), OFstatic_cast(Uint16, e));
     if (tag.error() != EC_Normal) {

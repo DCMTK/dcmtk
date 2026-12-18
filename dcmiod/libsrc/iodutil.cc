@@ -657,12 +657,11 @@ OFBool DcmIODUtil::isSequenceTag(const DcmTagKey& key, const OFString& privateCr
 
 const DcmTagKey DcmIODUtil::parseTagKey(const OFString& keyString)
 {
-    unsigned int g, e;
     DcmTagKey resultKey = DCM_UndefinedTagKey;
-    if (sscanf(keyString.c_str(), "(%x,%x)", &g, &e) == 2)
-    {
-        resultKey.set(OFstatic_cast(Uint16, g), OFstatic_cast(Uint16, e));
-    }
+    const char *str = keyString.c_str();
+    /* the tag key remains unchanged if the string cannot be parsed */
+    if (*str == '(')
+        resultKey.fromString(str);
     return resultKey;
 }
 

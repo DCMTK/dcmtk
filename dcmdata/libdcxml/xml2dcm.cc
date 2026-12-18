@@ -204,8 +204,6 @@ OFCondition DcmXMLParseHelper::createNewElement(
         xmlChar *elemVR = xmlGetProp(current, OFreinterpret_cast(const xmlChar *, "vr"));
         /* convert tag string */
         DcmTagKey dcmTagKey;
-        unsigned int group = 0xffff;
-        unsigned int elem = 0xffff;
         /* make sure that "tag" attribute exists */
         if (elemTag == NULL)
         {
@@ -213,9 +211,8 @@ OFCondition DcmXMLParseHelper::createNewElement(
             result = EC_XMLParseError;
         }
         /* determine group and element number from "tag" */
-        else if (sscanf(OFreinterpret_cast(char *, elemTag), "%x,%x", &group, &elem ) == 2)
+        else if (dcmTagKey.fromString(OFreinterpret_cast(char *, elemTag)))
         {
-            dcmTagKey.set(OFstatic_cast(Uint16, group), OFstatic_cast(Uint16, elem));
             DcmTag dcmTag(dcmTagKey);
             /* convert vr string */
             const DcmVR dcmVR(OFreinterpret_cast(char *, elemVR));

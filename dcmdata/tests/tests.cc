@@ -199,5 +199,6 @@ OFTEST_REGISTER(dcmdata_integerVR_putStringRange);
 OFTEST_REGISTER(dcmdata_otherByteOtherWord_putStringRange);
 OFTEST_REGISTER(dcmdata_attributeTag_putStringRange);
 OFTEST_REGISTER(dcmdata_tagKeyFromString);
+OFTEST_REGISTER(dcmdata_findTagFromName);
 
 OFTEST_MAIN("dcmdata")

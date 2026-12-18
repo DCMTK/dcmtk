@@ -137,16 +137,21 @@ addOverrideKey(OFConsoleApplication& app, const char *s)
 {
     unsigned int g = 0xffff;
     unsigned int e = 0xffff;
-    int n = 0;
     OFString dicName, valStr;
     OFString msg;
     char msg2[200];
 
     // try to parse group and element number
-    n = sscanf(s, "%x,%x=", &g, &e);
+    DcmTagKey tagKey;
+    const OFBool tagParsed = tagKey.fromString(s);
+    if (tagParsed)
+    {
+      g = tagKey.getGroup();
+      e = tagKey.getElement();
+    }
     OFString toParse = s;
     size_t eqPos = toParse.find('=');
-    if (n < 2)  // if at least no tag could be parsed
+    if (!tagParsed)  // if no tag could be parsed
     {
       // if value is given, extract it (and dictionary name)
       if (eqPos != OFString_npos)

@@ -74,11 +74,9 @@ static size_t fileCounter = 0;
 
 static DcmTagKey parseTagKey(const char *tagName)
 {
-    unsigned int group = 0xffff;
-    unsigned int elem = 0xffff;
-    if (sscanf(tagName, "%x,%x", &group, &elem) != 2)
+    DcmTagKey tagKey;
+    if (!tagKey.fromString(tagName))
     {
-        DcmTagKey tagKey;
         /* it is a name */
         const DcmDataDictionary &globalDataDict = dcmDataDict.rdlock();
         const DcmDictEntry *dicent = globalDataDict.findEntry(tagName);
@@ -89,11 +87,9 @@ static DcmTagKey parseTagKey(const char *tagName)
             tagKey = dicent->getKey();
         }
         dcmDataDict.rdunlock();
-        return tagKey;
-    } else     /* tag name has format "gggg,eeee" */
-    {
-        return DcmTagKey(OFstatic_cast(Uint16, group),OFstatic_cast(Uint16, elem));
     }
+    /* otherwise, tag name has format "gggg,eeee" */
+    return tagKey;
 }
 
 static OFBool addPrintTagName(const char *tagName)
@@ -103,9 +99,8 @@ static OFBool addPrintTagName(const char *tagName)
         return OFFalse;
     }
 
-    unsigned int group = 0xffff;
-    unsigned int elem = 0xffff;
-    if (sscanf(tagName, "%x,%x", &group, &elem) != 2)
+    DcmTagKey tagKey;
+    if (!tagKey.fromString(tagName))
     {
         /* it is a name */
         const DcmDataDictionary &globalDataDict = dcmDataDict.rdlock();
@@ -839,15 +834,12 @@ static int dumpFile(STD_NAMESPACE ostream &out,
         /* only print specified tags */
         for (int i = 0; i < printTagCount; i++)
         {
-            unsigned int group = 0xffff;
-            unsigned int elem = 0xffff;
             DcmTagKey searchKey;
             const char *tagName = printTagNames[i];
             if (printTagKeys[i])
                 searchKey = *printTagKeys[i];
-            else if (sscanf(tagName, "%x,%x", &group, &elem) == 2)
-                searchKey.set(OFstatic_cast(Uint16, group), OFstatic_cast(Uint16, elem));
-            else {
+            else if (!searchKey.fromString(tagName))
+            {
                 OFLOG_FATAL(dcmdumpLogger, "Internal ERROR in File " << __FILE__ << ", Line "
                     << __LINE__ << OFendl << " -- Named tag inconsistency");
                 abort();

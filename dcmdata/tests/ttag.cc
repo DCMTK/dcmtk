@@ -125,6 +125,20 @@ OFTEST(dcmdata_tagKeyFromString)
 }
 
 
+/* check that DcmTag::findTagFromName() accepts a numeric tag of the form "gggg,eeee"
+ * and does not truncate group or element numbers above 0xffff to another valid tag */
+OFTEST(dcmdata_findTagFromName)
+{
+  DcmTag tag;
+  OFCHECK(DcmTag::findTagFromName("0010,0020", tag).good());
+  OFCHECK_EQUAL(tag, DCM_PatientID);
+  OFCHECK(DcmTag::findTagFromName("0029,1010", tag).good());
+  OFCHECK_EQUAL(tag, DcmTagKey(0x0029, 0x1010));
+  OFCHECK(DcmTag::findTagFromName("10010,0020", tag).bad());
+  OFCHECK(DcmTag::findTagFromName("0010,10020", tag).bad());
+}
+
+
 OFTEST(dcmdata_printTagWithName)
 {
   /* check that the data dictionary is loaded (required by this test) */

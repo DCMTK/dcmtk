@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2022, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -50,11 +50,9 @@ static char rcsid[] = "$dcmtk: " OFFIS_CONSOLE_APPLICATION " v"
 
 static DcmTagKey parseTagKey(const char *tagName)
 {
-  unsigned int group = 0xffff;
-  unsigned int elem = 0xffff;
-  if (sscanf(tagName, "%x,%x", &group, &elem) != 2)
+  DcmTagKey tagKey;
+  if (!tagKey.fromString(tagName))
   {
-    DcmTagKey tagKey;
     /* it is a name */
     const DcmDataDictionary &globalDataDict = dcmDataDict.rdlock();
     const DcmDictEntry *dicent = globalDataDict.findEntry(tagName);
@@ -66,11 +64,9 @@ static DcmTagKey parseTagKey(const char *tagName)
       tagKey = dicent->getKey();
     }
     dcmDataDict.rdunlock();
-    return tagKey;
-  } else     /* tag name has format "gggg,eeee" */
-  {
-    return DcmTagKey(OFstatic_cast(Uint16, group),OFstatic_cast(Uint16, elem));
   }
+  /* otherwise, tag name has format "gggg,eeee" */
+  return tagKey;
 }
 
 int main(int argc, char *argv[])

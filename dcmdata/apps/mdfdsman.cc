@@ -159,11 +159,8 @@ static int readNextToken(const char* c, int& pos, DcmTagKey& key, Uint32& idx)
             ++lpos;
         if (c[lpos] != ')')
             return 0; // parse error
-        unsigned int group = 0;
-        unsigned int elem  = 0;
-        if (2 != sscanf(c + spos, "%x,%x", &group, &elem))
+        if (!key.fromString(c + spos))
             return 0; // parse error
-        key = DcmTagKey(OFstatic_cast(Uint16, group), OFstatic_cast(Uint16, elem));
         pos = ++lpos;
         return 1; // tag key
     }
@@ -269,7 +266,6 @@ static DcmItem* getItemFromPath(DcmItem& dataset, const char* location, OFString
 static OFCondition splitTagPath(OFString& tag_path, DcmTagKey& key)
 {
     OFString target_tag;
-    unsigned int group, elem;
     size_t lpos, rpos;
     rpos = tag_path.size() - 1;
     lpos = rpos;
@@ -289,9 +285,8 @@ static OFCondition splitTagPath(OFString& tag_path, DcmTagKey& key)
         if (!tag_path.empty() && (tag_path[tag_path.length() - 1] == '.'))
             tag_path.erase(tag_path.length() - 1, 1);
         // parse target_tag into DcmTagKey
-        if (2 != sscanf(target_tag.c_str(), "(%x,%x)", &group, &elem))
+        if (!key.fromString(target_tag.c_str()))
             return makeOFCondition(OFM_dcmdata, 22, OF_error, "Invalid target tag!");
-        key = DcmTagKey(OFstatic_cast(Uint16, group), OFstatic_cast(Uint16, elem));
     }
     else
     // otherwise we could have a dictionary name

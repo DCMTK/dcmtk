@@ -929,17 +929,18 @@ OFCondition DcmJSONReader::extractTag(
         DCMDATA_ERROR("not a valid DICOM JSON dataset: expected attribute tag string with 8 characters, found '" << tagString << "'");
         return EC_InvalidTag;
     }
-    unsigned long group, element;
+    Uint16 group = 0;
+    Uint16 element = 0;
     OFString gStr = tagString.substr(0, 4);
     OFString eStr = tagString.substr(4);
-    if (sscanf(gStr.c_str(), "%lx", &group) != 1
-        || sscanf(eStr.c_str(), "%lx", &element) != 1)
+    if (!OFStandard::stringToInteger(gStr.c_str(), group, 16)
+        || !OFStandard::stringToInteger(eStr.c_str(), element, 16))
     {
        DCMDATA_ERROR("not a valid DICOM JSON dataset: attribute tag must consist of two 16-bit hex numbers");
        return EC_InvalidTag;
     }
 
-    tagkey.set(OFstatic_cast(Uint16, group), OFstatic_cast(Uint16, element));
+    tagkey.set(group, element);
     return EC_Normal;
 }
 

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2024, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -82,10 +82,7 @@ int DcmSignatureHelper::readNextToken(const char *c, int& pos, DcmTagKey& key, U
     spos = ++lpos;
     while ((c[lpos] != ')')&&(c[lpos] != '\0')) ++lpos;
     if (c[lpos] != ')') return 0; // parse error
-    unsigned int group=0;
-    unsigned int elem=0;
-    if (2 != sscanf(c+spos,"%x,%x", &group, &elem)) return 0; // parse error
-    key = DcmTagKey(OFstatic_cast(Uint16, group),OFstatic_cast(Uint16, elem));
+    if (!key.fromString(c+spos)) return 0; // parse error
     pos = ++lpos;
     return 1; // tag key
   }
@@ -170,9 +167,8 @@ int DcmSignatureHelper::parseTextFile(const char *filename, DcmAttributeTag& tag
 OFBool DcmSignatureHelper::addTag(const char *c, DcmAttributeTag& tagList)
 {
   OFBool result = OFFalse;
-  unsigned int group = 0xffff;
-  unsigned int elem = 0xffff;
-  if (sscanf(c, "%x,%x", &group, &elem ) != 2 )
+  DcmTagKey key;
+  if (!key.fromString(c))
   {
     /* it is a name */
     const DcmDataDictionary& globalDataDict = dcmDataDict.rdlock();
@@ -183,7 +179,7 @@ OFBool DcmSignatureHelper::addTag(const char *c, DcmAttributeTag& tagList)
     }
     dcmDataDict.rdunlock();
   } else {
-    if (EC_Normal == tagList.putTagVal(DcmTagKey(OFstatic_cast(Uint16, group),OFstatic_cast(Uint16, elem)), tagList.getVM())) result = OFTrue;
+    if (EC_Normal == tagList.putTagVal(key, tagList.getVM())) result = OFTrue;
   }
   return result;
 }

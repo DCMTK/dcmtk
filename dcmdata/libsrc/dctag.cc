@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2024, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -253,13 +253,9 @@ OFCondition DcmTag::findTagFromName(const char *name, DcmTag &value)
     if ((name != NULL) && (strlen(name) > 0))
     {
         result = EC_Normal;
-        unsigned int grp = 0xffff;
-        unsigned int elm = 0xffff;
-        /* check whether tag name has format 'gggg,eeee' */
-        if (sscanf(name, "%x,%x", &grp, &elm) == 2)
+        /* check whether tag name has format 'gggg,eeee' (and store resulting tag value) */
+        if (value.fromString(name))
         {
-            /* store resulting tag value */
-            value.set(OFstatic_cast(Uint16, grp), OFstatic_cast(Uint16, elm));
             value.lookupVRinDictionary();
         } else {
             /* it is a name: look up in the dictionary */
