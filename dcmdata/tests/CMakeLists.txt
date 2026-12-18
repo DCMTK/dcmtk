@@ -27,11 +27,13 @@ DCMTK_ADD_TEST_EXECUTABLE(dcmdata_tests
   tspchrs.cc
   tstrval.cc
   ttag.cc
+  tvrat.cc
   tvrcomp.cc
   tvrdatim.cc
   tvrds.cc
   tvris.cc
   tvrint.cc
+  tvrobow.cc
   tvrfd.cc
   tvrol.cc
   tvrov.cc

@@ -81,6 +81,50 @@ OFTEST(dcmdata_compareTagKey)
 }
 
 
+/* check that DcmTagKey::fromString() accepts tag keys with and without parentheses,
+ * reports the end of the tag key and rejects malformed tag keys as well as group or
+ * element numbers that do not fit into 16 bits (without modifying the tag key) */
+OFTEST(dcmdata_tagKeyFromString)
+{
+  DcmTagKey key;
+  const char *end = NULL;
+  OFCHECK(key.fromString("0010,0020"));
+  OFCHECK_EQUAL(key, DCM_PatientID);
+  OFCHECK(key.fromString("(0008,0018)"));
+  OFCHECK_EQUAL(key, DCM_SOPInstanceUID);
+  OFCHECK(key.fromString(DCM_PatientName.toString().c_str()));
+  OFCHECK_EQUAL(key, DCM_PatientName);
+  OFCHECK(key.fromString("FFFF,ffff"));
+  OFCHECK_EQUAL(key, DcmTagKey(0xffff, 0xffff));
+  /* whitespace in front of the numbers and of the parentheses */
+  OFCHECK(key.fromString(" ( 0010, 0020 )"));
+  OFCHECK_EQUAL(key, DCM_PatientID);
+  /* characters following the tag key */
+  OFCHECK(key.fromString("0010,0010=Doe^John", &end));
+  OFCHECK_EQUAL(key, DCM_PatientName);
+  OFCHECK_EQUAL(OFString(end), "=Doe^John");
+  OFCHECK(key.fromString("(0010,0020)[0]", &end));
+  OFCHECK_EQUAL(key, DCM_PatientID);
+  OFCHECK_EQUAL(OFString(end), "[0]");
+  /* invalid tag keys, both the tag key and the end pointer are not modified */
+  end = NULL;
+  OFCHECK(!key.fromString(NULL));
+  OFCHECK(!key.fromString(""));
+  OFCHECK(!key.fromString("PatientName"));
+  OFCHECK(!key.fromString("0010"));
+  OFCHECK(!key.fromString("0010,"));
+  OFCHECK(!key.fromString("0010 ,0010"));
+  OFCHECK(!key.fromString("(0010,0010", &end));
+  /* group or element numbers must not be truncated silently */
+  OFCHECK(!key.fromString("10010,0010"));
+  OFCHECK(!key.fromString("0010,10010"));
+  OFCHECK(!key.fromString("(100000010,0010)"));
+  OFCHECK(!key.fromString("0010,-1", &end));
+  OFCHECK_EQUAL(key, DCM_PatientID);
+  OFCHECK(end == NULL);
+}
+
+
 OFTEST(dcmdata_printTagWithName)
 {
   /* check that the data dictionary is loaded (required by this test) */

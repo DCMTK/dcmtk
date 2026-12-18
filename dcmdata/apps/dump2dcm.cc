@@ -208,7 +208,6 @@ parseTag(char *&s, DcmTagKey &key)
 {
     OFBool ok = OFTrue;
     char *p;
-    unsigned int g, e;
 
     // find tag begin
     p = strchr(s, DCM_DumpTagDelim);
@@ -221,9 +220,8 @@ parseTag(char *&s, DcmTagKey &key)
         stripWhitespace(p);
         s += len;
 
-        if (sscanf(p, "(%x,%x)", &g, &e) == 2)
-            key.set(OFstatic_cast(Uint16, g), OFstatic_cast(Uint16, e));
-        else
+        // check for "(gggg,eeee)", group or element numbers above 0xffff are rejected
+        if ((p[0] != '(') || !key.fromString(p))
             ok = OFFalse;
         delete[] p;
     }

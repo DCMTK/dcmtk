@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2024, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -51,6 +51,44 @@ OFString DcmTagKey::toString() const
         OFStandard::snprintf(tagBuf, sizeof(tagBuf), "(%04x,%04x)", OFstatic_cast(unsigned, group), OFstatic_cast(unsigned, element));
     }
     return tagBuf;
+}
+
+
+OFBool DcmTagKey::fromString(const char *str,
+                             const char **endPtr)
+{
+    OFBool result = OFFalse;
+    if (str != NULL)
+    {
+        /* skip leading whitespace and check for an opening parenthesis */
+        while (OFStandard::isspace(*str))
+            ++str;
+        const OFBool parenthesis = (*str == '(');
+        if (parenthesis)
+            ++str;
+        /* group and element number are separated by a comma, both have to fit into 16 bits */
+        Uint16 g = 0;
+        Uint16 e = 0;
+        if (OFStandard::stringToInteger(str, g, 16, &str) && (*str == ',') &&
+            OFStandard::stringToInteger(str + 1, e, 16, &str))
+        {
+            /* an opening parenthesis requires a closing one */
+            if (parenthesis)
+            {
+                while (OFStandard::isspace(*str))
+                    ++str;
+                result = (*str++ == ')');
+            } else
+                result = OFTrue;
+            if (result)
+            {
+                set(g, e);
+                if (endPtr != NULL)
+                    *endPtr = str;
+            }
+        }
+    }
+    return result;
 }
 
 

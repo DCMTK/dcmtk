@@ -413,13 +413,20 @@ OFCondition DcmAttributeTag::putString(const char *stringVal,
         }
         Uint16 * field = new Uint16[2 * vm];
         OFString value;
+        DcmTagKey tagKey;
         size_t pos = 0;
         /* retrieve attribute tag data from character string */
         for (unsigned long i = 0; (i < 2 * vm) && errorFlag.good(); i += 2)
         {
             /* get specified value from multi-valued string */
             pos = DcmElement::getValueFromString(stringVal, pos, stringLen, value);
-            if (value.empty() || sscanf(value.c_str(), "(%hx,%hx)", &field[i], &field[i + 1]) != 2)
+            /* parse "(gggg,eeee)" (reject group or element numbers that do not fit into 16 bits) */
+            const char *p = value.c_str();
+            if ((*p == '(') && tagKey.fromString(p))
+            {
+                field[i] = tagKey.getGroup();
+                field[i + 1] = tagKey.getElement();
+            } else
                 errorFlag = EC_CorruptedData;
         }
         /* set binary data as the element value */

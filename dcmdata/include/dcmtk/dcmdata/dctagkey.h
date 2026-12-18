@@ -191,6 +191,20 @@ public:
      */
     OFString toString() const;
 
+    /** set tag key from a string having the form "gggg,eeee" or "(gggg,eeee)",
+     *  where "gggg" and "eeee" are the hexadecimal group and element number.  This
+     *  is the counterpart of toString().  Whitespace in front of the numbers and of
+     *  the parentheses is ignored.  Numbers that do not fit into 16 bits are rejected
+     *  instead of being truncated.  Any characters following the tag key are ignored,
+     *  the caller can check them by means of the 'endPtr' parameter.
+     *  @param str character string to be parsed (might be NULL)
+     *  @param endPtr if not NULL, receives a pointer to the first character following
+     *    the tag key (unchanged in case of error)
+     *  @return OFTrue if successful, OFFalse otherwise (tag key is not modified)
+     */
+    OFBool fromString(const char *str,
+                      const char **endPtr = NULL);
+
     /** returns true if a data element with the given tag key can
      *  be digitally signed, false otherwise
      *  @return true if signable, false otherwise

@@ -450,7 +450,6 @@ OFCondition DcmOtherByteOtherWord::putString(const char *stringVal,
             wordField = new Uint16[vm];
         else
             byteField = new Uint8[vm];
-        Uint16 intVal = 0;
         OFString value;
         size_t pos = 0;
         /* retrieve binary data from hexa-decimal string */
@@ -458,16 +457,10 @@ OFCondition DcmOtherByteOtherWord::putString(const char *stringVal,
         {
             /* get specified value from multi-valued string */
             pos = DcmElement::getValueFromString(stringVal, pos, stringLen, value);
-            if (!value.empty())
-            {
-                /* integer overflow is currently not checked! */
-                if (sscanf(value.c_str(), "%hx", &intVal) != 1)
-                    errorFlag = EC_CorruptedData;
-                else if (evr == EVR_OW || evr == EVR_lt)
-                    wordField[i] = OFstatic_cast(Uint16, intVal);
-                else
-                    byteField[i] = OFstatic_cast(Uint8, intVal);
-            } else
+            /* convert it to an integer (reject values that do not fit into a word or byte) */
+            const OFBool success = (wordField != NULL) ? OFStandard::stringToInteger(value.c_str(), wordField[i], 16)
+                                                       : OFStandard::stringToInteger(value.c_str(), byteField[i], 16);
+            if (!success)
                 errorFlag = EC_CorruptedData;
         }
         /* set binary data as the element value */
