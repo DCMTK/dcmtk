@@ -522,12 +522,45 @@ OFCondition DcmPathProcessor::applyPathWithValue(DcmDataset* dataset, const OFSt
         DcmElement* elem = OFstatic_cast(DcmElement*, last->m_obj);
         if (elem == NULL)
             return EC_IllegalCall;
-        result = elem->putString(value.c_str());
+        result = putElementValue(elem, value);
         if (result.bad())
             break;
         it++;
     }
     return result;
+}
+
+// sets the value of an element, with a descriptive error if that fails
+OFCondition DcmPathProcessor::putElementValue(DcmElement* elem, const OFString& value)
+{
+    if (elem == NULL)
+        return EC_IllegalCall;
+    const OFCondition result = elem->putString(value.c_str());
+    if (result.good())
+        return result;
+    // putString() does not tell which attribute and which value it refused
+    const size_t maxValueLen = 64;
+    DcmTag tag(elem->getTag());
+    OFString msg = "Cannot set value '";
+    if (value.length() > maxValueLen)
+    {
+        msg += value.substr(0, maxValueLen);
+        msg += "...";
+    }
+    else
+        msg += value;
+    msg += "' for ";
+    msg += tag.toString();
+    msg += " ";
+    msg += tag.getTagName();
+    msg += " (VR ";
+    msg += tag.getVR().getValidVRName();
+    // the value of an attribute that is not in the dictionary is not a plain string
+    if (tag.isUnknownVR())
+        msg += ", value must be given as hexadecimal bytes, e.g. 0a\\ff";
+    msg += "): ";
+    msg += result.text();
+    return makeOFCondition(OFM_dcmdata, 25, OF_error, msg.c_str());
 }
 
 // looks up a single item that is given by a path

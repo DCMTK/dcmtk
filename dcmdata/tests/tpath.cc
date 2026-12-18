@@ -222,6 +222,72 @@ OFTEST(dcmdata_pathSequenceType)
   OFCHECK(proc.findOrCreatePath(&dset, "(0029,1010)[1].PatientName", OFFalse /*only find*/).bad());
 }
 
+/* check that DcmPathProcessor::applyPathWithValue() and putElementValue() set a valid
+ * value, and that the error for a value that cannot be set names the attribute, its
+ * VR and the value, with a hint on the notation for an attribute that is not in the
+ * data dictionary */
+OFTEST(dcmdata_pathValueError)
+{
+  /* check that the data dictionary is loaded (required by this test) */
+  DCMDATA_REQUIRE_DICTIONARY();
+
+  DcmDataset dset;
+  DcmPathProcessor proc;
+  Uint16 rows = 0;
+  OFCHECK(proc.applyPathWithValue(&dset, "Rows=512").good());
+  OFCHECK(dset.findAndGetUint16(DCM_Rows, rows).good());
+  OFCHECK_EQUAL(rows, 512);
+
+  /* a value that does not fit the VR */
+  OFCondition cond = proc.applyPathWithValue(&dset, "Rows=abc");
+  OFCHECK(cond.bad());
+  OFString text = cond.text();
+  OFCHECK(text.find("'abc'") != OFString_npos);
+  OFCHECK(text.find("(0028,0010) Rows") != OFString_npos);
+  OFCHECK(text.find("VR US") != OFString_npos);
+  OFCHECK(text.find("hexadecimal") == OFString_npos);
+  /* the same within a sequence item */
+  cond = proc.applyPathWithValue(&dset, "(0008,1115)[0].Columns=-1");
+  OFCHECK(cond.bad());
+  text = cond.text();
+  OFCHECK(text.find("'-1'") != OFString_npos);
+  OFCHECK(text.find("(0028,0011) Columns") != OFString_npos);
+  OFCHECK(text.find("VR US") != OFString_npos);
+
+  /* an attribute that is not in the dictionary takes hexadecimal bytes only */
+  const Uint8 *bytes = NULL;
+  unsigned long count = 0;
+  OFCHECK(proc.applyPathWithValue(&dset, "(0010,0100)=0a\\ff").good());
+  OFCHECK(dset.findAndGetUint8Array(DcmTagKey(0x0010, 0x0100), bytes, &count).good());
+  OFCHECK_EQUAL(count, 2);
+  if ((bytes != NULL) && (count == 2))
+  {
+    OFCHECK_EQUAL(bytes[0], 0x0a);
+    OFCHECK_EQUAL(bytes[1], 0xff);
+  }
+  cond = proc.applyPathWithValue(&dset, "(0010,0100)=x");
+  OFCHECK(cond.bad());
+  text = cond.text();
+  OFCHECK(text.find("'x'") != OFString_npos);
+  OFCHECK(text.find("(0010,0100)") != OFString_npos);
+  OFCHECK(text.find("VR UN") != OFString_npos);
+  OFCHECK(text.find("hexadecimal") != OFString_npos);
+
+  /* a long value is shortened in the message */
+  const OFString longValue(200, 'z');
+  DcmElement *elem = NULL;
+  OFCHECK(dset.findAndGetElement(DCM_Rows, elem).good());
+  cond = DcmPathProcessor::putElementValue(elem, longValue);
+  OFCHECK(cond.bad());
+  text = cond.text();
+  OFCHECK(text.find(OFString(64, 'z') + "...'") != OFString_npos);
+  OFCHECK(text.find(OFString(65, 'z')) == OFString_npos);
+  OFCHECK(DcmPathProcessor::putElementValue(elem, "7").good());
+  OFCHECK(dset.findAndGetUint16(DCM_Rows, rows).good());
+  OFCHECK_EQUAL(rows, 7);
+  OFCHECK(DcmPathProcessor::putElementValue(NULL, "7").bad());
+}
+
 /* check that DcmPathProcessor::findItem() returns the item that a path leads to, for
  * tags as well as dictionary names, and that it fails for an item or sequence that
  * does not exist, for a path that does not end with an item, and for a wildcard */

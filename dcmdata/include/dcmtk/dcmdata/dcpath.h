@@ -392,6 +392,18 @@ public:
      */
     static OFCondition findItem(DcmObject* obj, const OFString& path, DcmItem*& item);
 
+    /** Sets the value of an element from a string, see DcmElement::putString().
+     *  In contrast to putString(), the error that is returned for a value that
+     *  cannot be set describes the attribute, its VR and the value. For an
+     *  attribute with unknown VR, e.g. one that is not in the data dictionary,
+     *  it also says that the value has to be given as hexadecimal bytes.
+     *  @param elem [in/out] The element to set the value of. Must be non-NULL.
+     *  @param value [in] The value(s) in the notation putString() expects for
+     *               the VR of the element
+     *  @return EC_Normal if the value has been set, error code otherwise
+     */
+    static OFCondition putElementValue(DcmElement* elem, const OFString& value);
+
     /** Destructor, cleans up memory that was allocated for any search results.
      */
     ~DcmPathProcessor();

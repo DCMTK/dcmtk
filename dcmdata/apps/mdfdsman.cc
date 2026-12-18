@@ -1110,7 +1110,7 @@ OFCondition MdfDatasetManager::startModify(DcmElement* elem, const OFString& val
         return EC_Normal;
     }
     // start putString function being defined on all VRs
-    result = elem->putString(value.c_str());
+    result = DcmPathProcessor::putElementValue(elem, value);
     return result;
 }
 
