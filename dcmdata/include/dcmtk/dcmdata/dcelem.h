@@ -982,7 +982,7 @@ class DCMTK_DCMDATA_EXPORT DcmElement
      *    is given by 'fieldsPerValue'), and returns OFTrue if the conversion succeeded.
      *  @param field variable in which the pointer to the new array is stored (NULL if the
      *    string contains no value or in case of error)
-     *  @param numValues variable in which the number of values in the string, i.e.\ the
+     *  @param numValues variable in which the number of values in the string, i.e. the
      *    value multiplicity, is stored (0 in case of error)
      *  @param fieldsPerValue number of array fields that a single value consists of
      *  @return EC_Normal if successful (also if the string contains no value),

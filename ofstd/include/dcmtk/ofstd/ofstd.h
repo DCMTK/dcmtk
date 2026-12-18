@@ -785,7 +785,7 @@ class DCMTK_OFSTD_EXPORT OFStandard
      *    of error)
      *  @param minVal minimum value permitted
      *  @param maxVal maximum value permitted
-     *  @param base numerical base of the number, e.g.\ 10 for decimal or 16
+     *  @param base numerical base of the number, e.g. 10 for decimal or 16
      *    for hexadecimal numbers (the latter with an optional "0x" prefix)
      *  @param endPtr if not NULL, receives a pointer to the first character
      *    following the number (unchanged in case of error)
@@ -808,7 +808,7 @@ class DCMTK_OFSTD_EXPORT OFStandard
      *  @param val variable in which the result is stored (unchanged in case
      *    of error)
      *  @param maxVal maximum value permitted
-     *  @param base numerical base of the number, e.g.\ 10 for decimal or 16
+     *  @param base numerical base of the number, e.g. 10 for decimal or 16
      *    for hexadecimal numbers (the latter with an optional "0x" prefix)
      *  @param endPtr if not NULL, receives a pointer to the first character
      *    following the number (unchanged in case of error)
@@ -827,12 +827,12 @@ class DCMTK_OFSTD_EXPORT OFStandard
      *  type.  This is a convenience function for stringToSint64() and
      *  stringToUint64(), which are used for signed and unsigned types,
      *  respectively.  See these functions for details.
-     *  @tparam T the type of the resulting value, e.g.\ Uint16.  Must be an
-     *    integer type, i.e.\ OFnumeric_limits<T>::is_integer must be OFTrue.
+     *  @tparam T the type of the resulting value, e.g. Uint16.  Must be an
+     *    integer type, i.e. OFnumeric_limits<T>::is_integer must be OFTrue.
      *  @param str character string to be converted (might be NULL)
      *  @param val variable in which the result is stored (unchanged in case
      *    of error)
-     *  @param base numerical base of the number, e.g.\ 10 for decimal or 16
+     *  @param base numerical base of the number, e.g. 10 for decimal or 16
      *    for hexadecimal numbers (the latter with an optional "0x" prefix)
      *  @param endPtr if not NULL, receives a pointer to the first character
      *    following the number (unchanged in case of error)
