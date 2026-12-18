@@ -144,10 +144,9 @@ static int readNextToken(const char* c, int& pos, DcmTagKey& key, Uint32& idx)
             ++lpos;
         if (c[lpos] != ']')
             return 0; // parse error
-        unsigned long newindex = 0;
-        if (1 != sscanf(c + spos, "%lu", &newindex))
+        // an index that does not fit into 32 bits is rejected
+        if (!OFStandard::stringToInteger(c + spos, idx))
             return 0; // parse error
-        idx = OFstatic_cast(Uint32, newindex);
         pos = ++lpos;
         return 2; // index
     }
@@ -406,7 +405,7 @@ OFCondition MdfDatasetManager::parsePathWithVM (OFString& path, DcmPathProcessor
         size_t start_bracket  = path.rfind('[');
         OFString VM_index_str = path.substr(start_bracket + 1, path.size() - start_bracket - 2);
         path                  = path.substr(0, start_bracket);
-        if (1 != sscanf(VM_index_str.c_str(), "%lu", &VM_index))
+        if (!OFStandard::stringToInteger(VM_index_str.c_str(), VM_index))
         {
             OFLOG_ERROR(mdfdsmanLogger, "the index in [] was not readable while parsing path");
             return EC_InvalidTag;

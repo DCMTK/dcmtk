@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2008-2024, OFFIS e.V.
+ *  Copyright (C) 2008-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -185,14 +185,20 @@ OFCondition DcmPath::parseItemNoFromPath(OFString& path,      // inout
     size_t closePos = path.find_first_of(']', 0);
     if ((closePos != OFString_npos) && (path[0] == '['))
     {
-        long int parsedNo;
-        // try parsing item number; parsing for %lu would cause overflows in case of negative numbers
-        int parsed = sscanf(path.c_str(), "[%ld]", &parsedNo);
-        if (parsed == 1)
+        Sint64 parsedNo = 0;
+        // try parsing item number; a signed type is used in order to detect negative numbers
+        if (OFStandard::stringToInteger(path.c_str() + 1, parsedNo))
         {
             if (parsedNo < 0)
             {
                 OFString errMsg = "Negative item number (not permitted) at beginning of path: ";
+                errMsg += path;
+                return makeOFCondition(OFM_dcmdata, 25, OF_error, errMsg.c_str());
+            }
+            // the item number must not be truncated silently
+            if (parsedNo > OFnumeric_limits<Uint32>::max())
+            {
+                OFString errMsg = "Item number too large at beginning of path: ";
                 errMsg += path;
                 return makeOFCondition(OFM_dcmdata, 25, OF_error, errMsg.c_str());
             }
@@ -203,7 +209,7 @@ OFCondition DcmPath::parseItemNoFromPath(OFString& path,      // inout
             return EC_Normal;
         }
         char aChar;
-        parsed = sscanf(path.c_str(), "[%c]", &aChar);
+        const int parsed = sscanf(path.c_str(), "[%c]", &aChar);
         if ((parsed == 1) && (aChar == '*'))
         {
             wasWildcard = OFTrue;

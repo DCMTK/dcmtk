@@ -151,6 +151,37 @@ static OFCondition testPathInsertionsWithWildcard(const OFString& path,
   return EC_Normal;
 }
 
+/* check that DcmPath::parseItemNoFromPath() accepts item numbers in the full 32-bit
+ * range as well as the wildcard, and rejects negative numbers and numbers that are
+ * too large instead of mapping them to another item */
+OFTEST(dcmdata_pathItemNo)
+{
+  Uint32 itemNo = 0;
+  OFBool wasWildcard = OFTrue;
+  OFString path = "[4294967295].PatientName";
+  OFCHECK(DcmPath::parseItemNoFromPath(path, itemNo, wasWildcard).good());
+  OFCHECK_EQUAL(itemNo, OFnumeric_limits<Uint32>::max());
+  OFCHECK(!wasWildcard);
+  OFCHECK_EQUAL(path, "PatientName");
+  path = "[0]";
+  OFCHECK(DcmPath::parseItemNoFromPath(path, itemNo, wasWildcard).good());
+  OFCHECK_EQUAL(itemNo, 0);
+  OFCHECK(path.empty());
+  path = "[*].PatientName";
+  OFCHECK(DcmPath::parseItemNoFromPath(path, itemNo, wasWildcard).good());
+  OFCHECK(wasWildcard);
+  OFCHECK_EQUAL(path, "PatientName");
+  /* item numbers must not be truncated silently */
+  path = "[4294967296].PatientName";
+  OFCHECK(DcmPath::parseItemNoFromPath(path, itemNo, wasWildcard).bad());
+  path = "[99999999999999999999].PatientName";
+  OFCHECK(DcmPath::parseItemNoFromPath(path, itemNo, wasWildcard).bad());
+  path = "[-1].PatientName";
+  OFCHECK(DcmPath::parseItemNoFromPath(path, itemNo, wasWildcard).bad());
+  path = "[].PatientName";
+  OFCHECK(DcmPath::parseItemNoFromPath(path, itemNo, wasWildcard).bad());
+}
+
 OFTEST(dcmdata_pathAccess)
 {
   /* check that the data dictionary is loaded (required by this test) */

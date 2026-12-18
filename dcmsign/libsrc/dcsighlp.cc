@@ -71,9 +71,8 @@ int DcmSignatureHelper::readNextToken(const char *c, int& pos, DcmTagKey& key, U
     spos = ++lpos;
     while ((c[lpos] >= '0')&&(c[lpos] <= '9')) ++lpos;
     if (c[lpos] != ']') return 0; // parse error
-    unsigned long newindex = 0;
-    if (1 != sscanf(c+spos,"%lu", &newindex)) return 0; // parse error
-    idx = OFstatic_cast(Uint32, newindex);
+    // an index that does not fit into 32 bits is rejected
+    if (!OFStandard::stringToInteger(c+spos, idx)) return 0; // parse error
     pos = ++lpos;
     return 2; // index
   }
