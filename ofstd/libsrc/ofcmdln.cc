@@ -508,7 +508,8 @@ OFCommandLine::E_ParamValueStatus OFCommandLine::getParam(const int pos,
 {
     if (findParam(pos))
     {
-        if (sscanf((*ArgumentIterator).c_str(), "%li", &value) == 1)
+        // base 0: decimal, hexadecimal ("0x") and octal ("0") notation; reject values out of range
+        if (OFStandard::stringToInteger((*ArgumentIterator).c_str(), value, 0))
             return PVS_Normal;
         return PVS_Invalid;
     }
@@ -553,7 +554,8 @@ OFCommandLine::E_ParamValueStatus OFCommandLine::getParam(const int pos,
 {
     if (findParam(pos))
     {
-        if (sscanf((*ArgumentIterator).c_str(), "%lu", &value) == 1)
+        // reject negative numbers and values out of range
+        if (OFStandard::stringToInteger((*ArgumentIterator).c_str(), value))
             return PVS_Normal;
         return PVS_Invalid;
     }
@@ -824,7 +826,8 @@ OFCommandLine::E_ValueStatus OFCommandLine::getValue(OFCmdSignedInt &value)
 {
     if (++ArgumentIterator != ArgumentList.end())
     {
-        if (sscanf((*ArgumentIterator).c_str(), "%li", &value) == 1)
+        // base 0: decimal, hexadecimal ("0x") and octal ("0") notation; reject values out of range
+        if (OFStandard::stringToInteger((*ArgumentIterator).c_str(), value, 0))
             return VS_Normal;
         return VS_Invalid;
     }
@@ -866,15 +869,9 @@ OFCommandLine::E_ValueStatus OFCommandLine::getValue(OFCmdUnsignedInt &value)
 {
     if (++ArgumentIterator != ArgumentList.end())
     {
-        OFString &strVal = *ArgumentIterator;
-        if (sscanf(strVal.c_str(), "%lu", &value) == 1)
-        {
-            // skip leading spaces
-            size_t strPos = strVal.find_first_not_of(' ');
-            // check for minus sign (negative number)
-            if ((strPos != OFString_npos) && (strVal.at(strPos) != '-'))
-                return VS_Normal;
-        }
+        // reject negative numbers and values out of range
+        if (OFStandard::stringToInteger((*ArgumentIterator).c_str(), value))
+            return VS_Normal;
         return VS_Invalid;
     }
     return VS_NoMore;
@@ -915,32 +912,29 @@ OFCommandLine::E_ValueStatus OFCommandLine::getSizeValue(OFCmdUnsignedInt &value
 {
     if (++ArgumentIterator != ArgumentList.end())
     {
-        const OFString &strVal = *ArgumentIterator;
-        // skip leading spaces
-        const size_t strPos = strVal.find_first_not_of(' ');
-        // check for minus sign (negative number)
-        if ((strPos != OFString_npos) && (strVal.at(strPos) != '-'))
+        OFCmdUnsignedInt number = 0;
+        const char *suffix = NULL;
+        // read the number (reject negative numbers and values out of range)
+        if (OFStandard::stringToInteger((*ArgumentIterator).c_str(), number, 10, &suffix))
         {
-            OFCmdUnsignedInt number = 0;
-            char suffix[2] = { '\0', '\0' };
-            char extra = '\0';
-            // read the number, an optional size suffix and (to detect garbage) one more character
-            const int count = sscanf(strVal.c_str(), "%lu%1[kKmMgG]%c", &number, suffix, &extra);
-            if (count == 1)
+            // check for an optional size suffix
+            OFCmdUnsignedInt factor = 0;
+            if ((*suffix == 'k') || (*suffix == 'K'))
+                factor = 1024;
+            else if ((*suffix == 'm') || (*suffix == 'M'))
+                factor = 1048576;
+            else if ((*suffix == 'g') || (*suffix == 'G'))
+                factor = 1073741824;
+            if (factor == 0)
             {
                 // plain integer value
                 value = number;
                 return VS_Normal;
             }
-            else if (count == 2)
+            else if (suffix[1] == '\0')
             {
-                // integer value with size suffix
-                OFCmdUnsignedInt factor = 1024;
-                if ((suffix[0] == 'm') || (suffix[0] == 'M'))
-                    factor = 1048576;
-                else if ((suffix[0] == 'g') || (suffix[0] == 'G'))
-                    factor = 1073741824;
-                // check whether the scaled value fits into the unsigned integer type
+                // integer value with size suffix; check whether the scaled value fits
+                // into the unsigned integer type
                 if (number > OFnumeric_limits<OFCmdUnsignedInt>::max() / factor)
                     return VS_Overflow;
                 value = number * factor;

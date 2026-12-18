@@ -127,6 +127,7 @@ OFTEST_REGISTER(ofstd_optional);
 OFTEST_REGISTER(ofstd_tuple);
 OFTEST_REGISTER(ofstd_limits);
 OFTEST_REGISTER(ofstd_OFStandard_stringToInteger);
+OFTEST_REGISTER(ofstd_OFCommandLine_integerRange);
 OFTEST_REGISTER(ofstd_safeSubtractAddMult);
 OFTEST_REGISTER(ofstd_variant);
 OFTEST_REGISTER(ofstd_error);
