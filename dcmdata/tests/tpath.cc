@@ -222,6 +222,58 @@ OFTEST(dcmdata_pathSequenceType)
   OFCHECK(proc.findOrCreatePath(&dset, "(0029,1010)[1].PatientName", OFFalse /*only find*/).bad());
 }
 
+/* check that DcmPathProcessor::findItem() returns the item that a path leads to, for
+ * tags as well as dictionary names, and that it fails for an item or sequence that
+ * does not exist, for a path that does not end with an item, and for a wildcard */
+OFTEST(dcmdata_pathFindItem)
+{
+  /* check that the data dictionary is loaded (required by this test) */
+  DCMDATA_REQUIRE_DICTIONARY();
+
+  /* ReferencedSeriesSequence with one item that contains a ReferencedImageSequence with two items */
+  DcmDataset dset;
+  DcmItem *seriesItem = NULL;
+  DcmItem *imageItem0 = NULL;
+  DcmItem *imageItem1 = NULL;
+  OFCHECK(dset.findOrCreateSequenceItem(DCM_ReferencedSeriesSequence, seriesItem, 0).good());
+  OFCHECK(seriesItem != NULL);
+  if (seriesItem == NULL) return;
+  OFCHECK(seriesItem->findOrCreateSequenceItem(DCM_ReferencedImageSequence, imageItem0, 0).good());
+  OFCHECK(seriesItem->findOrCreateSequenceItem(DCM_ReferencedImageSequence, imageItem1, 1).good());
+  OFCHECK(seriesItem->putAndInsertString(DCM_SeriesInstanceUID, "1.2.3").good());
+
+  DcmItem *item = NULL;
+  OFCHECK(DcmPathProcessor::findItem(&dset, "(0008,1115)[0]", item).good());
+  OFCHECK(item == seriesItem);
+  OFCHECK(DcmPathProcessor::findItem(&dset, "(0008,1115)[0].(0008,1140)[1]", item).good());
+  OFCHECK(item == imageItem1);
+  OFCHECK(DcmPathProcessor::findItem(&dset, "ReferencedSeriesSequence[0].ReferencedImageSequence[0]", item).good());
+  OFCHECK(item == imageItem0);
+  /* the search can also start in an item */
+  OFCHECK(DcmPathProcessor::findItem(seriesItem, "ReferencedImageSequence[1]", item).good());
+  OFCHECK(item == imageItem1);
+
+  /* item or sequence does not exist */
+  OFCHECK(DcmPathProcessor::findItem(&dset, "(0008,1115)[1]", item) == EC_TagNotFound);
+  OFCHECK(item == NULL);
+  OFCHECK(DcmPathProcessor::findItem(&dset, "(0008,1115)[0].(0008,1140)[2]", item) == EC_TagNotFound);
+  OFCHECK(DcmPathProcessor::findItem(&dset, "ContentSequence[0]", item) == EC_TagNotFound);
+  /* path does not end with an item */
+  OFCHECK(DcmPathProcessor::findItem(&dset, "(0008,1115)", item).bad());
+  OFCHECK(DcmPathProcessor::findItem(&dset, "(0008,1115)[0].SeriesInstanceUID", item).bad());
+  OFCHECK(DcmPathProcessor::findItem(&dset, "(0008,1115)[0].SeriesInstanceUID[0]", item).bad());
+  /* wildcards, invalid paths and parameters */
+  OFCHECK(DcmPathProcessor::findItem(&dset, "(0008,1115)[*]", item).bad());
+  OFCHECK(DcmPathProcessor::findItem(&dset, "(0008,1115)[x]", item).bad());
+  OFCHECK(DcmPathProcessor::findItem(&dset, "NoSuchName[0]", item).bad());
+  OFCHECK(DcmPathProcessor::findItem(&dset, "", item).bad());
+  OFCHECK(DcmPathProcessor::findItem(NULL, "(0008,1115)[0]", item).bad());
+  OFCHECK(item == NULL);
+  /* nothing has been created */
+  OFCHECK_EQUAL(dset.card(), 1);
+  OFCHECK_EQUAL(seriesItem->card(), 2);
+}
+
 OFTEST(dcmdata_pathAccess)
 {
   /* check that the data dictionary is loaded (required by this test) */

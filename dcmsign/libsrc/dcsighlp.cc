@@ -29,6 +29,7 @@
 #include "dcmtk/dcmdata/dcdicent.h" /* for class DcmDictEntry */
 #include "dcmtk/dcmdata/dcdict.h"   /* for class DcmDataDictionary */
 #include "dcmtk/dcmdata/dcitem.h"   /* for class DcmItem */
+#include "dcmtk/dcmdata/dcpath.h"   /* for class DcmPathProcessor */
 #include "dcmtk/dcmdata/dcsequen.h" /* for class DcmSequenceOfItems */
 #include "dcmtk/dcmdata/dcvrat.h"   /* for class DcmAttributeTag */
 #include "dcmtk/dcmsign/dcsignat.h" /* for class DcmSignature */
@@ -53,7 +54,7 @@ DcmSignatureHelper::~DcmSignatureHelper()
 {
 }
 
-int DcmSignatureHelper::readNextToken(const char *c, int& pos, DcmTagKey& key, Uint32& idx)
+int DcmSignatureHelper::readNextTag(const char *c, int& pos, DcmTagKey& key)
 {
   OFString aString;
   int lpos = pos;
@@ -61,21 +62,6 @@ int DcmSignatureHelper::readNextToken(const char *c, int& pos, DcmTagKey& key, U
   while(OFStandard::isspace(c[lpos])) ++lpos; // ignore leading space
 
   if (c[lpos]=='\0') return -1; // EOF
-  if (c[lpos]=='.')
-  {
-    ++pos;
-    return 3; // period
-  }
-  if (c[lpos]=='[')
-  {
-    spos = ++lpos;
-    while ((c[lpos] >= '0')&&(c[lpos] <= '9')) ++lpos;
-    if (c[lpos] != ']') return 0; // parse error
-    // an index that does not fit into 32 bits is rejected
-    if (!OFStandard::stringToInteger(c+spos, idx)) return 0; // parse error
-    pos = ++lpos;
-    return 2; // index
-  }
   if (c[lpos]=='(')
   {
     spos = ++lpos;
@@ -87,6 +73,7 @@ int DcmSignatureHelper::readNextToken(const char *c, int& pos, DcmTagKey& key, U
   }
   spos = lpos;
   while ( ((c[lpos] >= 'a')&&(c[lpos] <= 'z')) || ((c[lpos] >= 'A')&&(c[lpos] <= 'Z')) || ((c[lpos] >= '0')&&(c[lpos] <= '9'))) ++lpos;
+  if (lpos == spos) return 0; // parse error (neither a tag nor an attribute name)
   aString.append(c + spos, (lpos-spos));
   const DcmDataDictionary& globalDataDict = dcmDataDict.rdlock();
   const DcmDictEntry *dicent = globalDataDict.findEntry(aString.c_str());
@@ -137,12 +124,11 @@ int DcmSignatureHelper::parseTextFile(const char *filename, DcmAttributeTag& tag
   if (c==NULL) return EXITCODE_CANNOT_READ_TAG_FILE; // bail out
   int position = 0;
   int token = 0;
-  Uint32 idx = 0;
   DcmTagKey key;
   int result = EXITCODE_NO_ERROR;
   do
   {
-    token = readNextToken(c, position, key, idx);
+    token = readNextTag(c, position, key);
     if (token == 1) // we have read a tag key
     {
       if (EC_Normal != tagList.putTagVal(key, tagList.getVM()))
@@ -186,82 +172,14 @@ OFBool DcmSignatureHelper::addTag(const char *c, DcmAttributeTag& tagList)
 
 DcmItem *DcmSignatureHelper::locateItemforSignatureCreation(DcmItem& dataset, const char *location)
 {
-  DcmTagKey key;
-  Uint32 idx;
-  int pos = 0;
-  int token = 0;
-  int expected = 1;
-  OFBool finished = OFFalse;
-  DcmItem *result = &dataset;
-  DcmSequenceOfItems *sq = NULL;
-  DcmStack stack;
-  do
+  DcmItem *result = NULL;
+  if (location == NULL) location = "";
+  const OFCondition cond = DcmPathProcessor::findItem(&dataset, location, result);
+  if (cond.bad())
   {
-    token = readNextToken(location, pos, key, idx);
-    if ((token != expected)&&(token != -1))
-    {
-      DCMSIGN_ERROR("parse error in item location string '" << location << "'");
-      return NULL;
-    }
-    if (token == -1)
-    {
-      if (! finished)
-      {
-        DCMSIGN_ERROR("item location string '" << location << "' incomplete.");
-        return NULL;
-      }
-      return result;
-    }
-    if (token == 1)
-    {
-      // we have read a tag key
-      stack.clear();
-      if (EC_Normal != result->search(key, stack, ESM_fromHere, OFFalse))
-      {
-        DCMSIGN_ERROR("attribute " << key << " not found in dataset (item location string is '" << location << "')");
-        return NULL;
-      }
-      if (stack.top()->ident() == EVR_SQ)
-      {
-        sq = OFstatic_cast(DcmSequenceOfItems *, (stack.top()));
-      } else {
-        DCMSIGN_ERROR("attribute " << key << " is not a sequence (item location string is '" << location << "')");
-        return NULL;
-      }
-      expected = 2;
-      finished = OFFalse;
-    }
-    else if (token == 2)
-    {
-      // we have read an index
-      if (sq == NULL)
-      {
-        DCMSIGN_ERROR("sequence not found in item location string '" << location << "'");
-        return NULL;
-      }
-      if (idx >= sq->card())
-      {
-        DCMSIGN_ERROR("sequence " << sq->getTag() << " only has " << sq->card()
-          << " items, cannot locate item " << idx << " (item location string is '" << location << "')");
-        return NULL;
-      }
-      result = sq->getItem(idx);
-      if (result == NULL)
-      {
-        DCMSIGN_ERROR("item not found in item location string '" << location << "'");
-        return NULL;
-      }
-      expected = 3;
-      finished = OFTrue;
-    }
-    else if (token == 3)
-    {
-      // we have read a period
-      expected = 1;
-      finished = OFFalse;
-    }
-  } while (token > 0);
-  return NULL;
+    DCMSIGN_ERROR("cannot locate item '" << location << "': " << cond.text());
+  }
+  return result;
 }
 
 

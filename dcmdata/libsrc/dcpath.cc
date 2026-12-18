@@ -530,6 +530,25 @@ OFCondition DcmPathProcessor::applyPathWithValue(DcmDataset* dataset, const OFSt
     return result;
 }
 
+// looks up a single item that is given by a path
+OFCondition DcmPathProcessor::findItem(DcmObject* obj, const OFString& path, DcmItem*& item)
+{
+    item = NULL;
+    DcmPathProcessor proc;
+    proc.setItemWildcardSupport(OFFalse);
+    OFCondition result = proc.findOrCreatePath(obj, path, OFFalse /*only find*/);
+    if (result.good())
+    {
+        // without wildcards, there is exactly one result; its last node has to be an item
+        DcmPathNode* last = proc.m_results.empty() ? NULL : proc.m_results.front()->back();
+        if ((last != NULL) && (last->m_obj != NULL) && (last->m_obj->ident() == EVR_item))
+            item = OFstatic_cast(DcmItem*, last->m_obj);
+        else
+            result = makeOFCondition(OFM_dcmdata, 25, OF_error, "Invalid Path: Path does not end with an item");
+    }
+    return result;
+}
+
 // Resets status (including results) of DcmPathProcessor and frees corresponding memory
 void DcmPathProcessor::clear()
 {

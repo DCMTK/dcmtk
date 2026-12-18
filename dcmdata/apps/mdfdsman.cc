@@ -124,144 +124,6 @@ static DcmTagKey getTagKeyFromDictionary(OFString tag)
     return key;
 }
 
-static int readNextToken(const char* c, int& pos, DcmTagKey& key, Uint32& idx)
-{
-    OFString aString;
-    int lpos = pos;
-    int spos = 0;
-    if (c[lpos] == '\0')
-        return -1; // EOF
-    if (c[lpos] == '.')
-    {
-        ++pos;
-        return 3; // period
-    }
-    // look for item index between []
-    if (c[lpos] == '[')
-    {
-        spos = ++lpos;
-        while ((c[lpos] >= '0') && (c[lpos] <= '9'))
-            ++lpos;
-        if (c[lpos] != ']')
-            return 0; // parse error
-        // an index that does not fit into 32 bits is rejected
-        if (!OFStandard::stringToInteger(c + spos, idx))
-            return 0; // parse error
-        pos = ++lpos;
-        return 2; // index
-    }
-    // look for tag between ()
-    if (c[lpos] == '(')
-    {
-        spos = ++lpos;
-        while ((c[lpos] != ')') && (c[lpos] != '\0'))
-            ++lpos;
-        if (c[lpos] != ')')
-            return 0; // parse error
-        if (!key.fromString(c + spos))
-            return 0; // parse error
-        pos = ++lpos;
-        return 1; // tag key
-    }
-    // so far no tag and no item index found. So check if it's a dictionary name
-    spos = lpos;
-    while (((c[lpos] >= 'a') && (c[lpos] <= 'z')) || ((c[lpos] >= 'A') && (c[lpos] <= 'Z'))
-           || ((c[lpos] >= '0') && (c[lpos] <= '9')))
-        ++lpos;
-    aString.append(c + spos, (lpos - spos));
-    key = getTagKeyFromDictionary(aString);
-    // if key was found in dictionary, return 1 for tag key
-    if ((key.getGroup() != 0xffff) && (key.getElement() != 0xffff))
-    {
-        pos = lpos;
-        return 1; // tag key
-    }
-    // if no return command was processed this far, the token could not be parsed
-    return 0; // parse error
-}
-
-static DcmItem* getItemFromPath(DcmItem& dataset, const char* location, OFString& message)
-{
-    DcmTagKey key;
-    Uint32 idx             = 0;
-    int pos                = 0;
-    int token              = 0;
-    int expected           = 1; // first expected is a tagkey
-    OFBool finished        = OFFalse;
-    DcmItem* result        = &dataset;
-    DcmSequenceOfItems* sq = NULL;
-    DcmStack stack;
-    message.clear();
-    do
-    {
-        token = readNextToken(location, pos, key, idx);
-        if ((token != expected) && (token != -1))
-        {
-            message = message + "parse error in path '" + location + "'";
-            return NULL;
-        }
-        if (token == -1)
-        {
-            if (!finished)
-            {
-                message = message + "Error: path '" + location + "' incomplete";
-                return NULL;
-            }
-            return result;
-        }
-        if (token == 1)
-        {
-            // we have read a tag key
-            stack.clear();
-            if (EC_Normal != result->search(key, stack, ESM_fromHere, OFFalse))
-            {
-                message = message + " attribute not found in dataset (path is '" + location + "')";
-                return NULL;
-            }
-            if (stack.top()->ident() == EVR_SQ)
-            {
-                sq = OFstatic_cast(DcmSequenceOfItems*, stack.top());
-            }
-            else
-            {
-                message = message + "attribute is not a sequence (path is '" + location + "')";
-                return NULL;
-            }
-            expected = 2;
-            finished = OFFalse;
-        }
-        else if (token == 2)
-        {
-            // we have read an index
-            if (sq == NULL)
-            {
-                message = message + "sequence not found in path '" + location + "'";
-                return NULL;
-            }
-            if (idx >= sq->card())
-            {
-                message = message + "cannot allocate item in sequence (path is '" + location + "')";
-                return NULL;
-            }
-            result = sq->getItem(idx);
-            if (result == NULL)
-            {
-                message = message + "item not found in path '" + location + "'";
-                return NULL;
-            }
-            expected = 3;
-            finished = OFTrue;
-        }
-        else if (token == 3)
-        {
-            // we have read a period
-            expected = 1;
-            finished = OFFalse;
-        }
-    } while (token > 0);
-    return NULL;
-}
-
 static OFCondition splitTagPath(OFString& tag_path, DcmTagKey& key)
 {
     OFString target_tag;
@@ -1108,13 +970,14 @@ OFCondition MdfDatasetManager::deleteTag(OFString tag_path, const OFBool all_tag
         // if tag path still contains characters, user wants to modify item tag
         if (!tag_path.empty())
         {
-            OFString error;
             DcmItem* item = NULL;
-            item          = getItemFromPath(*dset, tag_path.c_str(), error);
-            if (item != NULL)
-                result = item->findAndDeleteElement(key, all_tags, all_tags);
-            else
+            result        = DcmPathProcessor::findItem(dset, tag_path, item);
+            if (result.bad())
+            {
+                OFString error = "cannot find item '" + tag_path + "': " + result.text();
                 return makeOFCondition(OFM_dcmdata, 22, OF_error, error.c_str());
+            }
+            result = item->findAndDeleteElement(key, all_tags, all_tags);
         }
         // other user specified single tag without path
         else

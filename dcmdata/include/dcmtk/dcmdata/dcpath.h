@@ -374,6 +374,24 @@ public:
      */
     OFCondition applyPathWithValue(DcmDataset* dataset, const OFString& overrideKey);
 
+    /** Convenience function that looks up a single, existing item in a DICOM
+     *  object tree. The path string has the same format as for
+     *  findOrCreatePath() but has to end with an item:
+     *  SEQUENCE[ITEMNO].SEQUENCE[ITEMNO] (in arbitrary depth).
+     *  Item wildcards are not permitted, and nothing is created.
+     *
+     *  Example: The path "ContentSequence[4].(0040,a043)[0]" selects the
+     *  first item of the "Concept Name Code Sequence" in the 5th item of
+     *  the Content Sequence in the given object.
+     *  @param obj [in] The object to search the item in
+     *  @param path [in] The path to the item
+     *  @param item [out] The item found (still owned by the object tree),
+     *              NULL in case of error
+     *  @return EC_Normal if successful, EC_TagNotFound if one of the
+     *          sequences or items does not exist, error code otherwise.
+     */
+    static OFCondition findItem(DcmObject* obj, const OFString& path, DcmItem*& item);
+
     /** Destructor, cleans up memory that was allocated for any search results.
      */
     ~DcmPathProcessor();

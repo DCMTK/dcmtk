@@ -67,7 +67,8 @@ public:
    * @param dataset dataset to be searched
    * @param location location string. Format is "sequence[item]{.sequence[item]}*"
    *   Where sequence can be (gggg,eeee) or a dictionary name and items
-   *   within sequences are counted from zero.
+   *   within sequences are counted from zero. This is the path syntax of
+   *   class DcmPathProcessor, but without wildcards.
    * @return pointer to the item searched if found, NULL otherwise
    */
   static DcmItem *locateItemforSignatureCreation(DcmItem& dataset, const char *location);
@@ -187,14 +188,14 @@ public:
 
 private:
 
-  /** scans a token from the given string and returns it. Ignores leading whitespace.
+  /** scans an attribute tag from the given string and returns it. The tag is either
+   * in the form (gggg,eeee) or a dictionary name. Ignores leading whitespace.
    * @param c string to parse
    * @param pos position within string, modified after successful scan
    * @param key tag key returned in this parameter if return value is "tag key".
-   * @param idx index returned in this parameter if return value is "index".
-   * @return -1 for "EOF", 0 for "parse error", 1 for "tag key", 2 for "index", 3 for "period"
+   * @return -1 for "EOF", 0 for "parse error", 1 for "tag key"
    */
-  static int readNextToken(const char *c, int& pos, DcmTagKey& key, Uint32& idx);
+  static int readNextTag(const char *c, int& pos, DcmTagKey& key);
 
   /** reads a complete text file (max 64K) into a memory block
    * and returns a pointer to the memory block.

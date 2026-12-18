@@ -203,5 +203,6 @@ OFTEST_REGISTER(dcmdata_tagKeyFromString);
 OFTEST_REGISTER(dcmdata_findTagFromName);
 OFTEST_REGISTER(dcmdata_pathItemNo);
 OFTEST_REGISTER(dcmdata_pathSequenceType);
+OFTEST_REGISTER(dcmdata_pathFindItem);
 
 OFTEST_MAIN("dcmdata")
