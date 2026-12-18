@@ -584,13 +584,7 @@ int DiColorImage::writeImageToDataset(DcmItem &dataset,
                 /* set image resolution */
                 dataset.putAndInsertUint16(DCM_Columns, Columns);
                 dataset.putAndInsertUint16(DCM_Rows, Rows);
-#ifdef PRId32
                 OFStandard::snprintf(numBuf, sizeof(numBuf), "%" PRId32, NumberOfFrames);
-#elif SIZEOF_LONG == 8
-                OFStandard::snprintf(numBuf, sizeof(numBuf), "%d", NumberOfFrames);
-#else
-                OFStandard::snprintf(numBuf, sizeof(numBuf), "%ld", NumberOfFrames);
-#endif
                 dataset.putAndInsertString(DCM_NumberOfFrames, numBuf);
                 dataset.putAndInsertUint16(DCM_SamplesPerPixel, 3);
                 dataset.putAndInsertUint16(DCM_PlanarConfiguration, OFstatic_cast(const Uint16, planarConfig));

@@ -183,22 +183,10 @@ void DcmSignedLong::print(STD_NAMESPACE ostream &out,
                 for (unsigned int i = 0; i < count; i++, sintVals++)
                 {
                     /* check whether first value is printed (omit delimiter) */
-#ifdef PRId32
                     if (i == 0)
                         OFStandard::snprintf(buffer, sizeof(buffer), "%" PRId32, *sintVals);
                     else
                         OFStandard::snprintf(buffer, sizeof(buffer), "\\%" PRId32, *sintVals);
-#elif SIZEOF_LONG == 8
-                    if (i == 0)
-                        OFStandard::snprintf(buffer, sizeof(buffer), "%d", *sintVals);
-                    else
-                        OFStandard::snprintf(buffer, sizeof(buffer), "\\%d", *sintVals);
-#else
-                    if (i == 0)
-                        OFStandard::snprintf(buffer, sizeof(buffer), "%ld", *sintVals);
-                    else
-                        OFStandard::snprintf(buffer, sizeof(buffer), "\\%ld", *sintVals);
-#endif
                     /* check whether current value sticks to the length limit */
                     newLength = printedLength + OFstatic_cast(unsigned long, strlen(buffer));
                     if ((newLength <= maxLength) && ((i + 1 == count) || (newLength + 3 <= maxLength)))

@@ -1998,13 +1998,7 @@ int DiMonoImage::writeImageToDataset(DcmItem &dataset,
             /* set image resolution */
             dataset.putAndInsertUint16(DCM_Columns, Columns);
             dataset.putAndInsertUint16(DCM_Rows, Rows);
-#ifdef PRIu32
             OFStandard::snprintf(numBuf, sizeof(numBuf), "%" PRIu32, NumberOfFrames);
-#elif SIZEOF_LONG == 8
-            OFStandard::snprintf(numBuf, sizeof(numBuf), "%u", NumberOfFrames);
-#else
-            OFStandard::snprintf(numBuf, sizeof(numBuf), "%lu", NumberOfFrames);
-#endif
             dataset.putAndInsertString(DCM_NumberOfFrames, numBuf);
             dataset.putAndInsertUint16(DCM_SamplesPerPixel, 1);
             /* set pixel encoding and data */

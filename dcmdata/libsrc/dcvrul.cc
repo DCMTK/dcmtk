@@ -184,19 +184,9 @@ void DcmUnsignedLong::print(STD_NAMESPACE ostream &out,
                 {
                     /* check whether first value is printed (omit delimiter) */
                     if (i == 0)
-#ifdef PRIu32
                         OFStandard::snprintf(buffer, sizeof(buffer), "%" PRIu32, *uintVals);
                     else
                         OFStandard::snprintf(buffer, sizeof(buffer), "\\%" PRIu32, *uintVals);
-#elif SIZEOF_LONG == 8
-                        OFStandard::snprintf(buffer, sizeof(buffer), "%u", *uintVals);
-                    else
-                        OFStandard::snprintf(buffer, sizeof(buffer), "\\%u", *uintVals);
-#else
-                        OFStandard::snprintf(buffer, sizeof(buffer), "%lu", *uintVals);
-                    else
-                        OFStandard::snprintf(buffer, sizeof(buffer), "\\%lu", *uintVals);
-#endif
                     /* check whether current value sticks to the length limit */
                     newLength = printedLength + OFstatic_cast(unsigned long, strlen(buffer));
                     if ((newLength <= maxLength) && ((i + 1 == count) || (newLength + 3 <= maxLength)))

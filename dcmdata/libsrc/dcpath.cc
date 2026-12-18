@@ -119,13 +119,7 @@ OFString DcmPath::toString() const
         }
         else if ((vr == EVR_item) || (vr == EVR_dataset))
         {
-#ifdef PRIu32
             OFStandard::snprintf(buf, sizeof(buf), "[%" PRIu32 "]", (*it)->m_itemNo);
-#elif SIZEOF_LONG == 8
-            OFStandard::snprintf(buf, sizeof(buf), "[%u]", (*it)->m_itemNo);
-#else
-            OFStandard::snprintf(buf, sizeof(buf), "[%lu]", (*it)->m_itemNo);
-#endif
             pathStr.append(buf);
             it++;
             if (it != endOfList)
@@ -313,16 +307,8 @@ OFCondition DcmPath::separatePathNodes(const OFString& path, OFList<OFString>& r
                 result.push_back("[*]");
             else
             {
-#ifdef PRIu32
                 if (OFStandard::snprintf(buf, sizeof(buf), "[%" PRIu32 "]", itemNo) < 2)
                     return EC_IllegalParameter;
-#elif SIZEOF_LONG == 8
-                if (OFStandard::snprintf(buf, sizeof(buf), "[%u]", itemNo) < 2)
-                    return EC_IllegalParameter;
-#else
-                if (OFStandard::snprintf(buf, sizeof(buf), "[%lu]", itemNo) < 2)
-                    return EC_IllegalParameter;
-#endif
                 result.push_back(buf);
             }
             nextIsItem = OFFalse;

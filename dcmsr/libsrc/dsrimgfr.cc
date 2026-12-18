@@ -123,13 +123,7 @@ OFCondition DSRImageFrameList::write(DcmItem &dataset) const
     {
         if (!tmpString.empty())
             tmpString += '\\';
-#ifdef PRId32
         OFStandard::snprintf(buffer, sizeof(buffer), "%" PRId32, *iterator);
-#elif SIZEOF_LONG == 8
-        OFStandard::snprintf(buffer, sizeof(buffer), "%d", *iterator);
-#else
-        OFStandard::snprintf(buffer, sizeof(buffer), "%ld", *iterator);
-#endif
         tmpString += buffer;
         iterator++;
     }

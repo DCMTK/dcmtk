@@ -184,22 +184,10 @@ void DcmSigned64bitVeryLong::print(STD_NAMESPACE ostream &out,
                 for (unsigned int i = 0; i < count; i++, sintVals++)
                 {
                     /* check whether first value is printed (omit delimiter) */
-#ifdef PRId64
                     if (i == 0)
                         OFStandard::snprintf(buffer, sizeof(buffer), "%" PRId64, *sintVals);
                     else
                         OFStandard::snprintf(buffer, sizeof(buffer), "\\%" PRId64, *sintVals);
-#elif SIZEOF_LONG == 8
-                    if (i == 0)
-                        OFStandard::snprintf(buffer, sizeof(buffer), "%ld", *sintVals);
-                    else
-                        OFStandard::snprintf(buffer, sizeof(buffer), "\\%ld", *sintVals);
-#else // assume "long long" is 64 bits
-                    if (i == 0)
-                        OFStandard::snprintf(buffer, sizeof(buffer), "%lld", *sintVals);
-                    else
-                        OFStandard::snprintf(buffer, sizeof(buffer), "\\%lld", *sintVals);
-#endif
                     /* check whether current value sticks to the length limit */
                     newLength = printedLength + OFstatic_cast(unsigned long, strlen(buffer));
                     if ((newLength <= maxLength) && ((i + 1 == count) || (newLength + 3 <= maxLength)))
@@ -276,13 +264,7 @@ OFCondition DcmSigned64bitVeryLong::getOFString(OFString &stringVal,
     {
         /* ... and convert it to a character string */
         char buffer[32];
-#ifdef PRId64
         OFStandard::snprintf(buffer, sizeof(buffer), "%" PRId64, sintVal);
-#elif SIZEOF_LONG == 8
-        OFStandard::snprintf(buffer, sizeof(buffer), "%ld", sintVal);
-#else // assume "long long" is 64 bits
-        OFStandard::snprintf(buffer, sizeof(buffer), "%lld", sintVal);
-#endif
         /* assign result */
         stringVal = buffer;
     }
