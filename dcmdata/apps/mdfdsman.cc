@@ -110,20 +110,6 @@ OFCondition MdfDatasetManager::loadFile(const char* file_name,
     return cond;
 }
 
-static DcmTagKey getTagKeyFromDictionary(OFString tag)
-{
-    DcmTagKey key(0xffff, 0xffff);
-    const DcmDataDictionary& globalDataDict = dcmDataDict.rdlock();
-    const DcmDictEntry* dicent              = globalDataDict.findEntry(tag.c_str());
-    // successful lookup in dictionary -> translate to tag and return
-    if (dicent)
-    {
-        key = dicent->getKey();
-    }
-    dcmDataDict.rdunlock();
-    return key;
-}
-
 static OFCondition splitTagPath(OFString& tag_path, DcmTagKey& key)
 {
     OFString target_tag;
@@ -161,13 +147,15 @@ static OFCondition splitTagPath(OFString& tag_path, DcmTagKey& key)
         if (target_tag[0] == '.')
             target_tag.erase(0, 1);
         tag_path.erase(lpos, tag_path.length() - lpos);
-        key = getTagKeyFromDictionary(target_tag);
-        if ((key.getGroup() == 0xffff) && (key.getElement() == 0xffff))
+        // look up the name in the dictionary (also accepts a tag without braces)
+        DcmTag tag;
+        if (DcmTag::findTagFromName(target_tag.c_str(), tag).bad())
         {
             OFString message = target_tag;
             message.append(" not found in dictionary!");
             return makeOFCondition(OFM_dcmdata, 22, OF_error, message.c_str());
         }
+        key = tag.getTagKey();
     }
     return EC_Normal;
 }

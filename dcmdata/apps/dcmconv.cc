@@ -50,23 +50,14 @@ static char rcsid[] = "$dcmtk: " OFFIS_CONSOLE_APPLICATION " v"
 
 static DcmTagKey parseTagKey(const char *tagName)
 {
-  DcmTagKey tagKey;
-  if (!tagKey.fromString(tagName))
+  /* tag name has format "gggg,eeee" or is a name from the data dictionary */
+  DcmTag tag;
+  if (DcmTag::findTagFromName(tagName, tag).bad())
   {
-    /* it is a name */
-    const DcmDataDictionary &globalDataDict = dcmDataDict.rdlock();
-    const DcmDictEntry *dicent = globalDataDict.findEntry(tagName);
-    if (dicent == NULL)
-    {
-      OFLOG_ERROR(dcmconvLogger, "unrecognized tag name: '" << tagName << "'");
-      tagKey = DCM_UndefinedTagKey;
-    } else {
-      tagKey = dicent->getKey();
-    }
-    dcmDataDict.rdunlock();
+    OFLOG_ERROR(dcmconvLogger, "unrecognized tag name: '" << tagName << "'");
+    return DCM_UndefinedTagKey;
   }
-  /* otherwise, tag name has format "gggg,eeee" */
-  return tagKey;
+  return tag.getTagKey();
 }
 
 int main(int argc, char *argv[])

@@ -26,8 +26,6 @@
 
 #include "dcmtk/dcmsign/dcsighlp.h"
 #include "dcmtk/dcmdata/dcdeftag.h" /* for attribute tag constants */
-#include "dcmtk/dcmdata/dcdicent.h" /* for class DcmDictEntry */
-#include "dcmtk/dcmdata/dcdict.h"   /* for class DcmDataDictionary */
 #include "dcmtk/dcmdata/dcitem.h"   /* for class DcmItem */
 #include "dcmtk/dcmdata/dcpath.h"   /* for class DcmPathProcessor */
 #include "dcmtk/dcmdata/dcsequen.h" /* for class DcmSequenceOfItems */
@@ -75,16 +73,13 @@ int DcmSignatureHelper::readNextTag(const char *c, int& pos, DcmTagKey& key)
   while ( ((c[lpos] >= 'a')&&(c[lpos] <= 'z')) || ((c[lpos] >= 'A')&&(c[lpos] <= 'Z')) || ((c[lpos] >= '0')&&(c[lpos] <= '9'))) ++lpos;
   if (lpos == spos) return 0; // parse error (neither a tag nor an attribute name)
   aString.append(c + spos, (lpos-spos));
-  const DcmDataDictionary& globalDataDict = dcmDataDict.rdlock();
-  const DcmDictEntry *dicent = globalDataDict.findEntry(aString.c_str());
-  if (dicent)
+  DcmTag tag;
+  if (DcmTag::findTagFromName(aString.c_str(), tag).good())
   {
-    key = dicent->getKey();
-    dcmDataDict.rdunlock();
+    key = tag.getTagKey();
     pos = lpos;
     return 1; // tag key;
   }
-  dcmDataDict.rdunlock();
   DCMSIGN_ERROR("attribute name '" << aString.c_str() << "' unknown.");
   return 0; // parse error
 }
@@ -151,22 +146,10 @@ int DcmSignatureHelper::parseTextFile(const char *filename, DcmAttributeTag& tag
 
 OFBool DcmSignatureHelper::addTag(const char *c, DcmAttributeTag& tagList)
 {
-  OFBool result = OFFalse;
-  DcmTagKey key;
-  if (!key.fromString(c))
-  {
-    /* it is a name */
-    const DcmDataDictionary& globalDataDict = dcmDataDict.rdlock();
-    const DcmDictEntry *dicent = globalDataDict.findEntry(c);
-    if (dicent)
-    {
-      if (EC_Normal == tagList.putTagVal(dicent->getKey(), tagList.getVM())) result = OFTrue;
-    }
-    dcmDataDict.rdunlock();
-  } else {
-    if (EC_Normal == tagList.putTagVal(key, tagList.getVM())) result = OFTrue;
-  }
-  return result;
+  /* the tag has the format "gggg,eeee" or is a name from the data dictionary */
+  DcmTag tag;
+  if (DcmTag::findTagFromName(c, tag).bad()) return OFFalse;
+  return tagList.putTagVal(tag.getTagKey(), tagList.getVM()).good();
 }
 
 

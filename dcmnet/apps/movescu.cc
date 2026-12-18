@@ -33,7 +33,6 @@
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcmetinf.h"
 #include "dcmtk/dcmdata/dcuid.h"      /* for dcmtk version name */
-#include "dcmtk/dcmdata/dcdicent.h"
 #include "dcmtk/dcmdata/dcostrmz.h"   /* for dcmZlibCompressionLevel */
 #include "dcmtk/ofstd/ofstd.h"
 #include "dcmtk/dcmtls/tlsopt.h"      /* for DcmTLSOptions */
@@ -141,48 +140,24 @@ addOverrideKey(OFConsoleApplication& app, const char *s)
     OFString msg;
     char msg2[200];
 
-    // try to parse group and element number
-    DcmTagKey tagKey;
-    const OFBool tagParsed = tagKey.fromString(s);
-    if (tagParsed)
+    // split the key into the attribute and the value (if given)
+    const OFString toParse = s;
+    const size_t eqPos = toParse.find('=');
+    dicName = toParse.substr(0, eqPos);
+    if (eqPos != OFString_npos)
+      valStr = toParse.substr(eqPos + 1);
+    // the attribute is given as group and element number or as a dictionary name
+    DcmTag parsedTag;
+    if (DcmTag::findTagFromName(dicName.c_str(), parsedTag).good())
     {
-      g = tagKey.getGroup();
-      e = tagKey.getElement();
+      g = parsedTag.getGroup();
+      e = parsedTag.getElement();
     }
-    OFString toParse = s;
-    size_t eqPos = toParse.find('=');
-    if (!tagParsed)  // if no tag could be parsed
-    {
-      // if value is given, extract it (and dictionary name)
-      if (eqPos != OFString_npos)
-      {
-        dicName = toParse.substr(0,eqPos).c_str();
-        valStr = toParse.substr(eqPos+1,toParse.length());
-      }
-      else // no value given, just dictionary name
-        dicName = s; // only dictionary name given (without value)
-      // try to lookup in dictionary
-      DcmTagKey key(0xffff,0xffff);
-      const DcmDataDictionary& globalDataDict = dcmDataDict.rdlock();
-      const DcmDictEntry *dicent = globalDataDict.findEntry(dicName.c_str());
-      dcmDataDict.rdunlock();
-      if (dicent!=NULL) {
-        // found dictionary name, copy group and element number
-        key = dicent->getKey();
-        g = key.getGroup();
-        e = key.getElement();
-      }
-      else {
-        // not found in dictionary
-        msg = "bad key format or dictionary name not found in dictionary: ";
-        msg += dicName;
-        app.printError(msg.c_str());
-      }
-    } // tag could be parsed, copy value if it exists
-    else
-    {
-      if (eqPos != OFString_npos)
-        valStr = toParse.substr(eqPos+1,toParse.length());
+    else {
+      // neither a tag nor found in dictionary
+      msg = "bad key format or dictionary name not found in dictionary: ";
+      msg += dicName;
+      app.printError(msg.c_str());
     }
     DcmTag tag(OFstatic_cast(Uint16, g), OFstatic_cast(Uint16, e));
     if (tag.error() != EC_Normal) {
