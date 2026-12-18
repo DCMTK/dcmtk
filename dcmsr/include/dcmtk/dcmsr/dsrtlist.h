@@ -333,7 +333,7 @@ template<class T> class DSRListOfItems
             while ((--idx > 0) && (iterator != endPos))
                 iterator++;
             /* index found? */
-            result = (idx == 0);
+            result = ((idx == 0) && (iterator != endPos));
         }
         return result;
     }
