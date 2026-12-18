@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2025, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -24,6 +24,10 @@
 #include "dcmtk/dcmdata/dcvris.h"
 #include "dcmtk/dcmdata/dcjson.h"
 #include "dcmtk/ofstd/ofstring.h"
+#include "dcmtk/ofstd/oflimits.h"
+
+#include <cerrno>
+#include <cstdlib>
 
 #define MAX_IS_LENGTH 12
 
@@ -101,15 +105,16 @@ OFCondition DcmIntegerString::getSint32(Sint32 &sintVal,
     OFCondition l_error = getOFString(str, pos, OFTrue);
     if (l_error.good())
     {
-        /* convert string to integer value */
-#ifdef SCNd32
-        if (sscanf(str.c_str(), "%" SCNd32, &sintVal) != 1)
-#elif SIZEOF_LONG == 8
-        if (sscanf(str.c_str(), "%d", &sintVal) != 1)
-#else
-        if (sscanf(str.c_str(), "%ld", &sintVal) != 1)
-#endif
+        /* convert string to integer value (reject values that do not fit into 32 bits) */
+        char *end = NULL;
+        errno = 0;
+        const long value = strtol(str.c_str(), &end, 10);
+        if ((end == str.c_str()) || (errno == ERANGE) ||
+            (value < OFnumeric_limits<Sint32>::min()) || (value > OFnumeric_limits<Sint32>::max()))
+        {
             l_error = EC_CorruptedData;
+        } else
+            sintVal = OFstatic_cast(Sint32, value);
     }
     return l_error;
 }
