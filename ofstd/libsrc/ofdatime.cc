@@ -311,12 +311,10 @@ OFBool OFDateTime::setISOFormattedDateTime(const OFString &formattedDateTime,
             OFBool separatorValid = OFTrue;
             if (formatCheck != IFC_lenient)
             {
-                /* in strict mode, date and time are separated by "T" or (in extended format) a
-                 * single space, or they are not separated at all (in basic format only)
-                 */
-                if ((value[pos] == 'T') || (dateDelimiterUsed && (value[pos] == ' ')))
+                /* in strict mode, date and time are always separated by "T" (in both formats) */
+                if (value[pos] == 'T')
                     ++pos;
-                else if (dateDelimiterUsed)
+                else
                     separatorValid = OFFalse;
                 /* in strict mode, delimiters are either used for all components or for none */
                 const OFBool timeDelimiterUsed = (length > pos + 2) && !isdigit(OFstatic_cast(unsigned char, value[pos + 2]));

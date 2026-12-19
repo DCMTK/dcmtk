@@ -572,15 +572,11 @@ OFBool OFTime::setISOFormattedTime(const OFString &formattedTime,
     /* scan for &ZZZZ or &ZZ:ZZ (time zone), if present */
     if (status && (pos < length))
     {
-        if (strictCheck)
+        /* in lenient mode, any number of whitespace characters is allowed
+         * (in strict mode, the time zone has to follow the time directly)
+         */
+        if (!strictCheck)
         {
-            /* in strict mode, a single space is only allowed in extended format */
-            if (delimiterUsed && (value[pos] == ' '))
-                ++pos;
-        }
-        else
-        {
-            /* in lenient mode, any number of whitespace characters is allowed */
             while ((pos < length) && isspace(OFstatic_cast(unsigned char, value[pos])))
                 ++pos;
         }

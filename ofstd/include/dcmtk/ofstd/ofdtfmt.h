@@ -49,7 +49,7 @@ enum E_ISOFormatCheck
     IFC_lenient,
     /// accept ISO basic and extended format only, without mixing both formats within a value
     IFC_strict,
-    /// accept ISO basic format only (e.g. as used for DICOM)
+    /// accept ISO basic format only (e.g. as used for DICOM date and time)
     IFC_basicOnly,
     /// accept ISO extended format only (e.g. as used for XML)
     IFC_extendedOnly

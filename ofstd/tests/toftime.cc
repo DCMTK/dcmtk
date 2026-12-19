@@ -518,7 +518,7 @@ OFTEST(ofstd_OFTime_setISOFormattedTime)
     OFCHECK( time1.setISOFormattedTime("12:15:30 Z"));
     OFCHECK( time1.setISOFormattedTime("121530Z", IFC_strict));
     OFCHECK( time1.setISOFormattedTime("12:15:30Z", IFC_strict));
-    OFCHECK( time1.setISOFormattedTime("12:15:30 Z", IFC_strict));
+    OFCHECK(!time1.setISOFormattedTime("12:15:30 Z", IFC_strict));
     OFCHECK(!time1.setISOFormattedTime("121530 Z", IFC_strict));
     OFCHECK( time1.setISOFormattedTime("121530Z", IFC_basicOnly));
     OFCHECK( time1.setISOFormattedTime("12:15:30Z", IFC_extendedOnly));
@@ -536,7 +536,8 @@ OFTEST(ofstd_OFTime_setISOFormattedTime)
     OFCHECK( time1.setISOFormattedTime("12-15-30 +01-00"));
     OFCHECK( time1.setISOFormattedTime("12-15-30 +01:00"));
     OFCHECK(!time1.setISOFormattedTime("12-15-30 +01:00", IFC_strict));
-    OFCHECK( time1.setISOFormattedTime("12:15:30 +01:00", IFC_strict));
+    OFCHECK( time1.setISOFormattedTime("12:15:30 +01:00"));
+    OFCHECK(!time1.setISOFormattedTime("12:15:30 +01:00", IFC_strict));
     OFCHECK( time1.setISOFormattedTime("12:15:30+01:00", IFC_strict));
     OFCHECK( time1.setISOFormattedTime("121530+0100", IFC_strict));
     /* time and time zone formats can only be combined freely in lenient mode */
@@ -551,7 +552,8 @@ OFTEST(ofstd_OFTime_setISOFormattedTime)
     OFCHECK( time1.setISOFormattedTime("121530+0100", IFC_basicOnly));
     OFCHECK( time1.setISOFormattedTime("1215", IFC_basicOnly));
     OFCHECK(!time1.setISOFormattedTime("12:15:30+01:00", IFC_basicOnly));
-    OFCHECK( time1.setISOFormattedTime("12:15:30 +01:00", IFC_extendedOnly));
+    OFCHECK( time1.setISOFormattedTime("12:15:30+01:00", IFC_extendedOnly));
+    OFCHECK(!time1.setISOFormattedTime("12:15:30 +01:00", IFC_extendedOnly));
     OFCHECK( time1.setISOFormattedTime("12:15", IFC_extendedOnly));
     OFCHECK(!time1.setISOFormattedTime("1215", IFC_extendedOnly));
     OFCHECK(!time1.setISOFormattedTime("12:15:30+0100", IFC_extendedOnly));

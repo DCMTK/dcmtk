@@ -311,18 +311,19 @@ class DCMTK_OFSTD_EXPORT OFTime
 
     /** set the time value to the given ISO formatted time string.
      *  The ISO time formats supported by this function are
-     *  - "HH:MM[:SS[.FFFFFF]][ &ZZ:ZZ]" (extended format with space, see getISOFormattedTime()),
-     *  - "HH:MM[:SS[.FFFFFF]][&ZZ:ZZ]" (extended format, according to ISO 8601) and
-     *  - "HHMM[SS[.FFFFFF]][&ZZZZ]" (basic format, useful for DICOM time type)
+     *  - "HH:MM[:SS[.FFFFFF]][&ZZ:ZZ|'Z']" (extended format, according to ISO 8601),
+     *  - "HHMM[SS[.FFFFFF]][&ZZZZ|'Z']" (basic format, according to ISO 8601, useful for DICOM
+     *    time type) and
+     *  - "HH:MM[:SS[.FFFFFF]][ &ZZ:ZZ|'Z']" (extended format with space, see
+     *    IFF_useSpaceSeparator, only in lenient mode)
      *
-     *  where the brackets enclose optional parts and the "&" is a placeholder for the sign
-     *  symbol ("+" or "-"). The pattern "FFFFFF" contains a fractional part of a second. If
-     *  specified, it shall contain at least one digit. The decimal sign has to be "." (ISO 8601
-     *  also permits ","). More than six digits are accepted, but the value is rounded to full
-     *  microseconds (see class description). All other components have to consist of the given
-     *  number of digits. Instead of "&ZZ:ZZ" or "&ZZZZ", the literal symbol "Z" (UTC
-     *  designator) can be used for the time zone in all formats, e.g. "12:15:30Z". Leading or
-     *  trailing spaces are never accepted.
+     *  where the brackets enclose optional parts, the "|" separates alternatives, the "&" is a
+     *  placeholder for the sign symbol ("+" or "-"), and the 'Z' stands for the literal symbol
+     *  "Z" (UTC designator), e.g. "12:15:30Z". The pattern "FFFFFF" contains a fractional part
+     *  of a second. If specified, it shall contain at least one digit. The decimal sign has to
+     *  be "." (ISO 8601 also permits ","). More than six digits are accepted, but the value is
+     *  rounded to full microseconds (see class description). All other components have to
+     *  consist of the given number of digits. Leading or trailing spaces are never accepted.
      *  In lenient mode, an arbitrary delimiter (except for a digit or ".") can be used instead
      *  of ":", but the same character has to be used for all delimiters of the time
      *  components. Furthermore, the time zone component can use the delimiter ":", the same
@@ -330,7 +331,7 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  whitespace characters, e.g. "HHMMSS +HH:MM".
      *  @param formattedTime ISO formatted time value to be set
      *  @param formatCheck mode for checking the format (see above). With IFC_strict, only the
-     *    three ISO time formats are accepted, i.e. either all components (including the time
+     *    two ISO 8601 time formats are accepted, i.e. either all components (including the time
      *    zone) use delimiters or none, with IFC_basicOnly or IFC_extendedOnly only the basic or
      *    extended format. With IFC_lenient, other delimiters and combinations are also accepted.
      *  @return OFTrue if input is valid and the new value has been set, OFFalse otherwise

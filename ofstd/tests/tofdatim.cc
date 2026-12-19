@@ -249,13 +249,17 @@ OFTEST(ofstd_OFDateTime_setISOFormattedDateTime)
     OFCHECK(!dateTime2.setISOFormattedDateTime("20001231101530-0230  "));
 
     /* check separators in ISO formatted date/time (lenient and strict mode) */
-    OFCHECK( dateTime1.setISOFormattedDateTime("2000-12-31 10:15:30 +01:00", IFC_strict));
-    OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31T10:15:30+01:00", IFC_strict));
+    OFCHECK( dateTime1.setISOFormattedDateTime("2000-12-31T10:15:30+01:00", IFC_strict));
+    OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30 +01:00"));
     OFCHECK_EQUAL(dateTime1, dateTime2);
-    OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31T10:15:30 +01:00", IFC_strict));
-    OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30+01:00", IFC_strict));
-    OFCHECK( dateTime2.setISOFormattedDateTime("20001231101530+0100", IFC_strict));
+    OFCHECK(!dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30 +01:00", IFC_strict));
+    OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31T10:15:30 +01:00"));
+    OFCHECK(!dateTime2.setISOFormattedDateTime("2000-12-31T10:15:30 +01:00", IFC_strict));
+    OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30+01:00"));
+    OFCHECK(!dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30+01:00", IFC_strict));
+    OFCHECK( dateTime2.setISOFormattedDateTime("20001231101530+0100"));
     OFCHECK_EQUAL(dateTime1, dateTime2);
+    OFCHECK(!dateTime2.setISOFormattedDateTime("20001231101530+0100", IFC_strict));
     OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31, 10:15:30 +01:00"));
     OFCHECK_EQUAL(dateTime1, dateTime2);
     OFCHECK(!dateTime2.setISOFormattedDateTime("2000-12-31, 10:15:30 +01:00", IFC_strict));
@@ -267,12 +271,12 @@ OFTEST(ofstd_OFDateTime_setISOFormattedDateTime)
     OFCHECK_EQUAL(dateTime1, dateTime2);
     /* check basic and extended format only */
     OFCHECK( dateTime2.setISOFormattedDateTime("20001231T101530+0100", IFC_basicOnly));
-    OFCHECK( dateTime2.setISOFormattedDateTime("20001231101530+0100", IFC_basicOnly));
     OFCHECK_EQUAL(dateTime1, dateTime2);
+    OFCHECK(!dateTime2.setISOFormattedDateTime("20001231101530+0100", IFC_basicOnly));
     OFCHECK(!dateTime2.setISOFormattedDateTime("2000-12-31T10:15:30+01:00", IFC_basicOnly));
     OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31T10:15:30+01:00", IFC_extendedOnly));
-    OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30 +01:00", IFC_extendedOnly));
     OFCHECK_EQUAL(dateTime1, dateTime2);
+    OFCHECK(!dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30 +01:00", IFC_extendedOnly));
     OFCHECK(!dateTime2.setISOFormattedDateTime("20001231T101530+0100", IFC_extendedOnly));
     /* date, time and time zone formats can only be combined freely in lenient mode */
     OFCHECK( dateTime2.setISOFormattedDateTime("20001231 10:15:30 +0100"));

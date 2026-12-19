@@ -228,22 +228,21 @@ class DCMTK_OFSTD_EXPORT OFDateTime
 
     /** set the date/time value to the given ISO formatted date/time string.
      *  The ISO date/time formats supported by this function are
-     *  - "YYYY-MM-DD HH:MM[:SS[.FFFFFF]][ &ZZ:ZZ]" (extended format with spaces, see
-     *    getISOFormattedDateTime()),
-     *  - "YYYY-MM-DD'T'HH:MM[:SS[.FFFFFF]][&ZZ:ZZ]" (extended format, according to ISO 8601),
-     *  - "YYYYMMDD'T'HHMM[SS[.FFFFFF]][&ZZZZ]" (basic format, according to ISO 8601) and
-     *  - "YYYYMMDDHHMM[SS[.FFFFFF]][&ZZZZ]" (basic format, useful for DICOM datetime type)
+     *  - "YYYY-MM-DD'T'HH:MM[:SS[.FFFFFF]][&ZZ:ZZ|'Z']" (extended format, according to ISO 8601),
+     *  - "YYYYMMDD'T'HHMM[SS[.FFFFFF]][&ZZZZ|'Z']" (basic format, according to ISO 8601),
+     *  - "YYYY-MM-DD HH:MM[:SS[.FFFFFF]][ &ZZ:ZZ|'Z']" (extended format with spaces, see
+     *    IFF_useSpaceSeparator, only in lenient mode) and
+     *  - "YYYYMMDDHHMM[SS[.FFFFFF]][&ZZZZ|'Z']" (basic format without "T", useful for DICOM
+     *    datetime type, only in lenient mode)
      *
-     *  where the brackets enclose optional parts, the 'T' stands for the literal symbol "T",
-     *  and the "&" is a placeholder for the sign symbol ("+" or "-"). The pattern "FFFFFF"
+     *  where the brackets enclose optional parts, the "|" separates alternatives, the "&" is a
+     *  placeholder for the sign symbol ("+" or "-"), and the 'T' and 'Z' stand for the literal
+     *  symbols "T" and "Z" (UTC designator), e.g. "2000-12-31T10:15:30Z". The pattern "FFFFFF"
      *  contains a fractional part of a second. If specified, it shall contain at least one
      *  digit. The decimal sign has to be "." (ISO 8601 also permits ","). More than six digits
      *  are accepted, but the value is rounded to full microseconds (see OFTime). All other
-     *  components have to consist of the given number of digits. Instead of "&ZZ:ZZ" or
-     *  "&ZZZZ", the literal symbol "Z" (UTC designator) can be used for the time zone in all
-     *  formats, e.g. "2000-12-31T10:15:30Z". In the extended format, the separator between date
-     *  and time (" " or "T") and the optional space before the time zone can be chosen
-     *  independently. Leading or trailing spaces are never accepted.
+     *  components have to consist of the given number of digits. Leading or trailing spaces are
+     *  never accepted.
      *  In lenient mode, date, time and time zone can be separated by any number of non-digit
      *  characters (between date and time) or whitespace characters (between time and time zone),
      *  e.g. "YYYY-MM-DD, HH:MM", and each of these components can be given in any of the
@@ -251,7 +250,7 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  OFTime::setISOFormattedTimeZone() in lenient mode, e.g. "YYYYMMDD HH:MM:SS".
      *  @param formattedDateTime ISO formatted date/time value to be set
      *  @param formatCheck mode for checking the format (see above). With IFC_strict, only the
-     *    ISO date/time formats are accepted, i.e. either all components (date, time and time
+     *    two ISO 8601 formats are accepted, i.e. either all components (date, time and time
      *    zone) use delimiters or none, with IFC_basicOnly or IFC_extendedOnly only the basic or
      *    extended format. With IFC_lenient, other delimiters, separators and combinations are
      *    also accepted.
