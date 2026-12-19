@@ -85,9 +85,10 @@ public:
       virtual void exit();
 
       /** Run the worker again in the calling thread.
-       *  @deprecated This method is no longer called by the pool: each
-       *    worker thread handles exactly one association and terminates
-       *    afterwards. Calling it executes run() in the caller's thread.
+       *  @deprecated There is no need to call this method anymore.
+       *  @note Each worker thread handles exactly one association and terminates
+       *    afterwards.  The pool no longer calls this method, and calling it
+       *    executes run() in the caller's thread.
        */
       virtual void rerun();
 

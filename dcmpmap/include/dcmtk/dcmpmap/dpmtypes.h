@@ -96,8 +96,7 @@ class DCMTK_DCMPMAP_EXPORT DPMTypes
     };
 
     /** Old, misnamed type for attribute Recognizable Visual Features.
-     *  @deprecated This type is deprecated and will be removed in the future.
-     *    Please use RecognizableVisualFeatures instead.
+     *  @deprecated Please use RecognizableVisualFeatures instead.
      */
     OFdeprecated_msg("use RecognizableVisualFeatures instead")
     typedef RecognizableVisualFeatures RecognizableVisibleFeatures;

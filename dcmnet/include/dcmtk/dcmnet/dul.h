@@ -94,8 +94,9 @@ extern DCMTK_DCMNET_EXPORT OFGlobal<OFBool> dcmDisableGethostbyaddr;   /* defaul
 
 /** Global timeout in seconds for connecting to remote hosts.
  *  Default value is -1, which selects infinite timeout, i.e. blocking connect().
- *  @deprecated The use of this global variable is deprecated. Please pass the TCP
- *    connection timeout to ASC_createAssociationParameters() as a parameter.
+ *  @deprecated Please pass the TCP connection timeout as a parameter to
+ *    ASC_createAssociationParameters(T_ASC_Parameters**, long, Sint32,
+ *    const T_ASC_ImplementationIdentification&) instead.
  */
 extern /* TODO: OFdeprecated */ DCMTK_DCMNET_EXPORT OFGlobal<Sint32> dcmConnectionTimeout;   /* default: -1 */
 
@@ -622,11 +623,11 @@ DCMTK_DCMNET_EXPORT void DUL_requestForkOnTransportConnectionReceipt(int argc, c
  */
 DCMTK_DCMNET_EXPORT void DUL_setParentProcessMode(DUL_ASSOCIATIONKEY *callerAssociation);
 
-/// @deprecated Use OFString& DUL_DumpParams(OFString&, DUL_ASSOCIATESERVICEPARAMETERS) instead.
+/// @deprecated Please use DUL_DumpParams(OFString&, DUL_ASSOCIATESERVICEPARAMETERS*) instead.
 OFdeprecated DCMTK_DCMNET_EXPORT void DUL_DumpParams(DUL_ASSOCIATESERVICEPARAMETERS * params);
-/// @deprecated Use OFString& DUL_DumpConnectionParameters(OFString&, DUL_ASSOCIATIONKEY*) instead.
+/// @deprecated Please use DUL_DumpConnectionParameters(OFString&, DUL_ASSOCIATIONKEY*) instead.
 OFdeprecated DCMTK_DCMNET_EXPORT void DUL_DumpConnectionParameters(DUL_ASSOCIATIONKEY *association, STD_NAMESPACE ostream& outstream);
-/// @deprecated Use OFString& dumpExtNegList(OFString&, SOPClassExtendedNegotiationSubItemList&) instead.
+/// @deprecated Please use dumpExtNegList(OFString&, SOPClassExtendedNegotiationSubItemList&) instead.
 OFdeprecated DCMTK_DCMNET_EXPORT void dumpExtNegList(SOPClassExtendedNegotiationSubItemList& lst);
 
 #endif

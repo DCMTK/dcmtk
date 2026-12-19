@@ -425,8 +425,8 @@ public:
 
     /** check whether transfer syntax uses encapsulated format for pixel data
      *  (and whether the pixel data is compressed)
-     *  @deprecated This method is deprecated and will be removed in the future.
-     *    Instead, please use usesEncapsulatedFormat() and/or isPixelDataCompressed().
+     *  @deprecated Please use usesEncapsulatedFormat() and/or isPixelDataCompressed()
+     *    instead.
      *  @return true if transfer syntax uses encapsulated format, false otherwise
      */
     OFdeprecated inline OFBool isEncapsulated() const
@@ -435,9 +435,8 @@ public:
     }
 
     /** check whether transfer syntax uses non-encapsulated format for pixel data
-     *  @deprecated This method is deprecated and will be removed in the future.
-     *    Please use usesNativeFormat() or ! usesEncapsulatedFormat() instead.
-     *    Also see usesReferencedPixelData().
+     *  @deprecated Please use usesNativeFormat() or ! usesEncapsulatedFormat() instead.
+     *  @note Also see usesReferencedPixelData().
      *  @return true if transfer syntax uses non-encapsulated format, false otherwise
      */
     OFdeprecated inline OFBool isNotEncapsulated() const

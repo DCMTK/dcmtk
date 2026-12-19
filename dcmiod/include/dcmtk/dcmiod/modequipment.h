@@ -258,8 +258,7 @@ public:
     virtual OFCondition setInstitutionalDepartmentName(const OFString& value, const OFBool checkValue = OFTrue);
 
     /** Set Institutional Department Name
-     *  @deprecated This method is deprecated and will be removed in the future.
-     *    Please use setInstitutionalDepartmentName() instead.
+     *  @deprecated Please use setInstitutionalDepartmentName() instead.
      *  @param  value Value to be set (single value only) or "" for no value
      *  @param  checkValue Check 'value' for conformance with VR (LO) and VM (1)
      *          if enabled

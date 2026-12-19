@@ -336,8 +336,8 @@ ASC_createAssociationParameters(
  *  @param params pointer to the association parameters to be created
  *  @param maxReceivePDUSize maximum receive PDU size
  *  @return EC_Normal if successful, an error code otherwise
- *  @deprecated This function will be removed in a future release. Please use the
- *    variant with the parameter 'tcpConnectTimeout' instead.
+ *  @deprecated Please use ASC_createAssociationParameters(T_ASC_Parameters**, long, Sint32,
+ *    const T_ASC_ImplementationIdentification&) instead.
  */
 OFdeprecated DCMTK_DCMNET_EXPORT OFCondition
 ASC_createAssociationParameters(
@@ -854,13 +854,13 @@ ASC_destroyAssociation(T_ASC_Association ** association);
  */
 DCMTK_DCMNET_EXPORT void ASC_setParentProcessMode(T_ASC_Association *association);
 
-/// @deprecated Please use OFString& ASC_printRejectParameters(OFString&, T_ASC_RejectParameters*) instead.
+/// @deprecated Please use ASC_printRejectParameters(OFString&, const T_ASC_RejectParameters*) instead.
 OFdeprecated DCMTK_DCMNET_EXPORT void
 ASC_printRejectParameters(
     FILE *f,
     const T_ASC_RejectParameters *rej);
 
-/// @deprecated Please use OFString& ASC_printRejectParameters(OFString&, T_ASC_RejectParameters*) instead.
+/// @deprecated Please use ASC_printRejectParameters(OFString&, const T_ASC_RejectParameters*) instead.
 OFdeprecated DCMTK_DCMNET_EXPORT void
 ASC_printRejectParameters(
     STD_NAMESPACE ostream& out,
@@ -870,8 +870,8 @@ ASC_printRejectParameters(
   * Write parameters in textual form to stdout (debugging aid)
   */
 /**
- * @deprecated Please use OFString& ASC_dumpParameters(OFString&, T_ASC_Parameters *,
- *             ASC_associateType) instead.
+ * @deprecated Please use ASC_dumpParameters(OFString&, T_ASC_Parameters*,
+ *   ASC_associateType) instead.
  */
 OFdeprecated DCMTK_DCMNET_EXPORT void
 ASC_dumpParameters(T_ASC_Parameters * params, STD_NAMESPACE ostream& outstream);
@@ -880,13 +880,13 @@ ASC_dumpParameters(T_ASC_Parameters * params, STD_NAMESPACE ostream& outstream);
   * Write presentation context structure in textual form to stdout.
   * (debugging aid)
   */
-/// @deprecated You should dump the complete T_ASC_Parameters with ASC_dumpParameters() instead.
+/// @deprecated Please use ASC_dumpParameters(OFString&, T_ASC_Parameters*, ASC_associateType) instead.
 OFdeprecated DCMTK_DCMNET_EXPORT void
 ASC_dumpPresentationContext(T_ASC_PresentationContext * presentationContext, STD_NAMESPACE ostream& outstream);
 
 /**
- * @deprecated Please use OFString& ASC_dumpParameters(OFString&, T_ASC_Parameters*,
- *             ASC_associateType) instead.
+ * @deprecated Please use ASC_dumpConnectionParameters(OFString&, T_ASC_Association*)
+ *   instead.
  */
 OFdeprecated DCMTK_DCMNET_EXPORT void
 ASC_dumpConnectionParameters(T_ASC_Association *association, STD_NAMESPACE ostream& outstream);

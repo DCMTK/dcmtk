@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2022, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -259,8 +259,7 @@ public:
      */
     virtual OFCondition getRecognizableVisualFeatures(OFString& value, const signed long pos = 0);
     /** Get Recognizable Visual Features
-     *  @deprecated This method is deprecated and will be removed in the future.
-     *    Please use getRecognizableVisualFeatures() instead.
+     *  @deprecated Please use getRecognizableVisualFeatures() instead.
      *  @param  value Reference to variable in which the value should be stored
      *  @param  pos Index of the value to get (0..vm-1), -1 for all values
      *  @return EC_Normal if successful, an error code otherwise
@@ -462,8 +461,7 @@ public:
     virtual OFCondition setRecognizableVisualFeatures(const OFString& value, const OFBool checkValue = OFTrue);
 
     /** Set Recognizable Visual Features
-     *  @deprecated This method is deprecated and will be removed in the future.
-     *    Please use setRecognizableVisualFeatures() instead.
+     *  @deprecated Please use setRecognizableVisualFeatures() instead.
      *  @param  value Value to be set, permitted values: "YES" or "NO"
      *  @param  checkValue Check 'value' for conformance if enabled, including VR (CS) and VM (1)
      *  @return EC_Normal if successful, an error code otherwise

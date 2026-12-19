@@ -238,7 +238,7 @@ public:
    *  must be passed to this method.
    *  @param cond condition to be dumped
    *  @param console console to dump to
-   *  @deprecated Please use the other dump() function instead!
+   *  @deprecated Please use dump(OFString&, OFCondition) instead.
    */
   OFdeprecated static void dump(OFCondition cond, OFConsole& console = ofConsole);
 

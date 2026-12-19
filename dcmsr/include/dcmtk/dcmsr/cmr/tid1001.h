@@ -46,10 +46,10 @@ class DCMTK_CMR_EXPORT TID1001_ObservationContext
   public:
 
     /** type used for storing and managing a list of device participating roles.
-     *  @deprecated This type is only used by a deprecated method.  Each list entry is a
-     *    complete context group object, i.e. copying it also copies the extended coded
-     *    entries (if any).  Use the class DeviceObserver instead, which stores only the
-     *    selected coded entries.
+     *  @deprecated Please use DeviceObserver::addProcedureRole() instead.
+     *  @note Each list entry is a complete context group object, i.e. copying it also
+     *    copies the extended coded entries (if any), whereas the class DeviceObserver
+     *    stores only the selected coded entries.
      */
     OFdeprecated_msg("use DeviceObserver::addProcedureRole() instead")
     typedef OFList<CID7445_DeviceParticipatingRole> DeviceParticipatingRolesList;
@@ -142,10 +142,10 @@ class DCMTK_CMR_EXPORT TID1001_ObservationContext
      *  This also includes the content items from TID 1004 (Device Observer Identifying
      *  Attributes).  See addDeviceObserver(const DeviceObserver &, const OFBool) for
      *  details.
-     *  @deprecated This method is deprecated and will be removed in the future.
-     *    Please use addDeviceObserver(const DeviceObserver &, const OFBool) instead,
-     *    which is easier to use and avoids copying the context group objects in
-     *    'procedureRoles' (including any extended coded entries).
+     *  @deprecated Please use addDeviceObserver(const DeviceObserver &, const OFBool)
+     *    instead.
+     *  @note The other method is easier to use and avoids copying the context group
+     *    objects in 'procedureRoles' (including any extended coded entries).
      ** @param  deviceUID         unique identifier of automated device that created the
      *                            observations (VR=UI, mandatory)
      *  @param  deviceName        institution-provided identifier of automated device that

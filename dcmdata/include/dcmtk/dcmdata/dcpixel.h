@@ -487,8 +487,8 @@ public:
      *  @remarks if representation does not exist it is created (if possible).
      *    if repParam is zero, a representation is chosen or created that
      *    is equal to the default representation parameters
-     *  @deprecated The direct call of this method by user code is deprecated.
-     *    Use DcmDataset::chooseRepresentation() instead.
+     *  @note The direct call of this method by user code should be avoided.
+     *    Please use DcmDataset::chooseRepresentation() instead.
      *
      *  @param repType the representation type
      *  @param repParam the representation parameters

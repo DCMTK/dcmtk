@@ -106,3 +106,9 @@ recommend the public discussion <a href="https://forum.dcmtk.org/">forum</a>.
     \page file_history HISTORY file
     \verbinclude HISTORY
 */
+/*!
+    \page deprecated Deprecated List
+    The following classes, methods, functions, types, macros and variables are
+    deprecated and will be removed in a future release of DCMTK.  Where
+    available, the replacement is given for each entry.
+*/

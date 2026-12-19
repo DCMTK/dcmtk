@@ -227,20 +227,16 @@ class DCMTK_DCMSR_EXPORT DSRContextGroup
   // --- static helper functions ---
 
     /** initialize this context group explicitly
-     *  @deprecated This method is deprecated and will be removed in the future.
-     *    It is only kept for reasons of backward compatibility with the derived context
-     *    group classes (e.g. CID7012_BestInSet).  Since their lists of standard coded
-     *    entries are constant tables, there is nothing to initialize and no need to call
-     *    this method.
+     *  @deprecated There is no need to call this method anymore.
+     *  @note The lists of standard coded entries of the derived classes (e.g.
+     *    CID7012_BestInSet) are constant tables, so there is nothing to initialize.
      */
     OFdeprecated static void initialize();
 
     /** cleanup this context group
-     *  @deprecated This method is deprecated and will be removed in the future.
-     *    It is only kept for reasons of backward compatibility with the derived context
-     *    group classes (e.g. CID7012_BestInSet).  Since their lists of standard coded
-     *    entries are constant tables, there is nothing to clean up and no need to call
-     *    this method.
+     *  @deprecated There is no need to call this method anymore.
+     *  @note The lists of standard coded entries of the derived classes (e.g.
+     *    CID7012_BestInSet) are constant tables, so there is nothing to clean up.
      */
     OFdeprecated static void cleanup();
 

@@ -177,7 +177,7 @@ public:
   /** prints the characteristics of the current connection
    *  on the given output stream.
    *  @param out output stream
-   *  @deprecated Please use the other dumpConnectionParameters() function instead!
+   *  @deprecated Please use dumpConnectionParameters(OFString&) instead.
    */
   OFdeprecated void dumpConnectionParameters(STD_NAMESPACE ostream& out);
 
