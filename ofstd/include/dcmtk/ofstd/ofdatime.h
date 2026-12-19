@@ -387,7 +387,9 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  which does not comply with ISO 8601. Similarly, if IFF_omitDateTimeSeparator is set,
      *  date and time are not separated in basic format, e.g. "20001231101530+0100" (as used
      *  for the DICOM datetime type).
-     *  See OFDate::getISOFormattedDate() and OFTime::getISOFormattedTime() for details.
+     *  Contradictory flags (see OFISOFormatFlags::isValid()) do not cause an error, but are
+     *  resolved as described for the respective flags. See OFDate::getISOFormattedDate()
+     *  and OFTime::getISOFormattedTime() for details.
      *  @param formattedDateTime reference to string variable where the result is stored. The
      *    variable is cleared in case of error.
      *  @param flags flags specifying the format and the components of the resulting string

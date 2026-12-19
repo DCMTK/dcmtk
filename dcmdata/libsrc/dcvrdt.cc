@@ -55,6 +55,21 @@ static OFISOFormatFlags convertToFormatFlags(const OFISOFormatFlags format,
 }
 
 
+/* get a description of the invalid combination of flags (for debug output)
+ */
+static const char *getInvalidFlagsText(const OFISOFormatFlags flags)
+{
+    const char *text = "";
+    if (flags.contains(IFF_basicFormat | IFF_useSpaceSeparator))
+        text = "IFF_basicFormat with IFF_useSpaceSeparator";
+    else if (flags.contains(IFF_useSpaceSeparator | IFF_useUTCDesignator))
+        text = "IFF_useSpaceSeparator with IFF_useUTCDesignator";
+    else if (flags.contains(IFF_omitDateTimeSeparator) && !flags.contains(IFF_basicFormat))
+        text = "IFF_omitDateTimeSeparator without IFF_basicFormat";
+    return text;
+}
+
+
 /* convert the given DICOM DT value to ISO format, using the given flags and separators
  */
 static OFCondition getFormattedDateTimeFromString(const OFString &dicomDateTime,
@@ -412,20 +427,30 @@ OFCondition DcmDateTime::getISOFormattedDateTimeFromString(const OFString &dicom
                                                            OFString &formattedDateTime,
                                                            const OFISOFormatFlags flags)
 {
-    OFString dateTimeSeparator = "T";
-    OFString timeZoneSeparator;
-    /* determine the separators from the flags */
-    if (flags.contains(IFF_basicFormat))
+    OFCondition l_error = EC_Normal;
+    /* check for contradictory flags first */
+    if (flags.isValid())
     {
-        if (flags.contains(IFF_omitDateTimeSeparator))
-            dateTimeSeparator.clear();
+        OFString dateTimeSeparator = "T";
+        OFString timeZoneSeparator;
+        /* determine the separators from the flags */
+        if (flags.contains(IFF_basicFormat))
+        {
+            if (flags.contains(IFF_omitDateTimeSeparator))
+                dateTimeSeparator.clear();
+        }
+        else if (flags.contains(IFF_useSpaceSeparator))
+        {
+            dateTimeSeparator = " ";
+            timeZoneSeparator = " ";
+        }
+        l_error = getFormattedDateTimeFromString(dicomDateTime, formattedDateTime, flags, dateTimeSeparator, timeZoneSeparator);
+    } else {
+        DCMDATA_DEBUG("DcmDateTime::getISOFormattedDateTimeFromString() called with invalid flags: " << getInvalidFlagsText(flags));
+        l_error = EC_InvalidFlags;
+        formattedDateTime.clear();
     }
-    else if (flags.contains(IFF_useSpaceSeparator))
-    {
-        dateTimeSeparator = " ";
-        timeZoneSeparator = " ";
-    }
-    return getFormattedDateTimeFromString(dicomDateTime, formattedDateTime, flags, dateTimeSeparator, timeZoneSeparator);
+    return l_error;
 }
 
 

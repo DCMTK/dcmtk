@@ -50,6 +50,21 @@ static OFISOFormatFlags convertToFormatFlags(const OFISOFormatFlags format,
 }
 
 
+/* get a description of the invalid combination of flags (for debug output)
+ */
+static const char *getInvalidFlagsText(const OFISOFormatFlags flags)
+{
+    const char *text = "";
+    if (flags.contains(IFF_basicFormat | IFF_useSpaceSeparator))
+        text = "IFF_basicFormat with IFF_useSpaceSeparator";
+    else if (flags.contains(IFF_useSpaceSeparator | IFF_useUTCDesignator))
+        text = "IFF_useSpaceSeparator with IFF_useUTCDesignator";
+    else if (flags.contains(IFF_omitDateTimeSeparator) && !flags.contains(IFF_basicFormat))
+        text = "IFF_omitDateTimeSeparator without IFF_basicFormat";
+    return text;
+}
+
+
 // ********************************
 
 
@@ -365,7 +380,14 @@ OFCondition DcmTime::getISOFormattedTimeFromString(const OFString &dicomTime,
     /* the delimiter is only used in extended format */
     const OFBool showDelimiter = !flags.contains(IFF_basicFormat);
     OFCondition result = EC_Normal;
-    if (!dicomTime.empty())
+    /* check for contradictory flags first */
+    if (!flags.isValid())
+    {
+        DCMDATA_DEBUG("DcmTime::getISOFormattedTimeFromString() called with invalid flags: " << getInvalidFlagsText(flags));
+        result = EC_InvalidFlags;
+        formattedTime.clear();
+    }
+    else if (!dicomTime.empty())
     {
         /* minimal check for valid format */
         if (supportOldFormat || (dicomTime.find(":") == OFString_npos))

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2001-2015, OFFIS e.V.
+ *  Copyright (C) 2001-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -46,6 +46,8 @@ makeOFConditionConst(EC_IPCMessageNoQueue,             0, 19, OF_error,   "IPC m
 makeOFConditionConst(EC_IPCMessageQueueFailure,        0, 20, OF_error,   "IPC message queue failure");
 makeOFConditionConst(EC_IPCMessageQueueEmpty,          0, 21, OF_error,   "IPC message queue empty");
 makeOFConditionConst(EC_IPCEmptyMessage,               0, 22, OF_error,   "IPC empty message");
+
+makeOFConditionConst(EC_InvalidFlags,                  0, 23, OF_error,   "Invalid flags");
 
 
 // NOTE:

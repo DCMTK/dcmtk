@@ -185,7 +185,8 @@ class DCMTK_DCMDATA_EXPORT DcmDateTime
      *  @param flags flags specifying the format and the components of the resulting string
      *    (see OFISOFormatFlags), e.g. IFF_default for "YYYY-MM-DDTHH:MM:SS&ZZ:ZZ"
      *  @param pos index of the element component in case of value multiplicity (0..vm-1)
-     *  @return EC_Normal upon success, an error code otherwise
+     *  @return EC_Normal upon success, EC_InvalidFlags if the flags contradict each other
+     *    (see OFISOFormatFlags::isValid()), an error code otherwise
      */
     OFCondition getISOFormattedDateTime(OFString &formattedDateTime,
                                         const OFISOFormatFlags flags,
@@ -326,7 +327,8 @@ class DCMTK_DCMDATA_EXPORT DcmDateTime
      *  @param formattedDateTime reference to string variable where the result is stored
      *  @param flags flags specifying the format and the components of the resulting string
      *    (see OFISOFormatFlags), e.g. IFF_default for "YYYY-MM-DDTHH:MM:SS&ZZ:ZZ"
-     *  @return EC_Normal upon success, an error code otherwise
+     *  @return EC_Normal upon success, EC_InvalidFlags if the flags contradict each other
+     *    (see OFISOFormatFlags::isValid()), an error code otherwise
      */
     static OFCondition getISOFormattedDateTimeFromString(const OFString &dicomDateTime,
                                                          OFString &formattedDateTime,

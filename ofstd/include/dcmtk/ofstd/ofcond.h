@@ -107,6 +107,8 @@ struct DCMTK_OFSTD_EXPORT OFConditionConst
 extern DCMTK_OFSTD_EXPORT const OFConditionConst EC_Normal;
 /// condition constant: error, function called with illegal parameters
 extern DCMTK_OFSTD_EXPORT const OFConditionConst EC_IllegalParameter;
+/// condition constant: error, function called with invalid (e.g. contradictory) flags
+extern DCMTK_OFSTD_EXPORT const OFConditionConst EC_InvalidFlags;
 /// condition constant: failure, memory exhausted
 extern DCMTK_OFSTD_EXPORT const OFConditionConst EC_MemoryExhausted;
 

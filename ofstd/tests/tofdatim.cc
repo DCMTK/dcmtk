@@ -187,6 +187,14 @@ OFTEST(ofstd_OFDateTime_getISOFormattedDateTimeWithFlags)
     OFCHECK_EQUAL(tmpString, "2000-12-31 10:15:30Z");
     OFCHECK(dateTime2.setISOFormattedDateTime(tmpString));
     OFCHECK_EQUAL(dateTime1, dateTime2);
+    /* check validity of the flags (contradictory flags are resolved as shown above) */
+    OFCHECK(IFF_default.isValid());
+    OFCHECK((IFF_default | IFF_useSpaceSeparator).isValid());
+    OFCHECK((IFF_default | IFF_useUTCDesignator | IFF_omitDateTimeSeparator | IFF_basicFormat).isValid());
+    OFCHECK((IFF_showFraction | IFF_useUTCDesignator).isValid());
+    OFCHECK(!(IFF_default | IFF_useSpaceSeparator | IFF_basicFormat).isValid());
+    OFCHECK(!(IFF_default | IFF_useUTCDesignator | IFF_useSpaceSeparator).isValid());
+    OFCHECK(!(IFF_default | IFF_omitDateTimeSeparator).isValid());
     /* check invalid date or time (result variable is cleared) */
     OFCHECK(!OFDateTime(2000, 12, 31, 24, 0).getISOFormattedDateTime(tmpString, IFF_default));
     OFCHECK(tmpString.empty());

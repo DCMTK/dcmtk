@@ -535,7 +535,10 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  offset of zero is represented by the literal symbol "Z" (UTC designator) instead of
      *  "+00:00" or "+0000", e.g. "12:15:30Z". If IFF_useSpaceSeparator is set, the time zone
      *  is preceded by a space in extended format, e.g. "12:15:30 +01:00" (as with the deprecated
-     *  getISOFormattedTime() method), which does not comply with ISO 8601.
+     *  getISOFormattedTime() method), which does not comply with ISO 8601. Contradictory
+     *  flags (see OFISOFormatFlags::isValid()) do not cause an error, but are resolved as
+     *  described for the respective flags, e.g. "12:15:30Z" for IFF_useSpaceSeparator in
+     *  combination with IFF_useUTCDesignator.
      *  @param formattedTime reference to string variable where the result is stored. The
      *    variable is cleared in case of error.
      *  @param flags flags specifying the format and the components of the resulting string
