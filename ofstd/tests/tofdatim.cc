@@ -427,48 +427,48 @@ OFTEST(ofstd_OFDateTime_getDateTimeInTimeZone)
 
     /* check conversion to other time zones (also across day, month and year boundaries) */
     dateTime = OFDateTime(2000, 12, 31, 12, 15, 30, 2).getDateTimeInTimeZone(1);
-    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone | IFF_useSpaceSeparator));
     OFCHECK_EQUAL(tmpString, "2000-12-31 11:15:30 +01:00");
     dateTime = OFDateTime(2001, 1, 1, 0, 15, 0, 0).getDateTimeInTimeZone(-2.5);
-    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone | IFF_useSpaceSeparator));
     OFCHECK_EQUAL(tmpString, "2000-12-31 21:45:00 -02:30");
     dateTime = OFDateTime(2025, 12, 31, 23, 30, 0, -1).getCoordinatedUniversalDateTime();
-    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone | IFF_useSpaceSeparator));
     OFCHECK_EQUAL(tmpString, "2026-01-01 00:30:00 +00:00");
     /* check the leap day */
     dateTime = OFDateTime(2024, 2, 28, 23, 0, 0, 0).getDateTimeInTimeZone(1);
-    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone | IFF_useSpaceSeparator));
     OFCHECK_EQUAL(tmpString, "2024-02-29 00:00:00 +01:00");
     dateTime = OFDateTime(2024, 3, 1, 0, 30, 0, 1).getCoordinatedUniversalDateTime();
-    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone | IFF_useSpaceSeparator));
     OFCHECK_EQUAL(tmpString, "2024-02-29 23:30:00 +00:00");
     /* the date/time value is assumed to be UTC if no time zone is specified */
     dateTime = OFDateTime(2000, 1, 1, 0, 0, 0).getDateTimeInTimeZone(-1);
-    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone | IFF_useSpaceSeparator));
     OFCHECK_EQUAL(tmpString, "1999-12-31 23:00:00 -01:00");
     /* the fractional part of a second is preserved */
     dateTime = OFDateTime(2000, 12, 31, 23, 59, 59.25, 0).getDateTimeInTimeZone(14);
-    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone | IFF_useSpaceSeparator));
     OFCHECK_EQUAL(tmpString, "2001-01-01 13:59:59.250000 +14:00");
     /* the time zone is rounded to full minutes (see class OFTime) */
     dateTime = OFDateTime(2000, 12, 31, 12, 0, 0, 0).getDateTimeInTimeZone(1.0125);
-    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone | IFF_useSpaceSeparator));
     OFCHECK_EQUAL(tmpString, "2000-12-31 13:01:00 +01:01");
     /* the absence of seconds is preserved */
     dateTime = OFDateTime(2000, 12, 31, 23, 30).getDateTimeInTimeZone(1);
-    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone | IFF_useSpaceSeparator));
     OFCHECK_EQUAL(tmpString, "2001-01-01 00:30 +01:00");
     OFCHECK(!dateTime.getTime().hasSecond());
     /* a leap second is preserved (also when converting to UTC) */
     dateTime = OFDateTime(2016, 12, 31, 23, 59, 60, 0).getDateTimeInTimeZone(1);
-    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone | IFF_useSpaceSeparator));
     OFCHECK_EQUAL(tmpString, "2017-01-01 00:59:60 +01:00");
     dateTime = dateTime.getCoordinatedUniversalDateTime();
-    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone | IFF_useSpaceSeparator));
     OFCHECK_EQUAL(tmpString, "2016-12-31 23:59:60 +00:00");
     /* check the supported range (years 0 to 9999) */
     dateTime = OFDateTime(9999, 12, 31, 23, 0, 0, 0).getDateTimeInTimeZone(0.5);
-    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK(dateTime.getISOFormattedDateTime(tmpString, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone | IFF_useSpaceSeparator));
     OFCHECK_EQUAL(tmpString, "9999-12-31 23:30:00 +00:30");
     OFCHECK(!OFDateTime(9999, 12, 31, 23, 0, 0, 0).getDateTimeInTimeZone(1).isValid());
     OFCHECK(!OFDateTime(0, 1, 1, 0, 30, 0, 0).getDateTimeInTimeZone(-1).isValid());
@@ -521,7 +521,7 @@ OFTEST(ofstd_OFDateTime_isDateTimeValid)
     COUT << OFendl;
     date1.setCurrentDate();
     COUT << "current date (default): " << date1 << OFendl;
-    date1.getISOFormattedDate(tmpString, OFFalse /*delimiter*/);
+    date1.getISOFormattedDate(tmpString, IFF_basicFormat);
     COUT << "current date (YYYYMMDD): " << tmpString << OFendl;
     COUT << "current year: " << date1.getYear() << OFendl;
     COUT << "current month: " << date1.getMonth() << OFendl;
@@ -531,15 +531,15 @@ OFTEST(ofstd_OFDateTime_isDateTimeValid)
     /* output current time */
     time1.setCurrentTime();
     COUT << "current time (default): " << time1 << OFendl;
-    time1.getISOFormattedTime(tmpString, OFFalse /*seconds*/);
+    time1.getISOFormattedTime(tmpString, IFF_none);
     COUT << "current time (HH:MM): " << tmpString << OFendl;
-    time1.getISOFormattedTime(tmpString, OFTrue /*seconds*/, OFFalse /*fraction*/);
+    time1.getISOFormattedTime(tmpString, IFF_showSeconds);
     COUT << "current time (HH:MM:SS): " << tmpString << OFendl;
-    time1.getISOFormattedTime(tmpString, OFTrue /*seconds*/, OFFalse /*fraction*/, OFTrue /*timeZone*/, OFTrue /*delimiter*/);
+    time1.getISOFormattedTime(tmpString, IFF_showSeconds | IFF_showTimeZone);
     COUT << "current time (HH:MM:SS&ZZ:ZZ): " << tmpString << OFendl;
-    time1.getISOFormattedTime(tmpString, OFTrue /*seconds*/, OFTrue /*fraction*/, OFFalse /*timeZone*/, OFTrue /*delimiter*/);
+    time1.getISOFormattedTime(tmpString, IFF_showSeconds | IFF_showFraction);
     COUT << "current time (HH:MM:SS.FFFFFF): " << tmpString << OFendl;
-    time1.getISOFormattedTime(tmpString, OFTrue /*seconds*/, OFTrue /*fraction*/, OFTrue /*timeZone*/, OFFalse /*delimiter*/);
+    time1.getISOFormattedTime(tmpString, IFF_basicFormat | IFF_showSeconds | IFF_showFraction | IFF_showTimeZone);
     COUT << "current time (HHMMSS.FFFFFF&ZZZZ): " << tmpString << OFendl;
     COUT << "current time in UTC: " << time1.getCoordinatedUniversalTime() << OFendl;
     COUT << "current hour: " << time1.getHour() << OFendl;
@@ -556,9 +556,9 @@ OFTEST(ofstd_OFDateTime_isDateTimeValid)
     /* output current date/time */
     dateTime1.setDateTime(date1, time1);
     COUT << "current date/time (default): " << dateTime1 << OFendl;
-    dateTime1.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFFalse /*showFraction*/, OFTrue /*showTimeZone*/);
-    COUT << "current date/time (YYYY-MM-DD HH:MM:SS&ZZ:ZZ): " << tmpString << OFendl;
-    dateTime1.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/,
-        OFFalse /*showDelimiter*/, OFTrue /*createMissingPart*/, /*showDelimiter*/, "" /*dateTimeSeparator*/);
+    dateTime1.getISOFormattedDateTime(tmpString, IFF_showSeconds | IFF_showTimeZone);
+    COUT << "current date/time (YYYY-MM-DDTHH:MM:SS&ZZ:ZZ): " << tmpString << OFendl;
+    dateTime1.getISOFormattedDateTime(tmpString, IFF_basicFormat | IFF_omitDateTimeSeparator | IFF_showSeconds | IFF_showFraction |
+        IFF_showTimeZone | IFF_createMissingPart);
     COUT << "current date/time (YYYYMMDDHHMMSS.FFFFFF&ZZZZ): " << tmpString << OFendl;
 #endif

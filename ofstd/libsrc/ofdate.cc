@@ -302,19 +302,9 @@ OFBool OFDate::getISOFormattedDate(OFString &formattedDate,
                                    const OFBool showDelimiter) const
 {
     OFBool status = OFFalse;
-    /* check for valid date first */
+    /* check for valid date first (the result variable is not changed in case of error) */
     if (isValid())
-    {
-        char buf[32];
-        /* format: YYYY-MM-DD */
-        if (showDelimiter)
-            OFStandard::snprintf(buf, sizeof(buf), "%04u-%02u-%02u", Year, Month, Day);
-        /* format: YYYYMMDD */
-        else
-            OFStandard::snprintf(buf, sizeof(buf), "%04u%02u%02u", Year, Month, Day);
-        formattedDate = buf;
-        status = OFTrue;
-    }
+        status = getISOFormattedDate(formattedDate, showDelimiter ? IFF_none : IFF_basicFormat);
     return status;
 }
 
@@ -322,10 +312,23 @@ OFBool OFDate::getISOFormattedDate(OFString &formattedDate,
 OFBool OFDate::getISOFormattedDate(OFString &formattedDate,
                                    const OFISOFormatFlags flags) const
 {
-    const OFBool status = getISOFormattedDate(formattedDate, !flags.contains(IFF_basicFormat) /*showDelimiter*/);
-    /* clear result variable in case of error (i.e. invalid date) */
-    if (!status)
+    OFBool status = OFFalse;
+    /* check for valid date first */
+    if (isValid())
+    {
+        char buf[32];
+        /* format: YYYYMMDD */
+        if (flags.contains(IFF_basicFormat))
+            OFStandard::snprintf(buf, sizeof(buf), "%04u%02u%02u", Year, Month, Day);
+        /* format: YYYY-MM-DD */
+        else
+            OFStandard::snprintf(buf, sizeof(buf), "%04u-%02u-%02u", Year, Month, Day);
+        formattedDate = buf;
+        status = OFTrue;
+    } else {
+        /* clear result variable in case of error (i.e. invalid date) */
         formattedDate.clear();
+    }
     return status;
 }
 
@@ -387,7 +390,7 @@ STD_NAMESPACE ostream &operator<<(STD_NAMESPACE ostream &stream,
 {
     OFString string;
     /* print the given date in ISO format to the stream */
-    if (dateVal.getISOFormattedDate(string))
+    if (dateVal.getISOFormattedDate(string, IFF_default))
         stream << string;
     return stream;
 }

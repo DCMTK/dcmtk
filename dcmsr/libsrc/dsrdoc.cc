@@ -1713,7 +1713,7 @@ OFCondition DSRDocument::writeXML(STD_NAMESPACE ostream &stream,
         writeStringFromElementToXML(stream, StudyID, "id", (flags & XF_writeEmptyTags) > 0);
         StudyDate.getISOFormattedDate(tmpString);
         writeStringValueToXML(stream, tmpString, "date", (flags & XF_writeEmptyTags) > 0);
-        StudyTime.getISOFormattedTime(tmpString, 0 /*pos*/, OFTrue /*seconds*/, OFTrue /*fraction*/, OFFalse /*createMissingPart*/);
+        StudyTime.getISOFormattedTime(tmpString, IFF_showSeconds | IFF_showFraction);
         writeStringValueToXML(stream, tmpString, "time", (flags & XF_writeEmptyTags) > 0);
         if ((flags & XF_writeEmptyTags) || !AccessionNumber.isEmpty())
         {
@@ -1728,7 +1728,7 @@ OFCondition DSRDocument::writeXML(STD_NAMESPACE ostream &stream,
         writeStringFromElementToXML(stream, SeriesNumber, "number", (flags & XF_writeEmptyTags) > 0);
         SeriesDate.getISOFormattedDate(tmpString);
         writeStringValueToXML(stream, tmpString, "date", (flags & XF_writeEmptyTags) > 0);
-        SeriesTime.getISOFormattedTime(tmpString, 0 /*pos*/, OFTrue /*seconds*/, OFTrue /*fraction*/, OFFalse /*createMissingPart*/);
+        SeriesTime.getISOFormattedTime(tmpString, IFF_showSeconds | IFF_showFraction);
         writeStringValueToXML(stream, tmpString, "time", (flags & XF_writeEmptyTags) > 0);
         writeStringFromElementToXML(stream, ProtocolName, "protocol", (flags & XF_writeEmptyTags) > 0);
         writeStringFromElementToXML(stream, SeriesDescription, "description", (flags & XF_writeEmptyTags) > 0);
@@ -1745,7 +1745,7 @@ OFCondition DSRDocument::writeXML(STD_NAMESPACE ostream &stream,
             stream << ">" << OFendl;
             InstanceCreationDate.getISOFormattedDate(tmpString);
             writeStringValueToXML(stream, tmpString, "date", (flags & XF_writeEmptyTags) > 0);
-            InstanceCreationTime.getISOFormattedTime(tmpString, 0 /*pos*/, OFTrue /*seconds*/, OFTrue /*fraction*/, OFFalse /*createMissingPart*/);
+            InstanceCreationTime.getISOFormattedTime(tmpString, IFF_showSeconds | IFF_showFraction);
             writeStringValueToXML(stream, tmpString, "time", (flags & XF_writeEmptyTags) > 0);
             stream << "</creation>" << OFendl;
         }
@@ -1798,8 +1798,7 @@ OFCondition DSRDocument::writeXML(STD_NAMESPACE ostream &stream,
                 if (getVerifyingObserver(i, dateTime, obsName, obsCode, organization).good())
                 {
                     /* output time in ISO 8601 format */
-                    DcmDateTime::getISOFormattedDateTimeFromString(dateTime, tmpString, OFTrue /*seconds*/, OFTrue /*fraction*/,
-                        OFTrue /*timeZone*/, OFFalse /*createMissingPart*/, "T" /*dateTimeSeparator*/, "" /*timeZoneSeparator*/);
+                    DcmDateTime::getISOFormattedDateTimeFromString(dateTime, tmpString, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone);
                     writeStringValueToXML(stream, tmpString, "datetime", (flags & XF_writeEmptyTags) > 0);
                     if (!obsName.empty() || (flags & XF_writeEmptyTags))
                         stream << "<name>" << OFendl << dicomToXMLPersonName(obsName, tmpString) << OFendl << "</name>" << OFendl;
@@ -1837,7 +1836,7 @@ OFCondition DSRDocument::writeXML(STD_NAMESPACE ostream &stream,
         stream << "<content>" << OFendl;
         ContentDate.getISOFormattedDate(tmpString);
         writeStringValueToXML(stream, tmpString, "date", (flags & XF_writeEmptyTags) > 0);
-        ContentTime.getISOFormattedTime(tmpString, 0 /*pos*/, OFTrue /*seconds*/, OFTrue /*fraction*/, OFFalse /*createMissingPart*/);
+        ContentTime.getISOFormattedTime(tmpString, IFF_showSeconds | IFF_showFraction);
         writeStringValueToXML(stream, tmpString, "time", (flags & XF_writeEmptyTags) > 0);
         result = DocumentTree.writeXML(stream, flags);
         stream << "</content>" << OFendl;

@@ -169,7 +169,7 @@ OFCondition DcmDate::getCurrentDate(OFString &dicomDate)
     if (dateValue.setCurrentDate())
     {
         /* format: YYYYMMDD */
-        if (dateValue.getISOFormattedDate(dicomDate, OFFalse /*showDelimiter*/))
+        if (dateValue.getISOFormattedDate(dicomDate, IFF_basicFormat))
             l_error = EC_Normal;
     }
     /* set default date if an error occurred */
@@ -187,7 +187,7 @@ OFCondition DcmDate::getDicomDateFromOFDate(const OFDate &dateValue,
 {
     OFCondition l_error = EC_IllegalParameter;
     /* convert OFDate value to DICOM DA format */
-    if (dateValue.getISOFormattedDate(dicomDate, OFFalse /*showDelimiter*/))
+    if (dateValue.getISOFormattedDate(dicomDate, IFF_basicFormat))
         l_error = EC_Normal;
     return l_error;
 }
@@ -273,7 +273,7 @@ OFCondition DcmDate::getISOFormattedDateFromString(const OFString &dicomDate,
         if (l_error.good())
         {
             /* convert OFDate to ISO formatted date */
-            if (!dateValue.getISOFormattedDate(formattedDate))
+            if (!dateValue.getISOFormattedDate(formattedDate, IFF_default))
                 l_error = EC_CorruptedData;
         }
         /* clear the result variable in case of error */

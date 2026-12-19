@@ -134,8 +134,7 @@ OFCondition DSRDateTimeTreeNode::writeXML(STD_NAMESPACE ostream &stream,
     writeXMLItemStart(stream, flags);
     result = DSRDocumentTreeNode::writeXML(stream, flags);
     /* output time in ISO 8601 format */
-    DcmDateTime::getISOFormattedDateTimeFromString(getValue(), tmpString, OFTrue /*seconds*/, OFTrue /*fraction*/,
-        OFTrue /*timeZone*/, OFFalse /*createMissingPart*/, "T" /*dateTimeSeparator*/, "" /*timeZoneSeparator*/);
+    DcmDateTime::getISOFormattedDateTimeFromString(getValue(), tmpString, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone);
     writeStringValueToXML(stream, tmpString, "value", (flags & XF_writeEmptyTags) > 0);
     writeXMLItemEnd(stream, flags);
     return result;

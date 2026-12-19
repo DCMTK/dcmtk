@@ -2976,7 +2976,7 @@ OFCondition DVInterface::saveStoredPrint(
       OFString dummy;
       if (prependDateTime)
       {
-        OFDateTime::getCurrentDateTime().getISOFormattedDateTime(text, OFFalse /*showSeconds*/);
+        OFDateTime::getCurrentDateTime().getISOFormattedDateTime(text, IFF_useSpaceSeparator);
         text += " ";
       }
       if (prependPrinterName)
@@ -3506,7 +3506,7 @@ OFCondition DVInterface::terminatePrintSpooler()
     if (outf)
     {
       OFString timeString;
-      OFDateTime::getCurrentDateTime().getISOFormattedDateTime(timeString);
+      OFDateTime::getCurrentDateTime().getISOFormattedDateTime(timeString, IFF_showSeconds | IFF_useSpaceSeparator);
       fprintf(outf,"#\n# print job created %s\n", timeString.c_str());
       fprintf(outf,"# target printer: [%s]\n#\n", (prt ? prt : "none"));
       fprintf(outf,"terminate\n");
@@ -3813,7 +3813,7 @@ OFCondition DVInterface::spoolStoredPrintFromDB(const char *studyUID, const char
   if (outf)
   {
     OFString timeString;
-    OFDateTime::getCurrentDateTime().getISOFormattedDateTime(timeString);
+    OFDateTime::getCurrentDateTime().getISOFormattedDateTime(timeString, IFF_showSeconds | IFF_useSpaceSeparator);
     fprintf(outf, "#\n# print job created %s\n", timeString.c_str());
     fprintf(outf, "# target printer: [%s]\n#\n", (prt ? prt : "none"));
     fprintf(outf, "study        %s\nseries       %s\ninstance     %s\n", studyUID, seriesUID, instanceUID);

@@ -229,8 +229,8 @@ OFCondition DcmDateTime::getISOFormattedDateTime(OFString &formattedDateTime,
     OFCondition l_error = getOFString(dicomDateTime, pos);
     if (l_error.good())
     {
-        l_error = getISOFormattedDateTimeFromString(dicomDateTime, formattedDateTime, seconds, fraction,
-            timeZone, createMissingPart, dateTimeSeparator, timeZoneSeparator);
+        l_error = getFormattedDateTimeFromString(dicomDateTime, formattedDateTime,
+            convertToFormatFlags(IFF_none, seconds, fraction, timeZone, createMissingPart), dateTimeSeparator, timeZoneSeparator);
     } else
         formattedDateTime.clear();
     return l_error;
@@ -290,7 +290,7 @@ OFCondition DcmDateTime::getCurrentDateTime(OFString &dicomDateTime,
     if (dateTimeValue.setCurrentDateTime())
     {
         /* format: YYYYMMDDHHMM[SS[.FFFFFF]][&ZZZZ] */
-        if (dateTimeValue.getISOFormattedDateTime(dicomDateTime, seconds, fraction, timeZone, OFFalse /*showDelimiter*/, createMissingPart))
+        if (dateTimeValue.getISOFormattedDateTime(dicomDateTime, convertToFormatFlags(IFF_basicFormat | IFF_omitDateTimeSeparator, seconds, fraction, timeZone, createMissingPart)))
             l_error = EC_Normal;
     }
     /* set default date/time if an error occurred */
@@ -323,7 +323,7 @@ OFCondition DcmDateTime::getDicomDateTimeFromOFDateTime(const OFDateTime &dateTi
 {
     OFCondition l_error = EC_IllegalParameter;
     /* convert OFDateTime value to DICOM DT format */
-    if (dateTimeValue.getISOFormattedDateTime(dicomDateTime, seconds, fraction, timeZone, OFFalse /*showDelimiter*/, createMissingPart))
+    if (dateTimeValue.getISOFormattedDateTime(dicomDateTime, convertToFormatFlags(IFF_basicFormat | IFF_omitDateTimeSeparator, seconds, fraction, timeZone, createMissingPart)))
         l_error = EC_Normal;
     return l_error;
 }

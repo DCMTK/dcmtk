@@ -118,8 +118,8 @@ static void addVariables(dcmtk::log4cplus::helpers::Properties &props, OFCommand
         props.setProperty("appname", app);
     }
 
-    OFDate::getCurrentDate().getISOFormattedDate(date, OFFalse);
-    OFTime::getCurrentTime().getISOFormattedTime(time, OFTrue, OFFalse, OFFalse, OFFalse);
+    OFDate::getCurrentDate().getISOFormattedDate(date, IFF_basicFormat);
+    OFTime::getCurrentTime().getISOFormattedTime(time, IFF_basicFormat | IFF_showSeconds);
 
     // Set some other useful variables
     props.setProperty("hostname", dcmtk::log4cplus::helpers::getHostname(OFFalse));

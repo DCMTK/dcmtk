@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2021, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -144,7 +144,7 @@ main(int argc, char* argv[])
     }
 
     OFString dateString;
-    OFDateTime::getCurrentDateTime().getISOFormattedDateTime(dateString);
+    OFDateTime::getCurrentDateTime().getISOFormattedDateTime(dateString, IFF_showSeconds | IFF_useSpaceSeparator);
 
     /* generate c++ code for static dictionary */
 

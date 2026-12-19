@@ -1318,7 +1318,7 @@ const OFString &DSRTypes::dicomToReadableDate(const OFString &dicomDate,
 const OFString &DSRTypes::dicomToReadableTime(const OFString &dicomTime,
                                               OFString &readableTime)
 {
-    if (DcmTime::getISOFormattedTimeFromString(dicomTime, readableTime, OFTrue /*seconds*/, OFTrue /*fraction*/, OFFalse /*createMissingPart*/).bad())
+    if (DcmTime::getISOFormattedTimeFromString(dicomTime, readableTime, IFF_showSeconds | IFF_showFraction).bad())
     {
         DCMSR_WARN("Cannot convert DICOM time value \"" << dicomTime << "\" to readable format");
         readableTime = dicomTime;
@@ -1330,8 +1330,8 @@ const OFString &DSRTypes::dicomToReadableTime(const OFString &dicomTime,
 const OFString &DSRTypes::dicomToReadableDateTime(const OFString &dicomDateTime,
                                                   OFString &readableDateTime)
 {
-    if (DcmDateTime::getISOFormattedDateTimeFromString(dicomDateTime, readableDateTime, OFTrue /*seconds*/, OFTrue /*fraction*/,
-        OFTrue /*timeZone*/, OFFalse /*createMissingPart*/, " " /*dateTimeSeparator*/, " " /*timeZoneSeparator*/).bad())
+    if (DcmDateTime::getISOFormattedDateTimeFromString(dicomDateTime, readableDateTime,
+        IFF_showSeconds | IFF_showFraction | IFF_showTimeZone | IFF_useSpaceSeparator).bad())
     {
         DCMSR_WARN("Cannot convert DICOM date/time value \"" << dicomDateTime << "\" to readable format");
         readableDateTime = dicomDateTime;

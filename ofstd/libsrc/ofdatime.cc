@@ -462,16 +462,39 @@ OFBool OFDateTime::getISOFormattedDateTime(OFString &formattedDateTime,
                                            const OFString &timeZoneSeparator) const
 {
     OFBool result = OFFalse;
+    /* convert the boolean parameters to flags (the separators and time zone are added below) */
+    OFISOFormatFlags flags = showDelimiter ? IFF_none : IFF_basicFormat;
+    if (showSeconds)
+        flags |= IFF_showSeconds;
+    if (showFraction)
+        flags |= IFF_showFraction;
+    if (createMissingPart)
+        flags |= IFF_createMissingPart;
     /* get formatted date component first */
-    if (Date.getISOFormattedDate(formattedDateTime, showDelimiter))
+    if (Date.getISOFormattedDate(formattedDateTime, flags))
     {
         /* ... then get the formatted time component */
         OFString timeString;
-        if (Time.getISOFormattedTime(timeString, showSeconds, showFraction, showTimeZone, showDelimiter, createMissingPart, timeZoneSeparator))
+        if (Time.getISOFormattedTime(timeString, flags))
         {
             if (showDelimiter)
                 formattedDateTime += dateTimeSeparator;
             formattedDateTime += timeString;
+            /* only add the time zone if requested _and_ a value is specified */
+            if (showTimeZone)
+            {
+                OFString formattedTimeZone;
+                if (Time.getISOFormattedTimeZone(formattedTimeZone, showDelimiter))
+                {
+                    if (!formattedTimeZone.empty())
+                    {
+                        if (showDelimiter)
+                            formattedDateTime += timeZoneSeparator;
+                        /* append time zone part to the result variable */
+                        formattedDateTime += formattedTimeZone;
+                    }
+                }
+            }
             result = OFTrue;
         }
     }
@@ -544,7 +567,7 @@ STD_NAMESPACE ostream &operator<<(STD_NAMESPACE ostream &stream,
 {
     OFString string;
     /* print the given date and time in ISO format to the stream */
-    if (dateTime.getISOFormattedDateTime(string, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/))
+    if (dateTime.getISOFormattedDateTime(string, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone | IFF_useSpaceSeparator))
         stream << string;
     return stream;
 }

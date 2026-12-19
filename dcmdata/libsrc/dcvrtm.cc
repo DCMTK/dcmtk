@@ -155,7 +155,7 @@ OFCondition DcmTime::getISOFormattedTime(OFString &formattedTime,
     /* get current element value and convert to ISO formatted time */
     OFCondition l_error = getOFString(dicomTime, pos);
     if (l_error.good())
-        l_error = getISOFormattedTimeFromString(dicomTime, formattedTime, seconds, fraction, createMissingPart, supportOldFormat);
+        l_error = getISOFormattedTimeFromString(dicomTime, formattedTime, convertToFormatFlags(IFF_none, seconds, fraction, createMissingPart), supportOldFormat);
     else
         formattedTime.clear();
     return l_error;
@@ -215,7 +215,7 @@ OFCondition DcmTime::getCurrentTime(OFString &dicomTime,
     if (timeValue.setCurrentTime())
     {
         /* format: HHMM[SS[.FFFFFF]] */
-        if (timeValue.getISOFormattedTime(dicomTime, seconds, fraction, OFFalse /*timeZone*/, OFFalse /*showDelimiter*/, createMissingPart))
+        if (timeValue.getISOFormattedTime(dicomTime, convertToFormatFlags(IFF_basicFormat, seconds, fraction, createMissingPart)))
             l_error = EC_Normal;
     }
     /* set default time if an error occurred */
@@ -249,7 +249,7 @@ OFCondition DcmTime::getDicomTimeFromOFTime(const OFTime &timeValue,
 {
     OFCondition l_error = EC_IllegalParameter;
     /* convert OFTime value to DICOM TM format */
-    if (timeValue.getISOFormattedTime(dicomTime, seconds, fraction, OFFalse /*timeZone*/, OFFalse /*showDelimiter*/, createMissingPart))
+    if (timeValue.getISOFormattedTime(dicomTime, convertToFormatFlags(IFF_basicFormat, seconds, fraction, createMissingPart)))
         l_error = EC_Normal;
     return l_error;
 }

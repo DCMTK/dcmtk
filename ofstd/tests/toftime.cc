@@ -646,7 +646,7 @@ OFTEST(ofstd_OFTime_setSecond)
     OFCHECK_EQUAL(time1.getIntSecond(), 59);
     OFCHECK_EQUAL(time1.getMicroSecond(), 999999);
     OFCHECK(!time1.hasLeapSecond());
-    OFCHECK(time1.getISOFormattedTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/));
+    OFCHECK(time1.getISOFormattedTime(tmpString, IFF_showSeconds | IFF_showFraction));
     OFCHECK_EQUAL(tmpString, "12:15:59.999999");
     OFCHECK(time1.setTimeInSeconds(86399.9999996, 0, OFFalse /*normalize*/));
     OFCHECK_EQUAL(time1.getHour(), 23);
@@ -692,7 +692,7 @@ OFTEST(ofstd_OFTime_setTimeZone)
     OFCHECK_EQUAL(OFTime(0, 0, 59.999999, -(11.0 + 59.0 / 60)), OFTime(23, 59, 59.999999, -12));
     /* the conversion to another time zone is exact */
     OFCHECK(time1.setTime(12, 0, 0, 1.0001));
-    OFCHECK(time1.getCoordinatedUniversalTime().getISOFormattedTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/));
+    OFCHECK(time1.getCoordinatedUniversalTime().getISOFormattedTime(tmpString, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone | IFF_useSpaceSeparator));
     OFCHECK_EQUAL(tmpString, "11:00:00 +00:00");
 }
 

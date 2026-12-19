@@ -407,8 +407,7 @@ OFCondition DSRDocumentTreeNode::writeXML(STD_NAMESPACE ostream &stream,
         if (!ObservationDateTime.empty())
         {
             /* output time in ISO 8601 format */
-            DcmDateTime::getISOFormattedDateTimeFromString(ObservationDateTime, tmpString, OFTrue /*seconds*/, OFTrue /*fraction*/,
-                OFTrue /*timeZone*/, OFFalse /*createMissingPart*/, "T" /*dateTimeSeparator*/, "" /*timeZoneSeparator*/);
+            DcmDateTime::getISOFormattedDateTimeFromString(ObservationDateTime, tmpString, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone);
             writeStringValueToXML(stream, tmpString, "datetime");
         }
         stream << "</observation>" << OFendl;

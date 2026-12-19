@@ -876,9 +876,47 @@ OFBool OFTime::getISOFormattedTime(OFString &formattedTime,
                                    const OFString &timeZoneSeparator) const
 {
     OFBool status = OFFalse;
+    /* check for valid time first (the result variable is not changed in case of error) */
+    if (isValid())
+    {
+        /* convert the boolean parameters to flags (the time zone is added below) */
+        OFISOFormatFlags flags = showDelimiter ? IFF_none : IFF_basicFormat;
+        if (showSeconds)
+            flags |= IFF_showSeconds;
+        if (showFraction)
+            flags |= IFF_showFraction;
+        if (createMissingPart)
+            flags |= IFF_createMissingPart;
+        status = getISOFormattedTime(formattedTime, flags);
+        /* only add the time zone if requested _and_ a value is specified */
+        if (status && showTimeZone)
+        {
+            OFString formattedTimeZone;
+            if (getISOFormattedTimeZone(formattedTimeZone, showDelimiter))
+            {
+                if (!formattedTimeZone.empty())
+                {
+                    if (showDelimiter)
+                        formattedTime += timeZoneSeparator;
+                    /* append time zone part to the result variable */
+                    formattedTime += formattedTimeZone;
+                }
+            }
+        }
+    }
+    return status;
+}
+
+
+OFBool OFTime::getISOFormattedTime(OFString &formattedTime,
+                                   const OFISOFormatFlags flags) const
+{
+    OFBool status = OFFalse;
     /* check for valid time first */
     if (isValid())
     {
+        const OFBool showDelimiter = !flags.contains(IFF_basicFormat);
+        const OFBool createMissingPart = flags.contains(IFF_createMissingPart);
         char buf[32];
         /* format: HH:MM */
         if (showDelimiter)
@@ -887,13 +925,13 @@ OFBool OFTime::getISOFormattedTime(OFString &formattedTime,
         else
             OFStandard::snprintf(buf, sizeof(buf), "%02u%02u", Hour, Minute);
         /* only show seconds if requested and a value is specified (or should be created) */
-        if (showSeconds && (hasSecond() || createMissingPart))
+        if (flags.contains(IFF_showSeconds) && (hasSecond() || createMissingPart))
         {
             /* the second value is valid, i.e. the integral part is in the range of 0 to 60 */
             const unsigned int secondValue = (Second) ? OFstatic_cast(unsigned int, Second->Integral) : 0;
             const unsigned int microSecond = (Second) ? Second->MicroSecond : 0;
             /* only show fractional part of a second if requested and a value is specified (or should be created) */
-            if (showFraction && (hasFractionOfSecond() || createMissingPart))
+            if (flags.contains(IFF_showFraction) && (hasFractionOfSecond() || createMissingPart))
             {
                 char buf2[12];
                 /* format: HH:MM:SS.FFFFFF */
@@ -917,39 +955,27 @@ OFBool OFTime::getISOFormattedTime(OFString &formattedTime,
         /* copy converted part so far to the result variable */
         formattedTime.assign(buf);
         /* only add the time zone if requested _and_ a value is specified */
-        if (showTimeZone)
+        if (flags.contains(IFF_showTimeZone))
         {
-            OFString formattedTimeZone;
-            if (getISOFormattedTimeZone(formattedTimeZone, showDelimiter))
+            /* use the UTC designator for a time zone offset of zero (if requested) */
+            if (flags.contains(IFF_useUTCDesignator) && TimeZone && (*TimeZone == 0))
             {
-                if (!formattedTimeZone.empty())
+                formattedTime += 'Z';
+            } else {
+                OFString formattedTimeZone;
+                if (getISOFormattedTimeZone(formattedTimeZone, showDelimiter))
                 {
-                    if (showDelimiter)
-                        formattedTime += timeZoneSeparator;
-                    /* append time zone part to the result variable */
-                    formattedTime += formattedTimeZone;
+                    if (!formattedTimeZone.empty())
+                    {
+                        if (showDelimiter && flags.contains(IFF_useSpaceSeparator))
+                            formattedTime += ' ';
+                        /* append time zone part to the result variable */
+                        formattedTime += formattedTimeZone;
+                    }
                 }
             }
         }
         status = OFTrue;
-    }
-    return status;
-}
-
-
-OFBool OFTime::getISOFormattedTime(OFString &formattedTime,
-                                   const OFISOFormatFlags flags) const
-{
-    const OFBool showTimeZone = flags.contains(IFF_showTimeZone);
-    /* use the UTC designator for a time zone offset of zero (if requested) */
-    const OFBool useUTCDesignator = showTimeZone && flags.contains(IFF_useUTCDesignator) && TimeZone && (*TimeZone == 0);
-    OFBool status = getISOFormattedTime(formattedTime, flags.contains(IFF_showSeconds), flags.contains(IFF_showFraction),
-        showTimeZone && !useUTCDesignator, !flags.contains(IFF_basicFormat) /*showDelimiter*/,
-        flags.contains(IFF_createMissingPart), flags.contains(IFF_useSpaceSeparator) ? " " : "" /*timeZoneSeparator*/);
-    if (status)
-    {
-        if (useUTCDesignator)
-            formattedTime += 'Z';
     } else {
         /* clear result variable in case of error (i.e. invalid time) */
         formattedTime.clear();
@@ -1276,7 +1302,7 @@ STD_NAMESPACE ostream &operator<<(STD_NAMESPACE ostream &stream,
 {
     OFString tmpString;
     /* print the given time in ISO format to the stream */
-    if (timeVal.getISOFormattedTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/))
+    if (timeVal.getISOFormattedTime(tmpString, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone | IFF_useSpaceSeparator))
         stream << tmpString;
     return stream;
 }
