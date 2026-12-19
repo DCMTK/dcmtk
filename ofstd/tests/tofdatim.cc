@@ -161,13 +161,24 @@ OFTEST(ofstd_OFDateTime_setISOFormattedDateTime)
     OFCHECK(!dateTime2.setISOFormattedDateTime("20001231101530.-0230"));
     OFCHECK( dateTime2.setISOFormattedDateTime("20001231101530.1-0230"));
     OFCHECK( dateTime2.setISOFormattedDateTime("20001231101530.123456-0230"));
-    OFCHECK(!dateTime2.setISOFormattedDateTime("20001231101530.1234567-0230"));
+    OFCHECK( dateTime2.setISOFormattedDateTime("20001231101530.1234567-0230"));
 
     OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30 -02:30"));
     OFCHECK(!dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30. -02:30"));
     OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30.1 -02:30"));
     OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30.123456 -02:30"));
-    OFCHECK(!dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30.1234567 -02:30"));
+    OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31 10:15:30.1234567 -02:30"));
+
+    /* check UTC designator "Z" */
+    OFCHECK(dateTime1.setISOFormattedDateTime("2000-12-31T10:15:30+00:00"));
+    OFCHECK(dateTime2.setISOFormattedDateTime("2000-12-31T10:15:30Z"));
+    OFCHECK_EQUAL(dateTime1, dateTime2);
+    OFCHECK(dateTime2.setISOFormattedDateTime("20001231101530Z"));
+    OFCHECK_EQUAL(dateTime1, dateTime2);
+    OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31T10:15:30.1234567Z", IFC_strict));
+    OFCHECK( dateTime2.setISOFormattedDateTime("20001231T101530Z", IFC_basicOnly));
+    OFCHECK( dateTime2.setISOFormattedDateTime("2000-12-31T10:15:30Z", IFC_extendedOnly));
+    OFCHECK(!dateTime2.setISOFormattedDateTime("2000-12-31T10:15:30Z "));
 
     /* check if date is restored in case setting time failed */
     OFCHECK( dateTime2.setISOFormattedDateTime("2345-12-31 10:15:30 -02:30"));

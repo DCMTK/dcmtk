@@ -70,6 +70,15 @@ static OFBool checkFormat(const E_ISOFormatCheck formatCheck,
 }
 
 
+/* check whether the given ISO formatted time zone is the UTC designator "Z"
+ */
+static OFBool isUTCDesignator(const char *formattedTimeZone,
+                              const size_t length)
+{
+    return (length == 1) && (formattedTimeZone[0] == 'Z');
+}
+
+
 /* normalize the given number of seconds since "00:00:00" to the valid range of [0.0,86400.0[
  */
 static double normalizeSecondsOfDay(const double seconds)
@@ -537,19 +546,20 @@ OFBool OFTime::setISOFormattedTime(const OFString &formattedTime,
         {
             seconds = OFStandard::extractDigits<unsigned int, 2>(value + pos);
             pos += 2;
-            /* scan for .FFFFFF (fractional part of a second), if present */
+            /* scan for .F... (fractional part of a second with any number of digits), if present */
             if ((pos < length) && (value[pos] == '.'))
             {
                 const size_t start = pos++;
-                while ((pos < length) && (pos - start <= 6) &&
-                       isdigit(OFstatic_cast(unsigned char, value[pos])))
-                {
+                while ((pos < length) && isdigit(OFstatic_cast(unsigned char, value[pos])))
                     ++pos;
-                }
                 /* at least one digit is required */
                 if (pos - start > 1)
                 {
-                    const OFString fraction = formattedTime.substr(start, pos - start);
+                    /* use the decimal point and at most 9 digits for the conversion, which is
+                     * sufficient for the internal precision of one microsecond and avoids that
+                     * too many digits (e.g. ".99999999999999999") are rounded to 1.0
+                     */
+                    const OFString fraction = formattedTime.substr(start, (pos - start > 10) ? 10 : pos - start);
                     seconds += OFStandard::atof(fraction.c_str(), &status);
                 }
                 else
@@ -574,24 +584,30 @@ OFBool OFTime::setISOFormattedTime(const OFString &formattedTime,
             while ((pos < length) && isspace(OFstatic_cast(unsigned char, value[pos])))
                 ++pos;
         }
-        /* the remaining input has to be a valid time zone (i.e. no trailing spaces) */
-        OFBool tzDelimiterUsed = OFFalse;
-        TimeZoneType timeZoneValue = 0;
-        status = parseISOFormattedTimeZone(value + pos, length - pos, strictCheck, tzDelimiterUsed, timeZoneValue);
-        if (status)
-            timeZone = timeZoneValue;
-        if (strictCheck)
+        /* the UTC designator "Z" is permitted in both basic and extended format */
+        if (isUTCDesignator(value + pos, length - pos))
+            timeZone = 0;
+        else
         {
-            /* in strict mode, delimiters are either used for all components or for none */
-            if (tzDelimiterUsed != delimiterUsed)
-                status = OFFalse;
-        }
-        else if (tzDelimiterUsed)
-        {
-            /* in lenient mode, the delimiter is ":" or the same as for the time components */
-            const char tzDelimiter = value[pos + 3];
-            if ((tzDelimiter != ':') && (tzDelimiter != delimiter))
-                status = OFFalse;
+            /* the remaining input has to be a valid time zone (i.e. no trailing spaces) */
+            OFBool tzDelimiterUsed = OFFalse;
+            TimeZoneType timeZoneValue = 0;
+            status = parseISOFormattedTimeZone(value + pos, length - pos, strictCheck, tzDelimiterUsed, timeZoneValue);
+            if (status)
+                timeZone = timeZoneValue;
+            if (strictCheck)
+            {
+                /* in strict mode, delimiters are either used for all components or for none */
+                if (tzDelimiterUsed != delimiterUsed)
+                    status = OFFalse;
+            }
+            else if (tzDelimiterUsed)
+            {
+                /* in lenient mode, the delimiter is ":" or the same as for the time components */
+                const char tzDelimiter = value[pos + 3];
+                if ((tzDelimiter != ':') && (tzDelimiter != delimiter))
+                    status = OFFalse;
+            }
         }
     }
     /* finally, set the time value (if valid) */
@@ -615,6 +631,12 @@ OFBool OFTime::setISOFormattedTimeZone(const OFString &formattedTimeZone,
     if (length == 0)
     {
         TimeZone = OFnullopt;
+        status = OFTrue;
+    }
+    /* format: Z (UTC designator, permitted in both basic and extended format) */
+    else if (isUTCDesignator(formattedTimeZone.c_str(), length))
+    {
+        TimeZone = OFstatic_cast(TimeZoneType, 0);
         status = OFTrue;
     }
     /* format: &HHMM or &HH:MM */

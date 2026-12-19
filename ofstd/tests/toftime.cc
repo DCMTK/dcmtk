@@ -379,19 +379,41 @@ OFTEST(ofstd_OFTime_setISOFormattedTime)
     OFCHECK(!time1.setISOFormattedTime("121530."));
     OFCHECK( time1.setISOFormattedTime("121530.1"));
     OFCHECK( time1.setISOFormattedTime("121530.123456"));
-    OFCHECK(!time1.setISOFormattedTime("121530.1234567"));
+    OFCHECK( time1.setISOFormattedTime("121530.1234567"));
 
     OFCHECK( time1.setISOFormattedTime("12:15:30"));
     OFCHECK(!time1.setISOFormattedTime("12:15:30."));
     OFCHECK( time1.setISOFormattedTime("12:15:30.1"));
     OFCHECK( time1.setISOFormattedTime("12:15:30.123456"));
-    OFCHECK(!time1.setISOFormattedTime("12:15:30.1234567"));
+    OFCHECK( time1.setISOFormattedTime("12:15:30.1234567"));
 
     OFCHECK( time1.setISOFormattedTime("121530+0100"));
     OFCHECK(!time1.setISOFormattedTime("121530.+0100"));
     OFCHECK( time1.setISOFormattedTime("121530.1+0100"));
     OFCHECK( time1.setISOFormattedTime("121530.123456+0100"));
-    OFCHECK(!time1.setISOFormattedTime("121530.1234567+0100"));
+    OFCHECK( time1.setISOFormattedTime("121530.1234567+0100"));
+
+    /* the decimal sign has to be "." (ISO 8601 also permits ",") */
+    OFCHECK(!time1.setISOFormattedTime("121530,1"));
+    OFCHECK(!time1.setISOFormattedTime("12:15:30,1"));
+    OFCHECK(!time1.setISOFormattedTime("12:15:30,123456+01:00"));
+    OFCHECK(!time1.setISOFormattedTime("12:15:30,1", IFC_strict));
+
+    /* more than six digits of the fractional part are rounded to full microseconds */
+    OFCHECK(time1.setISOFormattedTime("12:15:30.1234567"));
+    OFCHECK_EQUAL(time1.getMicroSecond(), 123457);
+    OFCHECK(time1.setISOFormattedTime("12:15:30.123456789012"));
+    OFCHECK_EQUAL(time1.getMicroSecond(), 123457);
+    OFCHECK(time1.setISOFormattedTime("12:15:59.9999999", IFC_strict));
+    OFCHECK_EQUAL(time1.getIntSecond(), 59);
+    OFCHECK_EQUAL(time1.getMicroSecond(), 999999);
+    /* the integral part must not be changed by the rounding, even for many digits */
+    OFCHECK(time1.setISOFormattedTime("12:15:30.99999999999999999999"));
+    OFCHECK_EQUAL(time1.getIntSecond(), 30);
+    OFCHECK_EQUAL(time1.getMicroSecond(), 999999);
+    OFCHECK(time1.setISOFormattedTime("23:59:59.999999999999999999999999999999999999999"));
+    OFCHECK_EQUAL(time1.getIntSecond(), 59);
+    OFCHECK_EQUAL(time1.getMicroSecond(), 999999);
 
     OFCHECK(time1.setISOFormattedTime("121530+0100"));
     OFCHECK_EQUAL(time1.getTimeZone(), 1.0);
@@ -410,6 +432,24 @@ OFTEST(ofstd_OFTime_setISOFormattedTime)
     OFCHECK(time2.setISOFormattedTime("10:15 -02:30"));
     OFCHECK(time2.setISOFormattedTime("1015+0100"));
     OFCHECK(!time2.hasSecond());
+    /* check UTC designator "Z" (permitted in basic and extended format) */
+    OFCHECK(time1.setISOFormattedTime("121530+0100"));
+    OFCHECK(time1.setISOFormattedTime("121530Z"));
+    OFCHECK_EQUAL(time1.getTimeZone(), 0.0);
+    OFCHECK( time1.setISOFormattedTime("12:15:30.123Z"));
+    OFCHECK_EQUAL(time1.getMicroSecond(), 123000);
+    OFCHECK( time1.setISOFormattedTime("1215Z"));
+    OFCHECK( time1.setISOFormattedTime("12:15:30 Z"));
+    OFCHECK( time1.setISOFormattedTime("121530Z", IFC_strict));
+    OFCHECK( time1.setISOFormattedTime("12:15:30Z", IFC_strict));
+    OFCHECK( time1.setISOFormattedTime("12:15:30 Z", IFC_strict));
+    OFCHECK(!time1.setISOFormattedTime("121530 Z", IFC_strict));
+    OFCHECK( time1.setISOFormattedTime("121530Z", IFC_basicOnly));
+    OFCHECK( time1.setISOFormattedTime("12:15:30Z", IFC_extendedOnly));
+    OFCHECK(!time1.setISOFormattedTime("121530z"));
+    OFCHECK(!time1.setISOFormattedTime("121530ZZ"));
+    OFCHECK(!time1.setISOFormattedTime("121530Z "));
+    OFCHECK(!time1.setISOFormattedTime("121530+Z"));
     /* check delimiters and separators in ISO formatted time (lenient and strict mode) */
     OFCHECK( time1.setISOFormattedTime("12-15-30"));
     OFCHECK(!time1.setISOFormattedTime("12-15-30", IFC_strict));
@@ -477,6 +517,16 @@ OFTEST(ofstd_OFTime_setISOFormattedTimeZone)
     OFCHECK_EQUAL(time2.getTimeZone(), +0.5);
     OFCHECK(time2.setISOFormattedTimeZone("-0000"));
     OFCHECK_EQUAL(time2.getTimeZone(), 0.0);
+    /* check UTC designator "Z" (accepted in all modes) */
+    OFCHECK(time2.setISOFormattedTimeZone("+0100"));
+    OFCHECK(time2.setISOFormattedTimeZone("Z"));
+    OFCHECK_EQUAL(time2.getTimeZone(), 0.0);
+    OFCHECK( time2.setISOFormattedTimeZone("Z", IFC_strict));
+    OFCHECK( time2.setISOFormattedTimeZone("Z", IFC_basicOnly));
+    OFCHECK( time2.setISOFormattedTimeZone("Z", IFC_extendedOnly));
+    OFCHECK(!time2.setISOFormattedTimeZone("z"));
+    OFCHECK(!time2.setISOFormattedTimeZone(" Z"));
+    OFCHECK(!time2.setISOFormattedTimeZone("Z0100"));
     /* check delimiters in ISO formatted time zone (lenient and strict mode) */
     OFCHECK( time2.setISOFormattedTimeZone("+01-00"));
     OFCHECK(!time2.setISOFormattedTimeZone("+01-00", IFC_strict));

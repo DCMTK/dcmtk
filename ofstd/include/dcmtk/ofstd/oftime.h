@@ -315,10 +315,13 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  - "HH:MM[:SS[.FFFFFF]][&ZZ:ZZ]" (extended format, according to ISO 8601) and
      *  - "HHMM[SS[.FFFFFF]][&ZZZZ]" (basic format, useful for DICOM time type)
      *
-     *  where the brackets enclose optional parts and the "&" is a placeholder for the
-     *  sign symbol ("+" or "-"). The pattern "FFFFFF" contains a fractional part of a second.
-     *  If specified, it shall contain one to six digits representing a range from 0 to 999999.
-     *  All other components have to consist of the given number of digits. Leading or
+     *  where the brackets enclose optional parts and the "&" is a placeholder for the sign
+     *  symbol ("+" or "-"). The pattern "FFFFFF" contains a fractional part of a second. If
+     *  specified, it shall contain at least one digit. The decimal sign has to be "." (ISO 8601
+     *  also permits ","). More than six digits are accepted, but the value is rounded to full
+     *  microseconds (see class description). All other components have to consist of the given
+     *  number of digits. Instead of "&ZZ:ZZ" or "&ZZZZ", the literal symbol "Z" (UTC
+     *  designator) can be used for the time zone in all formats, e.g. "12:15:30Z". Leading or
      *  trailing spaces are never accepted.
      *  In lenient mode, an arbitrary delimiter (except for a digit or ".") can be used instead
      *  of ":", but the same character has to be used for all delimiters of the time
@@ -341,8 +344,9 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  - "&HHMM" (basic format, useful for DICOM attribute TimezoneOffsetFromUTC).
      *
      *  where the "&" is a placeholder for the sign symbol ("+" or "-"). The components "HH" and
-     *  "MM" have to consist of two digits each. In lenient mode, an arbitrary delimiter (except
-     *  for a digit) can be used instead of ":".
+     *  "MM" have to consist of two digits each. Alternatively, the literal symbol "Z" (UTC
+     *  designator) can be used, which is accepted in all modes and stands for an offset of zero.
+     *  In lenient mode, an arbitrary delimiter (except for a digit) can be used instead of ":".
      *  @note If the parameter 'formattedTimeZone' is an empty string, the time zone value
      *    is set to "unspecified".
      *  @param formattedTimeZone ISO formatted time zone value to be set, or an empty string

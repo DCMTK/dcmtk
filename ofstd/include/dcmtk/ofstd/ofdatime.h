@@ -234,13 +234,16 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  - "YYYYMMDD'T'HHMM[SS[.FFFFFF]][&ZZZZ]" (basic format, according to ISO 8601) and
      *  - "YYYYMMDDHHMM[SS[.FFFFFF]][&ZZZZ]" (basic format, useful for DICOM datetime type)
      *
-     *  where the brackets enclose optional parts, the 'T' stands for the literal symbol "T", and
-     *  the "&" is a placeholder for the sign symbol ("+" or "-"). The pattern "FFFFFF" contains a
-     *  fractional part of a second. If specified, it shall contain one to six digits representing
-     *  a range from 0 to 999999. All other components have to consist of the given number of
-     *  digits. In the extended format, the separator between date and time (" " or "T") and the
-     *  optional space before the time zone can be chosen independently. Leading or trailing
-     *  spaces are never accepted.
+     *  where the brackets enclose optional parts, the 'T' stands for the literal symbol "T",
+     *  and the "&" is a placeholder for the sign symbol ("+" or "-"). The pattern "FFFFFF"
+     *  contains a fractional part of a second. If specified, it shall contain at least one
+     *  digit. The decimal sign has to be "." (ISO 8601 also permits ","). More than six digits
+     *  are accepted, but the value is rounded to full microseconds (see OFTime). All other
+     *  components have to consist of the given number of digits. Instead of "&ZZ:ZZ" or
+     *  "&ZZZZ", the literal symbol "Z" (UTC designator) can be used for the time zone in all
+     *  formats, e.g. "2000-12-31T10:15:30Z". In the extended format, the separator between date
+     *  and time (" " or "T") and the optional space before the time zone can be chosen
+     *  independently. Leading or trailing spaces are never accepted.
      *  In lenient mode, date, time and time zone can be separated by any number of non-digit
      *  characters (between date and time) or whitespace characters (between time and time zone),
      *  e.g. "YYYY-MM-DD, HH:MM", and each of these components can be given in any of the
