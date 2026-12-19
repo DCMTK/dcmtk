@@ -32,6 +32,27 @@
 // ********************************
 
 
+/* convert the given boolean parameters to flags, starting with the given format
+ */
+static OFISOFormatFlags convertToFormatFlags(const OFISOFormatFlags format,
+                                             const OFBool seconds,
+                                             const OFBool fraction,
+                                             const OFBool createMissingPart)
+{
+    OFISOFormatFlags flags = format;
+    if (seconds)
+        flags |= IFF_showSeconds;
+    if (fraction)
+        flags |= IFF_showFraction;
+    if (createMissingPart)
+        flags |= IFF_createMissingPart;
+    return flags;
+}
+
+
+// ********************************
+
+
 DcmTime::DcmTime(const DcmTag &tag,
                  const Uint32 len)
   : DcmByteString(tag, len)
@@ -135,6 +156,22 @@ OFCondition DcmTime::getISOFormattedTime(OFString &formattedTime,
     OFCondition l_error = getOFString(dicomTime, pos);
     if (l_error.good())
         l_error = getISOFormattedTimeFromString(dicomTime, formattedTime, seconds, fraction, createMissingPart, supportOldFormat);
+    else
+        formattedTime.clear();
+    return l_error;
+}
+
+
+OFCondition DcmTime::getISOFormattedTime(OFString &formattedTime,
+                                         const OFISOFormatFlags flags,
+                                         const unsigned long pos,
+                                         const OFBool supportOldFormat)
+{
+    OFString dicomTime;
+    /* get current element value and convert to ISO formatted time */
+    OFCondition l_error = getOFString(dicomTime, pos);
+    if (l_error.good())
+        l_error = getISOFormattedTimeFromString(dicomTime, formattedTime, flags, supportOldFormat);
     else
         formattedTime.clear();
     return l_error;
@@ -312,6 +349,21 @@ OFCondition DcmTime::getISOFormattedTimeFromString(const OFString &dicomTime,
                                                    const OFBool createMissingPart,
                                                    const OFBool supportOldFormat)
 {
+    /* convert the boolean parameters to flags (always use the extended format) */
+    return getISOFormattedTimeFromString(dicomTime, formattedTime, convertToFormatFlags(IFF_none, seconds, fraction, createMissingPart), supportOldFormat);
+}
+
+
+OFCondition DcmTime::getISOFormattedTimeFromString(const OFString &dicomTime,
+                                                   OFString &formattedTime,
+                                                   const OFISOFormatFlags flags,
+                                                   const OFBool supportOldFormat)
+{
+    const OFBool seconds = flags.contains(IFF_showSeconds);
+    const OFBool fraction = flags.contains(IFF_showFraction);
+    const OFBool createMissingPart = flags.contains(IFF_createMissingPart);
+    /* the delimiter is only used in extended format */
+    const OFBool showDelimiter = !flags.contains(IFF_basicFormat);
     OFCondition result = EC_Normal;
     if (!dicomTime.empty())
     {
@@ -358,11 +410,13 @@ OFCondition DcmTime::getISOFormattedTimeFromString(const OFString &dicomTime,
                 fracStr = "000000";
             /* concatenate time components */
             formattedTime = hourStr;
-            formattedTime += ":";
+            if (showDelimiter)
+                formattedTime += ":";
             formattedTime += minStr;
             if (seconds && !secStr.empty())
             {
-                formattedTime += ":";
+                if (showDelimiter)
+                    formattedTime += ":";
                 formattedTime += secStr;
                 if (fraction && !fracStr.empty())
                 {

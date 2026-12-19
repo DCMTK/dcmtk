@@ -169,6 +169,24 @@ class DCMTK_DCMDATA_EXPORT DcmDateTime
                                         const OFString &dateTimeSeparator = " ",
                                         const OFString &timeZoneSeparator = " ");
 
+    /** get the current element value in ISO date/time format, specified by flags.
+     *  The date/time is either formatted as "YYYY-MM-DD['T'HH:MM[:SS[.FFFFFF]][&ZZ:ZZ]]"
+     *  (extended format) or as "YYYYMMDD['T'HHMM[SS[.FFFFFF]][&ZZZZ]]" (basic format), where
+     *  the brackets enclose optional parts, the 'T' stands for the literal symbol "T", and
+     *  the "&" is a placeholder for the sign symbol ("+" or "-"). Which of the optional parts
+     *  are added is specified by the flags, but the time and the time zone are only added if
+     *  specified in the element value. See OFDateTime::getISOFormattedDateTime() for details
+     *  on the flags, and the other getISOFormattedDateTime() method for further details.
+     *  @param formattedDateTime reference to string variable where the result is stored
+     *  @param flags flags specifying the format and the components of the resulting string
+     *    (see OFISOFormatFlags), e.g. IFF_default for "YYYY-MM-DDTHH:MM:SS&ZZ:ZZ"
+     *  @param pos index of the element component in case of value multiplicity (0..vm-1)
+     *  @return EC_Normal upon success, an error code otherwise
+     */
+    OFCondition getISOFormattedDateTime(OFString &formattedDateTime,
+                                        const OFISOFormatFlags flags,
+                                        const unsigned long pos = 0);
+
     // ensure inherited overloads of matches take part in overload resolution
     using DcmByteString::matches;
 
@@ -287,6 +305,25 @@ class DCMTK_DCMDATA_EXPORT DcmDateTime
                                                          const OFBool createMissingPart = OFFalse,
                                                          const OFString &dateTimeSeparator = " ",
                                                          const OFString &timeZoneSeparator = " ");
+
+    /** get the specified DICOM datetime value in ISO format, specified by flags.
+     *  The date/time is either formatted as "YYYY-MM-DD['T'HH:MM[:SS[.FFFFFF]][&ZZ:ZZ]]"
+     *  (extended format) or as "YYYYMMDD['T'HHMM[SS[.FFFFFF]][&ZZZZ]]" (basic format), where
+     *  the brackets enclose optional parts, the 'T' stands for the literal symbol "T", and
+     *  the "&" is a placeholder for the sign symbol ("+" or "-"). Which of the optional parts
+     *  are added is specified by the flags, but the time and the time zone are only added if
+     *  specified in the DICOM DT value. See OFDateTime::getISOFormattedDateTime() for details
+     *  on the flags, and the other getISOFormattedDateTimeFromString() method for further
+     *  details.
+     *  @param dicomDateTime string value in DICOM DT format to be converted to ISO format
+     *  @param formattedDateTime reference to string variable where the result is stored
+     *  @param flags flags specifying the format and the components of the resulting string
+     *    (see OFISOFormatFlags), e.g. IFF_default for "YYYY-MM-DDTHH:MM:SS&ZZ:ZZ"
+     *  @return EC_Normal upon success, an error code otherwise
+     */
+    static OFCondition getISOFormattedDateTimeFromString(const OFString &dicomDateTime,
+                                                         OFString &formattedDateTime,
+                                                         const OFISOFormatFlags flags);
 
     /** check whether the given string conforms to a single value of VR "DT" (Date Time).
      *  @param dicomDateTime string value to be checked

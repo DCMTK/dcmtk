@@ -169,6 +169,25 @@ class DCMTK_DCMDATA_EXPORT DcmTime
                                     const OFBool createMissingPart = OFFalse,
                                     const OFBool supportOldFormat = OFTrue);
 
+    /** get the current element value in ISO time format, specified by flags.
+     *  The time is either formatted as "HH:MM[:SS[.FFFFFF]]" (extended format) or as
+     *  "HHMM[SS[.FFFFFF]]" (basic format), where the brackets enclose optional parts. Of
+     *  the flags, only IFF_basicFormat, IFF_showSeconds, IFF_showFraction and
+     *  IFF_createMissingPart are evaluated by this method. See the other
+     *  getISOFormattedTime() method for further details.
+     *  @param formattedTime reference to string variable where the result is stored
+     *  @param flags flags specifying the format and the components of the resulting string
+     *    (see OFISOFormatFlags), e.g. IFF_showSeconds for "HH:MM:SS" (if specified)
+     *  @param pos index of the element component in case of value multiplicity (0..vm-1)
+     *  @param supportOldFormat set to OFFalse to disable support for old (prior V3.0)
+     *    time format
+     *  @return EC_Normal upon success, an error code otherwise
+     */
+    OFCondition getISOFormattedTime(OFString &formattedTime,
+                                    const OFISOFormatFlags flags,
+                                    const unsigned long pos = 0,
+                                    const OFBool supportOldFormat = OFTrue);
+
     // ensure inherited overloads of matches take part in overload resolution
     using DcmByteString::matches;
 
@@ -291,6 +310,25 @@ class DCMTK_DCMDATA_EXPORT DcmTime
                                                      const OFBool seconds = OFTrue,
                                                      const OFBool fraction = OFFalse,
                                                      const OFBool createMissingPart = OFFalse,
+                                                     const OFBool supportOldFormat = OFTrue);
+
+    /** get the specified DICOM time value in ISO format, specified by flags.
+     *  The time is either formatted as "HH:MM[:SS[.FFFFFF]]" (extended format) or as
+     *  "HHMM[SS[.FFFFFF]]" (basic format), where the brackets enclose optional parts. Of
+     *  the flags, only IFF_basicFormat, IFF_showSeconds, IFF_showFraction and
+     *  IFF_createMissingPart are evaluated by this method. See the other
+     *  getISOFormattedTimeFromString() method for further details.
+     *  @param dicomTime string value in DICOM TM format to be converted to ISO format
+     *  @param formattedTime reference to string variable where the result is stored
+     *  @param flags flags specifying the format and the components of the resulting string
+     *    (see OFISOFormatFlags), e.g. IFF_showSeconds for "HH:MM:SS" (if specified)
+     *  @param supportOldFormat set to OFFalse to disable support for old (prior V3.0) time
+     *    format
+     *  @return EC_Normal upon success, an error code otherwise
+     */
+    static OFCondition getISOFormattedTimeFromString(const OFString &dicomTime,
+                                                     OFString &formattedTime,
+                                                     const OFISOFormatFlags flags,
                                                      const OFBool supportOldFormat = OFTrue);
 
     /** get the specified DICOM time zone in number of hours format

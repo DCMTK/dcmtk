@@ -146,3 +146,80 @@ OFTEST(dcmdata_dateTime)
     OFCHECK(dateTime.getISOFormattedDateTime(string, OFTrue /*seconds*/, OFFalse /*fraction*/, OFFalse /*timeZone*/));
     OFCHECK_EQUAL(string, "2002-04-10 00:00");
 }
+
+
+OFTEST(dcmdata_dateTimeWithFlags)
+{
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    DcmTime dcmTime(DCM_StudyTime);
+    DcmDateTime dcmDateTime(DCM_DateTime);
+    OFString string;
+
+    /* check ISO formatted time (extended and basic format) */
+    OFCHECK(dcmTime.putString("120301.99").good());
+    OFCHECK(dcmTime.getISOFormattedTime(string, IFF_showSeconds).good());
+    OFCHECK_EQUAL(string, "12:03:01");
+    OFCHECK(dcmTime.getISOFormattedTime(string, IFF_showSeconds | IFF_showFraction).good());
+    OFCHECK_EQUAL(string, "12:03:01.990000");
+    OFCHECK(dcmTime.getISOFormattedTime(string, IFF_showSeconds | IFF_showFraction | IFF_basicFormat).good());
+    OFCHECK_EQUAL(string, "120301.990000");
+    OFCHECK(dcmTime.getISOFormattedTime(string, IFF_none).good());
+    OFCHECK_EQUAL(string, "12:03");
+    /* flags for the time zone are ignored */
+    OFCHECK(dcmTime.getISOFormattedTime(string, IFF_default | IFF_useUTCDesignator | IFF_useSpaceSeparator).good());
+    OFCHECK_EQUAL(string, "12:03:01");
+    /* check creation of missing parts */
+    OFCHECK(DcmTime::getISOFormattedTimeFromString("1203", string, IFF_showSeconds | IFF_showFraction).good());
+    OFCHECK_EQUAL(string, "12:03");
+    OFCHECK(DcmTime::getISOFormattedTimeFromString("1203", string, IFF_showSeconds | IFF_showFraction | IFF_createMissingPart).good());
+    OFCHECK_EQUAL(string, "12:03:00.000000");
+    OFCHECK(DcmTime::getISOFormattedTimeFromString("1203", string, IFF_showSeconds | IFF_createMissingPart | IFF_basicFormat).good());
+    OFCHECK_EQUAL(string, "120300");
+    /* check old (prior V3.0) time format */
+    OFCHECK(DcmTime::getISOFormattedTimeFromString("12:03:01", string, IFF_showSeconds | IFF_basicFormat).good());
+    OFCHECK_EQUAL(string, "120301");
+    OFCHECK(DcmTime::getISOFormattedTimeFromString("12:03:01", string, IFF_showSeconds, OFFalse /*supportOldFormat*/).bad());
+    OFCHECK(string.empty());
+    /* a numeric or boolean value selects the method with boolean parameters */
+    OFCHECK(dcmTime.getISOFormattedTime(string, 0 /*pos*/).good());
+    OFCHECK_EQUAL(string, "12:03:01");
+
+    /* check ISO formatted date/time (extended and basic format) */
+    OFCHECK(dcmDateTime.putString("20020410120315.5+0500").good());
+    OFCHECK(dcmDateTime.getISOFormattedDateTime(string, IFF_default).good());
+    OFCHECK_EQUAL(string, "2002-04-10T12:03:15+05:00");
+    OFCHECK(dcmDateTime.getISOFormattedDateTime(string, IFF_default | IFF_basicFormat).good());
+    OFCHECK_EQUAL(string, "20020410T120315+0500");
+    OFCHECK(dcmDateTime.getISOFormattedDateTime(string, IFF_default | IFF_showFraction | IFF_omitDateTimeSeparator | IFF_basicFormat).good());
+    OFCHECK_EQUAL(string, "20020410120315.500000+0500");
+    OFCHECK(dcmDateTime.getISOFormattedDateTime(string, IFF_default | IFF_useSpaceSeparator).good());
+    OFCHECK_EQUAL(string, "2002-04-10 12:03:15 +05:00");
+    OFCHECK(dcmDateTime.getISOFormattedDateTime(string, IFF_none).good());
+    OFCHECK_EQUAL(string, "2002-04-10T12:03");
+    /* the same as with the method with boolean parameters (and default values) */
+    OFString string2;
+    OFCHECK(dcmDateTime.getISOFormattedDateTime(string, IFF_default | IFF_useSpaceSeparator).good());
+    OFCHECK(dcmDateTime.getISOFormattedDateTime(string2).good());
+    OFCHECK_EQUAL(string, string2);
+    /* check UTC designator (only used for a time zone offset of zero) */
+    OFCHECK(dcmDateTime.getISOFormattedDateTime(string, IFF_default | IFF_useUTCDesignator).good());
+    OFCHECK_EQUAL(string, "2002-04-10T12:03:15+05:00");
+    OFCHECK(DcmDateTime::getISOFormattedDateTimeFromString("20020410120315+0000", string, IFF_default | IFF_useUTCDesignator).good());
+    OFCHECK_EQUAL(string, "2002-04-10T12:03:15Z");
+    OFCHECK(DcmDateTime::getISOFormattedDateTimeFromString("20020410120315-0000", string, IFF_default | IFF_useUTCDesignator | IFF_useSpaceSeparator).good());
+    OFCHECK_EQUAL(string, "2002-04-10 12:03:15Z");
+    OFCHECK(DcmDateTime::getISOFormattedDateTimeFromString("20020410120315+0000", string, IFF_default).good());
+    OFCHECK_EQUAL(string, "2002-04-10T12:03:15+00:00");
+    /* the time and the time zone are only added if specified */
+    OFCHECK(DcmDateTime::getISOFormattedDateTimeFromString("20020410", string, IFF_default | IFF_createMissingPart).good());
+    OFCHECK_EQUAL(string, "2002-04-10");
+    OFCHECK(DcmDateTime::getISOFormattedDateTimeFromString("200204101203", string, IFF_default | IFF_basicFormat).good());
+    OFCHECK_EQUAL(string, "20020410T1203");
+    /* check invalid and empty value */
+    OFCHECK(DcmDateTime::getISOFormattedDateTimeFromString("200204", string, IFF_default).bad());
+    OFCHECK(string.empty());
+    OFCHECK(DcmDateTime::getISOFormattedDateTimeFromString("", string, IFF_default).good());
+    OFCHECK(string.empty());
+}

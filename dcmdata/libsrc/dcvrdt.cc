@@ -34,6 +34,98 @@
 // ********************************
 
 
+/* convert the given boolean parameters to flags, starting with the given format
+ */
+static OFISOFormatFlags convertToFormatFlags(const OFISOFormatFlags format,
+                                             const OFBool seconds,
+                                             const OFBool fraction,
+                                             const OFBool timeZone,
+                                             const OFBool createMissingPart)
+{
+    OFISOFormatFlags flags = format;
+    if (seconds)
+        flags |= IFF_showSeconds;
+    if (fraction)
+        flags |= IFF_showFraction;
+    if (timeZone)
+        flags |= IFF_showTimeZone;
+    if (createMissingPart)
+        flags |= IFF_createMissingPart;
+    return flags;
+}
+
+
+/* convert the given DICOM DT value to ISO format, using the given flags and separators
+ */
+static OFCondition getFormattedDateTimeFromString(const OFString &dicomDateTime,
+                                                  OFString &formattedDateTime,
+                                                  const OFISOFormatFlags flags,
+                                                  const OFString &dateTimeSeparator,
+                                                  const OFString &timeZoneSeparator)
+{
+    OFCondition l_error = EC_Normal;
+    const size_t length = dicomDateTime.length();
+    /* minimum DT format: YYYYMMDD */
+    if (length >= 8)
+    {
+        OFString timeString;
+        OFDate dateValue;
+        /* get formatted date: YYYY-MM-DD or YYYYMMDD */
+        l_error = DcmDate::getOFDateFromString(dicomDateTime.substr(0, 8), dateValue, OFFalse /*supportOldFormat*/);
+        if (l_error.good())
+        {
+            dateValue.getISOFormattedDate(formattedDateTime, flags);
+            /* get formatted time: [HH[:MM[:SS[.FFFFFF]]]] or [HH[MM[SS[.FFFFFF]]]] */
+            const size_t posSign = dicomDateTime.find_first_of("+-", 8);
+            OFString dicomTime = (posSign != OFString_npos) ? dicomDateTime.substr(8, posSign - 8) : dicomDateTime.substr(8);
+            l_error = DcmTime::getISOFormattedTimeFromString(dicomTime, timeString, flags, OFFalse /*supportOldFormat*/);
+            if (l_error.good() && !timeString.empty())
+            {
+                /* add time string with separator */
+                formattedDateTime += dateTimeSeparator;
+                formattedDateTime += timeString;
+                /* add optional time zone: [+/-HH:MM] or [+/-HHMM] */
+                if (flags.contains(IFF_showTimeZone))
+                {
+                    /* check whether optional time zone is present: &ZZZZ */
+                    if ((posSign != OFString_npos) && (length >= posSign + 5))
+                    {
+                        /* use the UTC designator for a time zone offset of zero (if requested) */
+                        if (flags.contains(IFF_useUTCDesignator) && (dicomDateTime.compare(posSign + 1, 4, "0000") == 0))
+                            formattedDateTime += "Z";
+                        else
+                        {
+                            formattedDateTime += timeZoneSeparator;
+                            formattedDateTime += dicomDateTime[posSign];
+                            formattedDateTime += dicomDateTime.substr(posSign + 1, 2);
+                            if (!flags.contains(IFF_basicFormat))
+                                formattedDateTime += ":";
+                            formattedDateTime += dicomDateTime.substr(posSign + 3, 2);
+                        }
+                    }
+                    /* a missing time zone is never created */
+                }
+            }
+        }
+    }
+    else if (length == 0)
+    {
+        /* an empty input string is no error ... */
+        formattedDateTime.clear();
+    } else {
+        /* ... but all other formats are (if not handled before) */
+        l_error = EC_IllegalParameter;
+    }
+    /* clear result variable in case of error */
+    if (l_error.bad())
+        formattedDateTime.clear();
+    return l_error;
+}
+
+
+// ********************************
+
+
 DcmDateTime::DcmDateTime(const DcmTag &tag,
                          const Uint32 len)
   : DcmByteString(tag, len)
@@ -140,6 +232,21 @@ OFCondition DcmDateTime::getISOFormattedDateTime(OFString &formattedDateTime,
         l_error = getISOFormattedDateTimeFromString(dicomDateTime, formattedDateTime, seconds, fraction,
             timeZone, createMissingPart, dateTimeSeparator, timeZoneSeparator);
     } else
+        formattedDateTime.clear();
+    return l_error;
+}
+
+
+OFCondition DcmDateTime::getISOFormattedDateTime(OFString &formattedDateTime,
+                                                 const OFISOFormatFlags flags,
+                                                 const unsigned long pos)
+{
+    OFString dicomDateTime;
+    /* get current element value and convert to ISO formatted date/time */
+    OFCondition l_error = getOFString(dicomDateTime, pos);
+    if (l_error.good())
+        l_error = getISOFormattedDateTimeFromString(dicomDateTime, formattedDateTime, flags);
+    else
         formattedDateTime.clear();
     return l_error;
 }
@@ -295,56 +402,30 @@ OFCondition DcmDateTime::getISOFormattedDateTimeFromString(const OFString &dicom
                                                            const OFString &dateTimeSeparator,
                                                            const OFString &timeZoneSeparator)
 {
-    OFCondition l_error = EC_Normal;
-    const size_t length = dicomDateTime.length();
-    /* minimum DT format: YYYYMMDD */
-    if (length >= 8)
+    /* convert the boolean parameters to flags (always use the extended format) */
+    return getFormattedDateTimeFromString(dicomDateTime, formattedDateTime,
+        convertToFormatFlags(IFF_none, seconds, fraction, timeZone, createMissingPart), dateTimeSeparator, timeZoneSeparator);
+}
+
+
+OFCondition DcmDateTime::getISOFormattedDateTimeFromString(const OFString &dicomDateTime,
+                                                           OFString &formattedDateTime,
+                                                           const OFISOFormatFlags flags)
+{
+    OFString dateTimeSeparator = "T";
+    OFString timeZoneSeparator;
+    /* determine the separators from the flags */
+    if (flags.contains(IFF_basicFormat))
     {
-        OFString timeString;
-        OFDate dateValue;
-        /* get formatted date: YYYY-MM-DD */
-        l_error = DcmDate::getOFDateFromString(dicomDateTime.substr(0, 8), dateValue, OFFalse /*supportOldFormat*/);
-        if (l_error.good())
-        {
-            dateValue.getISOFormattedDate(formattedDateTime);
-            /* get formatted time: [HH[:MM[:SS[.FFFFFF]]]] */
-            const size_t posSign = dicomDateTime.find_first_of("+-", 8);
-            OFString dicomTime = (posSign != OFString_npos) ? dicomDateTime.substr(8, posSign - 8) : dicomDateTime.substr(8);
-            l_error = DcmTime::getISOFormattedTimeFromString(dicomTime, timeString, seconds, fraction, createMissingPart, OFFalse /*supportOldFormat*/);
-            if (l_error.good() && !timeString.empty())
-            {
-                /* add time string with separator */
-                formattedDateTime += dateTimeSeparator;
-                formattedDateTime += timeString;
-                /* add optional time zone: [+/-HH:MM] */
-                if (timeZone)
-                {
-                    /* check whether optional time zone is present: &ZZZZ */
-                    if ((posSign != OFString_npos) && (length >= posSign + 5))
-                    {
-                        formattedDateTime += timeZoneSeparator;
-                        formattedDateTime += dicomDateTime[posSign];
-                        formattedDateTime += dicomDateTime.substr(posSign + 1, 2);
-                        formattedDateTime += ":";
-                        formattedDateTime += dicomDateTime.substr(posSign + 3, 2);
-                    }
-                    /* a missing time zone is never created */
-                }
-            }
-        }
+        if (flags.contains(IFF_omitDateTimeSeparator))
+            dateTimeSeparator.clear();
     }
-    else if (length == 0)
+    else if (flags.contains(IFF_useSpaceSeparator))
     {
-        /* an empty input string is no error ... */
-        formattedDateTime.clear();
-    } else {
-        /* ... but all other formats are (if not handled before) */
-        l_error = EC_IllegalParameter;
+        dateTimeSeparator = " ";
+        timeZoneSeparator = " ";
     }
-    /* clear result variable in case of error */
-    if (l_error.bad())
-        formattedDateTime.clear();
-    return l_error;
+    return getFormattedDateTimeFromString(dicomDateTime, formattedDateTime, flags, dateTimeSeparator, timeZoneSeparator);
 }
 
 
