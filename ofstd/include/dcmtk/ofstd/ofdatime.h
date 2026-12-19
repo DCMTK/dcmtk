@@ -371,6 +371,29 @@ class DCMTK_OFSTD_EXPORT OFDateTime
                                    const OFString &dateTimeSeparator = " ",
                                    const OFString &timeZoneSeparator = " ") const;
 
+    /** get the currently stored date/time value in ISO 8601 format, specified by flags.
+     *  The date/time is either formatted as "YYYY-MM-DD'T'HH:MM[:SS[.FFFFFF]][&ZZ:ZZ]"
+     *  (extended format) or as "YYYYMMDD'T'HHMM[SS[.FFFFFF]][&ZZZZ]" (basic format), where the
+     *  brackets enclose optional parts, the 'T' stands for the literal symbol "T", and the
+     *  "&" is a placeholder for the sign symbol ("+" or "-"). Which of the optional parts are
+     *  added is specified by the flags. If IFF_useUTCDesignator is set, a time zone offset of
+     *  zero is represented by the literal symbol "Z" (UTC designator) instead of "+00:00" or
+     *  "+0000", e.g. "2000-12-31T10:15:30Z". If IFF_useSpaceSeparator is set, a space is used
+     *  instead of "T" and before the time zone in extended format, e.g.
+     *  "2000-12-31 10:15:30 +01:00" (as with the other getISOFormattedDateTime() method),
+     *  which does not comply with ISO 8601.
+     *  See OFDate::getISOFormattedDate() and OFTime::getISOFormattedTime() for details.
+     *  @param formattedDateTime reference to string variable where the result is stored. The
+     *    variable is cleared in case of error.
+     *  @param flags flags specifying the format and the components of the resulting string
+     *    (see OFISOFormatFlags), e.g. IFF_default for the seconds and the time zone (if
+     *    specified) in extended format, i.e. "2000-12-31T10:15:30+01:00"
+     *  @return OFTrue if result variable has been set, i.e. the date and time are valid,
+     *    OFFalse otherwise
+     */
+    OFBool getISOFormattedDateTime(OFString &formattedDateTime,
+                                   const OFISOFormatFlags flags) const;
+
     /* --- static helper functions --- */
 
     /** get the current system date and time

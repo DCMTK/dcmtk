@@ -24,6 +24,7 @@
 #define OFDTFMT_H
 
 #include "dcmtk/config/osconfig.h"
+#include "dcmtk/ofstd/oftypes.h"    /* for OFBool */
 
 // include this file in doxygen documentation
 
@@ -53,6 +54,94 @@ enum E_ISOFormatCheck
     /// accept ISO extended format only (e.g. as used for XML)
     IFC_extendedOnly
 };
+
+
+/** flags for creating ISO formatted date and time values.
+ *  The flags can be combined using the bitwise "or" operator, e.g.
+ *  IFF_showSeconds | IFF_showTimeZone. See the respective output methods
+ *  getISOFormatted...() of the classes OFDate, OFTime and OFDateTime for details.
+ *  @note This is a class and not an integer or enumeration type, so a numeric or boolean
+ *    value cannot be used accidentally (i.e. it is not converted implicitly). This also
+ *    allows for overloading the existing output methods that have boolean parameters.
+ */
+class OFISOFormatFlags
+{
+
+ public:
+
+    /** constructor
+     *  @param value numeric value of the flags (bit mask)
+     */
+    explicit constexpr OFISOFormatFlags(const unsigned int value)
+      : Value(value)
+    {
+    }
+
+    /** combine the given flags with the current flags (bitwise "or" operator)
+     *  @param flags flags to be combined with the current flags
+     *  @return combined flags
+     */
+    constexpr OFISOFormatFlags operator|(const OFISOFormatFlags &flags) const
+    {
+        return OFISOFormatFlags(Value | flags.Value);
+    }
+
+    /** add the given flags to the current flags (bitwise "or" assignment operator)
+     *  @param flags flags to be added to the current flags
+     *  @return reference to this object
+     */
+    OFISOFormatFlags &operator|=(const OFISOFormatFlags &flags)
+    {
+        Value |= flags.Value;
+        return *this;
+    }
+
+    /** check whether all of the given flags are set
+     *  @param flags flags to be checked
+     *  @return OFTrue if all of the given flags are set, OFFalse otherwise
+     */
+    constexpr OFBool contains(const OFISOFormatFlags &flags) const
+    {
+        return (Value & flags.Value) == flags.Value;
+    }
+
+ private:
+
+    /// numeric value of the flags (bit mask)
+    unsigned int Value;
+};
+
+
+/// use the ISO extended format and show only the mandatory components (e.g. "HH:MM")
+constexpr OFISOFormatFlags IFF_none(0);
+
+/// use the ISO basic format without delimiters (e.g. "YYYYMMDD", "HHMMSS" and "&HHMM")
+constexpr OFISOFormatFlags IFF_basicFormat(1 << 0);
+
+/** use a space instead of "T" between date and time, and a space before the time zone.
+ *  This flag is only evaluated in extended format. The resulting value does not comply
+ *  with ISO 8601 (e.g. "2000-12-31 10:15:30 +01:00"). The UTC designator "Z" is never
+ *  preceded by a space.
+ */
+constexpr OFISOFormatFlags IFF_useSpaceSeparator(1 << 1);
+
+/// show the seconds (if specified, see IFF_createMissingPart)
+constexpr OFISOFormatFlags IFF_showSeconds(1 << 2);
+
+/// show the fractional part of a second (if specified, requires IFF_showSeconds)
+constexpr OFISOFormatFlags IFF_showFraction(1 << 3);
+
+/// create the seconds and the fractional part of a second even if not specified
+constexpr OFISOFormatFlags IFF_createMissingPart(1 << 4);
+
+/// show the time zone (if specified)
+constexpr OFISOFormatFlags IFF_showTimeZone(1 << 5);
+
+/// show the literal symbol "Z" for a time zone offset of zero (requires IFF_showTimeZone)
+constexpr OFISOFormatFlags IFF_useUTCDesignator(1 << 6);
+
+/// default: ISO extended format with seconds and time zone (if specified)
+constexpr OFISOFormatFlags IFF_default = IFF_showSeconds | IFF_showTimeZone;
 
 
 #endif

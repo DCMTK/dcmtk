@@ -245,6 +245,20 @@ class DCMTK_OFSTD_EXPORT OFDate
     OFBool getISOFormattedDate(OFString &formattedDate,
                                const OFBool showDelimiter = OFTrue) const;
 
+    /** get the currently stored date value in ISO 8601 format, specified by flags.
+     *  The date is either formatted as "YYYY-MM-DD" (extended format) or as "YYYYMMDD"
+     *  (basic format). Of the flags, only IFF_basicFormat is evaluated by this method.
+     *  @param formattedDate reference to string variable where the result is stored. The
+     *    variable is cleared in case of error.
+     *  @param flags flags specifying the format of the resulting string (see
+     *    OFISOFormatFlags). Without IFF_basicFormat (e.g. IFF_default), the extended
+     *    format is used.
+     *  @return OFTrue if result variable has been set, i.e. the date is valid, OFFalse
+     *    otherwise
+     */
+    OFBool getISOFormattedDate(OFString &formattedDate,
+                               const OFISOFormatFlags flags) const;
+
     /* --- static helper functions --- */
 
     /** get the current system date

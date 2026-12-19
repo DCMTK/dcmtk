@@ -163,6 +163,28 @@ OFTEST(ofstd_OFDate_isDateValid)
 }
 
 
+OFTEST(ofstd_OFDate_getISOFormattedDateWithFlags)
+{
+    const OFDate date1(2000, 12, 31);
+    OFString tmpString;
+
+    /* check extended and basic format */
+    OFCHECK(date1.getISOFormattedDate(tmpString, IFF_default));
+    OFCHECK_EQUAL(tmpString, "2000-12-31");
+    OFCHECK(date1.getISOFormattedDate(tmpString, IFF_basicFormat));
+    OFCHECK_EQUAL(tmpString, "20001231");
+    /* flags for the time component are ignored */
+    OFCHECK(date1.getISOFormattedDate(tmpString, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone | IFF_useUTCDesignator | IFF_useSpaceSeparator));
+    OFCHECK_EQUAL(tmpString, "2000-12-31");
+    /* a numeric or boolean value selects the method with boolean parameter */
+    OFCHECK(date1.getISOFormattedDate(tmpString, 0 /*showDelimiter*/));
+    OFCHECK_EQUAL(tmpString, "20001231");
+    /* check invalid date (result variable is cleared) */
+    OFCHECK(!OFDate(2000, 12, 32).getISOFormattedDate(tmpString, IFF_default));
+    OFCHECK(tmpString.empty());
+}
+
+
 OFTEST(ofstd_OFDate_setISOFormattedDate)
 {
     const OFDate date1(2000, 12, 31);

@@ -129,6 +129,82 @@ OFTEST(ofstd_OFTime_getISOFormattedTime)
 }
 
 
+OFTEST(ofstd_OFTime_getISOFormattedTimeWithFlags)
+{
+    OFTime time1(12, 15, 30.5, 1.0);
+    OFString tmpString;
+
+    /* check default flags (extended format with seconds and time zone) */
+    OFCHECK(time1.getISOFormattedTime(tmpString, IFF_default));
+    OFCHECK_EQUAL(tmpString, "12:15:30+01:00");
+    OFCHECK(time1.getISOFormattedTime(tmpString, IFF_default | IFF_basicFormat));
+    OFCHECK_EQUAL(tmpString, "121530+0100");
+    OFISOFormatFlags flags = IFF_showSeconds;
+    flags |= IFF_basicFormat;
+    OFCHECK(time1.getISOFormattedTime(tmpString, flags));
+    OFCHECK_EQUAL(tmpString, "121530");
+    /* a numeric or boolean value selects the method with boolean parameters */
+    OFCHECK(time1.getISOFormattedTime(tmpString, 0 /*showSeconds*/));
+    OFCHECK_EQUAL(tmpString, "12:15");
+    OFCHECK(time1.getISOFormattedTime(tmpString, OFTrue /*showSeconds*/));
+    OFCHECK_EQUAL(tmpString, "12:15:30");
+    /* check space separator (not ISO 8601 compliant, only in extended format) */
+    OFCHECK(time1.getISOFormattedTime(tmpString, IFF_default | IFF_useSpaceSeparator));
+    OFCHECK_EQUAL(tmpString, "12:15:30 +01:00");
+    OFCHECK(time1.getISOFormattedTime(tmpString, IFF_default | IFF_useSpaceSeparator | IFF_basicFormat));
+    OFCHECK_EQUAL(tmpString, "121530+0100");
+    /* check optional components */
+    OFCHECK(time1.getISOFormattedTime(tmpString, IFF_none));
+    OFCHECK_EQUAL(tmpString, "12:15");
+    OFCHECK(time1.getISOFormattedTime(tmpString, IFF_basicFormat));
+    OFCHECK_EQUAL(tmpString, "1215");
+    OFCHECK(time1.getISOFormattedTime(tmpString, IFF_showSeconds | IFF_showFraction));
+    OFCHECK_EQUAL(tmpString, "12:15:30.500000");
+    OFCHECK(time1.getISOFormattedTime(tmpString, IFF_showFraction));
+    OFCHECK_EQUAL(tmpString, "12:15");
+    OFCHECK(time1.getISOFormattedTime(tmpString, IFF_showTimeZone));
+    OFCHECK_EQUAL(tmpString, "12:15+01:00");
+    /* check creation of missing parts */
+    const OFTime time2(12, 15, OFTime::unspecifiedSecond);
+    OFCHECK(time2.getISOFormattedTime(tmpString, IFF_showSeconds | IFF_showFraction));
+    OFCHECK_EQUAL(tmpString, "12:15");
+    OFCHECK(time2.getISOFormattedTime(tmpString, IFF_showSeconds | IFF_showFraction | IFF_createMissingPart));
+    OFCHECK_EQUAL(tmpString, "12:15:00.000000");
+    /* only the requested parts are created */
+    OFCHECK(time2.getISOFormattedTime(tmpString, IFF_showSeconds | IFF_createMissingPart));
+    OFCHECK_EQUAL(tmpString, "12:15:00");
+    OFCHECK(time2.getISOFormattedTime(tmpString, IFF_showFraction | IFF_createMissingPart));
+    OFCHECK_EQUAL(tmpString, "12:15");
+    /* check UTC designator (only used for a time zone offset of zero) */
+    OFCHECK(time1.getISOFormattedTime(tmpString, IFF_default | IFF_useUTCDesignator));
+    OFCHECK_EQUAL(tmpString, "12:15:30+01:00");
+    OFCHECK(time1.setTimeZone(0.0));
+    OFCHECK(time1.getISOFormattedTime(tmpString, IFF_default));
+    OFCHECK_EQUAL(tmpString, "12:15:30+00:00");
+    OFCHECK(time1.getISOFormattedTime(tmpString, IFF_default | IFF_useUTCDesignator));
+    OFCHECK_EQUAL(tmpString, "12:15:30Z");
+    OFCHECK(time1.getISOFormattedTime(tmpString, IFF_default | IFF_useUTCDesignator | IFF_basicFormat));
+    OFCHECK_EQUAL(tmpString, "121530Z");
+    OFCHECK(time1.getISOFormattedTime(tmpString, IFF_default | IFF_useUTCDesignator | IFF_useSpaceSeparator));
+    OFCHECK_EQUAL(tmpString, "12:15:30Z");
+    OFCHECK(time1.getISOFormattedTime(tmpString, IFF_showSeconds | IFF_useUTCDesignator));
+    OFCHECK_EQUAL(tmpString, "12:15:30");
+    /* the output can be parsed again (also with "Z") */
+    OFTime time3;
+    OFCHECK(time3.setISOFormattedTime(tmpString, IFC_strict));
+    OFCHECK(time1.getISOFormattedTime(tmpString, IFF_default | IFF_showFraction | IFF_useUTCDesignator));
+    OFCHECK(time3.setISOFormattedTime(tmpString, IFC_strict));
+    OFCHECK_EQUAL(time1, time3);
+    /* an unspecified time zone is not added */
+    time1.clearTimeZone();
+    OFCHECK(time1.getISOFormattedTime(tmpString, IFF_default | IFF_useUTCDesignator));
+    OFCHECK_EQUAL(tmpString, "12:15:30");
+    /* check invalid time (result variable is cleared) */
+    OFCHECK(!OFTime(24, 0, 0).getISOFormattedTime(tmpString, IFF_default));
+    OFCHECK(tmpString.empty());
+}
+
+
 OFTEST(ofstd_OFTime_getISOFormattedTimeZone)
 {
     OFTime time1;

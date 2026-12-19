@@ -941,6 +941,27 @@ OFBool OFTime::getISOFormattedTime(OFString &formattedTime,
 }
 
 
+OFBool OFTime::getISOFormattedTime(OFString &formattedTime,
+                                   const OFISOFormatFlags flags) const
+{
+    const OFBool showTimeZone = flags.contains(IFF_showTimeZone);
+    /* use the UTC designator for a time zone offset of zero (if requested) */
+    const OFBool useUTCDesignator = showTimeZone && flags.contains(IFF_useUTCDesignator) && TimeZone && (*TimeZone == 0);
+    OFBool status = getISOFormattedTime(formattedTime, flags.contains(IFF_showSeconds), flags.contains(IFF_showFraction),
+        showTimeZone && !useUTCDesignator, !flags.contains(IFF_basicFormat) /*showDelimiter*/,
+        flags.contains(IFF_createMissingPart), flags.contains(IFF_useSpaceSeparator) ? " " : "" /*timeZoneSeparator*/);
+    if (status)
+    {
+        if (useUTCDesignator)
+            formattedTime += 'Z';
+    } else {
+        /* clear result variable in case of error (i.e. invalid time) */
+        formattedTime.clear();
+    }
+    return status;
+}
+
+
 OFBool OFTime::getISOFormattedTimeZone(OFString &formattedTimeZone,
                                        const OFBool showDelimiter) const
 {

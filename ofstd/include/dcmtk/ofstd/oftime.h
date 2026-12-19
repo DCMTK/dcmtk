@@ -522,6 +522,26 @@ class DCMTK_OFSTD_EXPORT OFTime
     OFBool getISOFormattedTimeZone(OFString &formattedTimeZone,
                                    const OFBool showDelimiter = OFTrue) const;
 
+    /** get the currently stored time value in ISO 8601 format, specified by flags.
+     *  The time is either formatted as "HH:MM[:SS[.FFFFFF]][&ZZ:ZZ]" (extended format) or as
+     *  "HHMM[SS[.FFFFFF]][&ZZZZ]" (basic format), where the brackets enclose optional parts
+     *  and the "&" is a placeholder for the sign symbol ("+" or "-"). Which of the optional
+     *  parts are added is specified by the flags. If IFF_useUTCDesignator is set, a time zone
+     *  offset of zero is represented by the literal symbol "Z" (UTC designator) instead of
+     *  "+00:00" or "+0000", e.g. "12:15:30Z". If IFF_useSpaceSeparator is set, the time zone
+     *  is preceded by a space in extended format, e.g. "12:15:30 +01:00" (as with the other
+     *  getISOFormattedTime() method), which does not comply with ISO 8601.
+     *  @param formattedTime reference to string variable where the result is stored. The
+     *    variable is cleared in case of error.
+     *  @param flags flags specifying the format and the components of the resulting string
+     *    (see OFISOFormatFlags), e.g. IFF_default for the seconds and the time zone (if
+     *    specified) in extended format, i.e. "12:15:30+01:00"
+     *  @return OFTrue if result variable has been set, i.e. the time is valid, OFFalse
+     *    otherwise
+     */
+    OFBool getISOFormattedTime(OFString &formattedTime,
+                               const OFISOFormatFlags flags) const;
+
     /* --- static helper functions --- */
 
     /** get the current system time

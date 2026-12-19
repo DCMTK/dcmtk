@@ -484,6 +484,29 @@ OFBool OFDateTime::getISOFormattedDateTime(OFString &formattedDateTime,
 }
 
 
+OFBool OFDateTime::getISOFormattedDateTime(OFString &formattedDateTime,
+                                           const OFISOFormatFlags flags) const
+{
+    OFBool result = OFFalse;
+    /* get formatted date component first */
+    if (Date.getISOFormattedDate(formattedDateTime, flags))
+    {
+        /* ... then get the formatted time component (separated by "T", or a space if requested) */
+        OFString timeString;
+        if (Time.getISOFormattedTime(timeString, flags))
+        {
+            formattedDateTime += (flags.contains(IFF_useSpaceSeparator) && !flags.contains(IFF_basicFormat)) ? ' ' : 'T';
+            formattedDateTime += timeString;
+            result = OFTrue;
+        }
+    }
+    /* clear result variable in case of error (i.e. invalid date or time) */
+    if (!result)
+        formattedDateTime.clear();
+    return result;
+}
+
+
 // -- static helper functions --
 
 OFDateTime OFDateTime::getCurrentDateTime()

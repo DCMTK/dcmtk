@@ -135,6 +135,52 @@ OFTEST(ofstd_OFDateTime_getISOFormattedDateTime)
 }
 
 
+OFTEST(ofstd_OFDateTime_getISOFormattedDateTimeWithFlags)
+{
+    OFDateTime dateTime1(2000, 12, 31, 12, 15, 30.25, 2);
+    OFString tmpString;
+
+    /* check default flags (extended format with seconds and time zone) */
+    OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, IFF_default));
+    OFCHECK_EQUAL(tmpString, "2000-12-31T12:15:30+02:00");
+    OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, IFF_default | IFF_basicFormat));
+    OFCHECK_EQUAL(tmpString, "20001231T121530+0200");
+    OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, IFF_default | IFF_showFraction));
+    OFCHECK_EQUAL(tmpString, "2000-12-31T12:15:30.250000+02:00");
+    OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, IFF_none));
+    OFCHECK_EQUAL(tmpString, "2000-12-31T12:15");
+    /* a numeric or boolean value selects the method with boolean parameters */
+    OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, 0 /*showSeconds*/));
+    OFCHECK_EQUAL(tmpString, "2000-12-31 12:15");
+    /* check space separator (not ISO 8601 compliant, only in extended format) */
+    OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, IFF_default | IFF_useSpaceSeparator));
+    OFCHECK_EQUAL(tmpString, "2000-12-31 12:15:30 +02:00");
+    OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, IFF_showSeconds | IFF_useSpaceSeparator));
+    OFCHECK_EQUAL(tmpString, "2000-12-31 12:15:30");
+    OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, IFF_default | IFF_useSpaceSeparator | IFF_basicFormat));
+    OFCHECK_EQUAL(tmpString, "20001231T121530+0200");
+    /* check UTC designator */
+    OFCHECK(dateTime1.setDateTime(2000, 12, 31, 10, 15, 30, 0.0));
+    OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, IFF_default | IFF_useUTCDesignator));
+    OFCHECK_EQUAL(tmpString, "2000-12-31T10:15:30Z");
+    OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, IFF_default | IFF_useUTCDesignator | IFF_basicFormat));
+    OFCHECK_EQUAL(tmpString, "20001231T101530Z");
+    /* the output can be parsed again */
+    OFDateTime dateTime2;
+    OFCHECK(dateTime2.setISOFormattedDateTime(tmpString, IFC_strict));
+    OFCHECK_EQUAL(dateTime1, dateTime2);
+    OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, IFF_default | IFF_useUTCDesignator | IFF_useSpaceSeparator));
+    OFCHECK_EQUAL(tmpString, "2000-12-31 10:15:30Z");
+    OFCHECK(dateTime2.setISOFormattedDateTime(tmpString));
+    OFCHECK_EQUAL(dateTime1, dateTime2);
+    /* check invalid date or time (result variable is cleared) */
+    OFCHECK(!OFDateTime(2000, 12, 31, 24, 0).getISOFormattedDateTime(tmpString, IFF_default));
+    OFCHECK(tmpString.empty());
+    OFCHECK(!OFDateTime(2000, 12, 32, 12, 0).getISOFormattedDateTime(tmpString, IFF_default));
+    OFCHECK(tmpString.empty());
+}
+
+
 OFTEST(ofstd_OFDateTime_setISOFormattedDateTime)
 {
     OFDateTime dateTime1(2000, 12, 31, 12, 15, 30, 2);

@@ -319,6 +319,17 @@ OFBool OFDate::getISOFormattedDate(OFString &formattedDate,
 }
 
 
+OFBool OFDate::getISOFormattedDate(OFString &formattedDate,
+                                   const OFISOFormatFlags flags) const
+{
+    const OFBool status = getISOFormattedDate(formattedDate, !flags.contains(IFF_basicFormat) /*showDelimiter*/);
+    /* clear result variable in case of error (i.e. invalid date) */
+    if (!status)
+        formattedDate.clear();
+    return status;
+}
+
+
 // -- static helper functions --
 
 OFDate OFDate::getCurrentDate()
