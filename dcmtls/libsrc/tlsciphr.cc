@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2018-2025, OFFIS e.V.
+ *  Copyright (C) 2018-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -920,17 +920,26 @@ OFBool DcmTLSCiphersuiteHandler::isTLS13Enabled() const
 
 long DcmTLSCiphersuiteHandler::getTLSOptions() const
 {
-  long result = 0;
-
-  // For the Non-downgrading and Extended BCP 195 TLS Profile,
-  // we disable TLS 1.0 and TLS 1.1
-  if ((currentProfile == TSP_Profile_BCP195_ND) || (currentProfile == TSP_Profile_BCP195_Extended))
+  switch (currentProfile)
   {
-    result |= SSL_OP_NO_TLSv1;
-    result |= SSL_OP_NO_TLSv1_1;
+    // the following profiles permit the use of TLS 1.0 or newer
+    case TSP_Profile_None:
+    case TSP_Profile_Basic:
+    case TSP_Profile_AES:
+    case TSP_Profile_BCP195:
+    case TSP_Profile_IHE_ATNA_Unencrypted:
+      break;
+
+    // the following profiles permit the use of TLS 1.2 or newer
+    case TSP_Profile_BCP195_ND:
+    case TSP_Profile_BCP195_Extended:
+    case TSP_Profile_BCP_195_RFC_8996:
+    case TSP_Profile_BCP_195_RFC_8996_Modified:
+      return SSL_OP_NO_TLSv1 | SSL_OP_NO_TLSv1_1;
+      break;
   }
 
-  return result;
+  return 0;
 }
 
 #else  /* WITH_OPENSSL */
