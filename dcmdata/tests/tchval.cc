@@ -276,6 +276,7 @@ OFTEST(dcmdata_checkStringValue)
   CHECK_BAD ( "UC-05", DcmUnlimitedCharacters::checkStringValue("not allowed: \n\010\r\014", "1") )
   CHECK_GOOD( "UC-06", DcmUnlimitedCharacters::checkStringValue(" ", "1") )
   CHECK_GOOD( "UC-07", DcmUnlimitedCharacters::checkStringValue("A\\B", "2") )
+  CHECK_GOOD( "UC-08", DcmUnlimitedCharacters::checkStringValue("\\ _2_ \\ _3_ \\ _4_ \\ _5_ \\", "6") )
 
   /* test "Unique Identifier" */
   CHECK_GOOD( "UI-01", DcmUniqueIdentifier::checkStringValue("0", "1") )
