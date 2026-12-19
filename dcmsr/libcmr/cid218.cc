@@ -6,7 +6,7 @@
  *  Source file for class CID218_QuantitativeImageFeature
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-12-14 23:02:28 by J. Riesmeier
+ *  File created on 2026-12-20 00:39:29 by J. Riesmeier
  *
  */
 

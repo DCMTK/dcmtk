@@ -6,7 +6,7 @@
  *  Header file for class CID218_QuantitativeImageFeature
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-12-14 19:08:44 by J. Riesmeier
+ *  File created on 2026-12-20 00:39:29 by J. Riesmeier
  *
  */
 
@@ -510,7 +510,7 @@ class DCMTK_CMR_EXPORT CID218_QuantitativeImageFeature
         RelativeRegionalBloodVolume,
         /// (113052,DCM,"Mean Transit Time"), included from CID 4108
         MeanTransitTime,
-        /// (113069,DCM,"Time To Peak"), included from CID 4108
+        /// (113069,DCM,"Time To Peak"), included from CID 4108 and 4109
         TimeToPeak,
         /// (126392,DCM,"Oxygen Extraction Fraction"), included from CID 4108
         OxygenExtractionFraction,
@@ -626,19 +626,19 @@ class DCMTK_CMR_EXPORT CID218_QuantitativeImageFeature
         Height,
         /// (121227,DCM,"Line segment length"), included from CID 7470
         LineSegmentLength,
-        /// (L0JK,IBSI,"Maximum 3D Diameter of a Mesh"), included from CID 7470
+        /// (L0JK,IBSI,"Maximum 3D Diameter of a Mesh"), included from CID 7470 and 7477
         Maximum3DDiameterOfAMesh,
-        /// (TDIC,IBSI,"Major Axis in 3D Length"), included from CID 7470
+        /// (TDIC,IBSI,"Major Axis in 3D Length"), included from CID 7470 and 7477
         MajorAxisIn3DLength,
-        /// (P9VJ,IBSI,"Minor Axis in 3D Length"), included from CID 7470
+        /// (P9VJ,IBSI,"Minor Axis in 3D Length"), included from CID 7470 and 7477
         MinorAxisIn3DLength,
-        /// (7J51,IBSI,"Least Axis in 3D Length"), included from CID 7470
+        /// (7J51,IBSI,"Least Axis in 3D Length"), included from CID 7470 and 7477
         LeastAxisIn3DLength,
         /// (42798000,SCT,"Area"), included from CID 7471
         Area,
         /// (131184002,SCT,"Area of defined region"), included from CID 7471
         AreaOfDefinedRegion,
-        /// (C0JK,IBSI,"Surface Area of Mesh"), included from CID 7471
+        /// (C0JK,IBSI,"Surface Area of Mesh"), included from CID 7471 and 7477
         SurfaceAreaOfMesh,
         /// (118565006,SCT,"Volume"), included from CID 7472
         Volume,
@@ -656,9 +656,9 @@ class DCMTK_CMR_EXPORT CID218_QuantitativeImageFeature
         VolumeOfCircumscribedSphere,
         /// (121219,DCM,"Volume of bounding three dimensional region"), included from CID 7472
         VolumeOfBoundingThreeDimensionalRegion,
-        /// (RNU0,IBSI,"Volume of Mesh"), included from CID 7472
+        /// (RNU0,IBSI,"Volume of Mesh"), included from CID 7472 and 7477
         VolumeOfMesh,
-        /// (YEKZ,IBSI,"Volume from Voxel Summation"), included from CID 7472
+        /// (YEKZ,IBSI,"Volume from Voxel Summation"), included from CID 7472 and 7477
         VolumeFromVoxelSummation,
         /// (130922,DCM,"Number of pixels"), included from CID 7469
         NumberOfPixels,

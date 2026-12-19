@@ -6,7 +6,7 @@
  *  Header file for class CID7469_GenericIntensityAndSizeMeasurement
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-12-14 19:08:47 by J. Riesmeier
+ *  File created on 2026-12-20 00:39:30 by J. Riesmeier
  *
  */
 
@@ -270,7 +270,7 @@ class DCMTK_CMR_EXPORT CID7469_GenericIntensityAndSizeMeasurement
         RelativeRegionalBloodVolume,
         /// (113052,DCM,"Mean Transit Time"), included from CID 4108
         MeanTransitTime,
-        /// (113069,DCM,"Time To Peak"), included from CID 4108
+        /// (113069,DCM,"Time To Peak"), included from CID 4108 and 4109
         TimeToPeak,
         /// (126392,DCM,"Oxygen Extraction Fraction"), included from CID 4108
         OxygenExtractionFraction,

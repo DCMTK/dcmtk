@@ -6,7 +6,7 @@
  *  Source file for class CID6147_ResponseCriteria
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-12-14 23:02:29 by J. Riesmeier
+ *  File created on 2026-12-20 00:39:29 by J. Riesmeier
  *
  */
 
@@ -45,10 +45,10 @@ struct CID6147_CodedEntryStruct
 
 static const CID6147_CodedEntryStruct StandardCodes[] =
 {
-    {CID6147_ResponseCriteria::WHO,      "112029",  "DCM",  "WHO"},
-    {CID6147_ResponseCriteria::RECIST10, "126080",  "DCM",  "RECIST 1.0"},
-    {CID6147_ResponseCriteria::RECIST11, "126081",  "DCM",  "RECIST 1.1"},
-    {CID6147_ResponseCriteria::RANO,     "C114879", "NCIt", "RANO"}
+    {CID6147_ResponseCriteria::WHO,       "112029",  "DCM",  "WHO"},
+    {CID6147_ResponseCriteria::RECIST1_0, "126080",  "DCM",  "RECIST 1.0"},
+    {CID6147_ResponseCriteria::RECIST1_1, "126081",  "DCM",  "RECIST 1.1"},
+    {CID6147_ResponseCriteria::RANO,      "C114879", "NCIt", "RANO"}
 };
 
 static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID6147_CodedEntryStruct);

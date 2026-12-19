@@ -6,7 +6,7 @@
  *  Source file for class CID7181_AbstractMultiDimensionalImageModelComponentUnit
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-12-14 23:02:29 by J. Riesmeier
+ *  File created on 2026-12-20 00:39:29 by J. Riesmeier
  *
  */
 
@@ -69,7 +69,7 @@ static const CID7181_CodedEntryStruct StandardCodes[] =
     {CID7181_AbstractMultiDimensionalImageModelComponentUnit::StandardizedUptakeValueLeanBodyMassJanma,              "g/ml{SUVlbm(Janma)}",        "UCUM", "Standardized Uptake Value lean body mass (Janma)"},
     {CID7181_AbstractMultiDimensionalImageModelComponentUnit::StandardizedUptakeValueBodySurfaceArea,                "cm2/ml{SUVbsa}",             "UCUM", "Standardized Uptake Value body surface area"},
     {CID7181_AbstractMultiDimensionalImageModelComponentUnit::StandardizedUptakeValueIdealBodyWeight,                "g/ml{SUVibw}",               "UCUM", "Standardized Uptake Value ideal body weight"},
-    {CID7181_AbstractMultiDimensionalImageModelComponentUnit::counts,                                                "{counts}",                   "UCUM", "counts"},
+    {CID7181_AbstractMultiDimensionalImageModelComponentUnit::Counts,                                                "{counts}",                   "UCUM", "Counts"},
     {CID7181_AbstractMultiDimensionalImageModelComponentUnit::countsPerS,                                            "{counts}/s",                 "UCUM", "counts/s"},
     {CID7181_AbstractMultiDimensionalImageModelComponentUnit::ProportionalToCounts,                                  "{propcounts}",               "UCUM", "Proportional to counts"},
     {CID7181_AbstractMultiDimensionalImageModelComponentUnit::ProportionalToCountsPerSecond,                         "{propcounts}/s",             "UCUM", "Proportional to counts per second"},
@@ -91,7 +91,6 @@ static const CID7181_CodedEntryStruct StandardCodes[] =
     {CID7181_AbstractMultiDimensionalImageModelComponentUnit::noUnits,                                               "1",                          "UCUM", "no units"},
     {CID7181_AbstractMultiDimensionalImageModelComponentUnit::ratio,                                                 "{ratio}",                    "UCUM", "ratio"},
     {CID7181_AbstractMultiDimensionalImageModelComponentUnit::HounsfieldUnit,                                        "[hnsf'U]",                   "UCUM", "Hounsfield unit"},
-    {CID7181_AbstractMultiDimensionalImageModelComponentUnit::Counts,                                                "{counts}",                   "UCUM", "Counts"},
     {CID7181_AbstractMultiDimensionalImageModelComponentUnit::arbitraryUnit,                                         "[arb'U]",                    "UCUM", "arbitrary unit"},
     {CID7181_AbstractMultiDimensionalImageModelComponentUnit::ppm,                                                   "[ppm]",                      "UCUM", "ppm"},
     {CID7181_AbstractMultiDimensionalImageModelComponentUnit::cmPerS,                                                "cm/s",                       "UCUM", "cm/s"},
@@ -120,10 +119,10 @@ static const size_t NumberOfStandardCodes = sizeof(StandardCodes) / sizeof(CID71
 
 static const Uint16 SortedStandardCodeIndices[] =
 {
-    29, 35, 64, 65, 43, 40, 30, 52, 41, 57, 42,  2,  5, 47, 45, 48,  3,  6,  8,
-    49, 11, 28, 22, 15, 51, 14,  4,  7, 18, 23, 20, 21, 19,  1, 58, 31, 61, 62,
-    34, 53, 33, 54,  9, 50, 12, 37, 16,  0, 63, 55, 56, 60, 10, 13, 38, 39, 17,
-    32, 36, 59, 24, 46, 25, 26, 27, 44
+    29, 35, 63, 64, 43, 40, 30, 51, 41, 56, 42,  2,  5, 46, 45, 47,  3,  6,  8,
+    48, 11, 28, 22, 15, 50, 14,  4,  7, 18, 23, 20, 21, 19,  1, 57, 31, 60, 61,
+    34, 52, 33, 53,  9, 49, 12, 37, 16,  0, 62, 54, 55, 59, 10, 13, 38, 39, 17,
+    32, 36, 58, 24, 25, 26, 27, 44
 };
 
 
@@ -131,7 +130,7 @@ static const Uint16 SortedStandardCodeIndices[] =
 
 static const DSRContextGroup::CodingSchemeRangeStruct CodingSchemeRanges[] =
 {
-    {"UCUM", 0, 66}
+    {"UCUM", 0, 65}
 };
 
 static const size_t NumberOfCodingSchemeRanges = sizeof(CodingSchemeRanges) / sizeof(DSRContextGroup::CodingSchemeRangeStruct);

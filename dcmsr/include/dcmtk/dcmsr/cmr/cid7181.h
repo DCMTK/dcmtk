@@ -6,7 +6,7 @@
  *  Header file for class CID7181_AbstractMultiDimensionalImageModelComponentUnit
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-12-14 19:08:46 by J. Riesmeier
+ *  File created on 2026-12-20 00:39:29 by J. Riesmeier
  *
  */
 
@@ -60,7 +60,7 @@ class DCMTK_CMR_EXPORT CID7181_AbstractMultiDimensionalImageModelComponentUnit
         mm,
         /// (um,UCUM,"um"), included from CID 7460
         um,
-        /// (cm2,UCUM,"cm2"), included from CID 7461
+        /// (cm2,UCUM,"cm2"), included from CID 7461 and 84
         cm2,
         /// (mm2,UCUM,"mm2"), included from CID 7461
         mm2,
@@ -86,9 +86,9 @@ class DCMTK_CMR_EXPORT CID7181_AbstractMultiDimensionalImageModelComponentUnit
         StandardizedUptakeValueBodySurfaceArea,
         /// (g/ml{SUVibw},UCUM,"Standardized Uptake Value ideal body weight"), included from CID 85
         StandardizedUptakeValueIdealBodyWeight,
-        /// ({counts},UCUM,"counts"), included from CID 84
-        counts,
-        /// ({counts}/s,UCUM,"counts/s"), included from CID 84
+        /// ({counts},UCUM,"Counts"), also included from CID 84
+        Counts,
+        /// ({counts}/s,UCUM,"counts/s"), also included from CID 84
         countsPerS,
         /// ({propcounts},UCUM,"Proportional to counts"), included from CID 84
         ProportionalToCounts,
@@ -130,8 +130,6 @@ class DCMTK_CMR_EXPORT CID7181_AbstractMultiDimensionalImageModelComponentUnit
         ratio,
         /// ([hnsf'U],UCUM,"Hounsfield unit")
         HounsfieldUnit,
-        /// ({counts},UCUM,"Counts")
-        Counts,
         /// ([arb'U],UCUM,"arbitrary unit")
         arbitraryUnit,
         /// ([ppm],UCUM,"ppm")

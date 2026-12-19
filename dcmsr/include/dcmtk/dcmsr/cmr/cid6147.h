@@ -6,7 +6,7 @@
  *  Header file for class CID6147_ResponseCriteria
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-12-14 19:08:45 by J. Riesmeier
+ *  File created on 2026-12-20 00:39:29 by J. Riesmeier
  *
  */
 
@@ -41,9 +41,9 @@ class DCMTK_CMR_EXPORT CID6147_ResponseCriteria
         /// (112029,DCM,"WHO")
         WHO,
         /// (126080,DCM,"RECIST 1.0")
-        RECIST10,
+        RECIST1_0,
         /// (126081,DCM,"RECIST 1.1")
-        RECIST11,
+        RECIST1_1,
         /// (C114879,NCIt,"RANO")
         RANO,
         /// internal type used to mark the last entry
