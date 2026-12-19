@@ -159,6 +159,13 @@ OFTEST(ofstd_OFDateTime_getISOFormattedDateTimeWithFlags)
     OFCHECK_EQUAL(tmpString, "2000-12-31 12:15:30");
     OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, IFF_default | IFF_useSpaceSeparator | IFF_basicFormat));
     OFCHECK_EQUAL(tmpString, "20001231T121530+0200");
+    /* check omitted separator (not ISO 8601 compliant, only in basic format) */
+    OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, IFF_default | IFF_omitDateTimeSeparator | IFF_basicFormat));
+    OFCHECK_EQUAL(tmpString, "20001231121530+0200");
+    OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, IFF_default | IFF_showFraction | IFF_omitDateTimeSeparator | IFF_basicFormat));
+    OFCHECK_EQUAL(tmpString, "20001231121530.250000+0200");
+    OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, IFF_default | IFF_omitDateTimeSeparator));
+    OFCHECK_EQUAL(tmpString, "2000-12-31T12:15:30+02:00");
     /* check UTC designator */
     OFCHECK(dateTime1.setDateTime(2000, 12, 31, 10, 15, 30, 0.0));
     OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, IFF_default | IFF_useUTCDesignator));

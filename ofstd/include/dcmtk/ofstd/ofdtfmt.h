@@ -125,20 +125,29 @@ constexpr OFISOFormatFlags IFF_basicFormat(1 << 0);
  */
 constexpr OFISOFormatFlags IFF_useSpaceSeparator(1 << 1);
 
+/** omit the separator "T" between date and time.
+ *  This flag is only evaluated in basic format. The resulting value does not comply with
+ *  ISO 8601, but it is useful for the DICOM datetime type (e.g. "20001231101530+0100").
+ */
+constexpr OFISOFormatFlags IFF_omitDateTimeSeparator(1 << 2);
+
 /// show the seconds (if specified, see IFF_createMissingPart)
-constexpr OFISOFormatFlags IFF_showSeconds(1 << 2);
+constexpr OFISOFormatFlags IFF_showSeconds(1 << 3);
 
 /// show the fractional part of a second (if specified, requires IFF_showSeconds)
-constexpr OFISOFormatFlags IFF_showFraction(1 << 3);
+constexpr OFISOFormatFlags IFF_showFraction(1 << 4);
 
-/// create the seconds and the fractional part of a second even if not specified
-constexpr OFISOFormatFlags IFF_createMissingPart(1 << 4);
+/** create the seconds and the fractional part of a second even if not specified.
+ *  Only the parts requested by IFF_showSeconds and IFF_showFraction are created, i.e.
+ *  missing seconds are shown as "00" and a missing fractional part as ".000000".
+ */
+constexpr OFISOFormatFlags IFF_createMissingPart(1 << 5);
 
 /// show the time zone (if specified)
-constexpr OFISOFormatFlags IFF_showTimeZone(1 << 5);
+constexpr OFISOFormatFlags IFF_showTimeZone(1 << 6);
 
 /// show the literal symbol "Z" for a time zone offset of zero (requires IFF_showTimeZone)
-constexpr OFISOFormatFlags IFF_useUTCDesignator(1 << 6);
+constexpr OFISOFormatFlags IFF_useUTCDesignator(1 << 7);
 
 /// default: ISO extended format with seconds and time zone (if specified)
 constexpr OFISOFormatFlags IFF_default = IFF_showSeconds | IFF_showTimeZone;

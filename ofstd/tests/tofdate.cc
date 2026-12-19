@@ -174,7 +174,7 @@ OFTEST(ofstd_OFDate_getISOFormattedDateWithFlags)
     OFCHECK(date1.getISOFormattedDate(tmpString, IFF_basicFormat));
     OFCHECK_EQUAL(tmpString, "20001231");
     /* flags for the time component are ignored */
-    OFCHECK(date1.getISOFormattedDate(tmpString, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone | IFF_useUTCDesignator | IFF_useSpaceSeparator));
+    OFCHECK(date1.getISOFormattedDate(tmpString, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone | IFF_useUTCDesignator | IFF_useSpaceSeparator | IFF_omitDateTimeSeparator));
     OFCHECK_EQUAL(tmpString, "2000-12-31");
     /* a numeric or boolean value selects the method with boolean parameter */
     OFCHECK(date1.getISOFormattedDate(tmpString, 0 /*showDelimiter*/));

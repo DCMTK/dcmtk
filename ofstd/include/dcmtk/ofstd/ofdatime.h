@@ -380,7 +380,9 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  "+0000", e.g. "2000-12-31T10:15:30Z". If IFF_useSpaceSeparator is set, a space is used
      *  instead of "T" and before the time zone in extended format, e.g.
      *  "2000-12-31 10:15:30 +01:00" (as with the other getISOFormattedDateTime() method),
-     *  which does not comply with ISO 8601.
+     *  which does not comply with ISO 8601. Similarly, if IFF_omitDateTimeSeparator is set,
+     *  date and time are not separated in basic format, e.g. "20001231101530+0100" (as used
+     *  for the DICOM datetime type).
      *  See OFDate::getISOFormattedDate() and OFTime::getISOFormattedTime() for details.
      *  @param formattedDateTime reference to string variable where the result is stored. The
      *    variable is cleared in case of error.

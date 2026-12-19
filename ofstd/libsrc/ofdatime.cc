@@ -489,11 +489,17 @@ OFBool OFDateTime::getISOFormattedDateTime(OFString &formattedDateTime,
     /* get formatted date component first */
     if (Date.getISOFormattedDate(formattedDateTime, flags))
     {
-        /* ... then get the formatted time component (separated by "T", or a space if requested) */
+        /* ... then get the formatted time component (separated by "T", by a space or not at all) */
         OFString timeString;
         if (Time.getISOFormattedTime(timeString, flags))
         {
-            formattedDateTime += (flags.contains(IFF_useSpaceSeparator) && !flags.contains(IFF_basicFormat)) ? ' ' : 'T';
+            if (flags.contains(IFF_basicFormat))
+            {
+                if (!flags.contains(IFF_omitDateTimeSeparator))
+                    formattedDateTime += 'T';
+            }
+            else
+                formattedDateTime += flags.contains(IFF_useSpaceSeparator) ? ' ' : 'T';
             formattedDateTime += timeString;
             result = OFTrue;
         }
