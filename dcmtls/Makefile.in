@@ -13,7 +13,7 @@ configdir = @top_srcdir@/@configdir@
 include $(configdir)/@common_makefile@
 
 
-all: include-all libsrc-all apps-all tests-all
+all: include-all libsrc-all tests-all
 
 install: install-bin install-doc install-support
 
@@ -39,7 +39,6 @@ libsrc-all: include-all
 	(cd libsrc && $(MAKE) ARCH="$(ARCH)" all)
 
 apps-all: libsrc-all
-	(cd apps && $(MAKE) ARCH="$(ARCH)" all)
 
 tests-all: libsrc-all
 	(cd tests && $(MAKE) ARCH="$(ARCH)" all)
@@ -59,7 +58,6 @@ libsrc-install: libsrc-all
 	(cd libsrc && $(MAKE) ARCH="$(ARCH)" install)
 
 apps-install: apps-all
-	(cd apps && $(MAKE) ARCH="$(ARCH)" install)
 
 docs-install:
 	(cd docs && $(MAKE) install)
@@ -74,7 +72,6 @@ etc-install:
 clean:
 	(cd include && $(MAKE) clean)
 	(cd libsrc && $(MAKE) clean)
-	(cd apps && $(MAKE) clean)
 	(cd tests && $(MAKE) clean)
 	(cd docs && $(MAKE) clean)
 	(cd data && $(MAKE) clean)
@@ -84,7 +81,6 @@ clean:
 distclean:
 	(cd include && $(MAKE) distclean)
 	(cd libsrc && $(MAKE) distclean)
-	(cd apps && $(MAKE) distclean)
 	(cd tests && $(MAKE) distclean)
 	(cd docs && $(MAKE) distclean)
 	(cd data && $(MAKE) distclean)
@@ -93,5 +89,4 @@ distclean:
 
 dependencies:
 	(cd libsrc && touch $(DEP) && $(MAKE) dependencies)
-	(cd apps && touch $(DEP) && $(MAKE) dependencies)
 	(cd tests && touch $(DEP) && $(MAKE) dependencies)
