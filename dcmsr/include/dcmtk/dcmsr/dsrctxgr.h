@@ -231,14 +231,16 @@ class DCMTK_DCMSR_EXPORT DSRContextGroup
      *  @note The lists of standard coded entries of the derived classes (e.g.
      *    CID7012_BestInSet) are constant tables, so there is nothing to initialize.
      */
-    OFdeprecated static void initialize();
+    OFdeprecated_msg("there is no need to call this method anymore")
+    static void initialize();
 
     /** cleanup this context group
      *  @deprecated There is no need to call this method anymore.
      *  @note The lists of standard coded entries of the derived classes (e.g.
      *    CID7012_BestInSet) are constant tables, so there is nothing to clean up.
      */
-    OFdeprecated static void cleanup();
+    OFdeprecated_msg("there is no need to call this method anymore")
+    static void cleanup();
 
 
   protected:

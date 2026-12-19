@@ -429,7 +429,8 @@ public:
      *    instead.
      *  @return true if transfer syntax uses encapsulated format, false otherwise
      */
-    OFdeprecated inline OFBool isEncapsulated() const
+    OFdeprecated_msg("use usesEncapsulatedFormat() and/or isPixelDataCompressed() instead")
+    inline OFBool isEncapsulated() const
     {
         return usesEncapsulatedFormat() && isPixelDataCompressed();
     }
@@ -439,7 +440,8 @@ public:
      *  @note Also see usesReferencedPixelData().
      *  @return true if transfer syntax uses non-encapsulated format, false otherwise
      */
-    OFdeprecated inline OFBool isNotEncapsulated() const
+    OFdeprecated_msg("use usesNativeFormat() or ! usesEncapsulatedFormat() instead")
+    inline OFBool isNotEncapsulated() const
     {
         return usesNativeFormat();
     }

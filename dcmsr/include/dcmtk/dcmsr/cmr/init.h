@@ -40,14 +40,16 @@ class DCMTK_CMR_EXPORT CMR_ContentMappingResource
      *  @note The lists of standard coded entries are constant tables, so there is
      *    nothing to initialize.
      */
-    OFdeprecated static void initializeAllContextGroups();
+    OFdeprecated_msg("there is no need to call this method anymore")
+    static void initializeAllContextGroups();
 
     /** cleanup \e all supported context groups of the "Content Mapping Resource"
      *  @deprecated There is no need to call this method anymore.
      *  @note The lists of standard coded entries are constant tables, so there is
      *    nothing to clean up.
      */
-    OFdeprecated static void cleanupAllContextGroups();
+    OFdeprecated_msg("there is no need to call this method anymore")
+    static void cleanupAllContextGroups();
 };
 
 #endif

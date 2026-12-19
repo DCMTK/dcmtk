@@ -624,10 +624,13 @@ DCMTK_DCMNET_EXPORT void DUL_requestForkOnTransportConnectionReceipt(int argc, c
 DCMTK_DCMNET_EXPORT void DUL_setParentProcessMode(DUL_ASSOCIATIONKEY *callerAssociation);
 
 /// @deprecated Please use DUL_DumpParams(OFString&, DUL_ASSOCIATESERVICEPARAMETERS*) instead.
-OFdeprecated DCMTK_DCMNET_EXPORT void DUL_DumpParams(DUL_ASSOCIATESERVICEPARAMETERS * params);
+OFdeprecated_msg("use DUL_DumpParams(OFString&, DUL_ASSOCIATESERVICEPARAMETERS*) instead")
+DCMTK_DCMNET_EXPORT void DUL_DumpParams(DUL_ASSOCIATESERVICEPARAMETERS * params);
 /// @deprecated Please use DUL_DumpConnectionParameters(OFString&, DUL_ASSOCIATIONKEY*) instead.
-OFdeprecated DCMTK_DCMNET_EXPORT void DUL_DumpConnectionParameters(DUL_ASSOCIATIONKEY *association, STD_NAMESPACE ostream& outstream);
+OFdeprecated_msg("use DUL_DumpConnectionParameters(OFString&, DUL_ASSOCIATIONKEY*) instead")
+DCMTK_DCMNET_EXPORT void DUL_DumpConnectionParameters(DUL_ASSOCIATIONKEY *association, STD_NAMESPACE ostream& outstream);
 /// @deprecated Please use dumpExtNegList(OFString&, SOPClassExtendedNegotiationSubItemList&) instead.
-OFdeprecated DCMTK_DCMNET_EXPORT void dumpExtNegList(SOPClassExtendedNegotiationSubItemList& lst);
+OFdeprecated_msg("use dumpExtNegList(OFString&, SOPClassExtendedNegotiationSubItemList&) instead")
+DCMTK_DCMNET_EXPORT void dumpExtNegList(SOPClassExtendedNegotiationSubItemList& lst);
 
 #endif

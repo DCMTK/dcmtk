@@ -179,7 +179,8 @@ public:
    *  @param out output stream
    *  @deprecated Please use dumpConnectionParameters(OFString&) instead.
    */
-  OFdeprecated void dumpConnectionParameters(STD_NAMESPACE ostream& out);
+  OFdeprecated_msg("use dumpConnectionParameters(OFString&) instead")
+  void dumpConnectionParameters(STD_NAMESPACE ostream& out);
 
   /** indicates which of the specified transport connections is ready for
    *  reading. If none of the specified transport connections is ready

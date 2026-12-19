@@ -80,11 +80,11 @@
 #endif
 
 #ifdef HAVE_CXX14_DEPRECATED_ATTRIBUTE_MSG
-#define OFdeprecated_msg(MESSAGE) [[deprecated(#MESSAGE)]]
+#define OFdeprecated_msg(MESSAGE) [[deprecated(MESSAGE)]]
 #elif defined(HAVE_ATTRIBUTE_DEPRECATED_MSG)
-#define OFdeprecated_msg(MESSAGE) __attribute__((deprecated(#MESSAGE)))
+#define OFdeprecated_msg(MESSAGE) __attribute__((deprecated(MESSAGE)))
 #elif defined(HAVE_DECLSPEC_DEPRECATED_MSG)
-#define OFdeprecated_msg(MESSAGE) __declspec(deprecated(#MESSAGE))
+#define OFdeprecated_msg(MESSAGE) __declspec(deprecated(MESSAGE))
 #else
 #define OFdeprecated_msg(MESSAGE) OFdeprecated
 #endif

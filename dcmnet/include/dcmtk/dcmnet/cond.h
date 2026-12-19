@@ -240,7 +240,8 @@ public:
    *  @param console console to dump to
    *  @deprecated Please use dump(OFString&, OFCondition) instead.
    */
-  OFdeprecated static void dump(OFCondition cond, OFConsole& console = ofConsole);
+  OFdeprecated_msg("use dump(OFString&, OFCondition) instead")
+  static void dump(OFCondition cond, OFConsole& console = ofConsole);
 
   /** creates a new condition from the given parameters and the sub-condition.
    *  This method is intended as a replacement for COND_PushCondition().
