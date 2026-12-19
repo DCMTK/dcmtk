@@ -511,10 +511,30 @@ DUL_MakePresentationCtx(DUL_PRESENTATIONCONTEXT ** ctx,
          DUL_SC_ROLE proposedSCRole, DUL_SC_ROLE acceptedSCRole,
 DUL_PRESENTATIONCONTEXTID ctxID, unsigned char reason, const char *abstractSyntax,
       const char *transferSyntax, ...);
+
+/** creates a textual dump of the given association service parameters (debugging aid).
+ *  @param str string variable in which the dump is stored
+ *  @param params pointer to the association service parameters
+ *  @return reference to 'str'
+ */
 DCMTK_DCMNET_EXPORT OFString& DUL_DumpParams(OFString& str, DUL_ASSOCIATESERVICEPARAMETERS * params);
+
+/** creates a textual description of the transport connection used by the given
+ *  association, e.g. whether it is encrypted or not.
+ *  @param str string variable in which the description is stored
+ *  @param association pointer to the association key
+ *  @return reference to 'str' (empty if 'association' is NULL or not connected)
+ */
 DCMTK_DCMNET_EXPORT OFString& DUL_DumpConnectionParameters(OFString& str, DUL_ASSOCIATIONKEY *association);
 
 DCMTK_DCMNET_EXPORT OFCondition DUL_ClearServiceParameters(DUL_ASSOCIATESERVICEPARAMETERS * params);
+
+/** creates a textual dump of the given list of SOP class extended negotiation
+ *  sub-items (debugging aid).
+ *  @param str string variable in which the dump is stored
+ *  @param lst list of SOP class extended negotiation sub-items
+ *  @return reference to 'str'
+ */
 DCMTK_DCMNET_EXPORT OFString& dumpExtNegList(OFString& str, SOPClassExtendedNegotiationSubItemList& lst);
 
 /*

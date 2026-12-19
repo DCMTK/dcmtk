@@ -316,7 +316,14 @@ DCMTK_DCMNET_EXPORT OFCondition ASC_dropNetwork(T_ASC_Network ** network);
  * Building Association parameters
  */
 
-/* create association parameters and initialize with default values */
+/** create association parameters and initialize with default values.
+ *  @param params pointer to the association parameters to be created
+ *  @param maxReceivePDUSize maximum receive PDU size
+ *  @param tcpConnectTimeout timeout in seconds for connecting to the remote host.
+ *    A value of -1 selects an infinite timeout, i.e. blocking connect().
+ *  @param implIdentification implementation class UID and version name to be used
+ *  @return EC_Normal if successful, an error code otherwise
+ */
 DCMTK_DCMNET_EXPORT OFCondition
 ASC_createAssociationParameters(
     T_ASC_Parameters ** params,
@@ -427,6 +434,12 @@ ASC_getRejectParameters(
     T_ASC_Parameters * params,
     T_ASC_RejectParameters * rejectParameters);
 
+/** creates a textual description of the given A-ASSOCIATE-RJ parameters,
+ *  i.e.\ result, source and reason of the rejection.
+ *  @param str string variable in which the description is stored
+ *  @param rej pointer to the reject parameters
+ *  @return reference to 'str'
+ */
 DCMTK_DCMNET_EXPORT OFString&
 ASC_printRejectParameters(
     OFString& str,
@@ -685,9 +698,22 @@ enum ASC_associateType
     ASC_ASSOC_RJ
 };
 
+/** creates a textual dump of the given association parameters (debugging aid).
+ *  @param str string variable in which the dump is stored
+ *  @param param pointer to the association parameters
+ *  @param dir type of A-ASSOCIATE message that the parameters belong to (request,
+ *    acknowledgement or rejection), used for the header of the dump
+ *  @return reference to 'str'
+ */
 DCMTK_DCMNET_EXPORT OFString&
 ASC_dumpParameters(OFString& str, T_ASC_Parameters * param, ASC_associateType dir);
 
+/** creates a textual description of the transport connection used by the given
+ *  association, e.g. whether it is encrypted or not.
+ *  @param str string variable in which the description is stored
+ *  @param association pointer to the association
+ *  @return reference to 'str' (empty if 'association' is NULL or not connected)
+ */
 DCMTK_DCMNET_EXPORT OFString&
 ASC_dumpConnectionParameters(OFString& str, T_ASC_Association *association);
 
