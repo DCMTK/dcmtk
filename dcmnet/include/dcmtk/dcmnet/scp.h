@@ -832,9 +832,8 @@ protected:
     virtual OFCondition
     receiveFINDRequest(T_DIMSE_C_FindRQ& reqMessage, const T_ASC_PresentationContextID presID, DcmDataset*& reqDataset);
 
-    /** Handle C-FIND request. This function is deprecated and will be removed in
-     *  the future. For now it calls receiveFINDRequest() which should be used
-     *  instead.
+    /** Handle C-FIND request. For now, this function calls receiveFINDRequest().
+     *  @deprecated Please use receiveFINDRequest() instead.
      *  @param reqMessage [in]  The C-FIND request message that was received
      *  @param presID     [in]  The presentation context to be used. By default, the
      *                          presentation context of the request is used.
@@ -901,9 +900,9 @@ protected:
                                            DcmDataset*& reqDataset,
                                            OFString& moveDest);
 
-    /** Receive C-MOVE request on the currently active association. This function
-     *  is deprecated and will be removed in the future. For now it calls
-     *  receiveMOVERequest() which should be used instead.
+    /** Receive C-MOVE request on the currently active association. For now, this
+     *  function calls receiveMOVERequest().
+     *  @deprecated Please use receiveMOVERequest() instead.
      *  @param reqMessage [in]  The C-MOVE request message that was received
      *  @param presID     [in]  The presentation context to be used. By default, the
      *                          presentation context of the request is used.
@@ -968,9 +967,9 @@ protected:
                                              DcmDataset*& reqDataset,
                                              Uint16& actionTypeID);
 
-    /** Receive N-ACTION request on the currently opened association. This
-     *  function is deprecated and will be removed in the future. For now it calls
-     *  receiveACTIONRequest() which should be used instead.
+    /** Receive N-ACTION request on the currently opened association. For now,
+     *  this function calls receiveACTIONRequest().
+     *  @deprecated Please use receiveACTIONRequest() instead.
      *  @param reqMessage   [in]  The N-ACTION request message that was received
      *  @param presID       [in]  The presentation context to be used. By default, the
      *                            presentation context of the request is used.

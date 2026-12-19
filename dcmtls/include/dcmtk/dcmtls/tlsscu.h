@@ -34,8 +34,7 @@
  *  class is derived from the general DcmSCU class and just adds the corresponding TLS
  *  capabilities.
  *  @remark This class is only available if DCMTK is compiled with OpenSSL support enabled.
- *  @warning This class is DEPRECATED and will be removed from future DCMTK releases.
- *    Instead of using this class, directly use class DcmSCU, which offers the method
+ *  @deprecated Please use the class DcmSCU instead, which offers the method
  *    DcmSCU::useSecureConnection() to enable a TLS connection.
  */
 class DCMTK_DCMTLS_EXPORT DcmTLSSCU : public DcmSCU

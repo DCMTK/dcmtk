@@ -63,12 +63,11 @@ public:
      */
     virtual ~FGPixelValueTransformation();
 
-    /** This method is deprecated, use setFGType instead.
-     *
-     * Tell this class that it should behave like the Identity Pixel Value
+    /** Tell this class that it should behave like the Identity Pixel Value
      *  Transformation Functional Group. This does not make a difference when
      *  reading data, but when writing, it is assured that Rescale Slope,
      *  Intercept and Type are forced to be set to 1, 0 and "US" respectively.
+     *  @deprecated Please use setFGType() with E_PixelValTrans_Identity instead.
      */
     virtual void setUseAsIdentityPixelValueTransformation();
 
