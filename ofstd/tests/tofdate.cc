@@ -23,6 +23,7 @@
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 
 #include "dcmtk/ofstd/ofdate.h"
+#include "dcmtk/ofstd/ofdiag.h"
 
 #define OFTEST_OFSTD_ONLY
 #include "dcmtk/ofstd/oftest.h"
@@ -176,9 +177,12 @@ OFTEST(ofstd_OFDate_getISOFormattedDateWithFlags)
     /* flags for the time component are ignored */
     OFCHECK(date1.getISOFormattedDate(tmpString, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone | IFF_useUTCDesignator | IFF_useSpaceSeparator | IFF_omitDateTimeSeparator));
     OFCHECK_EQUAL(tmpString, "2000-12-31");
-    /* a numeric or boolean value selects the method with boolean parameter */
+    /* a numeric or boolean value selects the (deprecated) method with boolean parameter */
+#include DCMTK_DIAGNOSTIC_PUSH
+#include DCMTK_DIAGNOSTIC_IGNORE_DEPRECATED_DECLARATIONS
     OFCHECK(date1.getISOFormattedDate(tmpString, 0 /*showDelimiter*/));
     OFCHECK_EQUAL(tmpString, "20001231");
+#include DCMTK_DIAGNOSTIC_POP
     /* check invalid date (result variable is cleared) */
     OFCHECK(!OFDate(2000, 12, 32).getISOFormattedDate(tmpString, IFF_default));
     OFCHECK(tmpString.empty());

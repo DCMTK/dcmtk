@@ -30,6 +30,7 @@ BEGIN_EXTERN_C
 END_EXTERN_C
 
 #include "dcmtk/ofstd/ofstring.h"      /* for class OFString */
+#include "dcmtk/ofstd/ofdeprec.h"      /* for OFdeprecated_msg */
 #include "dcmtk/ofstd/ofstream.h"      /* for ostream */
 #include "dcmtk/ofstd/ofdtfmt.h"       /* for E_ISOFormatCheck */
 #include "dcmtk/ofstd/oftypes.h"
@@ -237,11 +238,14 @@ class DCMTK_OFSTD_EXPORT OFDate
     /** get the currently stored date value in ISO format.
      *  The two ISO date formats supported by this function are "YYYY-MM-DD" (with delimiters)
      *  and "YYYYMMDD" (without delimiters, useful for DICOM date type).
+     *  @deprecated Please use getISOFormattedDate(OFString&,
+     *    const OFISOFormatFlags) const instead.
      *  @param formattedDate reference to string variable where the result is stored
      *  @param showDelimiter flag, indicating whether to use delimiters ("-") or not
      *  @return OFTrue if result variable has been set, i.e. the date is valid, OFFalse
      *    otherwise
      */
+    OFdeprecated_msg("use getISOFormattedDate(OFString&, const OFISOFormatFlags) const instead")
     OFBool getISOFormattedDate(OFString &formattedDate,
                                const OFBool showDelimiter = OFTrue) const;
 

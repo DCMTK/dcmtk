@@ -23,6 +23,7 @@
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 
 #include "dcmtk/ofstd/oftime.h"
+#include "dcmtk/ofstd/ofdiag.h"
 
 #define OFTEST_OFSTD_ONLY
 #include "dcmtk/ofstd/oftest.h"
@@ -112,6 +113,8 @@ OFTEST(ofstd_OFTime_getISOFormattedTime)
     /* check getting ISO formatted time/time zone */
     OFCHECK(time1.setISOFormattedTime("12:15:30"));
     OFCHECK(time1.setTimeZone(+1.0));
+#include DCMTK_DIAGNOSTIC_PUSH
+#include DCMTK_DIAGNOSTIC_IGNORE_DEPRECATED_DECLARATIONS
     OFCHECK(time1.getISOFormattedTime(tmpString, OFTrue /*showSeconds*/, OFFalse /*showFraction*/, OFTrue /*showTimeZone*/, OFTrue /*showDelimiter*/));
     OFCHECK_EQUAL(tmpString, "12:15:30 +01:00");
     OFCHECK(time1.getISOFormattedTimeZone(tmpString, OFFalse /*showDelimiter*/));
@@ -126,6 +129,7 @@ OFTEST(ofstd_OFTime_getISOFormattedTime)
     time1.clearSecond();
     OFCHECK(time1.getISOFormattedTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/, OFTrue /*showDelimiter*/));
     OFCHECK_EQUAL(tmpString, "12:15");
+#include DCMTK_DIAGNOSTIC_POP
 }
 
 
@@ -143,11 +147,14 @@ OFTEST(ofstd_OFTime_getISOFormattedTimeWithFlags)
     flags |= IFF_basicFormat;
     OFCHECK(time1.getISOFormattedTime(tmpString, flags));
     OFCHECK_EQUAL(tmpString, "121530");
-    /* a numeric or boolean value selects the method with boolean parameters */
+    /* a numeric or boolean value selects the (deprecated) method with boolean parameters */
+#include DCMTK_DIAGNOSTIC_PUSH
+#include DCMTK_DIAGNOSTIC_IGNORE_DEPRECATED_DECLARATIONS
     OFCHECK(time1.getISOFormattedTime(tmpString, 0 /*showSeconds*/));
     OFCHECK_EQUAL(tmpString, "12:15");
     OFCHECK(time1.getISOFormattedTime(tmpString, OFTrue /*showSeconds*/));
     OFCHECK_EQUAL(tmpString, "12:15:30");
+#include DCMTK_DIAGNOSTIC_POP
     /* check space separator (not ISO 8601 compliant, only in extended format) */
     OFCHECK(time1.getISOFormattedTime(tmpString, IFF_default | IFF_useSpaceSeparator));
     OFCHECK_EQUAL(tmpString, "12:15:30 +01:00");

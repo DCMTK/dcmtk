@@ -27,6 +27,7 @@
 #include "dcmtk/dcmdata/dctypes.h"
 #include "dcmtk/dcmdata/dcbytstr.h"
 #include "dcmtk/ofstd/oftime.h"
+#include "dcmtk/ofstd/ofdeprec.h"
 
 
 /** a class representing the DICOM value representation 'Time' (TM)
@@ -151,6 +152,8 @@ class DCMTK_DCMDATA_EXPORT DcmTime
      *  From UTC" attribute (0008,0201) is present, it applies to all TM attributes in the
      *  object. However, the time zone is not taken into account for the creation of the
      *  ISO formatted time. See also getTimeZoneFromString() below.
+     *  @deprecated Please use getISOFormattedTime(OFString&, const OFISOFormatFlags,
+     *    const unsigned long, const OFBool) instead.
      *  @param formattedTime reference to string variable where the result is stored
      *  @param pos index of the element component in case of value multiplicity (0..vm-1)
      *  @param seconds add optional seconds (":SS") if OFTrue (and a value is specified)
@@ -162,6 +165,7 @@ class DCMTK_DCMDATA_EXPORT DcmTime
      *    time format (see above)
      *  @return EC_Normal upon success, an error code otherwise
      */
+    OFdeprecated_msg("use getISOFormattedTime(OFString&, const OFISOFormatFlags, const unsigned long, const OFBool) instead")
     OFCondition getISOFormattedTime(OFString &formattedTime,
                                     const unsigned long pos = 0,
                                     const OFBool seconds = OFTrue,
@@ -294,6 +298,8 @@ class DCMTK_DCMDATA_EXPORT DcmTime
      *  backward compatibility.
      *  If this function fails or the specified DICOM time value is empty, the result
      *  variable 'formattedTime' is cleared automatically.
+     *  @deprecated Please use getISOFormattedTimeFromString(const OFString&, OFString&,
+     *    const OFISOFormatFlags, const OFBool) instead.
      *  @param dicomTime string value in DICOM TM format to be converted to ISO format
      *  @param formattedTime reference to string variable where the result is stored
      *  @param seconds add optional seconds (":SS") if OFTrue
@@ -305,6 +311,7 @@ class DCMTK_DCMDATA_EXPORT DcmTime
      *    format (see above)
      *  @return EC_Normal upon success, an error code otherwise
      */
+    OFdeprecated_msg("use getISOFormattedTimeFromString(const OFString&, OFString&, const OFISOFormatFlags, const OFBool) instead")
     static OFCondition getISOFormattedTimeFromString(const OFString &dicomTime,
                                                      OFString &formattedTime,
                                                      const OFBool seconds = OFTrue,

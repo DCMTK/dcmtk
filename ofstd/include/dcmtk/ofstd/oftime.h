@@ -30,6 +30,7 @@ BEGIN_EXTERN_C
 END_EXTERN_C
 
 #include "dcmtk/ofstd/ofstring.h"      /* for class OFString */
+#include "dcmtk/ofstd/ofdeprec.h"      /* for OFdeprecated_msg */
 #include "dcmtk/ofstd/ofdtfmt.h"       /* for E_ISOFormatCheck */
 #include "dcmtk/ofstd/ofoption.h"      /* for class OFoptional */
 #include "dcmtk/ofstd/oftypes.h"
@@ -483,6 +484,8 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  ("+" or "-").
      *  @note If no time zone is specified, but the output of the time zone is requested,
      *    it is not added to the output parameter 'formattedTime'.
+     *  @deprecated Please use getISOFormattedTime(OFString&,
+     *    const OFISOFormatFlags) const instead.
      *  @param formattedTime reference to string variable where the result is stored
      *  @param showSeconds add optional seconds (":SS" or "SS") to the resulting string if OFTrue.
      *    Unless 'createMissingPart' is OFTrue, the seconds are only added if a value is specified.
@@ -500,6 +503,7 @@ class DCMTK_OFSTD_EXPORT OFTime
      *    or "" (for ISO 8601 format). Only used if 'showDelimiter' is true.
      *  @return OFTrue if result variable has been set, i.e. the time is valid, OFFalse otherwise
      */
+    OFdeprecated_msg("use getISOFormattedTime(OFString&, const OFISOFormatFlags) const instead")
     OFBool getISOFormattedTime(OFString &formattedTime,
                                const OFBool showSeconds = OFTrue,
                                const OFBool showFraction = OFFalse,
@@ -530,7 +534,7 @@ class DCMTK_OFSTD_EXPORT OFTime
      *  parts are added is specified by the flags. If IFF_useUTCDesignator is set, a time zone
      *  offset of zero is represented by the literal symbol "Z" (UTC designator) instead of
      *  "+00:00" or "+0000", e.g. "12:15:30Z". If IFF_useSpaceSeparator is set, the time zone
-     *  is preceded by a space in extended format, e.g. "12:15:30 +01:00" (as with the other
+     *  is preceded by a space in extended format, e.g. "12:15:30 +01:00" (as with the deprecated
      *  getISOFormattedTime() method), which does not comply with ISO 8601.
      *  @param formattedTime reference to string variable where the result is stored. The
      *    variable is cleared in case of error.

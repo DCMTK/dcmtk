@@ -23,6 +23,7 @@
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 
 #include "dcmtk/ofstd/ofdatime.h"
+#include "dcmtk/ofstd/ofdiag.h"
 
 #define OFTEST_OFSTD_ONLY
 #include "dcmtk/ofstd/oftest.h"
@@ -119,7 +120,9 @@ OFTEST(ofstd_OFDateTime_getISOFormattedDateTime)
     const OFDateTime dateTime1(2000, 12, 31, 12, 15, 30, 2);
     OFString tmpString;
 
-    /* check getting ISO formatted date/time */
+    /* check getting ISO formatted date/time (using the deprecated method) */
+#include DCMTK_DIAGNOSTIC_PUSH
+#include DCMTK_DIAGNOSTIC_IGNORE_DEPRECATED_DECLARATIONS
     OFCHECK(dateTime1.getISOFormattedDateTime(tmpString));
     OFCHECK_EQUAL(tmpString, "2000-12-31 12:15:30");
     OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, OFTrue /*showSeconds*/, OFTrue /*showFraction*/, OFTrue /*showTimeZone*/,
@@ -132,6 +135,7 @@ OFTEST(ofstd_OFDateTime_getISOFormattedDateTime)
     const OFDateTime dateTime3(2000, 12, 32, 12, 0);
     OFCHECK(!dateTime3.getISOFormattedDateTime(tmpString));
     OFCHECK(tmpString.empty());
+#include DCMTK_DIAGNOSTIC_POP
 }
 
 
@@ -149,9 +153,12 @@ OFTEST(ofstd_OFDateTime_getISOFormattedDateTimeWithFlags)
     OFCHECK_EQUAL(tmpString, "2000-12-31T12:15:30.250000+02:00");
     OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, IFF_none));
     OFCHECK_EQUAL(tmpString, "2000-12-31T12:15");
-    /* a numeric or boolean value selects the method with boolean parameters */
+    /* a numeric or boolean value selects the (deprecated) method with boolean parameters */
+#include DCMTK_DIAGNOSTIC_PUSH
+#include DCMTK_DIAGNOSTIC_IGNORE_DEPRECATED_DECLARATIONS
     OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, 0 /*showSeconds*/));
     OFCHECK_EQUAL(tmpString, "2000-12-31 12:15");
+#include DCMTK_DIAGNOSTIC_POP
     /* check space separator (not ISO 8601 compliant, only in extended format) */
     OFCHECK(dateTime1.getISOFormattedDateTime(tmpString, IFF_default | IFF_useSpaceSeparator));
     OFCHECK_EQUAL(tmpString, "2000-12-31 12:15:30 +02:00");

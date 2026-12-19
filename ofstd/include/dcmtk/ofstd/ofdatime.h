@@ -26,6 +26,7 @@
 #include "dcmtk/config/osconfig.h"
 
 #include "dcmtk/ofstd/ofstring.h"   /* for class OFString */
+#include "dcmtk/ofstd/ofdeprec.h"   /* for OFdeprecated_msg */
 #include "dcmtk/ofstd/ofdate.h"     /* for class OFDate */
 #include "dcmtk/ofstd/oftime.h"     /* for class OFTime */
 #include "dcmtk/ofstd/oftypes.h"    /* for Sint64 */
@@ -341,6 +342,8 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *
      *  where the brackets enclose optional parts, the 'T' stands for the literal symbol "T", and
      *  the "&" is a placeholder for the sign symbol ("+" or "-").
+     *  @deprecated Please use getISOFormattedDateTime(OFString&,
+     *    const OFISOFormatFlags) const instead.
      *  @param formattedDateTime reference to string variable where the result is stored
      *  @param showSeconds add optional seconds (":SS" or "SS") to the resulting string if OFTrue.
      *    Unless 'createMissingPart' is OFTrue, the seconds are only added if a value is specified.
@@ -361,6 +364,7 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  @return OFTrue if result variable has been set, i.e. the date and time are valid, OFFalse
      *    otherwise
      */
+    OFdeprecated_msg("use getISOFormattedDateTime(OFString&, const OFISOFormatFlags) const instead")
     OFBool getISOFormattedDateTime(OFString &formattedDateTime,
                                    const OFBool showSeconds = OFTrue,
                                    const OFBool showFraction = OFFalse,
@@ -379,7 +383,7 @@ class DCMTK_OFSTD_EXPORT OFDateTime
      *  zero is represented by the literal symbol "Z" (UTC designator) instead of "+00:00" or
      *  "+0000", e.g. "2000-12-31T10:15:30Z". If IFF_useSpaceSeparator is set, a space is used
      *  instead of "T" and before the time zone in extended format, e.g.
-     *  "2000-12-31 10:15:30 +01:00" (as with the other getISOFormattedDateTime() method),
+     *  "2000-12-31 10:15:30 +01:00" (as with the deprecated getISOFormattedDateTime() method),
      *  which does not comply with ISO 8601. Similarly, if IFF_omitDateTimeSeparator is set,
      *  date and time are not separated in basic format, e.g. "20001231101530+0100" (as used
      *  for the DICOM datetime type).

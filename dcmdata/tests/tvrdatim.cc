@@ -23,6 +23,7 @@
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 
 #include "dcmtk/ofstd/oftest.h"
+#include "dcmtk/ofstd/ofdiag.h"
 #include "dcmtk/dcmdata/dcvrda.h"
 #include "dcmtk/dcmdata/dcvrtm.h"
 #include "dcmtk/dcmdata/dcvrdt.h"
@@ -180,9 +181,12 @@ OFTEST(dcmdata_dateTimeWithFlags)
     OFCHECK_EQUAL(string, "120301");
     OFCHECK(DcmTime::getISOFormattedTimeFromString("12:03:01", string, IFF_showSeconds, OFFalse /*supportOldFormat*/).bad());
     OFCHECK(string.empty());
-    /* a numeric or boolean value selects the method with boolean parameters */
+    /* a numeric or boolean value selects the (deprecated) method with boolean parameters */
+#include DCMTK_DIAGNOSTIC_PUSH
+#include DCMTK_DIAGNOSTIC_IGNORE_DEPRECATED_DECLARATIONS
     OFCHECK(dcmTime.getISOFormattedTime(string, 0 /*pos*/).good());
     OFCHECK_EQUAL(string, "12:03:01");
+#include DCMTK_DIAGNOSTIC_POP
 
     /* check ISO formatted date/time (extended and basic format) */
     OFCHECK(dcmDateTime.putString("20020410120315.5+0500").good());
@@ -196,10 +200,13 @@ OFTEST(dcmdata_dateTimeWithFlags)
     OFCHECK_EQUAL(string, "2002-04-10 12:03:15 +05:00");
     OFCHECK(dcmDateTime.getISOFormattedDateTime(string, IFF_none).good());
     OFCHECK_EQUAL(string, "2002-04-10T12:03");
-    /* the same as with the method with boolean parameters (and default values) */
+    /* the same as with the (deprecated) method with boolean parameters (and default values) */
     OFString string2;
     OFCHECK(dcmDateTime.getISOFormattedDateTime(string, IFF_default | IFF_useSpaceSeparator).good());
+#include DCMTK_DIAGNOSTIC_PUSH
+#include DCMTK_DIAGNOSTIC_IGNORE_DEPRECATED_DECLARATIONS
     OFCHECK(dcmDateTime.getISOFormattedDateTime(string2).good());
+#include DCMTK_DIAGNOSTIC_POP
     OFCHECK_EQUAL(string, string2);
     /* check UTC designator (only used for a time zone offset of zero) */
     OFCHECK(dcmDateTime.getISOFormattedDateTime(string, IFF_default | IFF_useUTCDesignator).good());
