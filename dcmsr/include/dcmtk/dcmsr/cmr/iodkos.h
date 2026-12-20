@@ -232,7 +232,9 @@ class DCMTK_CMR_EXPORT DSRKeyObjectSelectionDocumentIOD
      *  see TID2010_KeyObjectSelection::addObjectReference()) and, with the Study,
      *  Series, SOP Class and SOP Instance UID from the given dataset, to the Current
      *  Requested Procedure Evidence Sequence.  Nothing is added if one of the steps
-     *  fails.
+     *  fails.  If an identical reference already exists in the template content,
+     *  CMR_EC_DuplicateObjectReference is returned, which is regarded as successful
+     *  (i.e. OFCondition::good() returns true).
      ** @param  dataset     reference to DICOM dataset of the object to be added
      *  @param  objectType  type of the object to be added (default: determined
      *                      automatically from the SOP Class UID)

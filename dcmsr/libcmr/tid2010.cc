@@ -16,6 +16,9 @@
 #include "dcmtk/dcmsr/cmr/logger.h"
 #include "dcmtk/dcmsr/codes/dcm.h"
 #include "dcmtk/dcmsr/dsrtpltn.h"
+#include "dcmtk/dcmsr/dsrimgtn.h"
+#include "dcmtk/dcmsr/dsrwavtn.h"
+#include "dcmtk/dcmsr/dsrcomtn.h"
 
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dctagnam.h"
@@ -53,6 +56,7 @@
 makeOFConditionConst(CMR_EC_NoKeyObjectSelection,     OFM_dcmsr_cmr, 2010, OF_error, "No Key Object Selection");
 makeOFConditionConst(CMR_EC_WrongDocumentTitle,       OFM_dcmsr_cmr, 2011, OF_error, "Wrong Document Title");
 makeOFConditionConst(CMR_EC_UnsupportedDocumentTitle, OFM_dcmsr_cmr, 2012, OF_error, "Unsupported Document Title");
+makeOFConditionConst(CMR_EC_DuplicateObjectReference, OFM_dcmsr_cmr, 2013, OF_ok,    "Duplicate Object Reference");
 
 
 // report a warning (and some details on debug level) about an invalid coded entry
@@ -85,6 +89,38 @@ static void reportInvalidReference(const T &referenceValue,
         DCMSR_CMR_DEBUG("Value of " << DcmTagWithName(DCM_ReferencedSOPClassUID) << " is \"" << referenceValue.getSOPClassUID() << "\"");
         DCMSR_CMR_DEBUG("Value of " << DcmTagWithName(DCM_ReferencedSOPInstanceUID) << " is \"" << referenceValue.getSOPInstanceUID() << "\"");
     }
+}
+
+
+// check whether an identical object reference already exists (below the given node)
+template<typename N, typename T>
+static OFBool hasIdenticalReference(DSRDocumentTreeNodeCursor &cursor,
+                                    const DSRTypes::E_ValueType valueType,
+                                    const T &referenceValue)
+{
+    OFBool result = OFFalse;
+    /* iterate over all child nodes, i.e. TID 2010 - Row 2 to 10 */
+    if (cursor.gotoChild())
+    {
+        do {
+            const DSRDocumentTreeNode *node = cursor.getNode();
+            if ((node != NULL) && (node->getRelationshipType() == DSRTypes::RT_contains) && (node->getValueType() == valueType))
+                result = (OFstatic_cast(const N *, node)->getValue() == referenceValue);
+        } while (!result && cursor.gotoNext());
+    }
+    return result;
+}
+
+
+// report details on an identical object reference (on debug level)
+template<typename T>
+static void reportDuplicateReference(const T &referenceValue,
+                                     const char *valueTypeName,
+                                     const char *annotationText)
+{
+    DCMSR_CMR_DEBUG("Not adding " << valueTypeName << " content item (" << annotationText << ") ... identical reference already exists");
+    DCMSR_CMR_DEBUG("Value of " << DcmTagWithName(DCM_ReferencedSOPClassUID) << " is \"" << referenceValue.getSOPClassUID() << "\"");
+    DCMSR_CMR_DEBUG("Value of " << DcmTagWithName(DCM_ReferencedSOPInstanceUID) << " is \"" << referenceValue.getSOPInstanceUID() << "\"");
 }
 
 
@@ -374,7 +410,14 @@ OFCondition TID2010_KeyObjectSelection::addImageReference(const DSRImageReferenc
     /* make sure that there is a valid reference */
     if (!imageRef.isEmpty())
     {
-        if (!check || imageRef.isValid())
+        DSRDocumentTreeNodeCursor cursor(getRoot());
+        /* check whether an identical reference already exists */
+        if ((gotoEntryFromNodeList(cursor, KEY_OBJECT_SELECTION) > 0) && hasIdenticalReference<DSRImageTreeNode>(cursor, VT_Image, imageRef))
+        {
+            reportDuplicateReference(imageRef, "IMAGE", "TID 2010 - Row 8");
+            result = CMR_EC_DuplicateObjectReference;
+        }
+        else if (!check || imageRef.isValid())
         {
             /* TID 2010 (Key Object Selection) Row 8 */
             STORE_RESULT(addContentItemInTableOrder(LAST_OBJECT_REFERENCE, RT_contains, VT_Image, DSRCodedEntryValue(), check));
@@ -398,7 +441,14 @@ OFCondition TID2010_KeyObjectSelection::addWaveformReference(const DSRWaveformRe
     /* make sure that there is a valid reference */
     if (!waveformRef.isEmpty())
     {
-        if (!check || waveformRef.isValid())
+        DSRDocumentTreeNodeCursor cursor(getRoot());
+        /* check whether an identical reference already exists */
+        if ((gotoEntryFromNodeList(cursor, KEY_OBJECT_SELECTION) > 0) && hasIdenticalReference<DSRWaveformTreeNode>(cursor, VT_Waveform, waveformRef))
+        {
+            reportDuplicateReference(waveformRef, "WAVEFORM", "TID 2010 - Row 9");
+            result = CMR_EC_DuplicateObjectReference;
+        }
+        else if (!check || waveformRef.isValid())
         {
             /* TID 2010 (Key Object Selection) Row 9 */
             STORE_RESULT(addContentItemInTableOrder(LAST_OBJECT_REFERENCE, RT_contains, VT_Waveform, DSRCodedEntryValue(), check));
@@ -422,7 +472,14 @@ OFCondition TID2010_KeyObjectSelection::addCompositeReference(const DSRComposite
     /* make sure that there is a valid reference */
     if (!compositeRef.isEmpty())
     {
-        if (!check || compositeRef.isValid())
+        DSRDocumentTreeNodeCursor cursor(getRoot());
+        /* check whether an identical reference already exists */
+        if ((gotoEntryFromNodeList(cursor, KEY_OBJECT_SELECTION) > 0) && hasIdenticalReference<DSRCompositeTreeNode>(cursor, VT_Composite, compositeRef))
+        {
+            reportDuplicateReference(compositeRef, "COMPOSITE", "TID 2010 - Row 10");
+            result = CMR_EC_DuplicateObjectReference;
+        }
+        else if (!check || compositeRef.isValid())
         {
             /* TID 2010 (Key Object Selection) Row 10 */
             STORE_RESULT(addContentItemInTableOrder(LAST_OBJECT_REFERENCE, RT_contains, VT_Composite, DSRCodedEntryValue(), check));

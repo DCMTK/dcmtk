@@ -50,6 +50,8 @@ extern DCMTK_CMR_EXPORT const OFConditionConst CMR_EC_NoKeyObjectSelection;
 extern DCMTK_CMR_EXPORT const OFConditionConst CMR_EC_WrongDocumentTitle;
 /// error: the document title is not (yet) supported by this implementation
 extern DCMTK_CMR_EXPORT const OFConditionConst CMR_EC_UnsupportedDocumentTitle;
+/// normal: an identical object reference already exists, i.e. nothing has been added
+extern DCMTK_CMR_EXPORT const OFConditionConst CMR_EC_DuplicateObjectReference;
 
 ///@}
 
@@ -283,6 +285,9 @@ class DCMTK_CMR_EXPORT TID2010_KeyObjectSelection
      *  The content item is added after the last object reference (if any), so the order
      *  of the calls of addXXXReference() is retained.  A concept name is not set, since
      *  the DICOM standard states: "Purpose of reference shall not be present."
+     *  If an identical reference exists (see DSRImageReferenceValue::isEqual()), nothing
+     *  is added and CMR_EC_DuplicateObjectReference is returned, which is regarded as
+     *  successful (i.e. OFCondition::good() returns true).
      ** @param  imageRef  reference to the image object to be added
      *  @param  check     if enabled, check value for validity before setting it.
      *                    This includes a check of the SOP Class UID (see
@@ -296,6 +301,9 @@ class DCMTK_CMR_EXPORT TID2010_KeyObjectSelection
      *  The content item is added after the last object reference (if any), so the order
      *  of the calls of addXXXReference() is retained.  A concept name is not set, since
      *  the DICOM standard states: "Purpose of reference shall not be present."
+     *  If an identical reference exists (see DSRWaveformReferenceValue::isEqual()),
+     *  nothing is added and CMR_EC_DuplicateObjectReference is returned, which is
+     *  regarded as successful (i.e. OFCondition::good() returns true).
      ** @param  waveformRef  reference to the waveform object to be added
      *  @param  check        if enabled, check value for validity before setting it.
      *                       This includes a check of the SOP Class UID (see
@@ -309,6 +317,9 @@ class DCMTK_CMR_EXPORT TID2010_KeyObjectSelection
      *  The content item is added after the last object reference (if any), so the order
      *  of the calls of addXXXReference() is retained.  A concept name is not set, since
      *  the DICOM standard states: "Purpose of reference shall not be present."
+     *  If an identical reference exists (see DSRCompositeReferenceValue::isEqual()),
+     *  nothing is added and CMR_EC_DuplicateObjectReference is returned, which is
+     *  regarded as successful (i.e. OFCondition::good() returns true).
      ** @param  compositeRef  reference to the composite object to be added
      *  @param  check         if enabled, check value for validity before setting it.
      *                        Please note that only the syntax of the UIDs is checked.
@@ -329,7 +340,10 @@ class DCMTK_CMR_EXPORT TID2010_KeyObjectSelection
      *  DSRImageReferenceValue and DSRWaveformReferenceValue.  For SOP Classes that are
      *  not known to DCMTK (e.g. private or new ones), the type can also be specified.
      *  Otherwise, this method works like addImageReference(), addWaveformReference()
-     *  and addCompositeReference().
+     *  and addCompositeReference(), e.g. regarding an identical reference that already
+     *  exists (CMR_EC_DuplicateObjectReference).  Please note that only content items of
+     *  the same value type are compared, i.e. a reference to the same object with a
+     *  different value type (e.g. COMPOSITE instead of IMAGE) is still added.
      ** @param  dataset     reference to DICOM dataset of the object to be added
      *  @param  objectType  type of the object to be added.  By default, it is
      *                      determined from the SOP Class UID.

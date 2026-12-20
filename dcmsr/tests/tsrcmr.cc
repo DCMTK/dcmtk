@@ -1028,7 +1028,19 @@ OFTEST(dcmsr_TID2010_KeyObjectSelection)
     OFCHECK_EQUAL(kos.getCurrentContentItem().getImageReference().getPresentationState().getSOPInstanceUID(), "1.2.3.4.5.6.7.22");
     /* an invalid reference to a presentation state is rejected (and not silently ignored) */
     OFCHECK(kos.addImageReference(DSRImageReferenceValue(UID_CTImageStorage, "1.2.3.4.5.6.7.23", UID_CTImageStorage, "1.2.3.4.5.6.7.24", OFFalse /*check*/)) == SR_EC_InvalidValue);
+    /* identical references are not added again (which is regarded as successful) */
+    OFCondition status = kos.addImageReference(imageRef);
+    OFCHECK(status.good());
+    OFCHECK(status == CMR_EC_DuplicateObjectReference);
+    OFCHECK(kos.addImageReference(DSRImageReferenceValue(UID_CTImageStorage, "1.2.3.4.5.6.7.3")) == CMR_EC_DuplicateObjectReference);
+    OFCHECK(kos.addWaveformReference(DSRWaveformReferenceValue(UID_TwelveLeadECGWaveformStorage, "1.2.3.4.5.6.7.2")) == CMR_EC_DuplicateObjectReference);
+    OFCHECK(kos.addCompositeReference(DSRCompositeReferenceValue(UID_EncapsulatedPDFStorage, "1.2.3.4.5.6.7.1")) == CMR_EC_DuplicateObjectReference);
+    OFCHECK(kos.addObjectReference(dataset) == CMR_EC_DuplicateObjectReference);
     OFCHECK_EQUAL(kos.countNodes(), 19);
+    /* but a reference to other frames of the same image is added */
+    imageRef.getFrameList().addItem(7);
+    OFCHECK(kos.addImageReference(imageRef) == EC_Normal);
+    OFCHECK_EQUAL(kos.countNodes(), 20);
     OFCHECK(kos.isValid());
 
     /* try to insert the root template into an SR document */
@@ -1040,9 +1052,9 @@ OFTEST(dcmsr_TID2010_KeyObjectSelection)
     /* an invalid root template is rejected by default (and the document tree remains unchanged) */
     TID2010_KeyObjectSelection kos3(CMR_CID7010::OfInterest);
     OFCHECK(!kos3.isValid());
-    OFCHECK_EQUAL(doc.getTree().countNodes(), 21);
+    OFCHECK_EQUAL(doc.getTree().countNodes(), 22);
     OFCHECK(doc.setTreeFromRootTemplate(kos3, OFTrue /*expandTree*/) == SR_EC_InvalidTemplateStructure);
-    OFCHECK_EQUAL(doc.getTree().countNodes(), 21);
+    OFCHECK_EQUAL(doc.getTree().countNodes(), 22);
     /* unless the check is disabled */
     OFCHECK(doc.setTreeFromRootTemplate(kos3, OFTrue /*expandTree*/, OFFalse /*checkTemplate*/).good());
     OFCHECK_EQUAL(doc.getTree().countNodes(), 1);
@@ -1060,7 +1072,7 @@ OFTEST(dcmsr_TID2010_KeyObjectSelection)
     /* the type of the referenced object can also be specified (without checking it) */
     OFCHECK(kos.addObjectReference(dataset, TID2010_KeyObjectSelection::ImageObject, OFFalse /*check*/).good());
     OFCHECK(kos.getCurrentContentItem().getValueType() == DSRTypes::VT_Image);
-    OFCHECK_EQUAL(kos.countNodes(), 20);
+    OFCHECK_EQUAL(kos.countNodes(), 21);
 
     /* "Best In Set" requires the document title modifier from CID 7012 */
     OFCHECK(kos.createNewKeyObjectSelection(CMR_CID7010::BestInSet).good());
@@ -1127,8 +1139,12 @@ OFTEST(dcmsr_KeyObjectSelectionDocumentIOD)
     OFCHECK(kos.addObjectReference(object).good());
     OFCHECK_EQUAL(kos.getCurrentRequestedProcedureEvidence().getNumberOfStudies(), 1);
     OFCHECK_EQUAL(kos.getCurrentRequestedProcedureEvidence().getNumberOfInstances(), 3);
-    /* referencing the same object twice does not add a second entry to the evidence */
-    OFCHECK(kos.addObjectReference(object).good());
+    /* referencing the same object twice adds neither a content item nor an entry to the evidence */
+    const size_t numNodes = kos.getTemplateContent().countNodes();
+    OFCondition status = kos.addObjectReference(object);
+    OFCHECK(status.good());
+    OFCHECK(status == CMR_EC_DuplicateObjectReference);
+    OFCHECK_EQUAL(kos.getTemplateContent().countNodes(), numNodes);
     OFCHECK_EQUAL(kos.getCurrentRequestedProcedureEvidence().getNumberOfInstances(), 3);
     /* nothing is added if one of the steps fails */
     createCompositeObject(object, UID_TwelveLeadECGWaveformStorage, "1.2.3.4.5.6.7.14", "1.2.3.4.5.6.7.102", "1.2.3.4.5.6.7.100");
@@ -1148,8 +1164,13 @@ OFTEST(dcmsr_KeyObjectSelectionDocumentIOD)
     DcmDataset dataset;
     OFCHECK(kos.write(dataset).good());
     OFCHECK(!kos.getDocumentTree().isEmpty());
-    OFCHECK_EQUAL(kos.getDocumentTree().countNodes(), 8);
+    OFCHECK_EQUAL(kos.getDocumentTree().countNodes(), 7);
     OFCHECK(kos.isValid());
+    /* referencing an already referenced object again does not modify the template content */
+    createCompositeObject(object, UID_TwelveLeadECGWaveformStorage, "1.2.3.4.5.6.7.13", "1.2.3.4.5.6.7.102", "1.2.3.4.5.6.7.100");
+    OFCHECK(kos.isSynchronized());
+    OFCHECK(kos.addObjectReference(object) == CMR_EC_DuplicateObjectReference);
+    OFCHECK(kos.isSynchronized());
     /* references added with the template class are not listed in the evidence */
     OFCHECK(kos.getTemplateContent().addImageReference(DSRImageReferenceValue(UID_CTImageStorage, "1.2.3.4.5.6.7.15")).good());
     DcmDataset dataset2;
@@ -1162,7 +1183,7 @@ OFTEST(dcmsr_KeyObjectSelectionDocumentIOD)
     OFCHECK(kos3.read(dataset).good());
     OFCHECK(!kos3.hasTemplateContent());
     OFCHECK(kos3.isValid());
-    OFCHECK_EQUAL(kos3.getDocumentTree().countNodes(), 8);
+    OFCHECK_EQUAL(kos3.getDocumentTree().countNodes(), 7);
     OFCHECK_EQUAL(kos3.getCurrentRequestedProcedureEvidence().getNumberOfInstances(), 3);
     OFString value;
     OFCHECK(kos3.getPatientName(value).good());
@@ -1173,7 +1194,7 @@ OFTEST(dcmsr_KeyObjectSelectionDocumentIOD)
     OFCHECK(!kos3.getTemplateContent().hasObjectReferences());
     DcmDataset dataset3;
     OFCHECK(kos3.write(dataset3).good());
-    OFCHECK_EQUAL(kos3.getDocumentTree().countNodes(), 8);
+    OFCHECK_EQUAL(kos3.getDocumentTree().countNodes(), 7);
 
     /* output content of the document (in debug mode only) */
     if (DCM_dcmsrCmrLogger.isEnabledFor(OFLogger::DEBUG_LOG_LEVEL))

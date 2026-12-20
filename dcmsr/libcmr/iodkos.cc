@@ -187,16 +187,20 @@ OFCondition DSRKeyObjectSelectionDocumentIOD::addObjectReference(DcmItem &datase
     getStringValueFromDataset(dataset, DCM_SOPClassUID, sopClassUID);
     getStringValueFromDataset(dataset, DCM_SOPInstanceUID, sopInstanceUID);
     DSRSOPInstanceReferenceList &evidence = getCurrentRequestedProcedureEvidence();
-    /* remember whether the object is already listed in the evidence (e.g. referenced twice) */
-    const OFBool listedInEvidence = evidence.hasItem(sopClassUID, sopInstanceUID);
     /* add the object to the evidence (with Study and Series Instance UID) */
     OFCondition result = evidence.addItem(dataset, check);
+    /* remember whether the object was already listed in the evidence (e.g. referenced twice) */
+    const OFBool listedInEvidence = (result == SR_EC_SOPInstanceAlreadyReferenced);
     if (result.good())
     {
         /* add the reference to the template content (TID 2010 - Row 8, 9 or 10) */
         result = TemplateContent.addObjectReference(dataset, objectType, check);
         if (result.good())
-            TemplateContentStatus = modified;
+        {
+            /* the template content is not modified if an identical reference already exists */
+            if (result != CMR_EC_DuplicateObjectReference)
+                TemplateContentStatus = modified;
+        }
         else if (!listedInEvidence)
         {
             /* undo the first step, i.e. nothing is added if one of the steps fails */
