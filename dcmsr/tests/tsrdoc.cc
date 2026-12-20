@@ -208,6 +208,71 @@ OFTEST(dcmsr_resetFinalizedFlag)
     OFCHECK(!doc.isFinalized());
 }
 
+
+OFTEST(dcmsr_readDigitalSignatures)
+{
+    DCMDATA_REQUIRE_DICTIONARY();
+    /* first, create an SR document with two content items */
+    DSRDocument doc(DSRTypes::DT_BasicTextSR);
+    DSRDocumentTree &tree = doc.getTree();
+    OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container, DSRCodedEntryValue("121111", "DCM", "Summary")).good());
+    OFCHECK(tree.addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRCodedEntryValue("121111", "DCM", "Summary")).good());
+    OFCHECK(tree.getCurrentContentItem().setStringValue("Some text").good());
+    DcmDataset dataset;
+    OFCHECK(doc.write(dataset).good());
+    /* then, add both signature sequences to the content item of the child node */
+    DcmItem *contentItem = NULL;
+    DcmItem *sequenceItem = NULL;
+    OFCHECK(dataset.findAndGetSequenceItem(DCM_ContentSequence, contentItem, 0).good());
+    if (contentItem != NULL)
+    {
+        OFCHECK(contentItem->findOrCreateSequenceItem(DCM_MACParametersSequence, sequenceItem, 0).good());
+        if (sequenceItem != NULL)
+            OFCHECK(sequenceItem->putAndInsertUint16(DCM_MACIDNumber, 1).good());
+        OFCHECK(contentItem->findOrCreateSequenceItem(DCM_DigitalSignaturesSequence, sequenceItem, 0).good());
+        if (sequenceItem != NULL)
+            OFCHECK(sequenceItem->putAndInsertString(DCM_DigitalSignatureUID, "1.2.3.4").good());
+    }
+    /* by default, the signatures are not read (and therefore not written) */
+    DSRDocument doc2;
+    OFCHECK(doc2.read(dataset).good());
+    DSRDocumentTreeNodeCursor cursor;
+    OFCHECK(doc2.getTree().getCursorToRootNode(cursor));
+    OFCHECK(cursor.gotoChild() > 0);
+    OFCHECK(!cursor.getNode()->isSigned());
+    DcmDataset dataset2;
+    OFCHECK(doc2.write(dataset2).good());
+    OFCHECK(dataset2.findAndGetSequenceItem(DCM_ContentSequence, contentItem, 0).good());
+    if (contentItem != NULL)
+    {
+        OFCHECK(!contentItem->tagExists(DCM_MACParametersSequence));
+        OFCHECK(!contentItem->tagExists(DCM_DigitalSignaturesSequence));
+    }
+    /* but they are with the respective flag */
+    DSRDocument doc3;
+    OFCHECK(doc3.read(dataset, DSRTypes::RF_readDigitalSignatures).good());
+    OFCHECK(doc3.getTree().getCursorToRootNode(cursor));
+    OFCHECK(cursor.gotoChild() > 0);
+    OFCHECK(cursor.getNode()->isSigned());
+    DcmDataset dataset3;
+    OFCHECK(doc3.write(dataset3).good());
+    OFCHECK(dataset3.findAndGetSequenceItem(DCM_ContentSequence, contentItem, 0).good());
+    if (contentItem != NULL)
+    {
+        OFCHECK(contentItem->tagExists(DCM_MACParametersSequence));
+        OFCHECK(contentItem->tagExists(DCM_DigitalSignaturesSequence));
+    }
+    /* finally, remove the signatures again */
+    doc3.getTree().removeSignatures();
+    OFCHECK(!cursor.getNode()->isSigned());
+    DcmDataset dataset4;
+    OFCHECK(doc3.write(dataset4).good());
+    OFCHECK(dataset4.findAndGetSequenceItem(DCM_ContentSequence, contentItem, 0).good());
+    if (contentItem != NULL)
+        OFCHECK(!contentItem->tagExists(DCM_DigitalSignaturesSequence));
+}
+
+
 OFTEST(dcmsr_writeKeyObjectSelectionWithoutEvidence)
 {
     DcmDataset dataset;

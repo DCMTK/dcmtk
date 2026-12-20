@@ -257,7 +257,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
      */
     inline OFBool isSigned()
     {
-        return !DigitalSignatures.isEmpty();
+        return (DigitalSignatures != NULL) && !DigitalSignatures->isEmpty();
     }
 
     /** check whether content item is marked.
@@ -511,8 +511,8 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
                                                   const OFBool check = OFTrue);
 
     /** remove digital signatures from content item.
-     *  This method clears the MAC Parameters Sequence and the Digital Signatures Sequence
-     *  for the current content item which have been filled during reading.
+     *  This method deletes the MAC Parameters Sequence and the Digital Signatures Sequence
+     *  of the current content item (if any), which have been read from a dataset.
      */
     void removeSignatures();
 
@@ -886,10 +886,10 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
     /// mapping resource UID (VR=UI, optional in Content Template Sequence)
     OFString           MappingResourceUID;
 
-    /// MAC parameters sequence (VR=SQ, optional)
-    DcmSequenceOfItems MACParameters;
-    /// digital signatures sequence (VR=SQ, optional)
-    DcmSequenceOfItems DigitalSignatures;
+    /// MAC parameters sequence (VR=SQ, optional, NULL if absent)
+    DcmSequenceOfItems *MACParameters;
+    /// digital signatures sequence (VR=SQ, optional, NULL if absent)
+    DcmSequenceOfItems *DigitalSignatures;
 
  // --- declaration of default constructor and assignment operator
 

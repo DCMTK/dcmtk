@@ -56,8 +56,8 @@ DSRDocumentTreeNode::DSRDocumentTreeNode(const E_RelationshipType relationshipTy
     TemplateIdentifier(),
     MappingResource(),
     MappingResourceUID(),
-    MACParameters(DCM_MACParametersSequence),
-    DigitalSignatures(DCM_DigitalSignaturesSequence)
+    MACParameters(NULL),
+    DigitalSignatures(NULL)
 {
 }
 
@@ -73,14 +73,16 @@ DSRDocumentTreeNode::DSRDocumentTreeNode(const DSRDocumentTreeNode &node)
     TemplateIdentifier(node.TemplateIdentifier),
     MappingResource(node.MappingResource),
     MappingResourceUID(node.MappingResourceUID),
-    MACParameters(DCM_MACParametersSequence),
-    DigitalSignatures(DCM_DigitalSignaturesSequence)
+    MACParameters(NULL),
+    DigitalSignatures(NULL)
 {
 }
 
 
 DSRDocumentTreeNode::~DSRDocumentTreeNode()
 {
+    delete MACParameters;
+    delete DigitalSignatures;
 }
 
 
@@ -93,8 +95,7 @@ void DSRDocumentTreeNode::clear()
     TemplateIdentifier.clear();
     MappingResource.clear();
     MappingResourceUID.clear();
-    MACParameters.clear();
-    DigitalSignatures.clear();
+    removeSignatures();
 }
 
 
@@ -669,8 +670,10 @@ OFCondition DSRDocumentTreeNode::setTemplateIdentification(const OFString &templ
 
 void DSRDocumentTreeNode::removeSignatures()
 {
-    MACParameters.clear();
-    DigitalSignatures.clear();
+    delete MACParameters;
+    MACParameters = NULL;
+    delete DigitalSignatures;
+    DigitalSignatures = NULL;
 }
 
 
@@ -751,11 +754,14 @@ OFCondition DSRDocumentTreeNode::readDocumentRelationshipMacro(DcmItem &dataset,
                                                                const size_t flags)
 {
     OFCondition result = EC_Normal;
-    /* read digital signatures sequences (optional) */
+    /* read digital signatures sequences (optional, only allocated if present) */
     if (flags & RF_readDigitalSignatures)
     {
-        getElementFromDataset(dataset, MACParameters);
-        getElementFromDataset(dataset, DigitalSignatures);
+        /* remove previously read sequences (if any) */
+        removeSignatures();
+        /* the pointers remain NULL if a sequence is absent */
+        dataset.findAndGetSequence(DCM_MACParametersSequence, MACParameters, OFFalse /*searchIntoSub*/, OFTrue /*createCopy*/);
+        dataset.findAndGetSequence(DCM_DigitalSignaturesSequence, DigitalSignatures, OFFalse /*searchIntoSub*/, OFTrue /*createCopy*/);
     }
     /* read Observation DateTime (conditional) */
     getAndCheckStringValueFromDataset(dataset, DCM_ObservationDateTime, ObservationDateTime, "1", "1C");
@@ -837,11 +843,11 @@ OFCondition DSRDocumentTreeNode::writeDocumentRelationshipMacro(DcmItem &dataset
 {
     OFCondition result = EC_Normal;
     /* write digital signatures sequences (optional) */
-    if (!MACParameters.isEmpty())
-        addElementToDataset(result, dataset, new DcmSequenceOfItems(MACParameters), "1-n", "3", "SOPCommonModule");
-    if (!DigitalSignatures.isEmpty())
+    if ((MACParameters != NULL) && !MACParameters->isEmpty())
+        addElementToDataset(result, dataset, new DcmSequenceOfItems(*MACParameters), "1-n", "3", "SOPCommonModule");
+    if ((DigitalSignatures != NULL) && !DigitalSignatures->isEmpty())
     {
-        addElementToDataset(result, dataset, new DcmSequenceOfItems(DigitalSignatures), "1-n", "3", "SOPCommonModule");
+        addElementToDataset(result, dataset, new DcmSequenceOfItems(*DigitalSignatures), "1-n", "3", "SOPCommonModule");
         DCMSR_WARN("Writing possibly incorrect digital signature - same as read from dataset");
     }
     /* add to marked items stack */

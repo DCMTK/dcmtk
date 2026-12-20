@@ -100,6 +100,7 @@ OFTEST_REGISTER(dcmsr_changeDocumentType_1);
 OFTEST_REGISTER(dcmsr_changeDocumentType_2);
 OFTEST_REGISTER(dcmsr_setDocumentTree);
 OFTEST_REGISTER(dcmsr_resetFinalizedFlag);
+OFTEST_REGISTER(dcmsr_readDigitalSignatures);
 OFTEST_REGISTER(dcmsr_writeKeyObjectSelectionWithoutEvidence);
 OFTEST_REGISTER(dcmsr_writeKeyObjectSelectionWithoutIdenticalDocuments);
 OFTEST_REGISTER(dcmsr_writeKeyObjectSelectionWithoutTemplateIdentification);
