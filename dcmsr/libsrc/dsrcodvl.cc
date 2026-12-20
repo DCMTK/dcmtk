@@ -38,6 +38,19 @@
 #include "dcmtk/dcmdata/dcvrur.h"
 
 
+// helper function
+
+static OFString trimSpaces(const OFString &str)
+{
+    OFString result;
+    /* remove leading and trailing spaces (if any) */
+    const size_t first = str.find_first_not_of(' ');
+    if (first != OFString_npos)
+        result = str.substr(first, str.find_last_not_of(' ') - first + 1);
+    return result;
+}
+
+
 // implementation of class DSRBasicCodedEntry
 
 DSRBasicCodedEntry::DSRBasicCodedEntry(const OFString &codeValue,
@@ -690,6 +703,75 @@ OFCondition DSRCodedEntryValue::setCode(const OFString &codeValue,
         /* clear attributes from "Enhanced Encoding Mode" */
         removeEnhancedEncodingMode();
     }
+    return result;
+}
+
+
+OFCondition DSRCodedEntryValue::setCodeFromString(const OFString &codeString,
+                                                  const OFBool check)
+{
+    OFCondition result = SR_EC_InvalidCodeFormat;
+    const char *reason = NULL;
+    OFString codeValue, codingSchemeDesignator, codingSchemeVersion, codeMeaning;
+    /* the code has to be enclosed in parentheses */
+    const size_t openParen = codeString.find_first_not_of(' ');
+    const size_t closeParen = codeString.find_last_not_of(' ');
+    if ((openParen == OFString_npos) || (openParen == closeParen) || (codeString.at(openParen) != '(') || (codeString.at(closeParen) != ')'))
+        reason = "not enclosed in parentheses";
+    /* the code value and the coding scheme designator are followed by a comma */
+    size_t firstComma = OFString_npos;
+    size_t secondComma = OFString_npos;
+    if (reason == NULL)
+    {
+        firstComma = codeString.find(',', openParen + 1);
+        if (firstComma < closeParen)
+            secondComma = codeString.find(',', firstComma + 1);
+        if (secondComma >= closeParen)
+            reason = "less than three components";
+    }
+    /* the code meaning is enclosed in quotation marks (and may contain commas) */
+    size_t openQuote = OFString_npos;
+    size_t closeQuote = OFString_npos;
+    if (reason == NULL)
+    {
+        openQuote = codeString.find_first_not_of(' ', secondComma + 1);
+        closeQuote = codeString.find_last_not_of(' ', closeParen - 1);
+        if ((openQuote >= closeQuote) || (codeString.at(openQuote) != '"') || (codeString.at(closeQuote) != '"'))
+            reason = "code meaning not enclosed in quotation marks";
+    }
+    /* extract the components (without leading and trailing spaces) */
+    if (reason == NULL)
+    {
+        codeValue = trimSpaces(codeString.substr(openParen + 1, firstComma - openParen - 1));
+        codingSchemeDesignator = trimSpaces(codeString.substr(firstComma + 1, secondComma - firstComma - 1));
+        codeMeaning = codeString.substr(openQuote + 1, closeQuote - openQuote - 1);
+        if (codeValue.empty())
+            reason = "empty code value";
+        else if (codeMeaning.empty())
+            reason = "empty code meaning";
+    }
+    /* the coding scheme version is optional and enclosed in square brackets */
+    if (reason == NULL)
+    {
+        const size_t openBracket = codingSchemeDesignator.find('[');
+        const size_t closeBracket = codingSchemeDesignator.find(']');
+        if ((openBracket != OFString_npos) || (closeBracket != OFString_npos))
+        {
+            if ((openBracket < closeBracket) && (closeBracket == codingSchemeDesignator.length() - 1))
+            {
+                codingSchemeVersion = trimSpaces(codingSchemeDesignator.substr(openBracket + 1, closeBracket - openBracket - 1));
+                codingSchemeDesignator = trimSpaces(codingSchemeDesignator.substr(0, openBracket));
+                if (codingSchemeVersion.empty())
+                    reason = "empty coding scheme version";
+            } else
+                reason = "coding scheme version not enclosed in square brackets";
+        }
+    }
+    /* finally, set the code (the type of the code value is determined automatically) */
+    if (reason == NULL)
+        result = setCode(codeValue, codingSchemeDesignator, codingSchemeVersion, codeMeaning, DSRTypes::CVT_auto, check);
+    else
+        DCMSR_DEBUG("Cannot set code from string \"" << codeString << "\": " << reason);
     return result;
 }
 

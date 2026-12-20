@@ -601,6 +601,29 @@ class DCMTK_DCMSR_EXPORT DSRCodedEntryValue
                         const DSRTypes::E_CodeValueType codeValueType = DSRTypes::CVT_auto,
                         const OFBool check = OFTrue);
 
+    /** set code from a string in the notation used by the DICOM standard and print().
+     *  The expected format is that of a typical code triple, i.e. code value, coding
+     *  scheme designator and code meaning, separated by commas and enclosed in
+     *  parentheses, e.g. (113000,DCM,"Of Interest").  The optional coding scheme version
+     *  can be given in square brackets directly after the coding scheme designator, e.g.
+     *  (cm,UCUM[1.4],"centimeter").  The parentheses and the quotation marks around the
+     *  code meaning are required.  Leading and trailing spaces of each component are
+     *  ignored, except within the quotation marks.  The code meaning may contain commas,
+     *  the code value and the coding scheme designator may not.  The type of the code
+     *  value is determined automatically (see determineCodeValueType()).  The attributes
+     *  from the "Enhanced Encoding Mode" are not supported.
+     *  If the string does not match the expected format or the code is invalid, the
+     *  current code is not replaced and remains unchanged.
+     ** @param  codeString  string that contains the code to be set
+     *  @param  check       if enabled, check code for validity before setting it.  See
+     *                      checkCode() for details.
+     ** @return status, EC_Normal if successful, an error code otherwise, e.g.
+     *          SR_EC_InvalidCodeFormat if the string does not match the expected format
+     *          (details are reported to the logger as debug messages)
+     */
+    OFCondition setCodeFromString(const OFString &codeString,
+                                  const OFBool check = OFTrue);
+
     /** check whether the "Enhanced Encoding Mode" is used for this code.
      *  Currently, the only check that is performed is that either the context identifier or
      *  the context UID have a non-empty value.

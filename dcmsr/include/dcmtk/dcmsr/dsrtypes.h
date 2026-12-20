@@ -249,6 +249,9 @@ extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_InconsistentEvidence;
 /// error: a given keyword is not contained in the context group
 extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_KeywordNotInContextGroup;
 
+/// error: a given string does not match the expected format of a code, e.g. (113000,DCM,"Of Interest")
+extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_InvalidCodeFormat;
+
 ///@}
 
 

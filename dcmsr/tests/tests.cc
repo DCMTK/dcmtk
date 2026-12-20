@@ -125,6 +125,7 @@ OFTEST_REGISTER(dcmsr_countChildNodesInTemplates);
 OFTEST_REGISTER(dcmsr_validCompleteOrEmptyCode);
 OFTEST_REGISTER(dcmsr_setCodeValueType);
 OFTEST_REGISTER(dcmsr_determineCodeValueType);
+OFTEST_REGISTER(dcmsr_setCodeFromString);
 OFTEST_REGISTER(dcmsr_writeCodeSequence);
 OFTEST_REGISTER(dcmsr_compareCodedEntry);
 OFTEST_REGISTER(dcmsr_hasCodingScheme);

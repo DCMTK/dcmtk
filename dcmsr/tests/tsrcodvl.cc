@@ -107,6 +107,62 @@ OFTEST(dcmsr_determineCodeValueType)
 }
 
 
+OFTEST(dcmsr_setCodeFromString)
+{
+    DSRCodedEntryValue codedEntry;
+    /* first, try the standard notation */
+    OFCHECK(codedEntry.setCodeFromString("(113000,DCM,\"Of Interest\")").good());
+    OFCHECK_EQUAL(codedEntry.getCodeValue(), "113000");
+    OFCHECK_EQUAL(codedEntry.getCodingSchemeDesignator(), "DCM");
+    OFCHECK_EQUAL(codedEntry.getCodingSchemeVersion(), "" /*empty*/);
+    OFCHECK_EQUAL(codedEntry.getCodeMeaning(), "Of Interest");
+    OFCHECK_EQUAL(codedEntry.getCodeValueType(), DSRTypes::CVT_Short);
+    /* leading and trailing spaces of each component are ignored (except within the quotation marks) */
+    OFCHECK(codedEntry.setCodeFromString(" ( 113001 , DCM , \"Rejected for Quality Reasons\" ) ").good());
+    OFCHECK_EQUAL(codedEntry.getCodeValue(), "113001");
+    OFCHECK_EQUAL(codedEntry.getCodingSchemeDesignator(), "DCM");
+    OFCHECK_EQUAL(codedEntry.getCodeMeaning(), "Rejected for Quality Reasons");
+    OFCHECK(codedEntry.setCodeFromString("(0815,99TEST,\" Test, with \"comma\" \")", OFFalse /*check*/).good());
+    OFCHECK_EQUAL(codedEntry.getCodeMeaning(), " Test, with \"comma\" ");
+    /* with coding scheme version */
+    OFCHECK(codedEntry.setCodeFromString("(4711,99TEST [ 1.0 ],\"Versioned code\")").good());
+    OFCHECK_EQUAL(codedEntry.getCodeValue(), "4711");
+    OFCHECK_EQUAL(codedEntry.getCodingSchemeDesignator(), "99TEST");
+    OFCHECK_EQUAL(codedEntry.getCodingSchemeVersion(), "1.0");
+    /* long code value and URN (without coding scheme designator) */
+    OFCHECK(codedEntry.setCodeFromString("(621566751000087104,SCT,\"Invasive diagnostic procedure\")").good());
+    OFCHECK_EQUAL(codedEntry.getCodeValueType(), DSRTypes::CVT_Long);
+    OFCHECK(codedEntry.setCodeFromString("(urn:oid:1.2.840.10008.2.16.4,,\"DCM\")").good());
+    OFCHECK_EQUAL(codedEntry.getCodeValueType(), DSRTypes::CVT_URN);
+    OFCHECK_EQUAL(codedEntry.getCodingSchemeDesignator(), "" /*empty*/);
+    /* then, try some invalid formats (the code remains unchanged) */
+    const DSRCodedEntryValue validCode("113000", "DCM", "Of Interest");
+    codedEntry = validCode;
+    OFCHECK(codedEntry.setCodeFromString("") == SR_EC_InvalidCodeFormat);
+    OFCHECK(codedEntry.setCodeFromString("113000,DCM,\"Of Interest\"") == SR_EC_InvalidCodeFormat);
+    OFCHECK(codedEntry.setCodeFromString("(113000,DCM,Of Interest)") == SR_EC_InvalidCodeFormat);
+    OFCHECK(codedEntry.setCodeFromString("(113000,DCM,\"Of Interest)") == SR_EC_InvalidCodeFormat);
+    OFCHECK(codedEntry.setCodeFromString("(113000,DCM,\"Of Interest\"") == SR_EC_InvalidCodeFormat);
+    OFCHECK(codedEntry.setCodeFromString("(113000,\"Of Interest\")") == SR_EC_InvalidCodeFormat);
+    OFCHECK(codedEntry.setCodeFromString("(,DCM,\"Of Interest\")") == SR_EC_InvalidCodeFormat);
+    OFCHECK(codedEntry.setCodeFromString("(113000,DCM,\"\")") == SR_EC_InvalidCodeFormat);
+    OFCHECK(codedEntry.setCodeFromString("(113000,DCM[],\"Of Interest\")") == SR_EC_InvalidCodeFormat);
+    OFCHECK(codedEntry.setCodeFromString("(113000,DCM[01,\"Of Interest\")") == SR_EC_InvalidCodeFormat);
+    OFCHECK(codedEntry.setCodeFromString("(113000,DCM]01[,\"Of Interest\")") == SR_EC_InvalidCodeFormat);
+    OFCHECK(codedEntry.setCodeFromString("(113000,DCM[01]x,\"Of Interest\")") == SR_EC_InvalidCodeFormat);
+    OFCHECK(codedEntry.setCodeFromString("(113000,DCM,\")") == SR_EC_InvalidCodeFormat);
+    OFCHECK(codedEntry.setCodeFromString("()") == SR_EC_InvalidCodeFormat);
+    OFCHECK(codedEntry == validCode);
+    OFCHECK(codedEntry.setCodeFromString("(113000,[01],\"Of Interest\")") == SR_EC_InvalidValue);
+    OFCHECK(codedEntry == validCode);
+    /* and finally, a code that is only invalid if checked (multiple values) */
+    OFCHECK(codedEntry.setCodeFromString("(1234,99TEST\\CODE,\"Test\")") == EC_ValueMultiplicityViolated);
+    OFCHECK(codedEntry == validCode);
+    OFCHECK(codedEntry.setCodeFromString("(1234,99TEST\\CODE,\"Test\")", OFFalse /*check*/).good());
+    OFCHECK_EQUAL(codedEntry.getCodingSchemeDesignator(), "99TEST\\CODE");
+}
+
+
 OFTEST(dcmsr_writeCodeSequence)
 {
     /* check that the data dictionary is loaded (required by this test) */
