@@ -70,6 +70,16 @@ static const char *getInvalidFlagsText(const OFISOFormatFlags flags)
 }
 
 
+/* determine the flags for the DICOM DT format (i.e. ISO basic format without "T"),
+ * only using the relevant parts of the given flags
+ */
+static OFISOFormatFlags convertToDicomFormatFlags(const OFISOFormatFlags flags)
+{
+    return convertToFormatFlags(IFF_basicFormat | IFF_omitDateTimeSeparator, flags.contains(IFF_showSeconds), flags.contains(IFF_showFraction),
+        flags.contains(IFF_showTimeZone), flags.contains(IFF_createMissingPart));
+}
+
+
 /* convert the given DICOM DT value to ISO format, using the given flags and separators
  */
 static OFCondition getFormattedDateTimeFromString(const OFString &dicomDateTime,
@@ -271,8 +281,15 @@ OFCondition DcmDateTime::setCurrentDateTime(const OFBool seconds,
                                             const OFBool fraction,
                                             const OFBool timeZone)
 {
+    /* convert the boolean parameters to flags */
+    return setCurrentDateTime(convertToFormatFlags(IFF_none, seconds, fraction, timeZone, OFFalse /*createMissingPart*/));
+}
+
+
+OFCondition DcmDateTime::setCurrentDateTime(const OFISOFormatFlags flags)
+{
     OFString dicomDateTime;
-    OFCondition l_error = getCurrentDateTime(dicomDateTime, seconds, fraction, timeZone);
+    OFCondition l_error = getCurrentDateTime(dicomDateTime, flags);
     if (l_error.good())
         l_error = putOFStringArray(dicomDateTime);
     return l_error;
@@ -299,25 +316,34 @@ OFCondition DcmDateTime::getCurrentDateTime(OFString &dicomDateTime,
                                             const OFBool timeZone,
                                             const OFBool createMissingPart)
 {
+    /* convert the boolean parameters to flags */
+    return getCurrentDateTime(dicomDateTime, convertToFormatFlags(IFF_none, seconds, fraction, timeZone, createMissingPart));
+}
+
+
+OFCondition DcmDateTime::getCurrentDateTime(OFString &dicomDateTime,
+                                            const OFISOFormatFlags flags)
+{
     OFCondition l_error = EC_IllegalCall;
     OFDateTime dateTimeValue;
     /* get the current system time */
     if (dateTimeValue.setCurrentDateTime())
     {
         /* format: YYYYMMDDHHMM[SS[.FFFFFF]][&ZZZZ] */
-        if (dateTimeValue.getISOFormattedDateTime(dicomDateTime, convertToFormatFlags(IFF_basicFormat | IFF_omitDateTimeSeparator, seconds, fraction, timeZone, createMissingPart)))
+        if (dateTimeValue.getISOFormattedDateTime(dicomDateTime, convertToDicomFormatFlags(flags)))
             l_error = EC_Normal;
     }
     /* set default date/time if an error occurred */
     if (l_error.bad())
     {
+        const OFBool createMissingPart = flags.contains(IFF_createMissingPart);
         /* format: YYYYMMDDHHMM */
         dicomDateTime = "190001010000";
-        if (seconds && createMissingPart)
+        if (flags.contains(IFF_showSeconds) && createMissingPart)
         {
             /* format: SS */
             dicomDateTime += "00";
-            if (fraction && createMissingPart)
+            if (flags.contains(IFF_showFraction) && createMissingPart)
             {
                 /* format: .FFFFFF */
                 dicomDateTime += ".000000";
@@ -336,9 +362,18 @@ OFCondition DcmDateTime::getDicomDateTimeFromOFDateTime(const OFDateTime &dateTi
                                                         const OFBool timeZone,
                                                         const OFBool createMissingPart)
 {
+    /* convert the boolean parameters to flags */
+    return getDicomDateTimeFromOFDateTime(dateTimeValue, dicomDateTime, convertToFormatFlags(IFF_none, seconds, fraction, timeZone, createMissingPart));
+}
+
+
+OFCondition DcmDateTime::getDicomDateTimeFromOFDateTime(const OFDateTime &dateTimeValue,
+                                                        OFString &dicomDateTime,
+                                                        const OFISOFormatFlags flags)
+{
     OFCondition l_error = EC_IllegalParameter;
     /* convert OFDateTime value to DICOM DT format */
-    if (dateTimeValue.getISOFormattedDateTime(dicomDateTime, convertToFormatFlags(IFF_basicFormat | IFF_omitDateTimeSeparator, seconds, fraction, timeZone, createMissingPart)))
+    if (dateTimeValue.getISOFormattedDateTime(dicomDateTime, convertToDicomFormatFlags(flags)))
         l_error = EC_Normal;
     return l_error;
 }

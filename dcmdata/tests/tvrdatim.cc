@@ -243,4 +243,70 @@ OFTEST(dcmdata_dateTimeWithFlags)
     OFCHECK(string.empty());
     OFCHECK(DcmDateTime::getISOFormattedDateTimeFromString("", string, IFF_default).good());
     OFCHECK(string.empty());
+
+    /* check DICOM formatted time (only the flags for the optional parts are evaluated) */
+    const OFTime timeVal(12, 3, 1.5, 1.0);
+    OFCHECK(DcmTime::getDicomTimeFromOFTime(timeVal, string).good());
+    OFCHECK_EQUAL(string, "120301");
+    OFCHECK(DcmTime::getDicomTimeFromOFTime(timeVal, string, IFF_showSeconds | IFF_showFraction).good());
+    OFCHECK_EQUAL(string, "120301.500000");
+    OFCHECK(DcmTime::getDicomTimeFromOFTime(timeVal, string, IFF_none).good());
+    OFCHECK_EQUAL(string, "1203");
+    OFCHECK(DcmTime::getDicomTimeFromOFTime(timeVal, string, IFF_default | IFF_useSpaceSeparator | IFF_useUTCDesignator).good());
+    OFCHECK_EQUAL(string, "120301");
+    /* a boolean value selects the method with boolean parameters */
+    OFCHECK(DcmTime::getDicomTimeFromOFTime(timeVal, string, OFFalse /*seconds*/).good());
+    OFCHECK_EQUAL(string, "1203");
+    /* check creation of missing parts */
+    const OFTime timeVal2(12, 3, OFTime::unspecifiedSecond);
+    OFCHECK(DcmTime::getDicomTimeFromOFTime(timeVal2, string, IFF_showSeconds | IFF_showFraction).good());
+    OFCHECK_EQUAL(string, "1203");
+    OFCHECK(DcmTime::getDicomTimeFromOFTime(timeVal2, string, IFF_showSeconds | IFF_createMissingPart).good());
+    OFCHECK_EQUAL(string, "120300");
+    OFCHECK(DcmTime::getDicomTimeFromOFTime(timeVal2, string, IFF_showSeconds | IFF_showFraction | IFF_createMissingPart).good());
+    OFCHECK_EQUAL(string, "120300.000000");
+    /* check invalid time (result variable is cleared) */
+    OFCHECK(DcmTime::getDicomTimeFromOFTime(OFTime(24, 0, 0), string).bad());
+    OFCHECK(string.empty());
+    /* check current time (only the length of the value can be checked) */
+    OFCHECK(DcmTime::getCurrentTime(string).good());
+    OFCHECK_EQUAL(string.length(), 6);
+    OFCHECK(DcmTime::getCurrentTime(string, IFF_showSeconds | IFF_showFraction).good());
+    OFCHECK_EQUAL(string.length(), 13);
+    OFCHECK(dcmTime.setCurrentTime(IFF_none).good());
+    OFCHECK(dcmTime.getOFString(string, 0).good());
+    OFCHECK_EQUAL(string.length(), 4);
+
+    /* check DICOM formatted date/time (only the flags for the optional parts are evaluated) */
+    const OFDateTime dateTimeVal(2002, 4, 10, 12, 3, 15.5, 5.0);
+    OFCHECK(DcmDateTime::getDicomDateTimeFromOFDateTime(dateTimeVal, string).good());
+    OFCHECK_EQUAL(string, "20020410120315");
+    OFCHECK(DcmDateTime::getDicomDateTimeFromOFDateTime(dateTimeVal, string, IFF_default).good());
+    OFCHECK_EQUAL(string, "20020410120315+0500");
+    OFCHECK(DcmDateTime::getDicomDateTimeFromOFDateTime(dateTimeVal, string, IFF_default | IFF_showFraction).good());
+    OFCHECK_EQUAL(string, "20020410120315.500000+0500");
+    OFCHECK(DcmDateTime::getDicomDateTimeFromOFDateTime(dateTimeVal, string, IFF_none).good());
+    OFCHECK_EQUAL(string, "200204101203");
+    OFCHECK(DcmDateTime::getDicomDateTimeFromOFDateTime(OFDateTime(2002, 4, 10, 12, 3, 15, 0.0), string, IFF_default | IFF_useSpaceSeparator | IFF_useUTCDesignator).good());
+    OFCHECK_EQUAL(string, "20020410120315+0000");
+    /* a boolean value selects the method with boolean parameters */
+    OFCHECK(DcmDateTime::getDicomDateTimeFromOFDateTime(dateTimeVal, string, OFFalse /*seconds*/).good());
+    OFCHECK_EQUAL(string, "200204101203");
+    /* check creation of missing parts (but a missing time zone is never created) */
+    const OFDateTime dateTimeVal2(OFDate(2002, 4, 10), OFTime(12, 3, OFTime::unspecifiedSecond));
+    OFCHECK(DcmDateTime::getDicomDateTimeFromOFDateTime(dateTimeVal2, string, IFF_default | IFF_showFraction).good());
+    OFCHECK_EQUAL(string, "200204101203");
+    OFCHECK(DcmDateTime::getDicomDateTimeFromOFDateTime(dateTimeVal2, string, IFF_default | IFF_showFraction | IFF_createMissingPart).good());
+    OFCHECK_EQUAL(string, "20020410120300.000000");
+    /* check invalid date/time (result variable is cleared) */
+    OFCHECK(DcmDateTime::getDicomDateTimeFromOFDateTime(OFDateTime(2002, 4, 31, 12, 3), string).bad());
+    OFCHECK(string.empty());
+    /* check current date/time (only the length of the value can be checked) */
+    OFCHECK(DcmDateTime::getCurrentDateTime(string).good());
+    OFCHECK_EQUAL(string.length(), 14);
+    OFCHECK(DcmDateTime::getCurrentDateTime(string, IFF_default).good());
+    OFCHECK_EQUAL(string.length(), 19);
+    OFCHECK(dcmDateTime.setCurrentDateTime(IFF_none).good());
+    OFCHECK(dcmDateTime.getOFString(string, 0).good());
+    OFCHECK_EQUAL(string.length(), 12);
 }

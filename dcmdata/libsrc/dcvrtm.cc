@@ -65,6 +65,16 @@ static const char *getInvalidFlagsText(const OFISOFormatFlags flags)
 }
 
 
+/* determine the flags for the DICOM TM format (i.e. ISO basic format without time zone),
+ * only using the relevant parts of the given flags
+ */
+static OFISOFormatFlags convertToDicomFormatFlags(const OFISOFormatFlags flags)
+{
+    return convertToFormatFlags(IFF_basicFormat, flags.contains(IFF_showSeconds), flags.contains(IFF_showFraction),
+        flags.contains(IFF_createMissingPart));
+}
+
+
 // ********************************
 
 
@@ -196,9 +206,16 @@ OFCondition DcmTime::getISOFormattedTime(OFString &formattedTime,
 OFCondition DcmTime::setCurrentTime(const OFBool seconds,
                                     const OFBool fraction)
 {
+    /* convert the boolean parameters to flags */
+    return setCurrentTime(convertToFormatFlags(IFF_none, seconds, fraction, OFFalse /*createMissingPart*/));
+}
+
+
+OFCondition DcmTime::setCurrentTime(const OFISOFormatFlags flags)
+{
     OFString dicomTime;
     /* set the element value to the current system time */
-    OFCondition l_error = getCurrentTime(dicomTime, seconds, fraction);
+    OFCondition l_error = getCurrentTime(dicomTime, flags);
     if (l_error.good())
         l_error = putOFStringArray(dicomTime);
     return l_error;
@@ -224,22 +241,31 @@ OFCondition DcmTime::getCurrentTime(OFString &dicomTime,
                                     const OFBool fraction,
                                     const OFBool createMissingPart)
 {
+    /* convert the boolean parameters to flags */
+    return getCurrentTime(dicomTime, convertToFormatFlags(IFF_none, seconds, fraction, createMissingPart));
+}
+
+
+OFCondition DcmTime::getCurrentTime(OFString &dicomTime,
+                                    const OFISOFormatFlags flags)
+{
     OFCondition l_error = EC_IllegalCall;
     OFTime timeValue;
     /* get the current system time */
     if (timeValue.setCurrentTime())
     {
         /* format: HHMM[SS[.FFFFFF]] */
-        if (timeValue.getISOFormattedTime(dicomTime, convertToFormatFlags(IFF_basicFormat, seconds, fraction, createMissingPart)))
+        if (timeValue.getISOFormattedTime(dicomTime, convertToDicomFormatFlags(flags)))
             l_error = EC_Normal;
     }
     /* set default time if an error occurred */
     if (l_error.bad())
     {
+        const OFBool createMissingPart = flags.contains(IFF_createMissingPart);
         /* if the current system time cannot be retrieved create a valid default time */
-        if (seconds && createMissingPart)
+        if (flags.contains(IFF_showSeconds) && createMissingPart)
         {
-            if (fraction && createMissingPart)
+            if (flags.contains(IFF_showFraction) && createMissingPart)
             {
                 /* format: HHMMSS.FFFFFF */
                 dicomTime = "000000.000000";
@@ -262,9 +288,18 @@ OFCondition DcmTime::getDicomTimeFromOFTime(const OFTime &timeValue,
                                             const OFBool fraction,
                                             const OFBool createMissingPart)
 {
+    /* convert the boolean parameters to flags */
+    return getDicomTimeFromOFTime(timeValue, dicomTime, convertToFormatFlags(IFF_none, seconds, fraction, createMissingPart));
+}
+
+
+OFCondition DcmTime::getDicomTimeFromOFTime(const OFTime &timeValue,
+                                            OFString &dicomTime,
+                                            const OFISOFormatFlags flags)
+{
     OFCondition l_error = EC_IllegalParameter;
     /* convert OFTime value to DICOM TM format */
-    if (timeValue.getISOFormattedTime(dicomTime, convertToFormatFlags(IFF_basicFormat, seconds, fraction, createMissingPart)))
+    if (timeValue.getISOFormattedTime(dicomTime, convertToDicomFormatFlags(flags)))
         l_error = EC_Normal;
     return l_error;
 }

@@ -117,8 +117,20 @@ class DCMTK_DCMDATA_EXPORT DcmTime
      *   (requires parameter 'seconds' to be also OFTrue)
      *  @return EC_Normal upon success, an error code otherwise
      */
-    OFCondition setCurrentTime(const OFBool seconds = OFTrue,
+    OFCondition setCurrentTime(const OFBool seconds,
                                const OFBool fraction = OFFalse);
+
+    /** set the element value to the current system time, specified by flags.
+     *  The DICOM TM format supported by this function is "HHMM[SS[.FFFFFF]]" where
+     *  the brackets enclose optional parts. If the current system time or parts of it
+     *  are unavailable, the corresponding values are set to "0" and an error code is
+     *  returned.
+     *  @param flags flags specifying the optional parts of the resulting value (see
+     *    OFISOFormatFlags). Of the flags, only IFF_showSeconds, IFF_showFraction and
+     *    IFF_createMissingPart are evaluated. By default, the seconds are added.
+     *  @return EC_Normal upon success, an error code otherwise
+     */
+    OFCondition setCurrentTime(const OFISOFormatFlags flags = IFF_showSeconds);
 
     /** set the element value to the given time
      *  @param timeValue time to be set (should be a valid time)
@@ -218,9 +230,23 @@ class DCMTK_DCMDATA_EXPORT DcmTime
      *  @return EC_Normal upon success, an error code otherwise
      */
     static OFCondition getCurrentTime(OFString &dicomTime,
-                                      const OFBool seconds = OFTrue,
+                                      const OFBool seconds,
                                       const OFBool fraction = OFFalse,
                                       const OFBool createMissingPart = OFFalse);
+
+    /** get the current system time, specified by flags.
+     *  The DICOM TM format supported by this function is "HHMM[SS[.FFFFFF]]" where
+     *  the brackets enclose optional parts. If the current system time or parts of it
+     *  are unavailable, the corresponding values are set to "0" and an error code is
+     *  returned.
+     *  @param dicomTime reference to string variable where the result is stored
+     *  @param flags flags specifying the optional parts of the resulting value (see
+     *    OFISOFormatFlags). Of the flags, only IFF_showSeconds, IFF_showFraction and
+     *    IFF_createMissingPart are evaluated. By default, the seconds are added.
+     *  @return EC_Normal upon success, an error code otherwise
+     */
+    static OFCondition getCurrentTime(OFString &dicomTime,
+                                      const OFISOFormatFlags flags = IFF_showSeconds);
 
     /** get the specified OFTime value in DICOM format.
      *  The DICOM TM format supported by this function is "HHMM[SS[.FFFFFF]]" where
@@ -238,9 +264,25 @@ class DCMTK_DCMDATA_EXPORT DcmTime
      */
     static OFCondition getDicomTimeFromOFTime(const OFTime &timeValue,
                                               OFString &dicomTime,
-                                              const OFBool seconds = OFTrue,
+                                              const OFBool seconds,
                                               const OFBool fraction = OFFalse,
                                               const OFBool createMissingPart = OFFalse);
+
+    /** get the specified OFTime value in DICOM format, specified by flags.
+     *  The DICOM TM format supported by this function is "HHMM[SS[.FFFFFF]]" where
+     *  the brackets enclose optional parts.
+     *  @param timeValue time to be converted to DICOM format
+     *  @param dicomTime reference to string variable where the result is stored. The
+     *    variable is cleared in case of error.
+     *  @param flags flags specifying the optional parts of the resulting value (see
+     *    OFISOFormatFlags). Of the flags, only IFF_showSeconds, IFF_showFraction and
+     *    IFF_createMissingPart are evaluated. By default, the seconds are added (if
+     *    specified).
+     *  @return EC_Normal upon success, an error code otherwise
+     */
+    static OFCondition getDicomTimeFromOFTime(const OFTime &timeValue,
+                                              OFString &dicomTime,
+                                              const OFISOFormatFlags flags = IFF_showSeconds);
 
     /** get the specified DICOM time value in OFTime format.
      *  @note This method is only needed for the incomprehensible DcmAttributeMatching

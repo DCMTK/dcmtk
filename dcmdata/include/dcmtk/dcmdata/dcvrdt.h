@@ -119,9 +119,22 @@ class DCMTK_DCMDATA_EXPORT DcmDateTime
      *    Time (UTC).
      *  @return EC_Normal upon success, an error code otherwise
      */
-    OFCondition setCurrentDateTime(const OFBool seconds = OFTrue,
+    OFCondition setCurrentDateTime(const OFBool seconds,
                                    const OFBool fraction = OFFalse,
                                    const OFBool timeZone = OFFalse);
+
+    /** set the element value to the current system date and time, specified by flags.
+     *  The DICOM DT format supported by this function is "YYYYMMDDHHMM[SS[.FFFFFF]][&ZZZZ]"
+     *  where the brackets enclose optional parts. If the current system date/time or parts
+     *  of it are unavailable, the corresponding values are set to "0" and an error code is
+     *  returned - in fact, the date is set to "19000101" if unavailable.
+     *  @param flags flags specifying the optional parts of the resulting value (see
+     *    OFISOFormatFlags). Of the flags, only IFF_showSeconds, IFF_showFraction,
+     *    IFF_showTimeZone and IFF_createMissingPart are evaluated. By default, the seconds
+     *    are added.
+     *  @return EC_Normal upon success, an error code otherwise
+     */
+    OFCondition setCurrentDateTime(const OFISOFormatFlags flags = IFF_showSeconds);
 
     /** set the element value to the given date and time
      *  @param dateTimeValue date to be set (should be a valid date and time)
@@ -219,10 +232,25 @@ class DCMTK_DCMDATA_EXPORT DcmDateTime
      *  @return EC_Normal upon success, an error code otherwise
      */
     static OFCondition getCurrentDateTime(OFString &dicomDateTime,
-                                          const OFBool seconds = OFTrue,
+                                          const OFBool seconds,
                                           const OFBool fraction = OFFalse,
                                           const OFBool timeZone = OFFalse,
                                           const OFBool createMissingPart = OFFalse);
+
+    /** get the current system date and time, specified by flags.
+     *  The DICOM DT format supported by this function is "YYYYMMDDHHMM[SS[.FFFFFF]][&ZZZZ]"
+     *  where the brackets enclose optional parts. If the current system date/time or parts
+     *  of it are unavailable, the corresponding values are set to "0" and an error code is
+     *  returned - in fact, the date is set to "19000101" if unavailable.
+     *  @param dicomDateTime reference to string variable where the result is stored
+     *  @param flags flags specifying the optional parts of the resulting value (see
+     *    OFISOFormatFlags). Of the flags, only IFF_showSeconds, IFF_showFraction,
+     *    IFF_showTimeZone and IFF_createMissingPart are evaluated. By default, the seconds
+     *    are added.
+     *  @return EC_Normal upon success, an error code otherwise
+     */
+    static OFCondition getCurrentDateTime(OFString &dicomDateTime,
+                                          const OFISOFormatFlags flags = IFF_showSeconds);
 
     /** get the specified OFDateTime value in DICOM format.
      *  The DICOM DT format supported by this function is "YYYYMMDDHHMM[SS[.FFFFFF]][&ZZZZ]"
@@ -243,10 +271,26 @@ class DCMTK_DCMDATA_EXPORT DcmDateTime
      */
     static OFCondition getDicomDateTimeFromOFDateTime(const OFDateTime &dateTimeValue,
                                                       OFString &dicomDateTime,
-                                                      const OFBool seconds = OFTrue,
+                                                      const OFBool seconds,
                                                       const OFBool fraction = OFFalse,
                                                       const OFBool timeZone = OFFalse,
                                                       const OFBool createMissingPart = OFFalse);
+
+    /** get the specified OFDateTime value in DICOM format, specified by flags.
+     *  The DICOM DT format supported by this function is "YYYYMMDDHHMM[SS[.FFFFFF]][&ZZZZ]"
+     *  where the brackets enclose optional parts.
+     *  @param dateTimeValue date and time to be converted to DICOM format
+     *  @param dicomDateTime reference to string variable where the result is stored. The
+     *    variable is cleared in case of error.
+     *  @param flags flags specifying the optional parts of the resulting value (see
+     *    OFISOFormatFlags). Of the flags, only IFF_showSeconds, IFF_showFraction,
+     *    IFF_showTimeZone and IFF_createMissingPart are evaluated. By default, the seconds
+     *    are added (if specified).
+     *  @return EC_Normal upon success, an error code otherwise
+     */
+    static OFCondition getDicomDateTimeFromOFDateTime(const OFDateTime &dateTimeValue,
+                                                      OFString &dicomDateTime,
+                                                      const OFISOFormatFlags flags = IFF_showSeconds);
 
     /** get the specified DICOM date and time value in OFDateTime format.
      *  Please note that the element value is expected to be in valid DICOM DT format (i.e.
