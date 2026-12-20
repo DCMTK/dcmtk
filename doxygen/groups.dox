@@ -149,25 +149,106 @@
     \brief Classes for creating and reading DICOM objects of a particular
     IOD type.
 
-    The common base classes DcmIODCommon and DcmIODImage are provided by
-    the module \ref mod_dcmiod "dcmiod". The classes for the individual
-    IODs are implemented in further modules.
+    The classes are implemented in different modules and grouped by the
+    kind of IOD. Some of them are based on the common framework that is
+    provided by the module \ref mod_dcmiod "dcmiod".
+*/
+
+/*!
+    \defgroup IODClasses_Common Common Base Classes
+    \ingroup IODClasses
+    \brief Base classes for IOD implementations, provided by the module
+    \ref mod_dcmiod "dcmiod".
+*/
+
+/*!
+    \defgroup IODClasses_dcmiod IODs Based on dcmiod
+    \ingroup IODClasses
+    \brief Enhanced CT, Segmentation, Parametric Map and Tractography
+    Results, provided by the modules \ref mod_dcmect "dcmect",
+    \ref mod_dcmseg "dcmseg", \ref mod_dcmpmap "dcmpmap" and
+    \ref mod_dcmtract "dcmtract".
+*/
+
+/*!
+    \defgroup IODClasses_SR Structured Reporting
+    \ingroup IODClasses
+    \brief SR documents, provided by the module \ref mod_dcmsr "dcmsr".
+*/
+
+/*!
+    \defgroup IODClasses_PS Presentation States
+    \ingroup IODClasses
+    \brief Presentation states and stored print, provided by the module
+    \ref mod_dcmpstat "dcmpstat".
+*/
+
+/*!
+    \defgroup IODClasses_RT Radiotherapy
+    \ingroup IODClasses
+    \brief RT objects, provided by the module \ref mod_dcmrt "dcmrt".
+*/
+
+/*!
+    \defgroup IODClasses_EncDoc Encapsulated Documents
+    \ingroup IODClasses
+    \brief Encapsulated PDF, CDA, STL, MTL and OBJ documents, provided by
+    the module \ref mod_dcmdata "dcmdata".
 */
 
 //! \class DcmIODCommon
-//! \ingroup IODClasses
+//! \ingroup IODClasses_Common
 //! \class DcmIODImage
-//! \ingroup IODClasses
+//! \ingroup IODClasses_Common
+
 //! \class EctEnhancedCT
-//! \ingroup IODClasses
-//! \class DPMParametricMapBase
-//! \ingroup IODClasses
-//! \class DPMParametricMapIOD
-//! \ingroup IODClasses
+//! \ingroup IODClasses_dcmiod
 //! \class DcmSegmentation
-//! \ingroup IODClasses
+//! \ingroup IODClasses_dcmiod
+//! \class DPMParametricMapBase
+//! \ingroup IODClasses_dcmiod
+//! \class DPMParametricMapIOD
+//! \ingroup IODClasses_dcmiod
 //! \class TrcTractographyResults
-//! \ingroup IODClasses
+//! \ingroup IODClasses_dcmiod
+
+//! \class DSRDocument
+//! \ingroup IODClasses_SR
+//! \class DSRBaseIOD
+//! \ingroup IODClasses_SR
+//! \class DSRKeyObjectSelectionDocumentIOD
+//! \ingroup IODClasses_SR
+
+//! \class DcmPresentationState
+//! \ingroup IODClasses_PS
+//! \class DVPSStoredPrint
+//! \ingroup IODClasses_PS
+
+//! \class DRTDoseIOD
+//! \ingroup IODClasses_RT
+//! \class DRTImageIOD
+//! \ingroup IODClasses_RT
+//! \class DRTIonBeamsTreatmentRecordIOD
+//! \ingroup IODClasses_RT
+//! \class DRTIonPlanIOD
+//! \ingroup IODClasses_RT
+//! \class DRTPlanIOD
+//! \ingroup IODClasses_RT
+//! \class DRTStructureSetIOD
+//! \ingroup IODClasses_RT
+//! \class DRTTreatmentSummaryRecordIOD
+//! \ingroup IODClasses_RT
+//! \class DRTDose
+//! \ingroup IODClasses_RT
+//! \class DRTImage
+//! \ingroup IODClasses_RT
+//! \class DRTPlan
+//! \ingroup IODClasses_RT
+//! \class DRTStructureSet
+//! \ingroup IODClasses_RT
+
+//! \class DcmEncapsulatedDocument
+//! \ingroup IODClasses_EncDoc
 
 /*!
     \defgroup NetworkServices Network Service Classes
