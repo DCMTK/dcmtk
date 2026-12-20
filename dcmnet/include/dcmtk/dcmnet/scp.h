@@ -32,6 +32,7 @@
 #include "dcmtk/dcmnet/scpcfg.h"
 #include "dcmtk/oflog/oflog.h"
 #include "dcmtk/ofstd/oftypes.h"
+#include "dcmtk/ofstd/ofdeprec.h" /* for OFdeprecated */
 
 // include this file in doxygen documentation
 
@@ -840,6 +841,7 @@ protected:
      *  @param reqDataset [out] Pointer to the dataset received
      *  @return status, EC_Normal if successful, an error code otherwise
      */
+    OFdeprecated_msg("use receiveFINDRequest() instead")
     virtual OFCondition
     handleFINDRequest(T_DIMSE_C_FindRQ& reqMessage, const T_ASC_PresentationContextID presID, DcmDataset*& reqDataset)
     {
@@ -910,6 +912,7 @@ protected:
      *  @param moveDest   [out] The move destination where to send the instances
      *  @return status, EC_Normal if successful, an error code otherwise
      */
+    OFdeprecated_msg("use receiveMOVERequest() instead")
     virtual OFCondition handleMOVERequest(T_DIMSE_C_MoveRQ& reqMessage,
                                           const T_ASC_PresentationContextID presID,
                                           DcmDataset*& reqDataset,
@@ -977,6 +980,7 @@ protected:
      *  @param actionTypeID [out] Action Type ID from the command set received
      *  @return status, EC_Normal if successful, an error code otherwise
      */
+    OFdeprecated_msg("use receiveACTIONRequest() instead")
     virtual OFCondition handleACTIONRequest(T_DIMSE_N_ActionRQ& reqMessage,
                                             const T_ASC_PresentationContextID presID,
                                             DcmDataset*& reqDataset,

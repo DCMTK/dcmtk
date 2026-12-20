@@ -28,6 +28,7 @@
 #include "dcmtk/dcmdata/dcvrds.h"
 #include "dcmtk/dcmdata/dcvrlo.h"
 #include "dcmtk/dcmfg/fgbase.h"
+#include "dcmtk/ofstd/ofdeprec.h"
 
 /** Class representing different flavors of the Pixel Value Transformation FG:
  *      - Pixel Value Transformation
@@ -69,6 +70,7 @@ public:
      *  Intercept and Type are forced to be set to 1, 0 and "US" respectively.
      *  @deprecated Please use setFGType() with E_PixelValTrans_Identity instead.
      */
+    OFdeprecated_msg("use setFGType() with E_PixelValTrans_Identity instead")
     virtual void setUseAsIdentityPixelValueTransformation();
 
     /** Tell this class as which type of functional group it should behave.

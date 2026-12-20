@@ -27,6 +27,7 @@
 #include "dcmtk/dcmnet/dcmlayer.h"    /* for DcmTransportLayer */
 #include "dcmtk/dcmnet/assoc.h"       /* for T_ASC_NetworkRole */
 #include "dcmtk/ofstd/ofstream.h"     /* for ostream */
+#include "dcmtk/ofstd/ofdeprec.h"     /* for OFdeprecated */
 #include "dcmtk/oflog/oflog.h"
 #include "dcmtk/dcmtls/tlsdefin.h"
 #include "dcmtk/dcmtls/tlsciphr.h"    /* for DcmTLSCiphersuiteHandler */
@@ -312,6 +313,7 @@ public:
    *    by ':' characters.
    *  @return EC_Normal if successful, an error code otherwise
    */
+  OFdeprecated_msg("use setTLSProfile() and addCipherSuite() instead")
   OFCondition setCipherSuites(const char *suites);
 
   /** checks if enough entropy data is available to write back a modified
