@@ -187,7 +187,7 @@ OFString &DSRDateTimeTreeNode::getValueFromXMLNodeContent(const DSRXMLDocument &
             /* convert ISO to DICOM format (only the extended format is allowed in XML) */
             /* (example of XML date/time format with timezone: 2010-12-31T15:30:00.333333+01:00) */
             if (!tmpDateTime.setISOFormattedDateTime(tmpString, IFC_extendedOnly) ||
-                DcmDateTime::getDicomDateTimeFromOFDateTime(tmpDateTime, dateTimeValue, OFTrue /*seconds*/, OFTrue /*fraction*/, OFTrue /*timeZone*/).bad())
+                DcmDateTime::getDicomDateTimeFromOFDateTime(tmpDateTime, dateTimeValue, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone).bad())
             {
                 /* just report a warning, as we cannot return an error status */
                 DCMSR_WARN("Cannot convert ISO formatted date/time value \"" << tmpString << "\" to DICOM format");

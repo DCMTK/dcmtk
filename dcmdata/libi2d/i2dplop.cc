@@ -93,8 +93,8 @@ OFString I2DOutputPlugOphthalmicPhotography::isValid(DcmDataset& dataset) const
   OFString contentTime;
   OFString acquisitionDateTime;
   DcmDate::getDicomDateFromOFDate(now.getDate(), contentDate);
-  DcmTime::getDicomTimeFromOFTime(now.getTime(), contentTime, OFFalse /* seconds */);
-  DcmDateTime::getDicomDateTimeFromOFDateTime(now, acquisitionDateTime, OFFalse /* seconds */);
+  DcmTime::getDicomTimeFromOFTime(now.getTime(), contentTime, IFF_none);
+  DcmDateTime::getDicomDateTimeFromOFDateTime(now, acquisitionDateTime, IFF_none);
 
   // check and, if necessary, "invent" type 1 attributes
   err += checkAndInventType1Attrib(DCM_Modality, &dataset, "OP");

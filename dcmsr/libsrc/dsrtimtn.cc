@@ -186,7 +186,7 @@ OFString &DSRTimeTreeNode::getValueFromXMLNodeContent(const DSRXMLDocument &doc,
             OFTime tmpTime;
             /* convert ISO to DICOM format (only the extended format is allowed in XML) */
             if (!tmpTime.setISOFormattedTime(tmpString, IFC_extendedOnly) ||
-                DcmTime::getDicomTimeFromOFTime(tmpTime, timeValue, OFTrue /*seconds*/, OFTrue /*fraction*/).bad())
+                DcmTime::getDicomTimeFromOFTime(tmpTime, timeValue, IFF_showSeconds | IFF_showFraction).bad())
             {
                 /* just report a warning, as we cannot return an error status */
                 DCMSR_WARN("Cannot convert ISO formatted time value \"" << tmpString << "\" to DICOM format");

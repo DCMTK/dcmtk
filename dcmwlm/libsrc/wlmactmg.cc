@@ -1253,7 +1253,7 @@ static void storeRequestToFile(DcmDataset& request, const OFString& callingAE, c
   if (reqFileFormat.find("#t") != OFString_npos)
   {
     OFString ts;
-    DcmDateTime::getCurrentDateTime(ts, OFTrue /* seconds */, OFTrue /* fraction */);
+    DcmDateTime::getCurrentDateTime(ts, IFF_showSeconds | IFF_showFraction);
     OFStringUtil::replace_all(ts, ".", "");
     OFStringUtil::replace_all(fileName, WLM_TIMESTAMP_PLACEHOLDER, ts);
   }

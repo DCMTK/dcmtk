@@ -254,7 +254,7 @@ const OFString& DcmIODUtil::currentDate(OFString& dateString)
 
 const OFString& DcmIODUtil::currentTime(OFString& timeString)
 {
-    if (DcmTime::getCurrentTime(timeString, OFTrue /*seconds*/, OFFalse /*fraction*/).bad())
+    if (DcmTime::getCurrentTime(timeString, IFF_showSeconds).bad())
     {
         timeString = "";
     }

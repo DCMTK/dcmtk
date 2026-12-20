@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2000-2024, OFFIS e.V.
+ *  Copyright (C) 2000-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -114,7 +114,7 @@ OFCondition DcmSignature::getMACIDnumber(DcmItem &item, Uint16& macid)
 void DcmSignature::currentDateTime(OFString &str)
 {
   str = "";
-  DcmDateTime::getCurrentDateTime(str, OFTrue /*seconds*/, OFTrue /*fraction*/, OFTrue /*timeZone*/);
+  DcmDateTime::getCurrentDateTime(str, IFF_showSeconds | IFF_showFraction | IFF_showTimeZone);
 }
 
 

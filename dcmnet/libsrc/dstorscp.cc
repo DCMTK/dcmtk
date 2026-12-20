@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2013-2025, OFFIS e.V.
+ *  Copyright (C) 2013-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -466,7 +466,7 @@ OFCondition DcmStorageSCP::generateDirAndFilename(OFString &filename,
             {
                 OFString timeStamp;
                 // get the date/time as: YYYYMMDDHHMMSS.FFFFFF
-                if (DcmDateTime::getCurrentDateTime(timeStamp, OFTrue /* seconds */, OFTrue /* fraction */).good())
+                if (DcmDateTime::getCurrentDateTime(timeStamp, IFF_showSeconds | IFF_showFraction).good())
                 {
                     OFOStringStream stream;
                     stream << timeStamp << '.' << dcmSOPClassUIDToModality(sopClassUID.c_str(), "UNKNOWN")
