@@ -81,15 +81,17 @@ void DSRCompositeReferenceValue::clear()
 
 OFBool DSRCompositeReferenceValue::isEqual(const DSRCompositeReferenceValue &referenceValue) const
 {
-    return (SOPClassUID == referenceValue.SOPClassUID) &&
-           (SOPInstanceUID == referenceValue.SOPInstanceUID);
+    /* compare the SOP Instance UID first, since it is usually more distinctive */
+    return (SOPInstanceUID == referenceValue.SOPInstanceUID) &&
+           (SOPClassUID == referenceValue.SOPClassUID);
 }
 
 
 OFBool DSRCompositeReferenceValue::isNotEqual(const DSRCompositeReferenceValue &referenceValue) const
 {
-    return (SOPClassUID != referenceValue.SOPClassUID) ||
-           (SOPInstanceUID != referenceValue.SOPInstanceUID);
+    /* compare the SOP Instance UID first, since it is usually more distinctive */
+    return (SOPInstanceUID != referenceValue.SOPInstanceUID) ||
+           (SOPClassUID != referenceValue.SOPClassUID);
 }
 
 
