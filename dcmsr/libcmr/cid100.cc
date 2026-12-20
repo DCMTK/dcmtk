@@ -6,7 +6,7 @@
  *  Source file for class CID100_QuantitativeDiagnosticImagingProcedure
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-12-14 23:02:27 by J. Riesmeier
+ *  File created on 2026-12-20 02:24:40 by J. Riesmeier
  *
  */
 
@@ -18,6 +18,7 @@
 
 // general information on CID 100 (Quantitative Diagnostic Imaging Procedure)
 #define CONTEXT_GROUP_NUMBER  "100"
+#define CONTEXT_GROUP_NAME    "Quantitative Diagnostic Imaging Procedure"
 #define CONTEXT_GROUP_KEYWORD "QuantitativeDiagnosticImagingProcedure"
 #define CONTEXT_GROUP_VERSION "20250122"
 #define CONTEXT_GROUP_UID     "1.2.840.10008.6.1.998"
@@ -89,7 +90,7 @@ static const size_t NumberOfCodingSchemeRanges = sizeof(CodingSchemeRanges) / si
 
 
 CID100_QuantitativeDiagnosticImagingProcedure::CID100_QuantitativeDiagnosticImagingProcedure(const DSRCodedEntryValue &selectedValue)
-  : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, selectedValue)
+  : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_NAME, CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, selectedValue)
 {
     setExtensible(CONTEXT_GROUP_TYPE);
 }
@@ -97,7 +98,7 @@ CID100_QuantitativeDiagnosticImagingProcedure::CID100_QuantitativeDiagnosticImag
 
 CID100_QuantitativeDiagnosticImagingProcedure::CID100_QuantitativeDiagnosticImagingProcedure(const EnumType selectedValue,
                                                                                              const OFBool enhancedEncodingMode)
-  : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, getCodedEntry(selectedValue, enhancedEncodingMode))
+  : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_NAME, CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, getCodedEntry(selectedValue, enhancedEncodingMode))
 {
     setExtensible(CONTEXT_GROUP_TYPE);
 }

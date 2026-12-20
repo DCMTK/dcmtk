@@ -6,7 +6,7 @@
  *  Source file for class CID4020_PETRadionuclide
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-12-14 23:02:28 by J. Riesmeier
+ *  File created on 2026-12-20 02:24:40 by J. Riesmeier
  *
  */
 
@@ -18,6 +18,7 @@
 
 // general information on CID 4020 (PET Radionuclide)
 #define CONTEXT_GROUP_NUMBER  "4020"
+#define CONTEXT_GROUP_NAME    "PET Radionuclide"
 #define CONTEXT_GROUP_KEYWORD "PETRadionuclide"
 #define CONTEXT_GROUP_VERSION "20160119"
 #define CONTEXT_GROUP_UID     "1.2.840.10008.6.1.304"
@@ -107,7 +108,7 @@ static const size_t NumberOfCodingSchemeRanges = sizeof(CodingSchemeRanges) / si
 
 
 CID4020_PETRadionuclide::CID4020_PETRadionuclide(const DSRCodedEntryValue &selectedValue)
-  : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, selectedValue)
+  : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_NAME, CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, selectedValue)
 {
     setExtensible(CONTEXT_GROUP_TYPE);
 }
@@ -115,7 +116,7 @@ CID4020_PETRadionuclide::CID4020_PETRadionuclide(const DSRCodedEntryValue &selec
 
 CID4020_PETRadionuclide::CID4020_PETRadionuclide(const EnumType selectedValue,
                                                  const OFBool enhancedEncodingMode)
-  : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, getCodedEntry(selectedValue, enhancedEncodingMode))
+  : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_NAME, CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, getCodedEntry(selectedValue, enhancedEncodingMode))
 {
     setExtensible(CONTEXT_GROUP_TYPE);
 }

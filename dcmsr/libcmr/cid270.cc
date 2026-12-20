@@ -6,7 +6,7 @@
  *  Source file for class CID270_ObserverType
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-12-14 23:02:28 by J. Riesmeier
+ *  File created on 2026-12-20 02:24:40 by J. Riesmeier
  *
  */
 
@@ -18,6 +18,7 @@
 
 // general information on CID 270 (Observer Type)
 #define CONTEXT_GROUP_NUMBER  "270"
+#define CONTEXT_GROUP_NAME    "Observer Type"
 #define CONTEXT_GROUP_KEYWORD "ObserverType"
 #define CONTEXT_GROUP_VERSION "20040920"
 #define CONTEXT_GROUP_UID     "1.2.840.10008.6.1.40"
@@ -71,7 +72,7 @@ static const size_t NumberOfCodingSchemeRanges = sizeof(CodingSchemeRanges) / si
 
 
 CID270_ObserverType::CID270_ObserverType(const DSRCodedEntryValue &selectedValue)
-  : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, selectedValue)
+  : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_NAME, CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, selectedValue)
 {
     setExtensible(CONTEXT_GROUP_TYPE);
 }
@@ -79,7 +80,7 @@ CID270_ObserverType::CID270_ObserverType(const DSRCodedEntryValue &selectedValue
 
 CID270_ObserverType::CID270_ObserverType(const EnumType selectedValue,
                                          const OFBool enhancedEncodingMode)
-  : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, getCodedEntry(selectedValue, enhancedEncodingMode))
+  : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_NAME, CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, getCodedEntry(selectedValue, enhancedEncodingMode))
 {
     setExtensible(CONTEXT_GROUP_TYPE);
 }

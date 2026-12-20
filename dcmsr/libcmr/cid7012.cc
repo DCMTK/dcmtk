@@ -6,7 +6,7 @@
  *  Source file for class CID7012_BestInSet
  *
  *  Generated automatically from DICOM PS 3.16-2026e
- *  File created on 2026-12-19 00:23:36 by J. Riesmeier
+ *  File created on 2026-12-20 02:24:40 by J. Riesmeier
  *
  */
 
@@ -18,6 +18,7 @@
 
 // general information on CID 7012 (Best in Set)
 #define CONTEXT_GROUP_NUMBER  "7012"
+#define CONTEXT_GROUP_NAME    "Best in Set"
 #define CONTEXT_GROUP_KEYWORD "BestInSet"
 #define CONTEXT_GROUP_VERSION "20020904"
 #define CONTEXT_GROUP_UID     "1.2.840.10008.6.1.492"
@@ -82,7 +83,7 @@ static const size_t NumberOfCodingSchemeRanges = sizeof(CodingSchemeRanges) / si
 
 
 CID7012_BestInSet::CID7012_BestInSet(const DSRCodedEntryValue &selectedValue)
-  : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, selectedValue)
+  : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_NAME, CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, selectedValue)
 {
     setExtensible(CONTEXT_GROUP_TYPE);
 }
@@ -90,7 +91,7 @@ CID7012_BestInSet::CID7012_BestInSet(const DSRCodedEntryValue &selectedValue)
 
 CID7012_BestInSet::CID7012_BestInSet(const EnumType selectedValue,
                                      const OFBool enhancedEncodingMode)
-  : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, getCodedEntry(selectedValue, enhancedEncodingMode))
+  : DSRContextGroup(CONTEXT_GROUP_NUMBER, "DCMR", CONTEXT_GROUP_NAME, CONTEXT_GROUP_KEYWORD, CONTEXT_GROUP_VERSION, CONTEXT_GROUP_UID, getCodedEntry(selectedValue, enhancedEncodingMode))
 {
     setExtensible(CONTEXT_GROUP_TYPE);
 }

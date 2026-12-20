@@ -102,6 +102,14 @@ class DCMTK_DCMSR_EXPORT DSRContextGroup
         return MappingResource;
     }
 
+    /** get context group name
+     ** @return name of the context group (might be empty)
+     */
+    inline const OFString &getName() const
+    {
+        return Name;
+    }
+
     /** get context group keyword
      ** @return keyword of the context group (might be empty)
      */
@@ -248,6 +256,7 @@ class DCMTK_DCMSR_EXPORT DSRContextGroup
     /** constructor
      ** @param  contextIdentifier    identifier of the context group
      *  @param  mappingResource      mapping resource that defines the context group
+     *  @param  contextGroupName     name of the context group (optional)
      *  @param  contextGroupKeyword  keyword of the context group (optional)
      *  @param  contextGroupVersion  version of the context group (optional)
      *  @param  contextGroupUID      unique identifier of the context group (optional)
@@ -256,6 +265,7 @@ class DCMTK_DCMSR_EXPORT DSRContextGroup
      */
     DSRContextGroup(const OFString &contextIdentifier,
                     const OFString &mappingResource,
+                    const OFString &contextGroupName = "",
                     const OFString &contextGroupKeyword = "",
                     const OFString &contextGroupVersion = "",
                     const OFString &contextGroupUID = "",
@@ -370,6 +380,8 @@ class DCMTK_DCMSR_EXPORT DSRContextGroup
     const OFString Identifier;
     /// mapping resource (VR=CS, mandatory)
     const OFString MappingResource;
+    /// context group name (optional)
+    const OFString Name;
     /// context group keyword (optional)
     const OFString Keyword;
     /// context group version (VR=DT, optional)

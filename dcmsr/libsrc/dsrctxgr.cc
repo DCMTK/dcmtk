@@ -28,12 +28,14 @@
 
 DSRContextGroup::DSRContextGroup(const OFString &contextIdentifier,
                                  const OFString &mappingResource,
+                                 const OFString &contextGroupName,
                                  const OFString &contextGroupKeyword,
                                  const OFString &contextGroupVersion,
                                  const OFString &contextGroupUID,
                                  const DSRCodedEntryValue &selectedValue)
   : Identifier(contextIdentifier),
     MappingResource(mappingResource),
+    Name(contextGroupName),
     Keyword(contextGroupKeyword),
     Version(contextGroupVersion),
     UID(contextGroupUID),
@@ -48,6 +50,7 @@ DSRContextGroup::DSRContextGroup(const OFString &contextIdentifier,
 DSRContextGroup::DSRContextGroup(const DSRContextGroup &contextGroup)
   : Identifier(contextGroup.Identifier),
     MappingResource(contextGroup.MappingResource),
+    Name(contextGroup.Name),
     Keyword(contextGroup.Keyword),
     Version(contextGroup.Version),
     UID(contextGroup.UID),
@@ -176,7 +179,10 @@ void DSRContextGroup::cleanup()
 void DSRContextGroup::printHeader(STD_NAMESPACE ostream &stream) const
 {
     /* output some general information on the context group */
-    stream << "CID " << getIdentifier() << OFendl;
+    stream << "CID " << getIdentifier();
+    if (!getName().empty())
+        stream << " (" << getName() << ")";
+    stream << OFendl;
     stream << "  Resource : " << getMappingResource() << OFendl;
     stream << "  Keyword  : " << getKeyword() << OFendl;
     stream << "  Version  : " << getVersion() << OFendl;

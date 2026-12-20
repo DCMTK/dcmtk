@@ -59,6 +59,10 @@ template<class T>
 static void checkStandardCodes()
 {
     T ctxGroup;
+    /* the general information on the context group should be complete */
+    OFCHECK(!ctxGroup.getIdentifier().empty());
+    OFCHECK(!ctxGroup.getName().empty());
+    OFCHECK(!ctxGroup.getKeyword().empty());
     const size_t count = OFstatic_cast(size_t, T::last) + 1;
     for (size_t i = 0; i < count; ++i)
     {
@@ -224,6 +228,12 @@ OFTEST(dcmsr_findAllStandardCodesInContextGroups)
     checkStandardCodes<CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement>();
     checkStandardCodes<CID10013_CTAcquisitionType>();
     checkStandardCodes<CID10033_CTReconstructionAlgorithm>();
+    /* check the general information of some particular context groups */
+    CID7010_KeyObjectSelectionDocumentTitle ctxGroup;
+    OFCHECK_EQUAL(ctxGroup.getIdentifier(), "7010");
+    OFCHECK_EQUAL(ctxGroup.getName(), "Key Object Selection Document Title");
+    OFCHECK_EQUAL(ctxGroup.getKeyword(), "KeyObjectSelectionDocumentTitle");
+    OFCHECK_EQUAL(CID5000_Language().getName(), "Language");
 }
 
 
