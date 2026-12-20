@@ -25,6 +25,14 @@ if(DCMTK_WITH_DOXYGEN)
 
   # create configuration files (expand variables)
   set(DCMTK_VERSION "${DCMTK_PACKAGE_VERSION}${DCMTK_PACKAGE_VERSION_SUFFIX}")
+  # use additional style sheet with a banner for development versions only
+  # (the variable is used as a prefix of the corresponding line in htmldocs.cfg:
+  # empty to enable the line, "#" to comment it out)
+  if(DCMTK_PACKAGE_DATE STREQUAL "DEV")
+    set(DOXYGEN_DEV_VERSION_BANNER "")
+  else()
+    set(DOXYGEN_DEV_VERSION_BANNER "#")
+  endif()
   set(DOXYGEN_INPUT_DIR "${CMAKE_SOURCE_DIR}")
   set(DOXYGEN_DATA_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
   if(DCMTK_WITH_GRAPHVIZ AND DOXYGEN_DOT_EXECUTABLE)

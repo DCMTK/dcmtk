@@ -1,0 +1,44 @@
+/*
+ *  Additional style sheet for the HTML documentation of a development version
+ *  of DCMTK (i.e. the package date is "DEV"). It is only used in addition to
+ *  dcmtk.css if the documentation is not generated for an official release.
+ */
+
+/* banner on top of each page indicating that this is a development version
+   (stays visible when scrolling, above the navigation menu) */
+body::before {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 10000;
+  padding: 6px 10px;
+  border-bottom: 1px solid #E0B040;
+  background-color: #FFF3CD;
+  color: #664D03;
+  font-weight: bold;
+  text-align: center;
+  content: "Development Version: This documentation refers to the current development state of DCMTK, not to an official release.";
+}
+
+html.dark-mode body::before {
+  border-bottom-color: #806020;
+  background-color: #332701;
+  color: #FFDA6A;
+}
+
+/* some space between the banner and the project name in the title area */
+#titlearea {
+  padding-top: 8px;
+}
+
+/* avoid that the target of a link within a page is hidden behind the banner */
+html {
+  scroll-padding-top: 40px;
+}
+
+/* shorter text on small screens */
+@media (max-width: 900px) {
+  body::before {
+    content: "Development Version (not an official release)";
+  }
+}
