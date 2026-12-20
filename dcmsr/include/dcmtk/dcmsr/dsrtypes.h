@@ -252,6 +252,9 @@ extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_KeywordNotInContextGroup;
 /// error: a given string does not match the expected format of a code, e.g. (113000,DCM,"Of Interest")
 extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_InvalidCodeFormat;
 
+/// normal: the SOP Instance is already referenced, e.g. contained in a list of references
+extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_SOPInstanceAlreadyReferenced;
+
 ///@}
 
 

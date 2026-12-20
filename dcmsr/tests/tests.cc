@@ -109,6 +109,7 @@ OFTEST_REGISTER(dcmsr_checkRootConceptName);
 OFTEST_REGISTER(dcmsr_readXMLWithEmptyPatientData);
 OFTEST_REGISTER(dcmsr_readByReferenceRelationshipNotAllowed);
 OFTEST_REGISTER(dcmsr_checkAndCollectInstances);
+OFTEST_REGISTER(dcmsr_addAlreadyReferencedInstance);
 OFTEST_REGISTER(dcmsr_checkEvidence);
 OFTEST_REGISTER(dcmsr_checkStructuredReportSOPClasses);
 OFTEST_REGISTER(dcmsr_rootTemplate);

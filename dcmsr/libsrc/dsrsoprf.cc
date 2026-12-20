@@ -440,6 +440,11 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::addItem(const OFString &s
         /* check whether given SOP Class is the same as stored */
         if (instance->SOPClassUID != sopClassUID)
             result = SR_EC_DifferentSOPClassesForAnInstance;
+        else {
+            /* report that nothing has been added (the caller decides what to do) */
+            DCMSR_DEBUG("SOP Instance \"" << instanceUID << "\" already exists in reference list, ignoring");
+            result = SR_EC_SOPInstanceAlreadyReferenced;
+        }
     }
     return result;
 }

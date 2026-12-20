@@ -142,7 +142,9 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
      *  values is invalid, nothing is done but an error is returned.  If successful, the
      *  item is inserted into the hierarchical structure of studies, series and instances,
      *  if not already contained in the list. In any case, the specified item is selected
-     *  as the current one.
+     *  as the current one.  If the SOP Instance is already contained in the list (with the
+     *  same SOP Class), SR_EC_SOPInstanceAlreadyReferenced is returned, which is regarded
+     *  as successful (i.e. OFCondition::good() returns true).
      ** @param  studyUID     Study Instance UID of the entry to be added
      *  @param  seriesUID    Series Instance UID of the entry to be added
      *  @param  sopClassUID  SOP Class UID of the entry to be added
@@ -150,7 +152,8 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
      *  @param  check        if enabled, check values for validity before adding them.
      *                       See checkSOPInstance() method for details.  Empty values are
      *                       never accepted.
-     ** @return status, EC_Normal if successful, an error code otherwise
+     ** @return status, EC_Normal if successful (SR_EC_SOPInstanceAlreadyReferenced if the
+     *          SOP Instance is already contained in the list), an error code otherwise
      */
     OFCondition addItem(const OFString &studyUID,
                         const OFString &seriesUID,
@@ -161,12 +164,14 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
     /** add item from specified DICOM dataset to the list of references.
      *  Internally, an item representing the given dataset is inserted into the hierarchical
      *  structure of studies, series and instances, if not already contained in the list.
-     *  In any case, the specified item is selected as the current one.
+     *  In any case, the specified item is selected as the current one.  See addItem()
+     *  above for details on the returned status.
      ** @param  dataset  reference to DICOM dataset from which the relevant UIDs are retrieved
      *  @param  check    if enabled, check values for validity before adding them.  See
      *                   checkSOPInstance() method for details.  An empty value is never
      *                   accepted.
-     ** @return status, EC_Normal if successful, an error code otherwise
+     ** @return status, EC_Normal if successful (SR_EC_SOPInstanceAlreadyReferenced if the
+     *          SOP Instance is already contained in the list), an error code otherwise
      */
     OFCondition addItem(DcmItem &dataset,
                         const OFBool check = OFTrue);
@@ -480,7 +485,8 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
          *  Finally, the specified item is selected as the current one.
          ** @param  sopClassUID  SOP Class UID of the entry to be added
          *  @param  instanceUID  SOP Instance UID of the entry to be added
-         ** @return status, EC_Normal if successful, an error code otherwise
+         ** @return status, EC_Normal if successful (SR_EC_SOPInstanceAlreadyReferenced if
+         *          the instance already exists), an error code otherwise
          */
         OFCondition addItem(const OFString &sopClassUID,
                             const OFString &instanceUID);
@@ -604,7 +610,8 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
          ** @param  seriesUID    Series Instance UID of the entry to be added
          *  @param  sopClassUID  SOP Class UID of the entry to be added
          *  @param  instanceUID  SOP Instance UID of the entry to be added
-         ** @return status, EC_Normal if successful, an error code otherwise
+         ** @return status, EC_Normal if successful (SR_EC_SOPInstanceAlreadyReferenced if
+         *          the instance already exists), an error code otherwise
          */
         OFCondition addItem(const OFString &seriesUID,
                             const OFString &sopClassUID,

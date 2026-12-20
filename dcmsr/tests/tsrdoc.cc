@@ -529,6 +529,25 @@ OFTEST(dcmsr_checkAndCollectInstances)
 }
 
 
+OFTEST(dcmsr_addAlreadyReferencedInstance)
+{
+    DSRSOPInstanceReferenceList refList(DCM_CurrentRequestedProcedureEvidenceSequence);
+    OFString uid;
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.1") == EC_Normal);
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.2") == EC_Normal);
+    /* adding the same instance again is successful, but nothing is added */
+    OFCondition status = refList.addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.1");
+    OFCHECK(status.good());
+    OFCHECK(status == SR_EC_SOPInstanceAlreadyReferenced);
+    OFCHECK_EQUAL(refList.getNumberOfInstances(), 2);
+    /* the already referenced instance is selected as the current one */
+    OFCHECK_EQUAL(refList.getSOPInstanceUID(uid), "1.2.3.4.1");
+    /* the same instance with a different SOP Class is still an error */
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.4", UID_MRImageStorage, "1.2.3.4.1") == SR_EC_DifferentSOPClassesForAnInstance);
+    OFCHECK_EQUAL(refList.getNumberOfInstances(), 2);
+}
+
+
 OFTEST(dcmsr_checkEvidence)
 {
     OFList<DSRCompositeReferenceValue> missingObjects;
