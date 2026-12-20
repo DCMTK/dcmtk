@@ -254,9 +254,12 @@ OFTEST(dcmdata_dateTimeWithFlags)
     OFCHECK_EQUAL(string, "1203");
     OFCHECK(DcmTime::getDicomTimeFromOFTime(timeVal, string, IFF_default | IFF_useSpaceSeparator | IFF_useUTCDesignator).good());
     OFCHECK_EQUAL(string, "120301");
-    /* a boolean value selects the method with boolean parameters */
+    /* a boolean value selects the (deprecated) method with boolean parameters */
+#include DCMTK_DIAGNOSTIC_PUSH
+#include DCMTK_DIAGNOSTIC_IGNORE_DEPRECATED_DECLARATIONS
     OFCHECK(DcmTime::getDicomTimeFromOFTime(timeVal, string, OFFalse /*seconds*/).good());
     OFCHECK_EQUAL(string, "1203");
+#include DCMTK_DIAGNOSTIC_POP
     /* check creation of missing parts */
     const OFTime timeVal2(12, 3, OFTime::unspecifiedSecond);
     OFCHECK(DcmTime::getDicomTimeFromOFTime(timeVal2, string, IFF_showSeconds | IFF_showFraction).good());
@@ -289,9 +292,12 @@ OFTEST(dcmdata_dateTimeWithFlags)
     OFCHECK_EQUAL(string, "200204101203");
     OFCHECK(DcmDateTime::getDicomDateTimeFromOFDateTime(OFDateTime(2002, 4, 10, 12, 3, 15, 0.0), string, IFF_default | IFF_useSpaceSeparator | IFF_useUTCDesignator).good());
     OFCHECK_EQUAL(string, "20020410120315+0000");
-    /* a boolean value selects the method with boolean parameters */
+    /* a boolean value selects the (deprecated) method with boolean parameters */
+#include DCMTK_DIAGNOSTIC_PUSH
+#include DCMTK_DIAGNOSTIC_IGNORE_DEPRECATED_DECLARATIONS
     OFCHECK(DcmDateTime::getDicomDateTimeFromOFDateTime(dateTimeVal, string, OFFalse /*seconds*/).good());
     OFCHECK_EQUAL(string, "200204101203");
+#include DCMTK_DIAGNOSTIC_POP
     /* check creation of missing parts (but a missing time zone is never created) */
     const OFDateTime dateTimeVal2(OFDate(2002, 4, 10), OFTime(12, 3, OFTime::unspecifiedSecond));
     OFCHECK(DcmDateTime::getDicomDateTimeFromOFDateTime(dateTimeVal2, string, IFF_default | IFF_showFraction).good());

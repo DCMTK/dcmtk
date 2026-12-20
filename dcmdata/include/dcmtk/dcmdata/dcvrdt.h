@@ -111,6 +111,7 @@ class DCMTK_DCMDATA_EXPORT DcmDateTime
      *  where the brackets enclose optional parts. If the current system date/time or parts
      *  of it are unavailable, the corresponding values are set to "0" and an error code is
      *  returned - in fact, the date is set to "19000101" if unavailable.
+     *  @deprecated Please use setCurrentDateTime(const OFISOFormatFlags) instead.
      *  @param seconds add optional seconds ("SS") if OFTrue
      *  @param fraction add optional fractional part of a second (".FFFFFF") if OFTrue
      *    (requires parameter 'seconds' to be also OFTrue)
@@ -119,6 +120,7 @@ class DCMTK_DCMDATA_EXPORT DcmDateTime
      *    Time (UTC).
      *  @return EC_Normal upon success, an error code otherwise
      */
+    OFdeprecated_msg("use setCurrentDateTime(const OFISOFormatFlags) instead")
     OFCondition setCurrentDateTime(const OFBool seconds,
                                    const OFBool fraction = OFFalse,
                                    const OFBool timeZone = OFFalse);
@@ -220,6 +222,8 @@ class DCMTK_DCMDATA_EXPORT DcmDateTime
      *  where the brackets enclose optional parts. If the current system date/time or parts
      *  of it are unavailable, the corresponding values are set to "0" and an error code is
      *  returned - in fact, the date is set to "19000101" if unavailable.
+     *  @deprecated Please use getCurrentDateTime(OFString&,
+     *    const OFISOFormatFlags) instead.
      *  @param dicomDateTime reference to string variable where the result is stored
      *  @param seconds add optional seconds ("SS") if OFTrue (and a value is specified)
      *  @param fraction add optional fractional part of a second (".FFFFFF") if OFTrue
@@ -231,6 +235,7 @@ class DCMTK_DCMDATA_EXPORT DcmDateTime
      *    part of a second) if no value is specified
      *  @return EC_Normal upon success, an error code otherwise
      */
+    OFdeprecated_msg("use getCurrentDateTime(OFString&, const OFISOFormatFlags) instead")
     static OFCondition getCurrentDateTime(OFString &dicomDateTime,
                                           const OFBool seconds,
                                           const OFBool fraction = OFFalse,
@@ -257,6 +262,8 @@ class DCMTK_DCMDATA_EXPORT DcmDateTime
      *  where the brackets enclose optional parts. If the current system date/time or parts
      *  of it are unavailable, the corresponding values are set to "0" and an error code is
      *  returned - in fact, the date is set to "19000101" if unavailable.
+     *  @deprecated Please use getDicomDateTimeFromOFDateTime(const OFDateTime&,
+     *    OFString&, const OFISOFormatFlags) instead.
      *  @param dateTimeValue date and time to be converted to DICOM format
      *  @param dicomDateTime reference to string variable where the result is stored
      *  @param seconds add optional seconds ("SS") if OFTrue (and a value is specified)
@@ -269,6 +276,7 @@ class DCMTK_DCMDATA_EXPORT DcmDateTime
      *    part of a second) if no value is specified
      *  @return EC_Normal upon success, an error code otherwise
      */
+    OFdeprecated_msg("use getDicomDateTimeFromOFDateTime(const OFDateTime&, OFString&, const OFISOFormatFlags) instead")
     static OFCondition getDicomDateTimeFromOFDateTime(const OFDateTime &dateTimeValue,
                                                       OFString &dicomDateTime,
                                                       const OFBool seconds,

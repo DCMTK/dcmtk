@@ -112,11 +112,13 @@ class DCMTK_DCMDATA_EXPORT DcmTime
      *  the brackets enclose optional parts. If the current system time or parts of it
      *  are unavailable, the corresponding values are set to "0" and an error code is
      *  returned.
+     *  @deprecated Please use setCurrentTime(const OFISOFormatFlags) instead.
      *  @param seconds add optional seconds ("SS") if OFTrue
      *  @param fraction add optional fractional part of a second (".FFFFFF") if OFTrue
      *   (requires parameter 'seconds' to be also OFTrue)
      *  @return EC_Normal upon success, an error code otherwise
      */
+    OFdeprecated_msg("use setCurrentTime(const OFISOFormatFlags) instead")
     OFCondition setCurrentTime(const OFBool seconds,
                                const OFBool fraction = OFFalse);
 
@@ -221,6 +223,7 @@ class DCMTK_DCMDATA_EXPORT DcmTime
      *  the brackets enclose optional parts. If the current system time or parts of it
      *  are unavailable, the corresponding values are set to "0" and an error code is
      *  returned.
+     *  @deprecated Please use getCurrentTime(OFString&, const OFISOFormatFlags) instead.
      *  @param dicomTime reference to string variable where the result is stored
      *  @param seconds add optional seconds ("SS") if OFTrue (and a value is specified)
      *  @param fraction add optional fractional part of a second (".FFFFFF") if OFTrue
@@ -229,6 +232,7 @@ class DCMTK_DCMDATA_EXPORT DcmTime
      *    part of a second) if no value is specified
      *  @return EC_Normal upon success, an error code otherwise
      */
+    OFdeprecated_msg("use getCurrentTime(OFString&, const OFISOFormatFlags) instead")
     static OFCondition getCurrentTime(OFString &dicomTime,
                                       const OFBool seconds,
                                       const OFBool fraction = OFFalse,
@@ -253,6 +257,8 @@ class DCMTK_DCMDATA_EXPORT DcmTime
      *  the brackets enclose optional parts. If the current system time or parts of it
      *  are unavailable, the corresponding values are set to "0" and an error code is
      *  returned.
+     *  @deprecated Please use getDicomTimeFromOFTime(const OFTime&, OFString&,
+     *    const OFISOFormatFlags) instead.
      *  @param timeValue time to be converted to DICOM format
      *  @param dicomTime reference to string variable where the result is stored
      *  @param seconds add optional seconds ("SS") if OFTrue (and a value is specified)
@@ -262,6 +268,7 @@ class DCMTK_DCMDATA_EXPORT DcmTime
      *    part of a second) if no value is specified
      *  @return EC_Normal upon success, an error code otherwise
      */
+    OFdeprecated_msg("use getDicomTimeFromOFTime(const OFTime&, OFString&, const OFISOFormatFlags) instead")
     static OFCondition getDicomTimeFromOFTime(const OFTime &timeValue,
                                               OFString &dicomTime,
                                               const OFBool seconds,
