@@ -1217,6 +1217,29 @@ AS_HELP_STRING([--without-openjpeg], [don't include OpenJPEG support])],
 
 
 dnl -------------------------------------------------------
+dnl Check for JasPer support
+dnl -------------------------------------------------------
+
+AC_MSG_CHECKING(whether to include JasPer support)
+AH_TEMPLATE(WITH_JASPER, [Define if we are compiling with JasPer support.])
+AC_ARG_WITH(jasper,
+[AS_HELP_STRING([--with-jasper], [include JasPer support (default: yes)])
+AS_HELP_STRING([--without-jasper], [don't include JasPer support])],
+[ case "$withval" in
+  yes)
+    AC_MSG_RESULT(yes)
+    AC_DEFINE(WITH_JASPER)
+    ;;
+  *)
+    AC_MSG_RESULT(no)
+    ;;
+  esac ],
+  [ AC_MSG_RESULT(yes)
+    AC_DEFINE(WITH_JASPER) ]
+)
+
+
+dnl -------------------------------------------------------
 dnl Check for libsndfile support
 dnl -------------------------------------------------------
 
