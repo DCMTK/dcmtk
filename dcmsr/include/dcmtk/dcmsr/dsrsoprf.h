@@ -443,6 +443,13 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
          */
         void clear();
 
+        /** set purpose of reference from a further occurrence of the instance.  The value
+         *  is only set if the member variable is still empty.  A warning is reported if
+         *  both values are non-empty and different.
+         ** @param  codeValue  purpose of reference of further occurrence (might be empty)
+         */
+        void setPurposeOfReferenceIfEmpty(const DSRCodedEntryValue &codeValue);
+
         /// SOP Class UID (VR=UI, type 1)
         const OFString SOPClassUID;
         /// SOP Instance UID (VR=UI, type 1)

@@ -884,6 +884,119 @@ OFTEST(dcmsr_readXMLEmptySeries)
 }
 
 
+OFTEST(dcmsr_readDuplicatePurposeOfReference)
+{
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    /* create a reference list with the same instances in more than one item of a series */
+    const DSRCodedEntryValue purpose1(CODE_DCM_SourceImageForSegmentation);
+    const DSRCodedEntryValue purpose2(CODE_DCM_UncompressedPredecessor);
+    const char *sopClassUID[] = { UID_CTImageStorage, UID_CTImageStorage, UID_CTImageStorage, UID_CTImageStorage, UID_CTImageStorage, UID_MRImageStorage };
+    const char *instanceUID[] = { "1.2.3.4.1", "1.2.3.4.1", "1.2.3.4.2", "1.2.3.4.2", "1.2.3.4.3", "1.2.3.4.3" };
+    const DSRCodedEntryValue *purpose[] = { NULL, &purpose1, &purpose1, &purpose2, NULL, &purpose1 };
+    DcmItem dataset;
+    DcmItem *studyItem = NULL;
+    DcmItem *seriesItem = NULL;
+    DcmItem *sopItem = NULL;
+    OFCHECK(dataset.findOrCreateSequenceItem(DCM_CurrentRequestedProcedureEvidenceSequence, studyItem, 0).good());
+    if (studyItem != NULL)
+    {
+        OFCHECK(studyItem->putAndInsertString(DCM_StudyInstanceUID, "1.2.3").good());
+        OFCHECK(studyItem->findOrCreateSequenceItem(DCM_ReferencedSeriesSequence, seriesItem, 0).good());
+        if (seriesItem != NULL)
+        {
+            OFCHECK(seriesItem->putAndInsertString(DCM_SeriesInstanceUID, "1.2.3.4").good());
+            for (int i = 0; i < 6; ++i)
+            {
+                OFCHECK(seriesItem->findOrCreateSequenceItem(DCM_ReferencedSOPSequence, sopItem, i).good());
+                if (sopItem != NULL)
+                {
+                    OFCHECK(sopItem->putAndInsertString(DCM_ReferencedSOPClassUID, sopClassUID[i]).good());
+                    OFCHECK(sopItem->putAndInsertString(DCM_ReferencedSOPInstanceUID, instanceUID[i]).good());
+                    if (purpose[i] != NULL)
+                        OFCHECK(purpose[i]->writeSequence(*sopItem, DCM_PurposeOfReferenceCodeSequence).good());
+                }
+            }
+        }
+    }
+    DSRSOPInstanceReferenceList refList(DCM_CurrentRequestedProcedureEvidenceSequence);
+    DSRCodedEntryValue codeValue;
+    OFCHECK(refList.read(dataset, "1" /*type*/, 0 /*flags*/).good());
+    OFCHECK_EQUAL(refList.getNumberOfInstances(), 3);
+    /* an empty purpose of reference is set from a further occurrence */
+    OFCHECK(refList.gotoItem(UID_CTImageStorage, "1.2.3.4.1").good());
+    OFCHECK(refList.getPurposeOfReference(codeValue).good());
+    OFCHECK(codeValue == purpose1);
+    /* a different purpose of reference is ignored */
+    OFCHECK(refList.gotoItem(UID_CTImageStorage, "1.2.3.4.2").good());
+    OFCHECK(refList.getPurposeOfReference(codeValue).good());
+    OFCHECK(codeValue == purpose1);
+    /* a further occurrence with a different SOP Class is ignored completely */
+    OFCHECK(refList.gotoItem(UID_CTImageStorage, "1.2.3.4.3").good());
+    OFCHECK(refList.getPurposeOfReference(codeValue).good());
+    OFCHECK(codeValue.isEmpty());
+}
+
+
+OFTEST(dcmsr_readXMLDuplicatePurposeOfReference)
+{
+#ifdef WITH_LIBXML
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    /* create an XML document with the same instances in more than one element of a series */
+    OFString filename;
+    if (OFTempFile::createFile(filename, NULL /*fd_out*/, O_RDWR, "" /*dir*/, "tsrdoc_" /*prefix*/, ".xml" /*postfix*/).good())
+    {
+        const DSRCodedEntryValue purpose1(CODE_DCM_SourceImageForSegmentation);
+        const DSRCodedEntryValue purpose2(CODE_DCM_UncompressedPredecessor);
+        const char *purposeXML1 = "<purpose><value>121233</value><scheme><designator>DCM</designator></scheme>"
+                                  "<meaning>Source image for segmentation</meaning></purpose>";
+        const char *purposeXML2 = "<purpose><value>121320</value><scheme><designator>DCM</designator></scheme>"
+                                  "<meaning>Uncompressed predecessor</meaning></purpose>";
+        STD_NAMESPACE ofstream stream(filename.c_str());
+        stream << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" << OFendl
+               << "<evidence type=\"Current Requested Procedure\">" << OFendl
+               << "<study uid=\"1.2.3\">" << OFendl
+               << "<series uid=\"1.2.3.4\">" << OFendl
+               << "<value><sopclass uid=\"" << UID_CTImageStorage << "\"/><instance uid=\"1.2.3.4.1\"/></value>" << OFendl
+               << "<value><sopclass uid=\"" << UID_CTImageStorage << "\"/><instance uid=\"1.2.3.4.1\"/>" << purposeXML1 << "</value>" << OFendl
+               << "<value><sopclass uid=\"" << UID_CTImageStorage << "\"/><instance uid=\"1.2.3.4.2\"/>" << purposeXML1 << "</value>" << OFendl
+               << "<value><sopclass uid=\"" << UID_CTImageStorage << "\"/><instance uid=\"1.2.3.4.2\"/>" << purposeXML2 << "</value>" << OFendl
+               << "<value><sopclass uid=\"" << UID_CTImageStorage << "\"/><instance uid=\"1.2.3.4.3\"/></value>" << OFendl
+               << "<value><sopclass uid=\"" << UID_MRImageStorage << "\"/><instance uid=\"1.2.3.4.3\"/>" << purposeXML1 << "</value>" << OFendl
+               << "</series>" << OFendl
+               << "</study>" << OFendl
+               << "</evidence>" << OFendl;
+        stream.close();
+        DSRXMLDocument doc;
+        OFCHECK(doc.read(filename, 0 /*flags*/).good());
+        DSRSOPInstanceReferenceList xmlList(DCM_CurrentRequestedProcedureEvidenceSequence);
+        DSRCodedEntryValue codeValue;
+        OFCHECK(xmlList.readXML(doc, doc.getRootNode().getChild(), 0 /*flags*/).good());
+        OFCHECK_EQUAL(xmlList.getNumberOfInstances(), 3);
+        /* an empty purpose of reference is set from a further occurrence */
+        OFCHECK(xmlList.gotoItem(UID_CTImageStorage, "1.2.3.4.1").good());
+        OFCHECK(xmlList.getPurposeOfReference(codeValue).good());
+        OFCHECK(codeValue == purpose1);
+        /* a different purpose of reference is ignored */
+        OFCHECK(xmlList.gotoItem(UID_CTImageStorage, "1.2.3.4.2").good());
+        OFCHECK(xmlList.getPurposeOfReference(codeValue).good());
+        OFCHECK(codeValue == purpose1);
+        /* a further occurrence with a different SOP Class is ignored completely */
+        OFCHECK(xmlList.gotoItem(UID_CTImageStorage, "1.2.3.4.3").good());
+        OFCHECK(xmlList.getPurposeOfReference(codeValue).good());
+        OFCHECK(codeValue.isEmpty());
+        OFStandard::deleteFile(filename);
+    } else
+        OFCHECK_FAIL("cannot create temporary file");
+#else
+    OFTEST_LOG_SKIPPED("libxml");
+#endif
+}
+
+
 OFTEST(dcmsr_readSeriesInMultipleItems)
 {
     /* make sure data dictionary is loaded */

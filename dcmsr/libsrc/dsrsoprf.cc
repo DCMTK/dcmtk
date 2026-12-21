@@ -65,6 +65,25 @@ void DSRSOPInstanceReferenceList::InstanceStruct::clear()
 }
 
 
+void DSRSOPInstanceReferenceList::InstanceStruct::setPurposeOfReferenceIfEmpty(const DSRCodedEntryValue &codeValue)
+{
+    if (!codeValue.isEmpty())
+    {
+        /* only set the value if the member variable is still empty */
+        if (PurposeOfReference.isEmpty())
+        {
+            DCMSR_DEBUG("Using purpose of reference of further occurrence for SOP Instance \"" << InstanceUID << "\"");
+            PurposeOfReference = codeValue;
+        }
+        else if (codeValue != PurposeOfReference)
+        {
+            DCMSR_WARN("Different purpose of reference " << codeValue << " for SOP Instance \"" << InstanceUID
+                << "\" in reference list, ignoring");
+        }
+    }
+}
+
+
 
 // --- DSRSOPInstanceReferenceList::InstanceIndexStruct ---
 
@@ -286,6 +305,10 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::read(DcmItem &dataset,
                             << "with different SOP Class \"" << instance->SOPClassUID << "\", ignoring");
                     } else {
                         DCMSR_WARN("SOP Instance \"" << instanceUID << "\" already exists in reference list, ignoring");
+                        /* but use the purpose of reference of this entry (if needed) */
+                        DSRCodedEntryValue purposeOfReference;
+                        purposeOfReference.readSequence(*item, DCM_PurposeOfReferenceCodeSequence, "3", flags);
+                        instance->setPurposeOfReferenceIfEmpty(purposeOfReference);
                     }
                 }
             }
@@ -373,7 +396,7 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::readXML(const DSRXMLDocum
             cursor = doc.getNamedNode(cursor, "value");
             if (cursor.valid())
             {
-                DSRXMLCursor instanceCursor = cursor.getChild();
+                const DSRXMLCursor instanceCursor = cursor.getChild();
                 if (!doc.getStringFromAttribute(doc.getNamedNode(instanceCursor, "sopclass"), sopClassUID, "uid").empty() &&
                     !doc.getStringFromAttribute(doc.getNamedNode(instanceCursor, "instance"), instanceUID, "uid").empty())
                 {
@@ -386,15 +409,8 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::readXML(const DSRXMLDocum
                         instance = appendInstance(sopClassUID, instanceUID);
                         if (instance != NULL)
                         {
-                            /* iterate over further child nodes */
-                            while (instanceCursor.valid())
-                            {
-                                /* check for known element tags */
-                                if (doc.matchNode(instanceCursor, "purpose"))
-                                    instance->PurposeOfReference.readXML(doc, instanceCursor, flags);
-                                /* proceed with next node */
-                                instanceCursor.gotoNext();
-                            }
+                            /* read additional information */
+                            instance->PurposeOfReference.readXML(doc, doc.getNamedNode(instanceCursor, "purpose", OFFalse /*required*/), flags);
                             result = EC_Normal;
                         } else {
                             result = EC_MemoryExhausted;
@@ -408,6 +424,10 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::readXML(const DSRXMLDocum
                                 << "with different SOP Class \"" << instance->SOPClassUID << "\", ignoring");
                         } else {
                             DCMSR_WARN("SOP Instance \"" << instanceUID << "\" already exists in reference list, ignoring");
+                            /* but use the purpose of reference of this entry (if needed) */
+                            DSRCodedEntryValue purposeOfReference;
+                            purposeOfReference.readXML(doc, doc.getNamedNode(instanceCursor, "purpose", OFFalse /*required*/), flags);
+                            instance->setPurposeOfReferenceIfEmpty(purposeOfReference);
                         }
                     }
                 }
