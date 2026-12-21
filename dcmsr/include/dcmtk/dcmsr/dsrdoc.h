@@ -1505,10 +1505,10 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     DcmUniqueIdentifier InstanceCreatorUID;
     /// Coding Scheme Identification Sequence: (SQ, 1-n, 3)
     DSRCodingSchemeIdentificationList CodingSchemeIdentification;
-    /// Context Group Identification Sequence: (SQ, 1-n, 3)
-     // - tbd: optional attribute not yet supported
-    /// Mapping Resource Identification Sequence: (SQ, 1-n, 3)
-     // - tbd: optional attribute not yet supported
+    // Context Group Identification Sequence: (SQ, 1-n, 3)
+    // - tbd: optional attribute not yet supported
+    // Mapping Resource Identification Sequence: (SQ, 1-n, 3)
+    // - tbd: optional attribute not yet supported
     /// Timezone Offset from UTC: (SH, 1, 3)
     DcmShortString      TimezoneOffsetFromUTC;
 
@@ -1598,8 +1598,8 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     DcmLongString       ProtocolName;
     /// Series Description: (LO, 1, 3)
     DcmLongString       SeriesDescription;
-    /// Series Description Code Sequence: (SQ, 1, 3)
-     // - tbd: optional attribute not yet supported
+    // Series Description Code Sequence: (SQ, 1, 3)
+    // - tbd: optional attribute not yet supported
     /// Referenced Performed Procedure Step Sequence: (SQ, 1, 2)
     DcmSequenceOfItems  ReferencedPerformedProcedureStep;
     // Treatment Session UID: (UI, 1, 3)
@@ -1644,18 +1644,18 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     DcmTime             ContentTime;
     /// Verifying Observer Sequence: (SQ, 1-n, 1C)
     DcmSequenceOfItems  VerifyingObserver;
-    /// Author Observer Sequence: (SQ, 1-n, 3)
-     // - tbd: optional attribute not yet supported
-    /// Participant Sequence: (SQ, 1-n, 3)
-     // - tbd: optional attribute not yet supported
-    /// Custodial Organization Sequence: (SQ, 1, 3)
-     // - tbd: optional attribute not yet supported
+    // Author Observer Sequence: (SQ, 1-n, 3)
+    // - tbd: optional attribute not yet supported
+    // Participant Sequence: (SQ, 1-n, 3)
+    // - tbd: optional attribute not yet supported
+    // Custodial Organization Sequence: (SQ, 1, 3)
+    // - tbd: optional attribute not yet supported
     /// Predecessor Documents Sequence: (SQ, 1-n, 1C)
     DSRSOPInstanceReferenceList PredecessorDocuments;
     /// Identical Documents Sequence: (SQ, 1-n, 1C)
     DSRSOPInstanceReferenceList IdenticalDocuments;
     // Referenced Request Sequence: (SQ, 1-n, 1C)
-     // - tbd: conditional attribute not yet supported
+    // - tbd: conditional attribute not yet supported
     /// Performed Procedure Code Sequence: (SQ, 1-n, 2)
     DcmSequenceOfItems  PerformedProcedureCode;
     /// Current Requested Procedure Evidence Sequence: (SQ, 1-n, 1C)

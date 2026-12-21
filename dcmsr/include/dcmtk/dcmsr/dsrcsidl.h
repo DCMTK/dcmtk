@@ -329,8 +329,8 @@ class DCMTK_DCMSR_EXPORT DSRCodingSchemeIdentificationList
         OFString CodingSchemeVersion;
         /// Coding Scheme Responsible Organization (VR=ST, type 3)
         OFString CodingSchemeResponsibleOrganization;
-        /// Coding Scheme Resources Sequence (VR=SQ, type 3)
-         // - tbd: optional attribute not yet supported
+        // Coding Scheme Resources Sequence (VR=SQ, type 3)
+        // - tbd: optional attribute not yet supported
     };
 
     /** add the specified coding scheme to the list (if not existent)
