@@ -322,6 +322,8 @@ makeOFConditionConst(SR_EC_InconsistentEvidence,                OFM_dcmsr, 41, O
 makeOFConditionConst(SR_EC_KeywordNotInContextGroup,            OFM_dcmsr, 42, OF_error, "Keyword not in Context Group");
 makeOFConditionConst(SR_EC_InvalidCodeFormat,                   OFM_dcmsr, 43, OF_error, "Invalid Code Format");
 makeOFConditionConst(SR_EC_SOPInstanceAlreadyReferenced,        OFM_dcmsr, 44, OF_ok,    "SOP Instance already referenced");
+makeOFConditionConst(SR_EC_SOPInstanceInDifferentSeries,        OFM_dcmsr, 45, OF_error, "SOP Instance already referenced in different series");
+makeOFConditionConst(SR_EC_SeriesInDifferentStudy,              OFM_dcmsr, 46, OF_error, "Series already referenced in different study");
 
 // NOTE:
 // error codes 500 and above are reserved for the SR IOD classes (see "cmr/ioddef.h"),

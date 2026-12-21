@@ -1151,6 +1151,10 @@ OFTEST(dcmsr_KeyObjectSelectionDocumentIOD)
     OFCHECK(kos.addObjectReference(object, TID2010_KeyObjectSelection::ImageObject) == SR_EC_InvalidValue);
     OFCHECK(object.putAndInsertString(DCM_StudyInstanceUID, "").good());
     OFCHECK(kos.addObjectReference(object).bad());
+    /* an object that is already referenced in a different series is rejected */
+    createCompositeObject(object, UID_TwelveLeadECGWaveformStorage, "1.2.3.4.5.6.7.13", "1.2.3.4.5.6.7.101", "1.2.3.4.5.6.7.100");
+    OFCHECK(kos.addObjectReference(object) == SR_EC_SOPInstanceInDifferentSeries);
+    OFCHECK_EQUAL(kos.getTemplateContent().countNodes(), numNodes);
     OFCHECK_EQUAL(kos.getCurrentRequestedProcedureEvidence().getNumberOfInstances(), 3);
     OFCHECK(kos.isValid());
     /* use the template class for further content items */

@@ -36,6 +36,8 @@
 #include "dcmtk/dcmdata/dcvrui.h"
 #include "dcmtk/dcmdata/dcvrur.h"
 
+#include <set>   /* for std::set */
+
 
 // --- DSRSOPInstanceReferenceList::InstanceStruct ---
 
@@ -58,7 +60,8 @@ void DSRSOPInstanceReferenceList::InstanceStruct::clear()
 
 
 DSRSOPInstanceReferenceList::InstanceIndexStruct::InstanceIndexStruct()
-  : Entries()
+  : Entries(),
+    NumberOfDuplicates(0)
 {
 }
 
@@ -66,6 +69,7 @@ DSRSOPInstanceReferenceList::InstanceIndexStruct::InstanceIndexStruct()
 void DSRSOPInstanceReferenceList::InstanceIndexStruct::clear()
 {
     Entries.clear();
+    NumberOfDuplicates = 0;
 }
 
 
@@ -73,7 +77,11 @@ void DSRSOPInstanceReferenceList::InstanceIndexStruct::addEntry(const IndexEntry
 {
     /* the key is a pointer to the SOP Instance UID stored in the instance structure,
      * further occurrences of the same UID are inserted after the existing ones */
-    Entries.insert(OFMake_pair(&((*entry.Instance)->InstanceUID), entry));
+    const OFString *key = &((*entry.Instance)->InstanceUID);
+    std::multimap<const OFString *, IndexEntryStruct, InstanceUIDCompareStruct>::iterator iter = Entries.insert(OFMake_pair(key, entry));
+    /* count further occurrences, i.e. check whether the previous entry has the same key */
+    if ((iter != Entries.begin()) && (*((--iter)->first) == *key))
+        ++NumberOfDuplicates;
 }
 
 
@@ -82,11 +90,23 @@ void DSRSOPInstanceReferenceList::InstanceIndexStruct::removeEntry(const OFStrin
 {
     std::multimap<const OFString *, IndexEntryStruct, InstanceUIDCompareStruct>::iterator iter = Entries.lower_bound(&instanceUID);
     const std::multimap<const OFString *, IndexEntryStruct, InstanceUIDCompareStruct>::iterator last = Entries.upper_bound(&instanceUID);
+    /* check whether there is more than one occurrence of the SOP Instance UID */
+    OFBool multiple = OFFalse;
+    if (iter != last)
+    {
+        std::multimap<const OFString *, IndexEntryStruct, InstanceUIDCompareStruct>::iterator next = iter;
+        multiple = (++next != last);
+    }
     /* search for the occurrence in the given series */
     while ((iter != last) && (iter->second.Series != series))
         ++iter;
     if (iter != last)
+    {
         Entries.erase(iter);
+        /* if there was more than one occurrence, there is one duplicate less */
+        if (multiple)
+            --NumberOfDuplicates;
+    }
 }
 
 
@@ -887,28 +907,31 @@ OFCondition DSRSOPInstanceReferenceList::StudyStruct::gotoNextItem()
 }
 
 
-OFCondition DSRSOPInstanceReferenceList::StudyStruct::addItem(const OFString &seriesUID,
-                                                              const OFString &sopClassUID,
-                                                              const OFString &instanceUID)
+DSRSOPInstanceReferenceList::SeriesStruct *DSRSOPInstanceReferenceList::StudyStruct::appendSeries(const OFString &seriesUID)
 {
-    OFCondition result = EC_Normal;
-    /* check whether series already exists */
-    SeriesStruct *series = gotoSeries(seriesUID);
-    if (series == NULL)
-    {
-        /* if not create new series item and add it to the list */
-        series = new SeriesStruct(seriesUID, *this, Index);
-        if (series != NULL)
-        {
-            SeriesList.push_back(series);
-            /* set cursor to new position */
-            Iterator = --SeriesList.end();
-        } else
-            result = EC_MemoryExhausted;
-    }
-    /* do the same for the instance level */
+    SeriesStruct *series = new SeriesStruct(seriesUID, *this, Index);
     if (series != NULL)
-        result = series->addItem(sopClassUID, instanceUID);
+    {
+        /* add it to the list of series */
+        SeriesList.push_back(series);
+        /* set cursor to new position */
+        Iterator = --SeriesList.end();
+    }
+    return series;
+}
+
+
+OFBool DSRSOPInstanceReferenceList::StudyStruct::hasSeries(const OFString &seriesUID) const
+{
+    OFBool result = OFFalse;
+    OFListConstIterator(SeriesStruct *) iter = SeriesList.begin();
+    const OFListConstIterator(SeriesStruct *) last = SeriesList.end();
+    /* search for given series UID */
+    while ((iter != last) && !result)
+    {
+        result = (*iter != NULL) && ((*iter)->SeriesUID == seriesUID);
+        ++iter;
+    }
     return result;
 }
 
@@ -963,6 +986,14 @@ void DSRSOPInstanceReferenceList::StudyStruct::removeIncompleteItems()
 
 
 // --- DSRSOPInstanceReferenceList ---
+
+/* addItem() flags */
+const size_t DSRSOPInstanceReferenceList::AF_acceptInstanceInDifferentSeries = 1 << 0;
+const size_t DSRSOPInstanceReferenceList::AF_acceptSeriesInDifferentStudy    = 1 << 1;
+/* shortcuts */
+const size_t DSRSOPInstanceReferenceList::AF_acceptDuplicates                = DSRSOPInstanceReferenceList::AF_acceptInstanceInDifferentSeries |
+                                                                               DSRSOPInstanceReferenceList::AF_acceptSeriesInDifferentStudy;
+
 
 DSRSOPInstanceReferenceList::DSRSOPInstanceReferenceList(const DcmTagKey &sequence)
   : SequenceTag(sequence),
@@ -1246,7 +1277,8 @@ OFCondition DSRSOPInstanceReferenceList::addItem(const OFString &studyUID,
                                                  const OFString &seriesUID,
                                                  const OFString &sopClassUID,
                                                  const OFString &instanceUID,
-                                                 const OFBool check)
+                                                 const OFBool check,
+                                                 const size_t flags)
 {
     OFCondition result = EC_Normal;
     /* check parameters first */
@@ -1261,30 +1293,130 @@ OFCondition DSRSOPInstanceReferenceList::addItem(const OFString &studyUID,
     }
     if (result.good())
     {
+        /* search for the study and series (only once, the cursor is set if found) */
         StudyStruct *study = gotoStudy(studyUID);
-        /* check whether study already exists */
-        if (study == NULL)
-        {
-            /* if not create new study item and add it to the list */
-            study = new StudyStruct(studyUID, Index);
-            if (study != NULL)
-            {
-                StudyList.push_back(study);
-                /* set cursor to new position */
-                Iterator = --StudyList.end();
-            } else
-                result = EC_MemoryExhausted;
-        }
-        /* do the same for the series and instance level */
+        SeriesStruct *series = (study != NULL) ? study->gotoSeries(seriesUID) : NULL;
+        /* then, check for duplicate references (before anything is added) */
+        result = checkDuplicateReference(study, series, seriesUID, sopClassUID, instanceUID, flags);
+        /* finally, insert the item into the list */
+        if (result.good())
+            result = insertItem(study, series, studyUID, seriesUID, sopClassUID, instanceUID);
+    }
+    return result;
+}
+
+
+OFCondition DSRSOPInstanceReferenceList::insertItem(StudyStruct *study,
+                                                    SeriesStruct *series,
+                                                    const OFString &studyUID,
+                                                    const OFString &seriesUID,
+                                                    const OFString &sopClassUID,
+                                                    const OFString &instanceUID)
+{
+    OFCondition result = EC_Normal;
+    /* a series without a study is not allowed */
+    if ((study == NULL) && (series != NULL))
+        result = EC_IllegalParameter;
+    /* create new study item (if needed) and add it to the list */
+    if (result.good() && (study == NULL))
+    {
+        study = new StudyStruct(studyUID, Index);
         if (study != NULL)
-            result = study->addItem(seriesUID, sopClassUID, instanceUID);
+        {
+            StudyList.push_back(study);
+            /* set cursor to new position */
+            Iterator = --StudyList.end();
+        } else
+            result = EC_MemoryExhausted;
+    }
+    /* do the same for the series level */
+    if (result.good() && (series == NULL))
+    {
+        series = study->appendSeries(seriesUID);
+        if (series == NULL)
+            result = EC_MemoryExhausted;
+    }
+    /* and finally for the instance level */
+    if (result.good())
+        result = series->addItem(sopClassUID, instanceUID);
+    return result;
+}
+
+
+OFCondition DSRSOPInstanceReferenceList::checkDuplicateReference(const StudyStruct *study,
+                                                                 const SeriesStruct *series,
+                                                                 const OFString &seriesUID,
+                                                                 const OFString &sopClassUID,
+                                                                 const OFString &instanceUID,
+                                                                 const size_t flags) const
+{
+    OFCondition result = EC_Normal;
+    const StudyStruct *otherStudy = NULL;
+    const IndexEntryStruct *otherEntry = NULL;
+    /* check whether a new series would be added */
+    if (series == NULL)
+    {
+        OFListConstIterator(StudyStruct *) iter = StudyList.begin();
+        const OFListConstIterator(StudyStruct *) last = StudyList.end();
+        /* search for the series in all other studies */
+        while ((iter != last) && (otherStudy == NULL))
+        {
+            if ((*iter != NULL) && (*iter != study) && ((*iter)->hasSeries(seriesUID)))
+                otherStudy = *iter;
+            ++iter;
+        }
+    }
+    /* check whether a new instance would be added (i.e. it is not yet contained in the series) */
+    if (Index.findEntry(instanceUID, series) == NULL)
+    {
+        /* search for the instance in all other series */
+        otherEntry = Index.findEntry(instanceUID);
+    }
+    /* determine whether the duplicate references (if any) are accepted */
+    const OFBool seriesAccepted = (otherStudy == NULL) || (flags & AF_acceptSeriesInDifferentStudy);
+    const OFBool instanceAccepted = (otherEntry == NULL) || (flags & AF_acceptInstanceInDifferentSeries);
+    const OFBool accepted = seriesAccepted && instanceAccepted;
+    /* report a series that is already referenced in a different study */
+    if (otherStudy != NULL)
+    {
+        if (accepted)
+        {
+            DCMSR_WARN("Series \"" << seriesUID << "\" already exists in reference list in different study \""
+                << otherStudy->StudyUID << "\", adding anyway");
+        } else {
+            DCMSR_DEBUG("Series \"" << seriesUID << "\" already exists in reference list in different study \""
+                << otherStudy->StudyUID << "\", ignoring");
+        }
+        if (!seriesAccepted)
+            result = SR_EC_SeriesInDifferentStudy;
+    }
+    /* report a SOP Instance that is already referenced in a different series */
+    if (result.good() && (otherEntry != NULL))
+    {
+        const OFString &otherSOPClassUID = (*otherEntry->Instance)->SOPClassUID;
+        const OFBool differentSOPClass = (otherSOPClassUID != sopClassUID);
+        OFString message = "SOP Instance \"" + instanceUID + "\"";
+        if (differentSOPClass)
+            message += " (SOP Class \"" + sopClassUID + "\")";
+        message += " already exists in reference list in different series \"" + otherEntry->Series->SeriesUID + "\"";
+        if (differentSOPClass)
+            message += " with different SOP Class \"" + otherSOPClassUID + "\"";
+        if (accepted)
+        {
+            DCMSR_WARN(message << ", adding anyway");
+        } else {
+            DCMSR_DEBUG(message << ", ignoring");
+        }
+        if (!instanceAccepted)
+            result = SR_EC_SOPInstanceInDifferentSeries;
     }
     return result;
 }
 
 
 OFCondition DSRSOPInstanceReferenceList::addItem(DcmItem &dataset,
-                                                 const OFBool check)
+                                                 const OFBool check,
+                                                 const size_t flags)
 {
     OFString studyUID, seriesUID, sopClassUID, instanceUID;
     /* retrieve element values from dataset */
@@ -1293,7 +1425,7 @@ OFCondition DSRSOPInstanceReferenceList::addItem(DcmItem &dataset,
     getStringValueFromDataset(dataset, DCM_SOPClassUID, sopClassUID);
     getStringValueFromDataset(dataset, DCM_SOPInstanceUID, instanceUID);
     /* add new item to the list of references (if valid) */
-    return addItem(studyUID, seriesUID, sopClassUID, instanceUID, check);
+    return addItem(studyUID, seriesUID, sopClassUID, instanceUID, check, flags);
 }
 
 
@@ -1382,6 +1514,122 @@ OFBool DSRSOPInstanceReferenceList::hasItem(const OFString &sopClassUID,
     {
         /* search for the SOP Class and Instance UID (using the index) */
         result = Index.hasEntry(sopClassUID, instanceUID);
+    }
+    return result;
+}
+
+
+OFBool DSRSOPInstanceReferenceList::hasDuplicates() const
+{
+    /* first, check for SOP Instances that are referenced in more than one series */
+    OFBool result = (Index.NumberOfDuplicates > 0);
+    if (!result)
+    {
+        /* then, check for series that are referenced in more than one study */
+        std::set<OFString> seriesUIDs;
+        OFListConstIterator(StudyStruct *) studyIter = StudyList.begin();
+        const OFListConstIterator(StudyStruct *) studyLast = StudyList.end();
+        while ((studyIter != studyLast) && !result)
+        {
+            if (*studyIter != NULL)
+            {
+                OFListConstIterator(SeriesStruct *) seriesIter = (*studyIter)->SeriesList.begin();
+                const OFListConstIterator(SeriesStruct *) seriesLast = (*studyIter)->SeriesList.end();
+                while ((seriesIter != seriesLast) && !result)
+                {
+                    /* the series UID has already been inserted if it is not unique */
+                    if (*seriesIter != NULL)
+                        result = !seriesUIDs.insert((*seriesIter)->SeriesUID).second;
+                    ++seriesIter;
+                }
+            }
+            ++studyIter;
+        }
+    }
+    return result;
+}
+
+
+size_t DSRSOPInstanceReferenceList::getNumberOfDuplicates() const
+{
+    return Index.NumberOfDuplicates;
+}
+
+
+size_t DSRSOPInstanceReferenceList::getDuplicates(DSRSOPInstanceReferenceList &duplicates) const
+{
+    size_t result = 0;
+    /* the given list must not be this list */
+    if (&duplicates != this)
+    {
+        /* start with an empty list */
+        duplicates.clear();
+        /* series and SOP Instance UIDs that occurred before (in the order of the list) */
+        std::set<OFString> seriesUIDs;
+        std::set<const OFString *, InstanceUIDCompareStruct> instanceUIDs;
+        OFListConstIterator(StudyStruct *) studyIter = StudyList.begin();
+        const OFListConstIterator(StudyStruct *) studyLast = StudyList.end();
+        /* iterate over all studies */
+        while (studyIter != studyLast)
+        {
+            const StudyStruct *study = *studyIter;
+            if (study != NULL)
+            {
+                OFListConstIterator(SeriesStruct *) seriesIter = study->SeriesList.begin();
+                const OFListConstIterator(SeriesStruct *) seriesLast = study->SeriesList.end();
+                /* iterate over all series of the study */
+                while (seriesIter != seriesLast)
+                {
+                    const SeriesStruct *series = *seriesIter;
+                    if (series != NULL)
+                    {
+                        /* check whether this is a further occurrence of the series */
+                        const OFBool seriesDuplicate = !seriesUIDs.insert(series->SeriesUID).second;
+                        OFListConstIterator(InstanceStruct *) instanceIter = series->InstanceList.begin();
+                        const OFListConstIterator(InstanceStruct *) instanceLast = series->InstanceList.end();
+                        /* iterate over all instances of the series */
+                        while (instanceIter != instanceLast)
+                        {
+                            const InstanceStruct *instance = *instanceIter;
+                            if (instance != NULL)
+                            {
+                                OFBool duplicate = seriesDuplicate;
+                                /* check whether this is a further occurrence of the instance */
+                                if (Index.hasMultipleEntries(instance->InstanceUID) && !instanceUIDs.insert(&instance->InstanceUID).second)
+                                    duplicate = OFTrue;
+                                if (duplicate)
+                                {
+                                    /* search for the study and series in the given list (only once) */
+                                    StudyStruct *newStudy = duplicates.gotoStudy(study->StudyUID);
+                                    SeriesStruct *newSeries = (newStudy != NULL) ? newStudy->gotoSeries(series->SeriesUID) : NULL;
+                                    /* add the duplicate reference (without any further checks) */
+                                    if (duplicates.insertItem(newStudy, newSeries, study->StudyUID, series->SeriesUID, instance->SOPClassUID, instance->InstanceUID).good())
+                                    {
+                                        /* also copy the attributes on series and instance level */
+                                        newSeries = duplicates.getCurrentSeries();
+                                        InstanceStruct *newInstance = duplicates.getCurrentInstance();
+                                        if (newSeries != NULL)
+                                        {
+                                            newSeries->RetrieveAETitle = series->RetrieveAETitle;
+                                            newSeries->RetrieveLocationUID = series->RetrieveLocationUID;
+                                            newSeries->RetrieveURL = series->RetrieveURL;
+                                            newSeries->StorageMediaFileSetID = series->StorageMediaFileSetID;
+                                            newSeries->StorageMediaFileSetUID = series->StorageMediaFileSetUID;
+                                        }
+                                        if (newInstance != NULL)
+                                            newInstance->PurposeOfReference = instance->PurposeOfReference;
+                                    }
+                                }
+                            }
+                            ++instanceIter;
+                        }
+                    }
+                    ++seriesIter;
+                }
+            }
+            ++studyIter;
+        }
+        result = duplicates.getNumberOfInstances();
     }
     return result;
 }

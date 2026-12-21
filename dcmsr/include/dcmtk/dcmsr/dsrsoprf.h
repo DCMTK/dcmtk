@@ -46,6 +46,23 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
 
   public:
 
+    /** @name addItem() flags
+     *  These flags can be combined and passed to the addItem() methods.
+     *  The "shortcut" flags can be used for common combinations.
+     */
+    ///@{
+
+    /// accept a SOP Instance that is already referenced in another series (with warning)
+    static const size_t AF_acceptInstanceInDifferentSeries;
+
+    /// accept a series that is already referenced in another study (with warning)
+    static const size_t AF_acceptSeriesInDifferentStudy;
+
+    /// shortcut: accept all kinds of duplicate references (with warning)
+    static const size_t AF_acceptDuplicates;
+
+    ///@}
+
     /** constructor
      ** @param  sequence  DICOM tag specifying the attribute (sequence) of the reference list
      */
@@ -147,6 +164,13 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
      *  as the current one.  If the SOP Instance is already contained in the list (with the
      *  same SOP Class), SR_EC_SOPInstanceAlreadyReferenced is returned, which is regarded
      *  as successful (i.e. OFCondition::good() returns true).
+     *  By default, a SOP Instance that is already referenced in a different series is
+     *  rejected (SR_EC_SOPInstanceInDifferentSeries), as well as a series that is already
+     *  referenced in a different study (SR_EC_SeriesInDifferentStudy).  In both cases,
+     *  nothing is added to the list.  These duplicate references can be accepted by means
+     *  of the 'flags' (see AF_xxx).  Please note that a series that is referenced in
+     *  more than one study usually also contains SOP Instances that are referenced in
+     *  more than one series, so AF_acceptDuplicates is needed to accept such a series.
      ** @param  studyUID     Study Instance UID of the entry to be added
      *  @param  seriesUID    Series Instance UID of the entry to be added
      *  @param  sopClassUID  SOP Class UID of the entry to be added
@@ -154,6 +178,7 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
      *  @param  check        if enabled, check values for validity before adding them.
      *                       See checkSOPInstance() method for details.  Empty values are
      *                       never accepted.
+     *  @param  flags        optional flag for accepting duplicate references (see AF_xxx)
      ** @return status, EC_Normal if successful (SR_EC_SOPInstanceAlreadyReferenced if the
      *          SOP Instance is already contained in the list), an error code otherwise
      */
@@ -161,7 +186,8 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
                         const OFString &seriesUID,
                         const OFString &sopClassUID,
                         const OFString &instanceUID,
-                        const OFBool check = OFTrue);
+                        const OFBool check = OFTrue,
+                        const size_t flags = 0);
 
     /** add item from specified DICOM dataset to the list of references.
      *  Internally, an item representing the given dataset is inserted into the hierarchical
@@ -172,11 +198,13 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
      *  @param  check    if enabled, check values for validity before adding them.  See
      *                   checkSOPInstance() method for details.  An empty value is never
      *                   accepted.
+     *  @param  flags    optional flag for accepting duplicate references (see AF_xxx)
      ** @return status, EC_Normal if successful (SR_EC_SOPInstanceAlreadyReferenced if the
      *          SOP Instance is already contained in the list), an error code otherwise
      */
     OFCondition addItem(DcmItem &dataset,
-                        const OFBool check = OFTrue);
+                        const OFBool check = OFTrue,
+                        const size_t flags = 0);
 
     /** remove the current item from the list of referenced SOP Instances.
      *  After successful removal the cursor is set to the next valid position.
@@ -213,6 +241,31 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
      */
     OFBool hasItem(const OFString &sopClassUID,
                    const OFString &instanceUID) const;
+
+    /** check whether the list contains duplicate references, i.e.\ a SOP Instance that is
+     *  referenced in more than one series or a series that is referenced in more than one
+     *  study.  Such references are only added if explicitly accepted (see AF_xxx flags).
+     ** @return OFTrue if the list contains duplicate references, OFFalse otherwise
+     */
+    OFBool hasDuplicates() const;
+
+    /** get number of duplicate SOP Instance references, i.e.\ the number of further
+     *  occurrences of SOP Instances that are referenced in more than one series.  Series
+     *  that are referenced in more than one study are not counted (unless they contain
+     *  SOP Instances that are referenced in more than one series).
+     ** @return number of duplicate SOP Instance references
+     */
+    size_t getNumberOfDuplicates() const;
+
+    /** get all duplicate references.  The given list is cleared first.  Then, any further
+     *  occurrence of a SOP Instance (after the first one in the order of the list) is
+     *  added to it, as well as all instances of any further occurrence of a series.  The
+     *  attributes on series level and the purpose of reference are copied as well.
+     ** @param  duplicates  list where the duplicate references are added to.  Should not
+     *                      be this list, since nothing is done in this case.
+     ** @return number of SOP Instances added to 'duplicates'
+     */
+    size_t getDuplicates(DSRSOPInstanceReferenceList &duplicates) const;
 
     /** select the specified item as the current one
      ** @param  sopClassUID  SOP Class UID of the item to be selected
@@ -497,6 +550,8 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
 
         /// entries of the index (all occurrences of each SOP Instance UID)
         std::multimap<const OFString *, IndexEntryStruct, InstanceUIDCompareStruct> Entries;
+        /// number of entries for a SOP Instance UID that has been added before
+        size_t NumberOfDuplicates;
     };
 
     /** Internal structure defining the series list items
@@ -719,6 +774,21 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
          */
         SeriesStruct *gotoSeries(const OFString &seriesUID);
 
+        /** create a new series and add it to the end of the list of series.  Finally, the
+         *  new series is selected as the current one.  This method does not check whether
+         *  the series already exists.
+         ** @param  seriesUID  Series Instance UID of the series to be added
+         ** @return pointer to the new series structure if successful, NULL otherwise
+         */
+        SeriesStruct *appendSeries(const OFString &seriesUID);
+
+        /** check whether the specified series is contained in the list of series.
+         *  In contrast to gotoSeries(), the current series (cursor) is not changed.
+         ** @param  seriesUID  Series Instance UID of the series to be checked
+         ** @return OFTrue if the series is contained in the list, OFFalse otherwise
+         */
+        OFBool hasSeries(const OFString &seriesUID) const;
+
         /** select the first item in the list.
          *  That means the first instance in the first series of the current study.
          ** @return status, EC_Normal if successful, an error code otherwise
@@ -731,18 +801,6 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
          ** @return status, EC_Normal if successful, an error code otherwise
          */
         OFCondition gotoNextItem();
-
-        /** add new entry to the list of series and instances (if not already existent).
-         *  Finally, the specified items are selected as the current one.
-         ** @param  seriesUID    Series Instance UID of the entry to be added
-         *  @param  sopClassUID  SOP Class UID of the entry to be added
-         *  @param  instanceUID  SOP Instance UID of the entry to be added
-         ** @return status, EC_Normal if successful (SR_EC_SOPInstanceAlreadyReferenced if
-         *          the instance already exists), an error code otherwise
-         */
-        OFCondition addItem(const OFString &seriesUID,
-                            const OFString &sopClassUID,
-                            const OFString &instanceUID);
 
         /** remove the current item from the list of series and instances.
          *  After successful removal the cursors are set to the next valid position.
@@ -774,6 +832,49 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
      ** @return pointer to the study structure if successful, NULL otherwise
      */
     StudyStruct *gotoStudy(const OFString &studyUID);
+
+    /** check whether adding the specified item would result in a duplicate reference,
+     *  i.e.\ a SOP Instance that is referenced in more than one series or a series that
+     *  is referenced in more than one study.  Depending on the 'flags', a warning is
+     *  reported and the duplicate reference is accepted, or an error is returned.
+     ** @param  study        study where the item would be added (NULL if not existent)
+     *  @param  series       series where the item would be added (NULL if not existent)
+     *  @param  seriesUID    Series Instance UID of the entry to be checked
+     *  @param  sopClassUID  SOP Class UID of the entry to be checked
+     *  @param  instanceUID  SOP Instance UID of the entry to be checked
+     *  @param  flags        flag for accepting duplicate references (see AF_xxx)
+     ** @return status, EC_Normal if the item can be added, an error code otherwise
+     */
+    OFCondition checkDuplicateReference(const StudyStruct *study,
+                                        const SeriesStruct *series,
+                                        const OFString &seriesUID,
+                                        const OFString &sopClassUID,
+                                        const OFString &instanceUID,
+                                        const size_t flags) const;
+
+    /** insert the specified item into the hierarchical structure of studies, series and
+     *  instances (if not already contained in the list) and select it as the current one.
+     *  The study and series have to be searched by the caller (e.g. using gotoStudy() and
+     *  StudyStruct::gotoSeries()), so that each level is only searched once.  A missing
+     *  study or series is created.  The given values are neither checked for validity nor
+     *  for duplicate references (see checkDuplicateReference()).
+     ** @param  study        study of this list where the item is inserted, or NULL if the
+     *                       study does not exist yet (then, 'series' has to be NULL too)
+     *  @param  series       series of 'study' where the item is inserted, or NULL if the
+     *                       series does not exist yet
+     *  @param  studyUID     Study Instance UID of the entry to be inserted
+     *  @param  seriesUID    Series Instance UID of the entry to be inserted
+     *  @param  sopClassUID  SOP Class UID of the entry to be inserted
+     *  @param  instanceUID  SOP Instance UID of the entry to be inserted
+     ** @return status, EC_Normal if successful (SR_EC_SOPInstanceAlreadyReferenced if the
+     *          SOP Instance is already contained in the series), an error code otherwise
+     */
+    OFCondition insertItem(StudyStruct *study,
+                           SeriesStruct *series,
+                           const OFString &studyUID,
+                           const OFString &seriesUID,
+                           const OFString &sopClassUID,
+                           const OFString &instanceUID);
 
     /** get pointer to currently selected study structure (if any)
      ** @return pointer to the study structure if successful, NULL otherwise

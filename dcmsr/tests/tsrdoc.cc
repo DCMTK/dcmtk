@@ -618,10 +618,10 @@ OFTEST(dcmsr_referenceListIndex)
 {
     DSRSOPInstanceReferenceList refList(DCM_CurrentRequestedProcedureEvidenceSequence);
     OFString value;
-    /* the same instance in two series is (still) accepted */
+    /* the same instance in two series is accepted (if requested) */
     OFCHECK(refList.addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.1") == EC_Normal);
     OFCHECK(refList.addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.2") == EC_Normal);
-    OFCHECK(refList.addItem("1.2.3", "1.2.3.5", UID_CTImageStorage, "1.2.3.4.1") == EC_Normal);
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.5", UID_CTImageStorage, "1.2.3.4.1", OFTrue, DSRSOPInstanceReferenceList::AF_acceptInstanceInDifferentSeries) == EC_Normal);
     OFCHECK_EQUAL(refList.getNumberOfInstances(), 3);
     /* but not twice in the same series */
     OFCHECK(refList.addItem("1.2.3", "1.2.3.5", UID_CTImageStorage, "1.2.3.4.1") == SR_EC_SOPInstanceAlreadyReferenced);
@@ -657,13 +657,13 @@ OFTEST(dcmsr_referenceListIndex)
     OFCHECK(refList.hasItem(UID_CTImageStorage, "1.2.3.4.1"));
     OFCHECK_EQUAL(refList.getNumberOfInstances(), 2);
     /* the same instance with a different SOP Class in another series */
-    OFCHECK(refList.addItem("1.2.3", "1.2.3.6", UID_MRImageStorage, "1.2.3.4.1") == EC_Normal);
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.6", UID_MRImageStorage, "1.2.3.4.1", OFTrue, DSRSOPInstanceReferenceList::AF_acceptInstanceInDifferentSeries) == EC_Normal);
     OFCHECK(refList.hasItem(UID_MRImageStorage, "1.2.3.4.1"));
     OFCHECK(refList.gotoItem(UID_MRImageStorage, "1.2.3.4.1") == SR_EC_DifferentSOPClassesForAnInstance);
     /* the same instance in three series, removing the occurrences one by one */
     OFCHECK(refList.addItem("1.2.3", "1.2.3.7", UID_CTImageStorage, "1.2.3.4.9") == EC_Normal);
-    OFCHECK(refList.addItem("1.2.3", "1.2.3.8", UID_CTImageStorage, "1.2.3.4.9") == EC_Normal);
-    OFCHECK(refList.addItem("1.2.3", "1.2.3.9", UID_CTImageStorage, "1.2.3.4.9") == EC_Normal);
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.8", UID_CTImageStorage, "1.2.3.4.9", OFTrue, DSRSOPInstanceReferenceList::AF_acceptInstanceInDifferentSeries) == EC_Normal);
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.9", UID_CTImageStorage, "1.2.3.4.9", OFTrue, DSRSOPInstanceReferenceList::AF_acceptInstanceInDifferentSeries) == EC_Normal);
     OFCHECK(refList.gotoItem(UID_CTImageStorage, "1.2.3.4.9").good());
     OFCHECK_EQUAL(refList.getSeriesInstanceUID(value), "1.2.3.7");
     OFCHECK(refList.removeItem("1.2.3", "1.2.3.8", "1.2.3.4.9").good());
@@ -678,7 +678,7 @@ OFTEST(dcmsr_referenceListIndex)
     /* the first occurrence in the list is selected (not the one added first) */
     OFCHECK(refList.addItem("1.2.3", "1.2.3.7", UID_CTImageStorage, "1.2.3.4.10") == EC_Normal);
     OFCHECK(refList.addItem("1.2.4", "1.2.4.1", UID_CTImageStorage, "1.2.3.4.11") == EC_Normal);
-    OFCHECK(refList.addItem("1.2.3", "1.2.3.8", UID_CTImageStorage, "1.2.3.4.11") == EC_Normal);
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.8", UID_CTImageStorage, "1.2.3.4.11", OFTrue, DSRSOPInstanceReferenceList::AF_acceptInstanceInDifferentSeries) == EC_Normal);
     OFCHECK(refList.gotoItem(UID_CTImageStorage, "1.2.3.4.11").good());
     OFCHECK_EQUAL(refList.getStudyInstanceUID(value), "1.2.3");
     OFCHECK_EQUAL(refList.getSeriesInstanceUID(value), "1.2.3.8");
@@ -690,6 +690,104 @@ OFTEST(dcmsr_referenceListIndex)
     OFCHECK(!refList.hasItem(UID_CTImageStorage, "1.2.3.4.1"));
     OFCHECK(refList.addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.1") == EC_Normal);
     OFCHECK_EQUAL(refList.getNumberOfInstances(), 1);
+}
+
+
+OFTEST(dcmsr_addDuplicateReferences)
+{
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    DSRSOPInstanceReferenceList refList(DCM_CurrentRequestedProcedureEvidenceSequence);
+    DSRSOPInstanceReferenceList duplicates(DCM_CurrentRequestedProcedureEvidenceSequence);
+    DSRCodedEntryValue codeValue;
+    OFString value;
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.1") == EC_Normal);
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.2") == EC_Normal);
+    OFCHECK(!refList.hasDuplicates());
+    OFCHECK_EQUAL(refList.getNumberOfDuplicates(), 0);
+    /* the same instance in the same series is handled as before */
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.1") == SR_EC_SOPInstanceAlreadyReferenced);
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.4", UID_MRImageStorage, "1.2.3.4.1") == SR_EC_DifferentSOPClassesForAnInstance);
+    /* the same instance in a different series is rejected by default, and nothing is added */
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.5", UID_CTImageStorage, "1.2.3.4.1") == SR_EC_SOPInstanceInDifferentSeries);
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.5", UID_MRImageStorage, "1.2.3.4.1") == SR_EC_SOPInstanceInDifferentSeries);
+    OFCHECK(refList.addItem("1.2.9", "1.2.9.1", UID_CTImageStorage, "1.2.3.4.2") == SR_EC_SOPInstanceInDifferentSeries);
+    OFCHECK_EQUAL(refList.getNumberOfInstances(), 2);
+    DcmItem dataset;
+    DcmItem *studyItem = NULL;
+    DcmSequenceOfItems *seriesSequence = NULL;
+    OFCHECK(refList.write(dataset).good());
+    OFCHECK(dataset.findAndGetSequenceItem(DCM_CurrentRequestedProcedureEvidenceSequence, studyItem, 0).good());
+    OFCHECK(dataset.findAndGetSequenceItem(DCM_CurrentRequestedProcedureEvidenceSequence, studyItem, 1).bad());
+    if (studyItem != NULL)
+    {
+        OFCHECK(studyItem->findAndGetSequence(DCM_ReferencedSeriesSequence, seriesSequence).good());
+        if (seriesSequence != NULL)
+            OFCHECK_EQUAL(seriesSequence->card(), 1);
+    }
+    OFCHECK(!refList.hasDuplicates());
+    /* but accepted if requested (also with a different SOP Class) */
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.5", UID_MRImageStorage, "1.2.3.4.1", OFTrue, DSRSOPInstanceReferenceList::AF_acceptInstanceInDifferentSeries) == EC_Normal);
+    OFCHECK(refList.setRetrieveAETitle("AE1").good());
+    OFCHECK(refList.setPurposeOfReference(CODE_DCM_SourceImageForSegmentation, OFFalse).good());
+    OFCHECK(refList.hasDuplicates());
+    OFCHECK_EQUAL(refList.getNumberOfDuplicates(), 1);
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.6", UID_CTImageStorage, "1.2.3.4.2", OFTrue, DSRSOPInstanceReferenceList::AF_acceptSeriesInDifferentStudy) == SR_EC_SOPInstanceInDifferentSeries);
+    /* the same series in a different study is rejected by default */
+    OFCHECK(refList.addItem("1.2.4", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.3") == SR_EC_SeriesInDifferentStudy);
+    OFCHECK(refList.addItem("1.2.4", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.3", OFTrue, DSRSOPInstanceReferenceList::AF_acceptInstanceInDifferentSeries) == SR_EC_SeriesInDifferentStudy);
+    OFCHECK_EQUAL(refList.getNumberOfStudies(), 1);
+    /* but accepted if requested */
+    OFCHECK(refList.addItem("1.2.4", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.3", OFTrue, DSRSOPInstanceReferenceList::AF_acceptSeriesInDifferentStudy) == EC_Normal);
+    OFCHECK_EQUAL(refList.getNumberOfStudies(), 2);
+    OFCHECK_EQUAL(refList.getNumberOfDuplicates(), 1);
+    /* the same series in a different study with the same instance requires both flags */
+    OFCHECK(refList.addItem("1.2.5", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.2", OFTrue, DSRSOPInstanceReferenceList::AF_acceptSeriesInDifferentStudy) == SR_EC_SOPInstanceInDifferentSeries);
+    OFCHECK(refList.addItem("1.2.5", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.2", OFTrue, DSRSOPInstanceReferenceList::AF_acceptDuplicates) == EC_Normal);
+    OFCHECK_EQUAL(refList.getNumberOfInstances(), 5);
+    OFCHECK_EQUAL(refList.getNumberOfDuplicates(), 2);
+    /* get all duplicate references (in the order of the list) */
+    OFCHECK_EQUAL(refList.getDuplicates(duplicates), 3);
+    OFCHECK_EQUAL(refList.getDuplicates(refList), 0);
+    OFCHECK(duplicates.gotoFirstItem().good());
+    OFCHECK_EQUAL(duplicates.getStudyInstanceUID(value), "1.2.3");
+    OFCHECK_EQUAL(duplicates.getSeriesInstanceUID(value), "1.2.3.5");
+    OFCHECK_EQUAL(duplicates.getSOPInstanceUID(value), "1.2.3.4.1");
+    OFCHECK_EQUAL(duplicates.getSOPClassUID(value), UID_MRImageStorage);
+    OFCHECK_EQUAL(duplicates.getRetrieveAETitle(value), "AE1");
+    OFCHECK(duplicates.getPurposeOfReference(codeValue).good());
+    OFCHECK_EQUAL(codeValue.getCodeValue(), "121233");
+    OFCHECK(duplicates.gotoNextItem().good());
+    OFCHECK_EQUAL(duplicates.getStudyInstanceUID(value), "1.2.4");
+    OFCHECK_EQUAL(duplicates.getSOPInstanceUID(value), "1.2.3.4.3");
+    OFCHECK(duplicates.gotoNextItem().good());
+    OFCHECK_EQUAL(duplicates.getStudyInstanceUID(value), "1.2.5");
+    OFCHECK_EQUAL(duplicates.getSOPInstanceUID(value), "1.2.3.4.2");
+    OFCHECK(duplicates.gotoNextItem().bad());
+    /* removing duplicate references */
+    OFCHECK(refList.removeItem("1.2.3", "1.2.3.5", "1.2.3.4.1").good());
+    OFCHECK_EQUAL(refList.getNumberOfDuplicates(), 1);
+    OFCHECK(refList.removeItem("1.2.5", "1.2.3.4", "1.2.3.4.2").good());
+    OFCHECK_EQUAL(refList.getNumberOfDuplicates(), 0);
+    OFCHECK(refList.hasDuplicates());
+    OFCHECK(refList.removeItem("1.2.4", "1.2.3.4", "1.2.3.4.3").good());
+    OFCHECK(!refList.hasDuplicates());
+    OFCHECK_EQUAL(refList.getDuplicates(duplicates), 0);
+    OFCHECK(duplicates.isEmpty());
+    /* the flags also work when adding an item from a dataset */
+    DcmItem item;
+    OFCHECK(item.putAndInsertString(DCM_StudyInstanceUID, "1.2.3").good());
+    OFCHECK(item.putAndInsertString(DCM_SeriesInstanceUID, "1.2.3.9").good());
+    OFCHECK(item.putAndInsertString(DCM_SOPClassUID, UID_CTImageStorage).good());
+    OFCHECK(item.putAndInsertString(DCM_SOPInstanceUID, "1.2.3.4.1").good());
+    OFCHECK(refList.addItem(item) == SR_EC_SOPInstanceInDifferentSeries);
+    OFCHECK(refList.addItem(item, OFTrue, DSRSOPInstanceReferenceList::AF_acceptDuplicates) == EC_Normal);
+    OFCHECK_EQUAL(refList.getNumberOfDuplicates(), 1);
+    /* clearing the list also resets the number of duplicates */
+    refList.clear();
+    OFCHECK_EQUAL(refList.getNumberOfDuplicates(), 0);
+    OFCHECK(!refList.hasDuplicates());
 }
 
 

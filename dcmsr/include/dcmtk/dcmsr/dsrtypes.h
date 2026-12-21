@@ -255,6 +255,12 @@ extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_InvalidCodeFormat;
 /// normal: the SOP Instance is already referenced, e.g. contained in a list of references
 extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_SOPInstanceAlreadyReferenced;
 
+/// error: the SOP Instance is already referenced in a different series
+extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_SOPInstanceInDifferentSeries;
+
+/// error: the series is already referenced in a different study
+extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_SeriesInDifferentStudy;
+
 ///@}
 
 

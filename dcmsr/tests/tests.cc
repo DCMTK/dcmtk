@@ -112,6 +112,7 @@ OFTEST_REGISTER(dcmsr_readByReferenceRelationshipNotAllowed);
 OFTEST_REGISTER(dcmsr_checkAndCollectInstances);
 OFTEST_REGISTER(dcmsr_addAlreadyReferencedInstance);
 OFTEST_REGISTER(dcmsr_referenceListIndex);
+OFTEST_REGISTER(dcmsr_addDuplicateReferences);
 OFTEST_REGISTER(dcmsr_readSeriesInMultipleItems);
 OFTEST_REGISTER(dcmsr_readXMLSeriesInMultipleItems);
 OFTEST_REGISTER(dcmsr_readInstanceWithDifferentSOPClass);
