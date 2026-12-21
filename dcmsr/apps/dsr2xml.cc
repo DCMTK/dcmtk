@@ -167,32 +167,6 @@ static OFCondition convertCharacterSet(const char *ifname,
 #endif
 
 
-static OFCondition writeFile(STD_NAMESPACE ostream &out,
-                             const char *ifname,
-                             DcmFileFormat &dfile,
-                             const size_t readFlags,
-                             const size_t writeFlags)
-{
-    OFCondition result = EC_IllegalParameter;
-    if (ifname != NULL)
-    {
-        DSRDocument dsrdoc;
-        /* read SR data structures */
-        result = dsrdoc.read(*dfile.getDataset(), readFlags);
-        if (result.good())
-        {
-            /* write document in XML format and write it to the output stream */
-            result = dsrdoc.writeXML(out, writeFlags);
-        } else {
-            OFLOG_FATAL(dsr2xmlLogger, OFFIS_CONSOLE_APPLICATION << ": error (" << result.text() << ") parsing file: " << ifname);
-            /* make sure that the caller does not report this error, too */
-            result = EC_InternalError;
-        }
-    }
-    return result;
-}
-
-
 #define SHORTCOL 3
 #define LONGCOL 22
 
@@ -442,27 +416,37 @@ int main(int argc, char *argv[])
                 result = 7;
             if (result == 0)
             {
+                DSRDocument dsrdoc;
+                /* read SR data structures */
+                status = dsrdoc.read(*dfile.getDataset(), opt_readFlags);
+                if (status.bad())
+                {
+                    OFLOG_FATAL(dsr2xmlLogger, OFFIS_CONSOLE_APPLICATION << ": error (" << status.text() << ") parsing file: " << ifname);
+                    result = 8;
+                }
                 /* if second parameter is present, it is treated as the output filename ("stdout" otherwise) */
-                if (cmd.getParamCount() == 2)
+                else if (cmd.getParamCount() == 2)
                 {
                     const char *ofname = NULL;
                     cmd.getParam(2, ofname);
                     STD_NAMESPACE ofstream stream(ofname);
                     if (stream.good())
                     {
-                        /* write content in XML format to file */
-                        status = writeFile(stream, ifname, dfile, opt_readFlags, opt_writeFlags);
-                        if (status.bad() && (status != EC_InternalError))
+                        /* write document in XML format to the output file */
+                        status = dsrdoc.writeXML(stream, opt_writeFlags);
+                        if (status.bad())
                         {
-                            OFLOG_FATAL(dsr2xmlLogger, OFFIS_CONSOLE_APPLICATION << ": error (" << status.text() << ") writing file: "<< ofname);
+                            OFLOG_FATAL(dsr2xmlLogger, OFFIS_CONSOLE_APPLICATION << ": error (" << status.text() << ") writing file: " << ofname);
                             result = 2;
                         }
-                    } else
+                    } else {
+                        OFLOG_FATAL(dsr2xmlLogger, OFFIS_CONSOLE_APPLICATION << ": cannot open output file: " << ofname);
                         result = 1;
+                    }
                 } else {
-                    /* write content in XML format to standard output */
-                    status = writeFile(COUT, ifname, dfile, opt_readFlags, opt_writeFlags);
-                    if (status.bad() && (status != EC_InternalError))
+                    /* write document in XML format to the standard output */
+                    status = dsrdoc.writeXML(COUT, opt_writeFlags);
+                    if (status.bad())
                     {
                         OFLOG_FATAL(dsr2xmlLogger, OFFIS_CONSOLE_APPLICATION << ": error (" << status.text() << ") writing to standard output");
                         result = 3;

@@ -167,34 +167,6 @@ static OFCondition convertCharacterSet(const char *ifname,
 #endif
 
 
-static OFCondition renderFile(STD_NAMESPACE ostream &out,
-                              const char *ifname,
-                              DcmFileFormat &dfile,
-                              const char *cssName,
-                              const char *urlPrefix,
-                              const size_t readFlags,
-                              const size_t renderFlags)
-{
-    OFCondition result = EC_IllegalParameter;
-    if (ifname != NULL)
-    {
-        DSRDocument dsrdoc;
-        /* read SR data structures */
-        result = dsrdoc.read(*dfile.getDataset(), readFlags);
-        if (result.good())
-        {
-            /* render document in HTML format and write it to the output stream */
-            result = dsrdoc.renderHTML(out, renderFlags, cssName, urlPrefix);
-        } else {
-            OFLOG_FATAL(dsr2htmlLogger, OFFIS_CONSOLE_APPLICATION << ": error (" << result.text() << ") parsing file: " << ifname);
-            /* make sure that the caller does not report this error, too */
-            result =  EC_InternalError;
-        }
-    }
-    return result;
-}
-
-
 #define SHORTCOL 3
 #define LONGCOL 22
 
@@ -516,27 +488,37 @@ int main(int argc, char *argv[])
                 result = 7;
             if (result == 0)
             {
+                DSRDocument dsrdoc;
+                /* read SR data structures */
+                status = dsrdoc.read(*dfile.getDataset(), opt_readFlags);
+                if (status.bad())
+                {
+                    OFLOG_FATAL(dsr2htmlLogger, OFFIS_CONSOLE_APPLICATION << ": error (" << status.text() << ") parsing file: " << ifname);
+                    result = 8;
+                }
                 /* if second parameter is present, it is treated as the output filename ("stdout" otherwise) */
-                if (cmd.getParamCount() == 2)
+                else if (cmd.getParamCount() == 2)
                 {
                     const char *ofname = NULL;
                     cmd.getParam(2, ofname);
                     STD_NAMESPACE ofstream stream(ofname);
                     if (stream.good())
                     {
-                        /* render to output file */
-                        status = renderFile(stream, ifname, dfile, opt_cssName, opt_urlPrefix, opt_readFlags, opt_renderFlags);
-                        if (status.bad() && (status != EC_InternalError))
+                        /* render document in HTML format and write it to the output file */
+                        status = dsrdoc.renderHTML(stream, opt_renderFlags, opt_cssName, opt_urlPrefix);
+                        if (status.bad())
                         {
-                            OFLOG_FATAL(dsr2htmlLogger, OFFIS_CONSOLE_APPLICATION << ": error (" << status.text() << ") writing file: "<< ofname);
+                            OFLOG_FATAL(dsr2htmlLogger, OFFIS_CONSOLE_APPLICATION << ": error (" << status.text() << ") writing file: " << ofname);
                             result = 2;
                         }
-                    } else
+                    } else {
+                        OFLOG_FATAL(dsr2htmlLogger, OFFIS_CONSOLE_APPLICATION << ": cannot open output file: " << ofname);
                         result = 1;
+                    }
                 } else {
-                    /* use standard output */
-                    status = renderFile(COUT, ifname, dfile, opt_cssName, opt_urlPrefix, opt_readFlags, opt_renderFlags);
-                    if (status.bad() && (status != EC_InternalError))
+                    /* render document in HTML format and write it to the standard output */
+                    status = dsrdoc.renderHTML(COUT, opt_renderFlags, opt_cssName, opt_urlPrefix);
+                    if (status.bad())
                     {
                         OFLOG_FATAL(dsr2htmlLogger, OFFIS_CONSOLE_APPLICATION << ": error (" << status.text() << ") writing to standard output");
                         result = 3;
