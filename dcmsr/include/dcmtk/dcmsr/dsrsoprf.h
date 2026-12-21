@@ -31,6 +31,8 @@
 #include "dcmtk/dcmsr/dsrcodvl.h"
 #include "dcmtk/dcmsr/dsrcomvl.h"
 
+#include <map>   /* for std::multimap */
+
 
 /*---------------------*
  *  class declaration  *
@@ -399,14 +401,117 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
         DSRCodedEntryValue PurposeOfReference;
     };
 
+    // forward declarations
+    struct SeriesStruct;
+    struct StudyStruct;
+
+    /** Internal structure defining an entry of the instance index, i.e.\ the position of
+     *  an instance in the hierarchical list of studies, series and instances
+     */
+    struct IndexEntryStruct
+    {
+        /// study containing the instance
+        StudyStruct *Study;
+        /// series containing the instance
+        SeriesStruct *Series;
+        /// position of the instance in the list of instances of the series
+        OFListIterator(InstanceStruct *) Instance;
+    };
+
+    /** Internal structure for comparing the keys of the instance index (pointers to the
+     *  SOP Instance UID of an instance)
+     */
+    struct InstanceUIDCompareStruct
+    {
+        /** compare two SOP Instance UIDs
+         ** @param  uid1  pointer to the first SOP Instance UID
+         *  @param  uid2  pointer to the second SOP Instance UID
+         ** @return OFTrue if the first UID is less than the second one, OFFalse otherwise
+         */
+        OFBool operator()(const OFString *uid1,
+                          const OFString *uid2) const
+        {
+            return (*uid1 < *uid2);
+        }
+    };
+
+    /** Internal structure defining the index of all instances in the list.  The index
+     *  allows for searching an instance by its SOP Instance UID efficiently.  The same
+     *  SOP Instance UID might appear in more than one series (which is invalid but not
+     *  rejected), so the index can contain more than one entry for a SOP Instance UID,
+     *  in the order in which they were added.
+     */
+    struct DCMTK_DCMSR_EXPORT InstanceIndexStruct
+    {
+        /** constructor
+         */
+        InstanceIndexStruct();
+
+        /** clear the index
+         */
+        void clear();
+
+        /** add an entry to the index
+         ** @param  entry  entry to be added (position of a new instance in the list)
+         */
+        void addEntry(const IndexEntryStruct &entry);
+
+        /** remove an entry from the index.  Since the keys of the index point to the SOP
+         *  Instance UID stored in the instance structure, this method has to be called
+         *  before the instance is deleted.
+         ** @param  instanceUID  SOP Instance UID of the entry to be removed
+         *  @param  series       series containing the instance to be removed
+         */
+        void removeEntry(const OFString &instanceUID,
+                         const SeriesStruct *series);
+
+        /** find the first occurrence of a SOP Instance UID in the index
+         ** @param  instanceUID  SOP Instance UID of the entry to be searched for
+         ** @return pointer to the entry if found, NULL otherwise
+         */
+        const IndexEntryStruct *findEntry(const OFString &instanceUID) const;
+
+        /** find the occurrence of a SOP Instance UID in a particular series
+         ** @param  instanceUID  SOP Instance UID of the entry to be searched for
+         *  @param  series       series that should contain the instance
+         ** @return pointer to the entry if found, NULL otherwise
+         */
+        const IndexEntryStruct *findEntry(const OFString &instanceUID,
+                                          const SeriesStruct *series) const;
+
+        /** check whether the index contains an entry with the given SOP Class and
+         *  Instance UID (in any series)
+         ** @param  sopClassUID  SOP Class UID of the entry to be checked
+         *  @param  instanceUID  SOP Instance UID of the entry to be checked
+         ** @return OFTrue if such an entry exists, OFFalse otherwise
+         */
+        OFBool hasEntry(const OFString &sopClassUID,
+                        const OFString &instanceUID) const;
+
+        /** check whether the index contains more than one entry for a SOP Instance UID,
+         *  i.e. whether the instance appears in more than one series
+         ** @param  instanceUID  SOP Instance UID to be checked
+         ** @return OFTrue if there is more than one entry, OFFalse otherwise
+         */
+        OFBool hasMultipleEntries(const OFString &instanceUID) const;
+
+        /// entries of the index (all occurrences of each SOP Instance UID)
+        std::multimap<const OFString *, IndexEntryStruct, InstanceUIDCompareStruct> Entries;
+    };
+
     /** Internal structure defining the series list items
      */
     struct DCMTK_DCMSR_EXPORT SeriesStruct
     {
         /** constructor
          ** @param  seriesUID  Series Instance UID
+         *  @param  study      study containing this series
+         *  @param  index      index of all instances (to be updated when an instance is
+         *                     added or removed)
          */
-        SeriesStruct(const OFString &seriesUID);
+        SeriesStruct(const OFString &seriesUID,
+                     StudyStruct &study,
+                     InstanceIndexStruct &index);
 
         /** destructor
          */
@@ -422,14 +527,6 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
          ** @return number of instances added to the list
          */
         size_t collectInstances(OFList<DSRCompositeReferenceValue> &instanceList) const;
-
-        /** check whether the specified instance is stored in the list of instances
-         ** @param  sopClassUID  SOP Class UID of the instance to be checked
-         *  @param  instanceUID  SOP Instance UID of the instance to be checked
-         ** @return OFTrue if instance is stored in the list, OFFalse otherwise
-         */
-        OFBool hasInstance(const OFString &sopClassUID,
-                           const OFString &instanceUID) const;
 
         /** read instance level attributes from dataset
          ** @param  dataset  DICOM dataset from which the list should be read
@@ -468,6 +565,16 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
          ** @return pointer to the instance structure if successful, NULL otherwise
          */
         InstanceStruct *gotoInstance(const OFString &instanceUID);
+
+        /** create a new instance, add it to the end of the list of instances and to the
+         *  index.  Finally, the new instance is selected as the current one.
+         *  This method does not check whether the instance already exists.
+         ** @param  sopClassUID  SOP Class UID of the instance to be added
+         *  @param  instanceUID  SOP Instance UID of the instance to be added
+         ** @return pointer to the new instance structure if successful, NULL otherwise
+         */
+        InstanceStruct *appendInstance(const OFString &sopClassUID,
+                                       const OFString &instanceUID);
 
         /** select the first item in the list.
          *  That means the first instance in the current series.
@@ -539,6 +646,13 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
         OFList<InstanceStruct *> InstanceList;
         /// currently selected instance (cursor)
         OFListIterator(InstanceStruct *) Iterator;
+
+        /// study containing this series (not owned by this structure).
+        /// A reference is used since the study always exists, i.e. it is never NULL.
+        StudyStruct &Study;
+        /// index of all instances (not owned by this structure).
+        /// A reference is used since the index always exists, i.e. it is never NULL.
+        InstanceIndexStruct &Index;
     };
 
     /** Internal structure defining the study list items
@@ -547,8 +661,10 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
     {
         /** constructor
          ** @param  studyUID  Study Instance UID
+         *  @param  index     index of all instances (passed to the series of this study)
          */
-        StudyStruct(const OFString &studyUID);
+        StudyStruct(const OFString &studyUID,
+                    InstanceIndexStruct &index);
 
         /** destructor
          */
@@ -564,14 +680,6 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
          ** @return number of instances added to the list
          */
         size_t collectInstances(OFList<DSRCompositeReferenceValue> &instanceList) const;
-
-        /** check whether the specified instance is stored in the list of series
-         ** @param  sopClassUID  SOP Class UID of the instance to be checked
-         *  @param  instanceUID  SOP Instance UID of the instance to be checked
-         ** @return OFTrue if instance is stored in the list, OFFalse otherwise
-         */
-        OFBool hasInstance(const OFString &sopClassUID,
-                           const OFString &instanceUID) const;
 
         /** read series and instance level from dataset
          ** @param  dataset  DICOM dataset from which the list should be read
@@ -610,12 +718,6 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
          ** @return pointer to the series structure if successful, NULL otherwise
          */
         SeriesStruct *gotoSeries(const OFString &seriesUID);
-
-        /** set cursor to the specified instance entry (if existent)
-         ** @param  instanceUID  SOP Instance UID of the entry to be searched for
-         ** @return pointer to the instance structure if successful, NULL otherwise
-         */
-        InstanceStruct *gotoInstance(const OFString &instanceUID);
 
         /** select the first item in the list.
          *  That means the first instance in the first series of the current study.
@@ -661,6 +763,10 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
         OFList<SeriesStruct *> SeriesList;
         /// currently selected series (cursor)
         OFListIterator(SeriesStruct *) Iterator;
+
+        /// index of all instances (not owned by this structure).
+        /// A reference is used since the index always exists, i.e. it is never NULL.
+        InstanceIndexStruct &Index;
     };
 
     /** set cursor to the specified study entry (if existent)
@@ -722,6 +828,8 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
     OFList<StudyStruct *> StudyList;
     /// internal cursor to current (selected) list item
     OFListIterator(StudyStruct *) Iterator;
+    /// index of all instances in the list (for searching by SOP Instance UID)
+    InstanceIndexStruct Index;
     /// Specific Character Set used for checking purposes
     OFString SpecificCharacterSet;
 

@@ -54,10 +54,106 @@ void DSRSOPInstanceReferenceList::InstanceStruct::clear()
 
 
 
+// --- DSRSOPInstanceReferenceList::InstanceIndexStruct ---
+
+
+DSRSOPInstanceReferenceList::InstanceIndexStruct::InstanceIndexStruct()
+  : Entries()
+{
+}
+
+
+void DSRSOPInstanceReferenceList::InstanceIndexStruct::clear()
+{
+    Entries.clear();
+}
+
+
+void DSRSOPInstanceReferenceList::InstanceIndexStruct::addEntry(const IndexEntryStruct &entry)
+{
+    /* the key is a pointer to the SOP Instance UID stored in the instance structure,
+     * further occurrences of the same UID are inserted after the existing ones */
+    Entries.insert(OFMake_pair(&((*entry.Instance)->InstanceUID), entry));
+}
+
+
+void DSRSOPInstanceReferenceList::InstanceIndexStruct::removeEntry(const OFString &instanceUID,
+                                                                    const SeriesStruct *series)
+{
+    std::multimap<const OFString *, IndexEntryStruct, InstanceUIDCompareStruct>::iterator iter = Entries.lower_bound(&instanceUID);
+    const std::multimap<const OFString *, IndexEntryStruct, InstanceUIDCompareStruct>::iterator last = Entries.upper_bound(&instanceUID);
+    /* search for the occurrence in the given series */
+    while ((iter != last) && (iter->second.Series != series))
+        ++iter;
+    if (iter != last)
+        Entries.erase(iter);
+}
+
+
+const DSRSOPInstanceReferenceList::IndexEntryStruct *DSRSOPInstanceReferenceList::InstanceIndexStruct::findEntry(const OFString &instanceUID) const
+{
+    const IndexEntryStruct *result = NULL;
+    /* the first occurrence is the first entry with the given key (not necessarily the one found by find()) */
+    std::multimap<const OFString *, IndexEntryStruct, InstanceUIDCompareStruct>::const_iterator iter = Entries.lower_bound(&instanceUID);
+    if ((iter != Entries.end()) && (*(iter->first) == instanceUID))
+        result = &(iter->second);
+    return result;
+}
+
+
+const DSRSOPInstanceReferenceList::IndexEntryStruct *DSRSOPInstanceReferenceList::InstanceIndexStruct::findEntry(const OFString &instanceUID,
+                                                                                                                 const SeriesStruct *series) const
+{
+    const IndexEntryStruct *result = NULL;
+    std::multimap<const OFString *, IndexEntryStruct, InstanceUIDCompareStruct>::const_iterator iter = Entries.lower_bound(&instanceUID);
+    const std::multimap<const OFString *, IndexEntryStruct, InstanceUIDCompareStruct>::const_iterator last = Entries.upper_bound(&instanceUID);
+    /* search for the occurrence in the given series */
+    while ((iter != last) && (result == NULL))
+    {
+        if (iter->second.Series == series)
+            result = &(iter->second);
+        ++iter;
+    }
+    return result;
+}
+
+
+OFBool DSRSOPInstanceReferenceList::InstanceIndexStruct::hasEntry(const OFString &sopClassUID,
+                                                                  const OFString &instanceUID) const
+{
+    OFBool result = OFFalse;
+    std::multimap<const OFString *, IndexEntryStruct, InstanceUIDCompareStruct>::const_iterator iter = Entries.lower_bound(&instanceUID);
+    const std::multimap<const OFString *, IndexEntryStruct, InstanceUIDCompareStruct>::const_iterator last = Entries.upper_bound(&instanceUID);
+    /* check all occurrences of the SOP Instance UID */
+    while ((iter != last) && !result)
+    {
+        result = ((*iter->second.Instance)->SOPClassUID == sopClassUID);
+        ++iter;
+    }
+    return result;
+}
+
+
+OFBool DSRSOPInstanceReferenceList::InstanceIndexStruct::hasMultipleEntries(const OFString &instanceUID) const
+{
+    OFBool result = OFFalse;
+    std::multimap<const OFString *, IndexEntryStruct, InstanceUIDCompareStruct>::const_iterator iter = Entries.lower_bound(&instanceUID);
+    /* check whether the first entry and the next one have the given key */
+    if ((iter != Entries.end()) && (*(iter->first) == instanceUID))
+    {
+        ++iter;
+        result = (iter != Entries.end()) && (*(iter->first) == instanceUID);
+    }
+    return result;
+}
+
+
 // --- DSRSOPInstanceReferenceList::SeriesStruct ---
 
 
-DSRSOPInstanceReferenceList::SeriesStruct::SeriesStruct(const OFString &seriesUID)
+DSRSOPInstanceReferenceList::SeriesStruct::SeriesStruct(const OFString &seriesUID,
+                                                        StudyStruct &study,
+                                                        InstanceIndexStruct &index)
   : SeriesUID(seriesUID),
     RetrieveAETitle(),
     RetrieveLocationUID(),
@@ -65,7 +161,9 @@ DSRSOPInstanceReferenceList::SeriesStruct::SeriesStruct(const OFString &seriesUI
     StorageMediaFileSetID(),
     StorageMediaFileSetUID(),
     InstanceList(),
-    Iterator()
+    Iterator(),
+    Study(study),
+    Index(index)
 {
     /* initialize list cursor */
     Iterator = InstanceList.end();
@@ -111,23 +209,6 @@ size_t DSRSOPInstanceReferenceList::SeriesStruct::collectInstances(OFList<DSRCom
 }
 
 
-OFBool DSRSOPInstanceReferenceList::SeriesStruct::hasInstance(const OFString &sopClassUID,
-                                                              const OFString &instanceUID) const
-{
-    OFBool result = OFFalse;
-    OFListConstIterator(InstanceStruct *) iter = InstanceList.begin();
-    const OFListConstIterator(InstanceStruct *) last = InstanceList.end();
-    /* search for given SOP Class and Instance UID */
-    while ((iter != last) && !result)
-    {
-        if (*iter != NULL)
-            result = ((*iter)->InstanceUID == instanceUID) && ((*iter)->SOPClassUID == sopClassUID);
-        ++iter;
-    }
-    return result;
-}
-
-
 OFCondition DSRSOPInstanceReferenceList::SeriesStruct::read(DcmItem &dataset,
                                                             const size_t flags)
 {
@@ -157,14 +238,10 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::read(DcmItem &dataset,
                 InstanceStruct *instance = gotoInstance(instanceUID);
                 if (instance == NULL)
                 {
-                    /* if not, create new instance list item */
-                    instance = new InstanceStruct(sopClassUID, instanceUID);
+                    /* if not, create new instance list item (and select it) */
+                    instance = appendInstance(sopClassUID, instanceUID);
                     if (instance != NULL)
                     {
-                        /* add add it to the list of instances */
-                        InstanceList.push_back(instance);
-                        /* set cursor to new position */
-                        Iterator = --InstanceList.end();
                         /* read additional information */
                         instance->PurposeOfReference.readSequence(*item, DCM_PurposeOfReferenceCodeSequence, "3", flags);
                     } else {
@@ -275,14 +352,10 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::readXML(const DSRXMLDocum
                     InstanceStruct *instance = gotoInstance(instanceUID);
                     if (instance == NULL)
                     {
-                        /* if not, create a new instance list item */
-                        instance = new InstanceStruct(sopClassUID, instanceUID);
+                        /* if not, create a new instance list item (and select it) */
+                        instance = appendInstance(sopClassUID, instanceUID);
                         if (instance != NULL)
                         {
-                            /* and add it to the list of instances */
-                            InstanceList.push_back(instance);
-                            /* set cursor to new position */
-                            Iterator = --InstanceList.end();
                             /* iterate over further child nodes */
                             while (instanceCursor.valid())
                             {
@@ -390,15 +463,35 @@ DSRSOPInstanceReferenceList::InstanceStruct *DSRSOPInstanceReferenceList::Series
         instance = *Iterator;
     else
     {
-        /* start with the first list item */
-        Iterator = InstanceList.begin();
-        const OFListIterator(InstanceStruct *) last = InstanceList.end();
-        /* search for given SOP Instance UID */
-        while ((Iterator != last) && ((*Iterator == NULL) || ((*Iterator)->InstanceUID != instanceUID)))
-            Iterator++;
-        /* item found */
-        if (Iterator != last)
+        /* search for given SOP Instance UID in this series (using the index) */
+        const IndexEntryStruct *entry = Index.findEntry(instanceUID, this);
+        if (entry != NULL)
+        {
+            Iterator = entry->Instance;
             instance = *Iterator;
+        } else
+            Iterator = InstanceList.end();
+    }
+    return instance;
+}
+
+
+DSRSOPInstanceReferenceList::InstanceStruct *DSRSOPInstanceReferenceList::SeriesStruct::appendInstance(const OFString &sopClassUID,
+                                                                                                       const OFString &instanceUID)
+{
+    InstanceStruct *instance = new InstanceStruct(sopClassUID, instanceUID);
+    if (instance != NULL)
+    {
+        /* add it to the list of instances */
+        InstanceList.push_back(instance);
+        /* set cursor to new position */
+        Iterator = --InstanceList.end();
+        /* and add it to the index */
+        IndexEntryStruct entry;
+        entry.Study = &Study;
+        entry.Series = this;
+        entry.Instance = Iterator;
+        Index.addEntry(entry);
     }
     return instance;
 }
@@ -446,14 +539,8 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::addItem(const OFString &s
     InstanceStruct *instance = gotoInstance(instanceUID);
     if (instance == NULL)
     {
-        /* if not, create new instance item and add it to the list */
-        instance = new InstanceStruct(sopClassUID, instanceUID);
-        if (instance != NULL)
-        {
-            InstanceList.push_back(instance);
-            /* set cursor to new position */
-            Iterator = --InstanceList.end();
-        } else
+        /* if not, create new instance item and add it to the list (and select it) */
+        if (appendInstance(sopClassUID, instanceUID) == NULL)
             result = EC_MemoryExhausted;
     } else {
         /* check whether given SOP Class is the same as stored */
@@ -475,6 +562,9 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::removeItem()
     /* check whether list is empty or iterator is invalid */
     if (!InstanceList.empty() && (Iterator != InstanceList.end()))
     {
+        /* remove item from the index */
+        if (*Iterator != NULL)
+            Index.removeEntry((*Iterator)->InstanceUID, this);
         /* free memory */
         delete (*Iterator);
         /* remove item from list */
@@ -517,10 +607,12 @@ void DSRSOPInstanceReferenceList::SeriesStruct::readSeriesAttribute(DcmItem &dat
 // --- DSRSOPInstanceReferenceList::StudyStruct ---
 
 
-DSRSOPInstanceReferenceList::StudyStruct::StudyStruct(const OFString &studyUID)
+DSRSOPInstanceReferenceList::StudyStruct::StudyStruct(const OFString &studyUID,
+                                                      InstanceIndexStruct &index)
   : StudyUID(studyUID),
     SeriesList(),
-    Iterator()
+    Iterator(),
+    Index(index)
 {
     /* initialize list cursor */
     Iterator = SeriesList.end();
@@ -574,24 +666,6 @@ size_t DSRSOPInstanceReferenceList::StudyStruct::collectInstances(OFList<DSRComp
 }
 
 
-OFBool DSRSOPInstanceReferenceList::StudyStruct::hasInstance(const OFString &sopClassUID,
-                                                             const OFString &instanceUID) const
-{
-    OFBool result = OFFalse;
-    OFListConstIterator(SeriesStruct *) iter = SeriesList.begin();
-    const OFListConstIterator(SeriesStruct *) last = SeriesList.end();
-    /* for all series in the list (as long as the instance has not been found) */
-    while ((iter != last) && !result)
-    {
-        /* continue search on instance level */
-        if (*iter != NULL)
-            result = (*iter)->hasInstance(sopClassUID, instanceUID);
-        ++iter;
-    }
-    return result;
-}
-
-
 OFCondition DSRSOPInstanceReferenceList::StudyStruct::read(DcmItem &dataset,
                                                            const size_t flags)
 {
@@ -616,11 +690,13 @@ OFCondition DSRSOPInstanceReferenceList::StudyStruct::read(DcmItem &dataset,
                 if (series == NULL)
                 {
                     /* if not, create a new series list item */
-                    series = new SeriesStruct(seriesUID);
+                    series = new SeriesStruct(seriesUID, *this, Index);
                     if (series != NULL)
                     {
-                        /* and add it to the list of studies */
+                        /* and add it to the list of series */
                         SeriesList.push_back(series);
+                        /* set cursor to new position */
+                        Iterator = --SeriesList.end();
                     } else {
                         result = EC_MemoryExhausted;
                         break;
@@ -628,8 +704,6 @@ OFCondition DSRSOPInstanceReferenceList::StudyStruct::read(DcmItem &dataset,
                 }
                 if (series != NULL)
                 {
-                    /* set cursor to new position */
-                    Iterator = --SeriesList.end();
                     /* read further attributes on series level and the instance level */
                     result = series->read(*item, flags);
                 }
@@ -688,11 +762,13 @@ OFCondition DSRSOPInstanceReferenceList::StudyStruct::readXML(const DSRXMLDocume
                     if (series == NULL)
                     {
                         /* if not, create a new series list item */
-                        series = new SeriesStruct(seriesUID);
+                        series = new SeriesStruct(seriesUID, *this, Index);
                         if (series != NULL)
                         {
                             /* and add it to the list of series */
                             SeriesList.push_back(series);
+                            /* set cursor to new position */
+                            Iterator = --SeriesList.end();
                         } else {
                             result = EC_MemoryExhausted;
                             break;
@@ -700,8 +776,6 @@ OFCondition DSRSOPInstanceReferenceList::StudyStruct::readXML(const DSRXMLDocume
                     }
                     if (series != NULL)
                     {
-                        /* set cursor to new position */
-                        Iterator = --SeriesList.end();
                         /* read further attributes on series level and the instance level */
                         result = series->readXML(doc, cursor.getChild(), flags);
                     }
@@ -765,27 +839,6 @@ DSRSOPInstanceReferenceList::SeriesStruct *DSRSOPInstanceReferenceList::StudyStr
 }
 
 
-DSRSOPInstanceReferenceList::InstanceStruct *DSRSOPInstanceReferenceList::StudyStruct::gotoInstance(const OFString &instanceUID)
-{
-    InstanceStruct *instance = NULL;
-    /* start with the first list item */
-    Iterator = SeriesList.begin();
-    const OFListIterator(SeriesStruct *) last = SeriesList.end();
-    /* search for given series UID */
-    while ((Iterator != last) && (instance == NULL))
-    {
-        SeriesStruct *series = *Iterator;
-        /* continue search on instance level */
-        if (series != NULL)
-            instance = series->gotoInstance(instanceUID);
-        /* if found exit loop, else goto next */
-        if (instance == NULL)
-            Iterator++;
-    }
-    return instance;
-}
-
-
 OFCondition DSRSOPInstanceReferenceList::StudyStruct::gotoFirstItem()
 {
     OFCondition result = EC_IllegalCall;
@@ -844,7 +897,7 @@ OFCondition DSRSOPInstanceReferenceList::StudyStruct::addItem(const OFString &se
     if (series == NULL)
     {
         /* if not create new series item and add it to the list */
-        series = new SeriesStruct(seriesUID);
+        series = new SeriesStruct(seriesUID, *this, Index);
         if (series != NULL)
         {
             SeriesList.push_back(series);
@@ -915,6 +968,7 @@ DSRSOPInstanceReferenceList::DSRSOPInstanceReferenceList(const DcmTagKey &sequen
   : SequenceTag(sequence),
     StudyList(),
     Iterator(),
+    Index(),
     SpecificCharacterSet()
 {
     /* initialize list cursor */
@@ -942,6 +996,8 @@ void DSRSOPInstanceReferenceList::clear()
     /* make sure that the list is empty */
     StudyList.clear();
     Iterator = StudyList.end();
+    /* and the index as well */
+    Index.clear();
     /* also clear other members */
     SpecificCharacterSet.clear();
 }
@@ -1030,11 +1086,13 @@ OFCondition DSRSOPInstanceReferenceList::read(DcmItem &dataset,
                 if (study == NULL)
                 {
                     /* if not, create a new study list item */
-                    study = new StudyStruct(studyUID);
+                    study = new StudyStruct(studyUID, Index);
                     if (study != NULL)
                     {
                         /* and add it to the list of studies */
                         StudyList.push_back(study);
+                        /* set cursor to new position */
+                        Iterator = --StudyList.end();
                     } else {
                         result = EC_MemoryExhausted;
                         break;
@@ -1042,8 +1100,6 @@ OFCondition DSRSOPInstanceReferenceList::read(DcmItem &dataset,
                 }
                 if (study != NULL)
                 {
-                    /* set cursor to new position */
-                    Iterator = --StudyList.end();
                     /* read attributes on series and instance level */
                     result = study->read(*item, flags);
                 }
@@ -1103,11 +1159,13 @@ OFCondition DSRSOPInstanceReferenceList::readXML(const DSRXMLDocument &doc,
                     if (study == NULL)
                     {
                         /* if not, create a new study list item */
-                        study = new StudyStruct(studyUID);
+                        study = new StudyStruct(studyUID, Index);
                         if (study != NULL)
                         {
                             /* and add it to the list of studies */
                             StudyList.push_back(study);
+                            /* set cursor to new position */
+                            Iterator = --StudyList.end();
                         } else {
                             result = EC_MemoryExhausted;
                             break;
@@ -1115,8 +1173,6 @@ OFCondition DSRSOPInstanceReferenceList::readXML(const DSRXMLDocument &doc,
                     }
                     if (study != NULL)
                     {
-                        /* set cursor to new position */
-                        Iterator = --StudyList.end();
                         /* read attributes on series and instance level */
                         result = study->readXML(doc, cursor.getChild(), flags);
                     }
@@ -1210,7 +1266,7 @@ OFCondition DSRSOPInstanceReferenceList::addItem(const OFString &studyUID,
         if (study == NULL)
         {
             /* if not create new study item and add it to the list */
-            study = new StudyStruct(studyUID);
+            study = new StudyStruct(studyUID, Index);
             if (study != NULL)
             {
                 StudyList.push_back(study);
@@ -1324,16 +1380,8 @@ OFBool DSRSOPInstanceReferenceList::hasItem(const OFString &sopClassUID,
     /* check parameters first */
     if (!sopClassUID.empty() && !instanceUID.empty())
     {
-        OFListConstIterator(StudyStruct *) iter = StudyList.begin();
-        const OFListConstIterator(StudyStruct *) last = StudyList.end();
-        /* for all studies in the list (as long as the instance has not been found) */
-        while ((iter != last) && !result)
-        {
-            /* continue search on series level */
-            if (*iter != NULL)
-                result = (*iter)->hasInstance(sopClassUID, instanceUID);
-            ++iter;
-        }
+        /* search for the SOP Class and Instance UID (using the index) */
+        result = Index.hasEntry(sopClassUID, instanceUID);
     }
     return result;
 }
@@ -1346,33 +1394,64 @@ OFCondition DSRSOPInstanceReferenceList::gotoItem(const OFString &sopClassUID,
     /* check parameters first */
     if (!sopClassUID.empty() && !instanceUID.empty())
     {
-        OFBool sopClassMatch = OFFalse;
         result = SR_EC_SOPInstanceNotFound;
-        /* start with first study */
-        Iterator = StudyList.begin();
-        const OFListIterator(StudyStruct *) last = StudyList.end();
-        /* iterate over all studies */
-        while ((Iterator != last) && result.bad())
+        /* search for the SOP Instance UID (using the index) */
+        const IndexEntryStruct *entry = Index.findEntry(instanceUID);
+        /* if it appears in more than one series, select the first occurrence in the list */
+        if ((entry != NULL) && Index.hasMultipleEntries(instanceUID))
         {
-            StudyStruct *study = *Iterator;
-            /* continue search on series level */
-            if (study != NULL)
+            const IndexEntryStruct *first = NULL;
+            OFListConstIterator(StudyStruct *) studyIter = StudyList.begin();
+            const OFListConstIterator(StudyStruct *) studyLast = StudyList.end();
+            while ((studyIter != studyLast) && (first == NULL))
             {
-                InstanceStruct *instance = study->gotoInstance(instanceUID);
-                /* if instance found, exit loop */
-                if (instance != NULL)
+                if (*studyIter != NULL)
                 {
-                    /* finally, check whether SOP Class matches */
-                    sopClassMatch = (instance->SOPClassUID == sopClassUID);
-                    result = EC_Normal;
-                } else
-                    Iterator ++;
-            } else
-                Iterator++;
+                    OFListConstIterator(SeriesStruct *) seriesIter = (*studyIter)->SeriesList.begin();
+                    const OFListConstIterator(SeriesStruct *) seriesLast = (*studyIter)->SeriesList.end();
+                    while ((seriesIter != seriesLast) && (first == NULL))
+                    {
+                        first = Index.findEntry(instanceUID, *seriesIter);
+                        ++seriesIter;
+                    }
+                }
+                ++studyIter;
+            }
+            if (first != NULL)
+                entry = first;
         }
-        /* report an error in case of SOP Class mismatch */
-        if (result.good() && !sopClassMatch)
-            result = SR_EC_DifferentSOPClassesForAnInstance;
+        if (entry != NULL)
+        {
+            /* set cursor on study level */
+            Iterator = StudyList.begin();
+            const OFListIterator(StudyStruct *) last = StudyList.end();
+            while ((Iterator != last) && (*Iterator != entry->Study))
+                ++Iterator;
+            if (Iterator != last)
+            {
+                /* set cursor on series level */
+                StudyStruct *study = entry->Study;
+                study->Iterator = study->SeriesList.begin();
+                const OFListIterator(SeriesStruct *) lastSeries = study->SeriesList.end();
+                while ((study->Iterator != lastSeries) && (*study->Iterator != entry->Series))
+                    ++study->Iterator;
+                if (study->Iterator != lastSeries)
+                {
+                    /* set cursor on instance level */
+                    entry->Series->Iterator = entry->Instance;
+                    /* finally, check whether SOP Class matches */
+                    if ((*entry->Instance)->SOPClassUID == sopClassUID)
+                        result = EC_Normal;
+                    else
+                        result = SR_EC_DifferentSOPClassesForAnInstance;
+                } else
+                    result = EC_CorruptedData;
+            } else
+                result = EC_CorruptedData;
+        } else {
+            /* if not found, no item is selected */
+            Iterator = StudyList.end();
+        }
     }
     return result;
 }

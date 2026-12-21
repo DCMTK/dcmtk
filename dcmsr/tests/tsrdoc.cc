@@ -614,6 +614,85 @@ OFTEST(dcmsr_addAlreadyReferencedInstance)
 }
 
 
+OFTEST(dcmsr_referenceListIndex)
+{
+    DSRSOPInstanceReferenceList refList(DCM_CurrentRequestedProcedureEvidenceSequence);
+    OFString value;
+    /* the same instance in two series is (still) accepted */
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.1") == EC_Normal);
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.2") == EC_Normal);
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.5", UID_CTImageStorage, "1.2.3.4.1") == EC_Normal);
+    OFCHECK_EQUAL(refList.getNumberOfInstances(), 3);
+    /* but not twice in the same series */
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.5", UID_CTImageStorage, "1.2.3.4.1") == SR_EC_SOPInstanceAlreadyReferenced);
+    OFCHECK_EQUAL(refList.getNumberOfInstances(), 3);
+    /* searching without series finds the first occurrence */
+    OFCHECK(refList.gotoItem(UID_CTImageStorage, "1.2.3.4.1").good());
+    OFCHECK_EQUAL(refList.getSeriesInstanceUID(value), "1.2.3.4");
+    OFCHECK_EQUAL(refList.getSOPInstanceUID(value), "1.2.3.4.1");
+    /* searching with series finds the given occurrence */
+    OFCHECK(refList.gotoItem("1.2.3", "1.2.3.5", "1.2.3.4.1").good());
+    OFCHECK_EQUAL(refList.getSeriesInstanceUID(value), "1.2.3.5");
+    OFCHECK(refList.gotoItem("1.2.3", "1.2.3.5", "1.2.3.4.2") == SR_EC_SOPInstanceNotFound);
+    /* searching for a non-existing instance moves the cursor to the end of the list */
+    OFCHECK(refList.gotoItem(UID_CTImageStorage, "1.2.3.4.1").good());
+    OFCHECK(refList.gotoItem(UID_CTImageStorage, "1.2.3.4.3") == SR_EC_SOPInstanceNotFound);
+    OFCHECK_EQUAL(refList.getSOPInstanceUID(value), "");
+    OFCHECK(refList.hasItem(UID_CTImageStorage, "1.2.3.4.1"));
+    OFCHECK(!refList.hasItem(UID_MRImageStorage, "1.2.3.4.1"));
+    OFCHECK(!refList.hasItem(UID_CTImageStorage, "1.2.3.4.3"));
+    /* after removing the first occurrence, the next one is found */
+    OFCHECK(refList.removeItem("1.2.3", "1.2.3.4", "1.2.3.4.1").good());
+    OFCHECK_EQUAL(refList.getNumberOfInstances(), 2);
+    OFCHECK(refList.gotoItem(UID_CTImageStorage, "1.2.3.4.1").good());
+    OFCHECK_EQUAL(refList.getSeriesInstanceUID(value), "1.2.3.5");
+    OFCHECK(refList.hasItem(UID_CTImageStorage, "1.2.3.4.1"));
+    /* after removing the last occurrence, the instance is not found anymore */
+    OFCHECK(refList.removeItem(UID_CTImageStorage, "1.2.3.4.1").good());
+    OFCHECK_EQUAL(refList.getNumberOfInstances(), 1);
+    OFCHECK(refList.gotoItem(UID_CTImageStorage, "1.2.3.4.1") == SR_EC_SOPInstanceNotFound);
+    OFCHECK(!refList.hasItem(UID_CTImageStorage, "1.2.3.4.1"));
+    /* but it can be added again */
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.1") == EC_Normal);
+    OFCHECK(refList.hasItem(UID_CTImageStorage, "1.2.3.4.1"));
+    OFCHECK_EQUAL(refList.getNumberOfInstances(), 2);
+    /* the same instance with a different SOP Class in another series */
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.6", UID_MRImageStorage, "1.2.3.4.1") == EC_Normal);
+    OFCHECK(refList.hasItem(UID_MRImageStorage, "1.2.3.4.1"));
+    OFCHECK(refList.gotoItem(UID_MRImageStorage, "1.2.3.4.1") == SR_EC_DifferentSOPClassesForAnInstance);
+    /* the same instance in three series, removing the occurrences one by one */
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.7", UID_CTImageStorage, "1.2.3.4.9") == EC_Normal);
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.8", UID_CTImageStorage, "1.2.3.4.9") == EC_Normal);
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.9", UID_CTImageStorage, "1.2.3.4.9") == EC_Normal);
+    OFCHECK(refList.gotoItem(UID_CTImageStorage, "1.2.3.4.9").good());
+    OFCHECK_EQUAL(refList.getSeriesInstanceUID(value), "1.2.3.7");
+    OFCHECK(refList.removeItem("1.2.3", "1.2.3.8", "1.2.3.4.9").good());
+    OFCHECK(refList.gotoItem(UID_CTImageStorage, "1.2.3.4.9").good());
+    OFCHECK_EQUAL(refList.getSeriesInstanceUID(value), "1.2.3.7");
+    OFCHECK(refList.removeItem("1.2.3", "1.2.3.7", "1.2.3.4.9").good());
+    OFCHECK(refList.gotoItem(UID_CTImageStorage, "1.2.3.4.9").good());
+    OFCHECK_EQUAL(refList.getSeriesInstanceUID(value), "1.2.3.9");
+    OFCHECK(refList.gotoItem("1.2.3", "1.2.3.8", "1.2.3.4.9") == SR_EC_SOPInstanceNotFound);
+    OFCHECK(refList.removeItem(UID_CTImageStorage, "1.2.3.4.9").good());
+    OFCHECK(!refList.hasItem(UID_CTImageStorage, "1.2.3.4.9"));
+    /* the first occurrence in the list is selected (not the one added first) */
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.7", UID_CTImageStorage, "1.2.3.4.10") == EC_Normal);
+    OFCHECK(refList.addItem("1.2.4", "1.2.4.1", UID_CTImageStorage, "1.2.3.4.11") == EC_Normal);
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.8", UID_CTImageStorage, "1.2.3.4.11") == EC_Normal);
+    OFCHECK(refList.gotoItem(UID_CTImageStorage, "1.2.3.4.11").good());
+    OFCHECK_EQUAL(refList.getStudyInstanceUID(value), "1.2.3");
+    OFCHECK_EQUAL(refList.getSeriesInstanceUID(value), "1.2.3.8");
+    OFCHECK(refList.removeItem(UID_CTImageStorage, "1.2.3.4.11").good());
+    OFCHECK(refList.gotoItem(UID_CTImageStorage, "1.2.3.4.11").good());
+    OFCHECK_EQUAL(refList.getStudyInstanceUID(value), "1.2.4");
+    /* clearing the list also clears the index */
+    refList.clear();
+    OFCHECK(!refList.hasItem(UID_CTImageStorage, "1.2.3.4.1"));
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.1") == EC_Normal);
+    OFCHECK_EQUAL(refList.getNumberOfInstances(), 1);
+}
+
+
 OFTEST(dcmsr_readSeriesInMultipleItems)
 {
     /* make sure data dictionary is loaded */
