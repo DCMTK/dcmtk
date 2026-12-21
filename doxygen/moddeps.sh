@@ -128,11 +128,14 @@ END {
             reaches[sorted[i], sorted[j]] = 1
   # output the direct dependencies (except for implied ones) and the modules,
   # in this order since it results in fewer edge crossings in the graph
+  # (with a transparent background and colors that are suitable for both the
+  # light and the dark mode, like the graphs created by Doxygen)
   file = "moddeps.dot"
   print "digraph moddeps" > file
   print "{" > file
-  print "  node [shape=box, style=filled, fillcolor=white, color=gray40, fontname=Helvetica, fontsize=10, height=0.2, width=0.4];" > file
-  print "  edge [color=midnightblue, arrowsize=0.6];" > file
+  print "  bgcolor=transparent;" > file
+  print "  node [shape=box, style=filled, fillcolor=white, color=gray50, fontname=Helvetica, fontsize=10, height=0.2, width=0.4];" > file
+  print "  edge [color=steelblue, arrowsize=0.6];" > file
   for (i = 1; i <= nummodules; i++) {
     for (j = 1; j <= nummodules; j++) {
       if ((sorted[i], sorted[j]) in depends) {
@@ -147,7 +150,7 @@ END {
   }
   for (i = 1; i <= nummodules; i++) {
     # modules with command line tools are shown with a thicker border
-    border = (sorted[i] in hasprograms) ? "penwidth=1.25, color=gray20, " : ""
+    border = (sorted[i] in hasprograms) ? "penwidth=1.75, " : ""
     color = (sorted[i] in modulegroup) ? groupcolor[modulegroup[sorted[i]]] : "white"
     # the tooltip shows the group of the module and the note on it (if any)
     tooltip = (sorted[i] in modulegroup) ? groupname[modulegroup[sorted[i]]] : "Other modules"

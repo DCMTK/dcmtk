@@ -121,9 +121,11 @@ function(DCMTK_CREATE_MODULE_GRAPH OUTPUT_DIR CONFIG_FILE)
   endforeach()
   # output the direct dependencies (except for implied ones) and the modules,
   # in this order since it results in fewer edge crossings in the graph
-  set(CONTENT "digraph moddeps\n{\n")
-  string(APPEND CONTENT "  node [shape=box, style=filled, fillcolor=white, color=gray40, fontname=Helvetica, fontsize=10, height=0.2, width=0.4];\n")
-  string(APPEND CONTENT "  edge [color=midnightblue, arrowsize=0.6];\n")
+  # (with a transparent background and colors that are suitable for both the
+  # light and the dark mode, like the graphs created by Doxygen)
+  set(CONTENT "digraph moddeps\n{\n  bgcolor=transparent;\n")
+  string(APPEND CONTENT "  node [shape=box, style=filled, fillcolor=white, color=gray50, fontname=Helvetica, fontsize=10, height=0.2, width=0.4];\n")
+  string(APPEND CONTENT "  edge [color=steelblue, arrowsize=0.6];\n")
   foreach(I ${MODULE_LIST})
     foreach(J ${MODULE_LIST})
       list(FIND DEPENDS_${I} ${J} INDEX)
@@ -143,7 +145,7 @@ function(DCMTK_CREATE_MODULE_GRAPH OUTPUT_DIR CONFIG_FILE)
   foreach(I ${MODULE_LIST})
     # modules with command line tools are shown with a thicker border
     if(HAS_PROGRAMS_${I})
-      set(BORDER "penwidth=1.25, color=gray20, ")
+      set(BORDER "penwidth=1.75, ")
     else()
       set(BORDER "")
     endif()
