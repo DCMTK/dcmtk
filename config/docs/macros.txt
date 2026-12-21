@@ -606,7 +606,7 @@ WIDE_CHAR_FILE_IO_FUNCTIONS
     DCMTK_WIDE_CHAR_FILE_IO_FUNCTIONS to "on".
 
 WIDE_CHAR_MAIN_FUNCTION
-  Affected: currently not used
+  Affected: ofstd, dcmdata, dcmjpeg
   Type of modification: Activates experimental or rarely used feature
   Explanation: On Windows (at least for MSVC), a different main function has
     to be used in order to get the command line arguments with wide character
