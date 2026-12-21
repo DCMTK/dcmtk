@@ -256,6 +256,21 @@ static OFBool checkKeyObjectDocumentIdenticalDocuments(const DSRSOPInstanceRefer
 }
 
 
+// read a list of references as part of a document module.  Most problems are only reported (e.g. if a
+// required sequence is missing), i.e. an error is only returned if reading should be aborted.
+static OFCondition readReferenceList(DSRSOPInstanceReferenceList &referenceList,
+                                     DcmItem &dataset,
+                                     const OFString &type,
+                                     const size_t flags)
+{
+    OFCondition result = referenceList.read(dataset, type, flags);
+    /* ignore all other errors */
+    if ((result != EC_MemoryExhausted) && (result != SR_EC_SOPInstanceInDifferentSeries) && (result != SR_EC_SeriesInDifferentStudy))
+        result = EC_Normal;
+    return result;
+}
+
+
 /*------------------*
  *  implementation  *
  *------------------*/
@@ -726,9 +741,9 @@ OFCondition DSRDocument::read(DcmItem &dataset,
 
         // --- SR Document General Module / Key Object Document Module ---
         if (usesKeyObjectDocumentModule(documentType))
-            readKeyObjectDocumentModule(dataset, flags);
+            result = readKeyObjectDocumentModule(dataset, flags);
         else
-            readSRDocumentGeneralModule(dataset, documentType, flags);
+            result = readSRDocumentGeneralModule(dataset, documentType, flags);
 
         /* update internal enumerated value and check Specific Character Set */
         getStringValueFromElement(SpecificCharacterSet, tmpString, -1 /* all components */);
@@ -791,6 +806,7 @@ OFCondition DSRDocument::readSRDocumentGeneralModule(DcmItem &dataset,
                                                      const size_t flags)
 {
     OFString tmpString;
+    OFCondition result = EC_Normal;
     getAndCheckElementFromDataset(dataset, InstanceNumber, "1", "1", "SRDocumentGeneralModule");
     getAndCheckElementFromDataset(dataset, ContentDate, "1", "1", "SRDocumentGeneralModule");
     getAndCheckElementFromDataset(dataset, ContentTime, "1", "1", "SRDocumentGeneralModule");
@@ -799,14 +815,17 @@ OFCondition DSRDocument::readSRDocumentGeneralModule(DcmItem &dataset,
     getAndCheckElementFromDataset(dataset, CompletionFlagDescription, "1", "3", "SRDocumentGeneralModule");
     getAndCheckElementFromDataset(dataset, VerificationFlag, "1", "1", "SRDocumentGeneralModule");
     const OFCondition obsSearchCond = getElementFromDataset(dataset, VerifyingObserver);
-    PredecessorDocuments.read(dataset, "1C", flags);
+    result = readReferenceList(PredecessorDocuments, dataset, "1C", flags);
     /* need to check sequence in two steps (avoids additional getAndCheck... method) */
     const OFCondition searchCond = getElementFromDataset(dataset, PerformedProcedureCode);
     checkElementValue(PerformedProcedureCode, "1-n", "2", searchCond, "SRDocumentGeneralModule");
-    PertinentOtherEvidence.read(dataset, "1C", flags);
+    if (result.good())
+        result = readReferenceList(PertinentOtherEvidence, dataset, "1C", flags);
     ReferencedInstances.read(dataset, flags);
-    IdenticalDocuments.read(dataset, "1C", flags);
-    CurrentRequestedProcedureEvidence.read(dataset, "1C", flags);
+    if (result.good())
+        result = readReferenceList(IdenticalDocuments, dataset, "1C", flags);
+    if (result.good())
+        result = readReferenceList(CurrentRequestedProcedureEvidence, dataset, "1C", flags);
     /* remove possible signature sequences */
     removeAttributeFromSequence(VerifyingObserver, DCM_MACParametersSequence);
     removeAttributeFromSequence(VerifyingObserver, DCM_DigitalSignaturesSequence);
@@ -841,8 +860,7 @@ OFCondition DSRDocument::readSRDocumentGeneralModule(DcmItem &dataset,
     }
     else if (VerificationFlagEnum == VF_Verified)
         checkElementValue(VerifyingObserver, "1-n", "1", obsSearchCond, "SRDocumentGeneralModule");
-    /* always return success */
-    return EC_Normal;
+    return result;
 }
 
 
@@ -852,11 +870,12 @@ OFCondition DSRDocument::readKeyObjectDocumentModule(DcmItem &dataset,
     getAndCheckElementFromDataset(dataset, InstanceNumber, "1", "1", "KeyObjectDocumentModule");
     getAndCheckElementFromDataset(dataset, ContentDate, "1", "1", "KeyObjectDocumentModule");
     getAndCheckElementFromDataset(dataset, ContentTime, "1", "1", "KeyObjectDocumentModule");
-    IdenticalDocuments.read(dataset, "1C", flags);
-    CurrentRequestedProcedureEvidence.read(dataset, "1", flags);
-    checkKeyObjectDocumentIdenticalDocuments(IdenticalDocuments, CurrentRequestedProcedureEvidence);
-    /* always return success */
-    return EC_Normal;
+    OFCondition result = readReferenceList(IdenticalDocuments, dataset, "1C", flags);
+    if (result.good())
+        result = readReferenceList(CurrentRequestedProcedureEvidence, dataset, "1", flags);
+    if (result.good())
+        checkKeyObjectDocumentIdenticalDocuments(IdenticalDocuments, CurrentRequestedProcedureEvidence);
+    return result;
 }
 
 

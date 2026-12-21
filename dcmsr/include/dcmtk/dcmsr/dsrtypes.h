@@ -308,6 +308,16 @@ class DCMTK_DCMSR_EXPORT DSRTypes
 
     /// show the currently processed content item (e.g. "1.2.3")
     static const size_t RF_showCurrentlyProcessedItem;
+
+    /// do not abort when detecting a duplicate reference, skip it (with warning).
+    /// This refers to the hierarchical lists of references, where a SOP Instance should
+    /// not be referenced in more than one series and a series not in more than one study.
+    static const size_t RF_skipDuplicateReferences;
+
+    /// do not abort when detecting a duplicate reference, accept it (with warning).
+    /// See RF_skipDuplicateReferences for details.  If both flags are set, duplicate
+    /// references are accepted.
+    static const size_t RF_acceptDuplicateReferences;
     ///@}
 
 
@@ -436,6 +446,14 @@ class DCMTK_DCMSR_EXPORT DSRTypes
 
     /// read: accept empty Study/Series/SOP Instance UID attribute values (must be filled later)
     static const size_t XF_acceptEmptyStudySeriesInstanceUID;
+
+    /// read: do not abort when detecting a duplicate reference, skip it (with warning).
+    /// See RF_skipDuplicateReferences for details.
+    static const size_t XF_skipDuplicateReferences;
+
+    /// read: do not abort when detecting a duplicate reference, accept it (with warning).
+    /// See RF_acceptDuplicateReferences for details.
+    static const size_t XF_acceptDuplicateReferences;
 
     /// shortcut: combines all XF_xxxAsAttribute write flags (see above)
     static const size_t XF_encodeEverythingAsAttribute;

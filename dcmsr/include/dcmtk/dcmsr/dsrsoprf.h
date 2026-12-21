@@ -107,6 +107,12 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
      *  each series (within a study) and each instance (within a series) only exist once,
      *  i.e. the structure might look different when written back to a dataset.  However,
      *  the content is identical and this way of storing information saves storage space.
+     *  By default, reading is aborted if a SOP Instance is referenced in more than one
+     *  series (SR_EC_SOPInstanceInDifferentSeries) or if a series is referenced in more
+     *  than one study (SR_EC_SeriesInDifferentStudy).  These duplicate references can be
+     *  skipped or accepted by means of the 'flags' (see RF_skipDuplicateReferences and
+     *  RF_acceptDuplicateReferences).  A series without any (complete) reference to a SOP
+     *  Instance is ignored, i.e. it is not regarded as a duplicate.
      ** @param  dataset  DICOM dataset from which the data should be read
      *  @param  type     type of the sequence attribute to be checked for, e.g. "1" or "1C"
      *                   (see DSRTypes::checkElementValue() for details)
@@ -129,6 +135,8 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
      *  each series (within a study) and each instance (within a series) only exist once,
      *  i.e. the structure might look different when written back to a dataset.  However,
      *  the content is identical and this way of storing information saves storage space.
+     *  Duplicate references are handled in the same way as when reading from a dataset
+     *  (see XF_skipDuplicateReferences and XF_acceptDuplicateReferences).
      ** @param  doc     document containing the XML file content
      *  @param  cursor  cursor pointing to the starting node
      *  @param  flags   flag used to customize the reading process (see DSRTypes::XF_xxx)
@@ -428,6 +436,19 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
 
   protected:
 
+    /** Handling of duplicate references when reading a list.  Either a SOP Instance is
+     *  already referenced in a different series or a series in a different study.
+     */
+    enum DuplicateHandling
+    {
+        /// abort reading (with an error)
+        abortReading,
+        /// skip the duplicate reference (with a warning)
+        skipReference,
+        /// accept the duplicate reference (with a warning)
+        acceptReference
+    };
+
     /** Internal structure defining the instance list items
      */
     struct DCMTK_DCMSR_EXPORT InstanceStruct
@@ -638,6 +659,19 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
         InstanceStruct *appendInstance(const OFString &sopClassUID,
                                        const OFString &instanceUID);
 
+        /** check whether instance to be read is already referenced in a different series.
+         *  If so, this is reported.  This method should only be called if the instance is
+         *  not yet contained in this series.
+         ** @param  sopClassUID  SOP Class UID of the instance to be checked
+         *  @param  instanceUID  SOP Instance UID of the instance to be checked
+         *  @param  handling     handling of duplicate references
+         ** @return status, EC_Normal if the instance can be added (also if a duplicate is
+         *          accepted), SR_EC_SOPInstanceInDifferentSeries otherwise
+         */
+        OFCondition checkInstanceForReading(const OFString &sopClassUID,
+                                            const OFString &instanceUID,
+                                            const DuplicateHandling handling) const;
+
         /** select the first item in the list.
          *  That means the first instance in the current series.
          ** @return status, EC_Normal if successful, an error code otherwise
@@ -723,9 +757,11 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
     {
         /** constructor
          ** @param  studyUID  Study Instance UID
+         *  @param  list      list of references containing this study
          *  @param  index     index of all instances (passed to the series of this study)
          */
         StudyStruct(const OFString &studyUID,
+                    const DSRSOPInstanceReferenceList &list,
                     InstanceIndexStruct &index);
 
         /** destructor
@@ -791,10 +827,22 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
 
         /** check whether the specified series is contained in the list of series.
          *  In contrast to gotoSeries(), the current series (cursor) is not changed.
+         *  Empty series are ignored (they only exist temporarily when reading a list).
          ** @param  seriesUID  Series Instance UID of the series to be checked
          ** @return OFTrue if the series is contained in the list, OFFalse otherwise
          */
         OFBool hasSeries(const OFString &seriesUID) const;
+
+        /** check whether series to be read is already referenced in a different study.
+         *  If so, this is reported.  This method should only be called if the first instance
+         *  is to be added to this series, since an empty series is not a duplicate.
+         ** @param  seriesUID  Series Instance UID of the series to be checked
+         *  @param  handling   handling of duplicate references
+         ** @return status, EC_Normal if the series can be added (also if a duplicate is
+         *          accepted), SR_EC_SeriesInDifferentStudy otherwise
+         */
+        OFCondition checkSeriesForReading(const OFString &seriesUID,
+                                          const DuplicateHandling handling) const;
 
         /** select the first item in the list.
          *  That means the first instance in the first series of the current study.
@@ -829,6 +877,9 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
         /// currently selected series (cursor)
         OFListIterator(SeriesStruct *) Iterator;
 
+        /// list of references containing this study (not owned by this structure).
+        /// A reference is used since the list always exists, i.e. it is never NULL.
+        const DSRSOPInstanceReferenceList &List;
         /// index of all instances (not owned by this structure).
         /// A reference is used since the index always exists, i.e. it is never NULL.
         InstanceIndexStruct &Index;
@@ -839,6 +890,15 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
      ** @return pointer to the study structure if successful, NULL otherwise
      */
     StudyStruct *gotoStudy(const OFString &studyUID);
+
+    /** search for a different study that contains the specified series.
+     *  In contrast to gotoStudy(), the current study (cursor) is not changed.
+     ** @param  study      study to be excluded from the search (might be NULL)
+     *  @param  seriesUID  Series Instance UID of the series to be searched for
+     ** @return pointer to the first other study with this series, NULL if there is none
+     */
+    const StudyStruct *findDifferentStudy(const StudyStruct *study,
+                                          const OFString &seriesUID) const;
 
     /** check whether adding the specified item would result in a duplicate reference,
      *  i.e.\ a SOP Instance that is referenced in more than one series or a series that
@@ -858,6 +918,23 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
                                         const OFString &sopClassUID,
                                         const OFString &instanceUID,
                                         const size_t flags) const;
+
+    /** determine the handling of duplicate references from the given flags
+     ** @param  flags       flags passed to the read() or readXML() method
+     *  @param  skipFlag    flag used for skipping duplicate references
+     *  @param  acceptFlag  flag used for accepting duplicate references (has precedence)
+     ** @return handling of duplicate references
+     */
+    static DuplicateHandling getDuplicateHandling(const size_t flags,
+                                                  const size_t skipFlag,
+                                                  const size_t acceptFlag);
+
+    /** report a duplicate reference that has been detected when reading a list
+     ** @param  message   message describing the duplicate reference
+     *  @param  handling  handling of duplicate references, determines the logging level
+     */
+    static void reportDuplicateForReading(const OFString &message,
+                                          const DuplicateHandling handling);
 
     /** insert the specified item into the hierarchical structure of studies, series and
      *  instances (if not already contained in the list) and select it as the current one.

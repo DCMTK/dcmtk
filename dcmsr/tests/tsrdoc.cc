@@ -997,6 +997,289 @@ OFTEST(dcmsr_readXMLDuplicatePurposeOfReference)
 }
 
 
+// add a SOP Instance that is referenced in two series of the same study
+static void addDuplicateInstance(DSRSOPInstanceReferenceList &refList)
+{
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.1").good());
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.2").good());
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.5", UID_MRImageStorage, "1.2.3.4.1", OFTrue /*check*/, DSRSOPInstanceReferenceList::AF_acceptDuplicates).good());
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.5", UID_CTImageStorage, "1.2.3.4.3").good());
+}
+
+
+// add a series that is referenced in two studies (with different SOP Instances)
+static void addDuplicateSeries(DSRSOPInstanceReferenceList &refList)
+{
+    OFCHECK(refList.addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.1").good());
+    OFCHECK(refList.addItem("1.2.4", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.4", OFTrue /*check*/, DSRSOPInstanceReferenceList::AF_acceptDuplicates).good());
+    OFCHECK(refList.addItem("1.2.4", "1.2.4.1", UID_CTImageStorage, "1.2.3.4.5").good());
+}
+
+
+// check that duplicate references have been skipped, i.e. all other instances are still there
+static void checkSkippedDuplicates(DSRSOPInstanceReferenceList &refList)
+{
+    OFString value;
+    OFCHECK_EQUAL(refList.getNumberOfStudies(), 2);
+    OFCHECK_EQUAL(refList.getNumberOfInstances(), 4);
+    OFCHECK(!refList.hasDuplicates());
+    OFCHECK(refList.gotoItem(UID_CTImageStorage, "1.2.3.4.1").good());
+    OFCHECK_EQUAL(refList.getSeriesInstanceUID(value), "1.2.3.4");
+    OFCHECK(refList.gotoItem("1.2.3", "1.2.3.5", "1.2.3.4.3").good());
+    OFCHECK(refList.gotoItem("1.2.4", "1.2.3.4", "1.2.3.4.4") == SR_EC_SOPInstanceNotFound);
+    OFCHECK(refList.gotoItem("1.2.4", "1.2.4.1", "1.2.3.4.5").good());
+}
+
+
+// check that duplicate references have been accepted
+static void checkAcceptedDuplicates(DSRSOPInstanceReferenceList &refList)
+{
+    OFCHECK_EQUAL(refList.getNumberOfStudies(), 2);
+    OFCHECK_EQUAL(refList.getNumberOfInstances(), 6);
+    OFCHECK_EQUAL(refList.getNumberOfDuplicates(), 1);
+    OFCHECK(refList.hasDuplicates());
+    OFCHECK(refList.gotoItem("1.2.3", "1.2.3.5", "1.2.3.4.1").good());
+    OFCHECK(refList.gotoItem("1.2.4", "1.2.3.4", "1.2.3.4.4").good());
+}
+
+
+OFTEST(dcmsr_readDuplicateReferences)
+{
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    const size_t skipFlag = DSRTypes::RF_skipDuplicateReferences;
+    const size_t acceptFlag = DSRTypes::RF_acceptDuplicateReferences;
+    DSRSOPInstanceReferenceList instanceList(DCM_CurrentRequestedProcedureEvidenceSequence);
+    DSRSOPInstanceReferenceList seriesList(DCM_CurrentRequestedProcedureEvidenceSequence);
+    DSRSOPInstanceReferenceList bothList(DCM_CurrentRequestedProcedureEvidenceSequence);
+    DSRSOPInstanceReferenceList refList(DCM_CurrentRequestedProcedureEvidenceSequence);
+    addDuplicateInstance(instanceList);
+    addDuplicateSeries(seriesList);
+    addDuplicateInstance(bothList);
+    OFCHECK(bothList.addItem("1.2.4", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.4", OFTrue /*check*/, DSRSOPInstanceReferenceList::AF_acceptDuplicates).good());
+    OFCHECK(bothList.addItem("1.2.4", "1.2.4.1", UID_CTImageStorage, "1.2.3.4.5").good());
+    DcmItem instanceDataset, seriesDataset, bothDataset;
+    OFCHECK(instanceList.write(instanceDataset).good());
+    OFCHECK(seriesList.write(seriesDataset).good());
+    OFCHECK(bothList.write(bothDataset).good());
+    /* by default, reading is aborted */
+    OFCHECK(refList.read(instanceDataset, "1" /*type*/, 0 /*flags*/) == SR_EC_SOPInstanceInDifferentSeries);
+    refList.clear();
+    OFCHECK(refList.read(seriesDataset, "1" /*type*/, 0 /*flags*/) == SR_EC_SeriesInDifferentStudy);
+    refList.clear();
+    /* skip duplicate references */
+    OFCHECK(refList.read(bothDataset, "1" /*type*/, skipFlag).good());
+    checkSkippedDuplicates(refList);
+    refList.clear();
+    /* accept duplicate references (also if both flags are set) */
+    OFCHECK(refList.read(bothDataset, "1" /*type*/, acceptFlag).good());
+    checkAcceptedDuplicates(refList);
+    refList.clear();
+    OFCHECK(refList.read(bothDataset, "1" /*type*/, skipFlag | acceptFlag).good());
+    checkAcceptedDuplicates(refList);
+    refList.clear();
+    /* a series that is empty in one of the studies is not regarded as a duplicate (the order must not matter),
+       also if it only contains an incomplete reference, i.e. without a SOP Instance UID */
+    for (int i = 0; i < 4; ++i)
+    {
+        const int emptyStudy = i / 2;
+        const OFBool incomplete = (i % 2 == 1);
+        DcmItem dataset;
+        DcmItem *studyItem = NULL;
+        DcmItem *seriesItem = NULL;
+        DcmItem *sopItem = NULL;
+        OFCHECK(seriesList.write(dataset).good());
+        OFCHECK(dataset.findAndGetSequenceItem(DCM_CurrentRequestedProcedureEvidenceSequence, studyItem, emptyStudy).good());
+        if (studyItem != NULL)
+        {
+            OFCHECK(studyItem->findAndGetSequenceItem(DCM_ReferencedSeriesSequence, seriesItem, 0).good());
+            if (seriesItem != NULL)
+            {
+                if (incomplete)
+                {
+                    OFCHECK(seriesItem->findAndGetSequenceItem(DCM_ReferencedSOPSequence, sopItem, 0).good());
+                    if (sopItem != NULL)
+                        OFCHECK(sopItem->findAndDeleteElement(DCM_ReferencedSOPInstanceUID).good());
+                } else
+                    OFCHECK(seriesItem->findAndDeleteElement(DCM_ReferencedSOPSequence).good());
+            }
+        }
+        OFCHECK(refList.read(dataset, "1" /*type*/, 0 /*flags*/).good());
+        OFCHECK_EQUAL(refList.getNumberOfStudies(), (emptyStudy == 0) ? 1 : 2);
+        OFCHECK_EQUAL(refList.getNumberOfInstances(), 2);
+        OFCHECK(refList.gotoItem(UID_CTImageStorage, (emptyStudy == 0) ? "1.2.3.4.4" : "1.2.3.4.1").good());
+        refList.clear();
+    }
+}
+
+
+OFTEST(dcmsr_readXMLDuplicateReferences)
+{
+#ifdef WITH_LIBXML
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    const size_t skipFlag = DSRTypes::XF_skipDuplicateReferences;
+    const size_t acceptFlag = DSRTypes::XF_acceptDuplicateReferences;
+    /* create XML documents with an instance (0), a series (1) and both of them (2) being duplicate references */
+    for (int i = 0; i < 3; ++i)
+    {
+        DSRSOPInstanceReferenceList xmlList(DCM_CurrentRequestedProcedureEvidenceSequence);
+        if (i != 1)
+            addDuplicateInstance(xmlList);
+        if (i == 1)
+            addDuplicateSeries(xmlList);
+        else if (i == 2)
+        {
+            OFCHECK(xmlList.addItem("1.2.4", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.4", OFTrue /*check*/, DSRSOPInstanceReferenceList::AF_acceptDuplicates).good());
+            OFCHECK(xmlList.addItem("1.2.4", "1.2.4.1", UID_CTImageStorage, "1.2.3.4.5").good());
+        }
+        OFString filename;
+        if (OFTempFile::createFile(filename, NULL /*fd_out*/, O_RDWR, "" /*dir*/, "tsrdoc_" /*prefix*/, ".xml" /*postfix*/).good())
+        {
+            STD_NAMESPACE ofstream stream(filename.c_str());
+            stream << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" << OFendl
+                   << "<evidence type=\"Current Requested Procedure\">" << OFendl;
+            OFCHECK(xmlList.writeXML(stream, 0 /*flags*/).good());
+            stream << "</evidence>" << OFendl;
+            stream.close();
+            DSRXMLDocument doc;
+            DSRSOPInstanceReferenceList refList(DCM_CurrentRequestedProcedureEvidenceSequence);
+            OFCHECK(doc.read(filename, 0 /*flags*/).good());
+            const DSRXMLCursor cursor = doc.getRootNode().getChild();
+            /* by default, reading is aborted */
+            if (i == 0)
+                OFCHECK(refList.readXML(doc, cursor, 0 /*flags*/) == SR_EC_SOPInstanceInDifferentSeries);
+            else if (i == 1)
+                OFCHECK(refList.readXML(doc, cursor, 0 /*flags*/) == SR_EC_SeriesInDifferentStudy);
+            else {
+                /* skip duplicate references */
+                OFCHECK(refList.readXML(doc, cursor, skipFlag).good());
+                checkSkippedDuplicates(refList);
+                refList.clear();
+                /* accept duplicate references (also if both flags are set) */
+                OFCHECK(refList.readXML(doc, cursor, acceptFlag).good());
+                checkAcceptedDuplicates(refList);
+                refList.clear();
+                OFCHECK(refList.readXML(doc, cursor, skipFlag | acceptFlag).good());
+                checkAcceptedDuplicates(refList);
+            }
+            OFStandard::deleteFile(filename);
+        } else
+            OFCHECK_FAIL("cannot create temporary file");
+    }
+    /* a series that is empty in one of the studies is not regarded as a duplicate (the order must not matter),
+       also if it only contains an incomplete reference, i.e. without a SOP Instance UID */
+    for (int i = 0; i < 4; ++i)
+    {
+        const OFBool emptyFirst = (i < 2);
+        const OFBool incomplete = (i % 2 == 1);
+        OFString filename;
+        if (OFTempFile::createFile(filename, NULL /*fd_out*/, O_RDWR, "" /*dir*/, "tsrdoc_" /*prefix*/, ".xml" /*postfix*/).good())
+        {
+            const OFString sopClass = OFString("<value><sopclass uid=\"") + UID_CTImageStorage + "\"/>";
+            const OFString filledSeries = "<series uid=\"1.2.3.4\">\n" + sopClass + "<instance uid=\"1.2.3.4.1\"/></value>\n</series>\n";
+            const OFString emptySeries = "<series uid=\"1.2.3.4\">\n" + (incomplete ? sopClass + "</value>\n" : OFString()) + "</series>\n";
+            STD_NAMESPACE ofstream stream(filename.c_str());
+            stream << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" << OFendl
+                   << "<evidence type=\"Current Requested Procedure\">" << OFendl
+                   << "<study uid=\"1.2.3\">" << OFendl
+                   << (emptyFirst ? emptySeries : filledSeries)
+                   << "</study>" << OFendl
+                   << "<study uid=\"1.2.4\">" << OFendl
+                   << (emptyFirst ? filledSeries : emptySeries)
+                   << "</study>" << OFendl
+                   << "</evidence>" << OFendl;
+            stream.close();
+            DSRXMLDocument doc;
+            DSRSOPInstanceReferenceList refList(DCM_CurrentRequestedProcedureEvidenceSequence);
+            OFCHECK(doc.read(filename, 0 /*flags*/).good());
+            OFCHECK(refList.readXML(doc, doc.getRootNode().getChild(), 0 /*flags*/).good());
+            OFCHECK_EQUAL(refList.getNumberOfStudies(), 1);
+            OFCHECK_EQUAL(refList.getNumberOfInstances(), 1);
+            OFCHECK(refList.gotoItem(emptyFirst ? "1.2.4" : "1.2.3", "1.2.3.4", "1.2.3.4.1").good());
+            OFStandard::deleteFile(filename);
+        } else
+            OFCHECK_FAIL("cannot create temporary file");
+    }
+#else
+    OFTEST_LOG_SKIPPED("libxml");
+#endif
+}
+
+
+OFTEST(dcmsr_readDocumentWithDuplicateReferences)
+{
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    /* check both types of document modules */
+    const DSRTypes::E_DocumentType documentTypes[] = { DSRTypes::DT_BasicTextSR, DSRTypes::DT_KeyObjectSelectionDocument };
+    for (int i = 0; i < 2; ++i)
+    {
+        DcmDataset dataset;
+        DSRDocument doc(documentTypes[i]);
+        DSRDocumentTree &tree = doc.getTree();
+        OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container, DSRCodedEntryValue("113000", "DCM", "Of Interest")).good());
+        OFCHECK(tree.addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRCodedEntryValue("113012", "DCM", "Key Object Description")).good());
+        OFCHECK(tree.getCurrentContentItem().setStringValue("Some text").good());
+        addDuplicateInstance(doc.getCurrentRequestedProcedureEvidence());
+        OFCHECK(doc.write(dataset).good());
+        /* by default, reading is aborted */
+        OFCHECK(doc.read(dataset) == SR_EC_SOPInstanceInDifferentSeries);
+        /* skip or accept duplicate references */
+        OFCHECK(doc.read(dataset, DSRTypes::RF_skipDuplicateReferences).good());
+        OFCHECK_EQUAL(doc.getCurrentRequestedProcedureEvidence().getNumberOfInstances(), 3);
+        OFCHECK(doc.read(dataset, DSRTypes::RF_acceptDuplicateReferences).good());
+        OFCHECK_EQUAL(doc.getCurrentRequestedProcedureEvidence().getNumberOfInstances(), 4);
+        /* also check another list of references (used by both modules) */
+        doc.getCurrentRequestedProcedureEvidence().clear();
+        OFCHECK(doc.getCurrentRequestedProcedureEvidence().addItem("1.2.3", "1.2.3.4", UID_CTImageStorage, "1.2.3.4.1").good());
+        addDuplicateSeries(doc.getIdenticalDocuments());
+        dataset.clear();
+        OFCHECK(doc.write(dataset).good());
+        OFCHECK(doc.read(dataset) == SR_EC_SeriesInDifferentStudy);
+        OFCHECK(doc.read(dataset, DSRTypes::RF_acceptDuplicateReferences).good());
+        OFCHECK(doc.getIdenticalDocuments().hasDuplicates());
+    }
+}
+
+
+OFTEST(dcmsr_readXMLDocumentWithDuplicateReferences)
+{
+#ifdef WITH_LIBXML
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    OFString filename;
+    if (OFTempFile::createFile(filename, NULL /*fd_out*/, O_RDWR, "" /*dir*/, "tsrdoc_" /*prefix*/, ".xml" /*postfix*/).good())
+    {
+        DSRDocument doc(DSRTypes::DT_KeyObjectSelectionDocument);
+        DSRDocumentTree &tree = doc.getTree();
+        OFCHECK(tree.addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container, DSRCodedEntryValue("113000", "DCM", "Of Interest")).good());
+        OFCHECK(tree.addChildContentItem(DSRTypes::RT_contains, DSRTypes::VT_Text, DSRCodedEntryValue("113012", "DCM", "Key Object Description")).good());
+        OFCHECK(tree.getCurrentContentItem().setStringValue("Some text").good());
+        addDuplicateInstance(doc.getCurrentRequestedProcedureEvidence());
+        STD_NAMESPACE ofstream stream(filename.c_str());
+        OFCHECK(doc.writeXML(stream).good());
+        stream.close();
+        /* by default, reading is aborted */
+        OFCHECK(doc.readXML(filename) == SR_EC_SOPInstanceInDifferentSeries);
+        /* skip or accept duplicate references */
+        OFCHECK(doc.readXML(filename, DSRTypes::XF_skipDuplicateReferences).good());
+        OFCHECK_EQUAL(doc.getCurrentRequestedProcedureEvidence().getNumberOfInstances(), 3);
+        OFCHECK(doc.readXML(filename, DSRTypes::XF_acceptDuplicateReferences).good());
+        OFCHECK_EQUAL(doc.getCurrentRequestedProcedureEvidence().getNumberOfInstances(), 4);
+        OFStandard::deleteFile(filename);
+    } else
+        OFCHECK_FAIL("cannot create temporary file");
+#else
+    OFTEST_LOG_SKIPPED("libxml");
+#endif
+}
+
+
 OFTEST(dcmsr_readSeriesInMultipleItems)
 {
     /* make sure data dictionary is loaded */

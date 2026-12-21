@@ -1294,7 +1294,9 @@ class DCMTK_DCMSR_EXPORT DSRDocument
      ** @param  dataset       DICOM dataset from which the attributes should be read
      *  @param  documentType  type of the SR document to be read (used for additional checks)
      *  @param  flags         flag used to customize the reading process (see DSRTypes::RF_xxx)
-     ** @return status, always returns EC_Normal (problems are only reported as warnings)
+     ** @return status, EC_Normal if successful (most problems are only reported as
+     *          warnings), an error code if reading has to be aborted (e.g. because of a
+     *          duplicate reference)
      */
     OFCondition readSRDocumentGeneralModule(DcmItem &dataset,
                                             const E_DocumentType documentType,
@@ -1304,7 +1306,9 @@ class DCMTK_DCMSR_EXPORT DSRDocument
      *  See DICOM PS 3.3, Table C.17.6-2.
      ** @param  dataset  DICOM dataset from which the attributes should be read
      *  @param  flags    flag used to customize the reading process (see DSRTypes::RF_xxx)
-     ** @return status, always returns EC_Normal (problems are only reported as warnings)
+     ** @return status, EC_Normal if successful (most problems are only reported as
+     *          warnings), an error code if reading has to be aborted (e.g. because of a
+     *          duplicate reference)
      */
     OFCondition readKeyObjectDocumentModule(DcmItem &dataset,
                                             const size_t flags);

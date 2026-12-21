@@ -45,7 +45,34 @@
 // i.e. whether this is a fatal error (other errors are only reported and the item is skipped)
 static OFBool isFatalReadError(const OFCondition &status)
 {
-    return (status == EC_MemoryExhausted);
+    return (status == EC_MemoryExhausted) ||
+           (status == SR_EC_SOPInstanceInDifferentSeries) ||
+           (status == SR_EC_SeriesInDifferentStudy);
+}
+
+
+// create log message on a SOP Instance that is already referenced in a different series
+static OFString createDuplicateInstanceMessage(const OFString &sopClassUID,
+                                               const OFString &instanceUID,
+                                               const OFString &otherSOPClassUID,
+                                               const OFString &otherSeriesUID)
+{
+    const OFBool differentSOPClass = (otherSOPClassUID != sopClassUID);
+    OFString message = "SOP Instance \"" + instanceUID + "\"";
+    if (differentSOPClass)
+        message += " (SOP Class \"" + sopClassUID + "\")";
+    message += " already exists in reference list in different series \"" + otherSeriesUID + "\"";
+    if (differentSOPClass)
+        message += " with different SOP Class \"" + otherSOPClassUID + "\"";
+    return message;
+}
+
+
+// create log message on a series that is already referenced in a different study
+static OFString createDuplicateSeriesMessage(const OFString &seriesUID,
+                                             const OFString &otherStudyUID)
+{
+    return "Series \"" + seriesUID + "\" already exists in reference list in different study \"" + otherStudyUID + "\"";
 }
 
 
@@ -273,6 +300,7 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::read(DcmItem &dataset,
     checkElementValue(sequence, DCM_ReferencedSOPSequence, "1-n", "1", result);
     if (result.good())
     {
+        const DuplicateHandling handling = getDuplicateHandling(flags, RF_skipDuplicateReferences, RF_acceptDuplicateReferences);
         /* iterate over all sequence items */
         DcmObject *object = NULL;
         while ((object = sequence->nextInContainer(object)) != NULL)
@@ -287,14 +315,32 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::read(DcmItem &dataset,
                 InstanceStruct *instance = gotoInstance(instanceUID);
                 if (instance == NULL)
                 {
-                    /* if not, create new instance list item (and select it) */
-                    instance = appendInstance(sopClassUID, instanceUID);
-                    if (instance != NULL)
+                    /* before adding the first instance, check whether the series is already referenced
+                       in a different study (an empty series is not regarded as a duplicate) */
+                    if (InstanceList.empty())
                     {
-                        /* read additional information */
-                        instance->PurposeOfReference.readSequence(*item, DCM_PurposeOfReferenceCodeSequence, "3", flags);
-                    } else {
-                        result = EC_MemoryExhausted;
+                        result = Study.checkSeriesForReading(SeriesUID, handling);
+                        if (result.bad())
+                            break;
+                    }
+                    /* if not, check whether the instance is already referenced in a different series */
+                    const OFCondition status = checkInstanceForReading(sopClassUID, instanceUID, handling);
+                    if (status.good())
+                    {
+                        /* create new instance list item (and select it) */
+                        instance = appendInstance(sopClassUID, instanceUID);
+                        if (instance != NULL)
+                        {
+                            /* read additional information */
+                            instance->PurposeOfReference.readSequence(*item, DCM_PurposeOfReferenceCodeSequence, "3", flags);
+                        } else {
+                            result = EC_MemoryExhausted;
+                            break;
+                        }
+                    }
+                    else if (handling == abortReading)
+                    {
+                        result = status;
                         break;
                     }
                 } else {
@@ -390,6 +436,7 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::readXML(const DSRXMLDocum
             setSeriesAttribute(StorageMediaFileSetID, DCM_StorageMediaFileSetID, value);
         }
         /* then proceed with instance level elements */
+        const DuplicateHandling handling = getDuplicateHandling(flags, XF_skipDuplicateReferences, XF_acceptDuplicateReferences);
         OFString sopClassUID, instanceUID;
         do {
             /* iterate over all "value" elements */
@@ -405,15 +452,37 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::readXML(const DSRXMLDocum
                     InstanceStruct *instance = gotoInstance(instanceUID);
                     if (instance == NULL)
                     {
-                        /* if not, create a new instance list item (and select it) */
-                        instance = appendInstance(sopClassUID, instanceUID);
-                        if (instance != NULL)
+                        OFCondition status = EC_Normal;
+                        /* before adding the first instance, check whether the series is already referenced
+                           in a different study (an empty series is not regarded as a duplicate) */
+                        if (InstanceList.empty())
                         {
-                            /* read additional information */
-                            instance->PurposeOfReference.readXML(doc, doc.getNamedNode(instanceCursor, "purpose", OFFalse /*required*/), flags);
-                            result = EC_Normal;
-                        } else {
-                            result = EC_MemoryExhausted;
+                            status = Study.checkSeriesForReading(SeriesUID, handling);
+                            if (status.bad())
+                            {
+                                result = status;
+                                break;
+                            }
+                        }
+                        /* if not, check whether the instance is already referenced in a different series */
+                        status = checkInstanceForReading(sopClassUID, instanceUID, handling);
+                        if (status.good())
+                        {
+                            /* create a new instance list item (and select it) */
+                            instance = appendInstance(sopClassUID, instanceUID);
+                            if (instance != NULL)
+                            {
+                                /* read additional information */
+                                instance->PurposeOfReference.readXML(doc, doc.getNamedNode(instanceCursor, "purpose", OFFalse /*required*/), flags);
+                                result = EC_Normal;
+                            } else {
+                                result = EC_MemoryExhausted;
+                                break;
+                            }
+                        }
+                        else if (handling == abortReading)
+                        {
+                            result = status;
                             break;
                         }
                     } else {
@@ -553,6 +622,23 @@ DSRSOPInstanceReferenceList::InstanceStruct *DSRSOPInstanceReferenceList::Series
 }
 
 
+OFCondition DSRSOPInstanceReferenceList::SeriesStruct::checkInstanceForReading(const OFString &sopClassUID,
+                                                                               const OFString &instanceUID,
+                                                                               const DuplicateHandling handling) const
+{
+    OFCondition result = EC_Normal;
+    /* search for the instance in all other series (using the index) */
+    const IndexEntryStruct *otherEntry = Index.findEntry(instanceUID);
+    if (otherEntry != NULL)
+    {
+        reportDuplicateForReading(createDuplicateInstanceMessage(sopClassUID, instanceUID, (*otherEntry->Instance)->SOPClassUID, otherEntry->Series->SeriesUID), handling);
+        if (handling != acceptReference)
+            result = SR_EC_SOPInstanceInDifferentSeries;
+    }
+    return result;
+}
+
+
 OFCondition DSRSOPInstanceReferenceList::SeriesStruct::gotoFirstItem()
 {
     OFCondition result = EC_IllegalCall;
@@ -664,10 +750,12 @@ void DSRSOPInstanceReferenceList::SeriesStruct::readSeriesAttribute(DcmItem &dat
 
 
 DSRSOPInstanceReferenceList::StudyStruct::StudyStruct(const OFString &studyUID,
+                                                      const DSRSOPInstanceReferenceList &list,
                                                       InstanceIndexStruct &index)
   : StudyUID(studyUID),
     SeriesList(),
     Iterator(),
+    List(list),
     Index(index)
 {
     /* initialize list cursor */
@@ -731,6 +819,7 @@ OFCondition DSRSOPInstanceReferenceList::StudyStruct::read(DcmItem &dataset,
     checkElementValue(sequence, DCM_ReferencedSeriesSequence, "1-n", "1", result);
     if (result.good())
     {
+        const DuplicateHandling handling = getDuplicateHandling(flags, RF_skipDuplicateReferences, RF_acceptDuplicateReferences);
         /* iterate over all sequence items */
         DcmObject *object = NULL;
         while ((object = sequence->nextInContainer(object)) != NULL)
@@ -747,14 +836,12 @@ OFCondition DSRSOPInstanceReferenceList::StudyStruct::read(DcmItem &dataset,
                 {
                     /* if not, create a new series list item (and select it) */
                     series = appendSeries(seriesUID);
-                    if (series == NULL)
-                    {
-                        result = EC_MemoryExhausted;
-                        break;
-                    }
                 }
                 /* read further attributes on series level and the instance level */
-                const OFCondition status = series->read(*item, flags);
+                OFCondition status = (series != NULL) ? series->read(*item, flags) : EC_MemoryExhausted;
+                /* skip a series that is already referenced in a different study (has already been reported) */
+                if ((status == SR_EC_SeriesInDifferentStudy) && (handling == skipReference))
+                    status = EC_Normal;
                 /* abort in case of a fatal error (an incomplete item is only reported and skipped) */
                 if (isFatalReadError(status))
                 {
@@ -803,6 +890,7 @@ OFCondition DSRSOPInstanceReferenceList::StudyStruct::readXML(const DSRXMLDocume
     OFCondition result = SR_EC_InvalidDocument;
     if (cursor.valid())
     {
+        const DuplicateHandling handling = getDuplicateHandling(flags, XF_skipDuplicateReferences, XF_acceptDuplicateReferences);
         OFString seriesUID;
         while (cursor.valid())
         {
@@ -818,14 +906,12 @@ OFCondition DSRSOPInstanceReferenceList::StudyStruct::readXML(const DSRXMLDocume
                     {
                         /* if not, create a new series list item (and select it) */
                         series = appendSeries(seriesUID);
-                        if (series == NULL)
-                        {
-                            result = EC_MemoryExhausted;
-                            break;
-                        }
                     }
                     /* read further attributes on series level and the instance level */
-                    const OFCondition status = series->readXML(doc, cursor.getChild(), flags);
+                    OFCondition status = (series != NULL) ? series->readXML(doc, cursor.getChild(), flags) : EC_MemoryExhausted;
+                    /* skip a series that is already referenced in a different study (has already been reported) */
+                    if ((status == SR_EC_SeriesInDifferentStudy) && (handling == skipReference))
+                        status = SR_EC_InvalidDocument;
                     /* abort in case of a fatal error (an incomplete item is only reported and skipped) */
                     if (isFatalReadError(status))
                     {
@@ -971,8 +1057,24 @@ OFBool DSRSOPInstanceReferenceList::StudyStruct::hasSeries(const OFString &serie
     /* search for given series UID */
     while ((iter != last) && !result)
     {
-        result = (*iter != NULL) && ((*iter)->SeriesUID == seriesUID);
+        result = (*iter != NULL) && ((*iter)->SeriesUID == seriesUID) && !(*iter)->InstanceList.empty();
         ++iter;
+    }
+    return result;
+}
+
+
+OFCondition DSRSOPInstanceReferenceList::StudyStruct::checkSeriesForReading(const OFString &seriesUID,
+                                                                            const DuplicateHandling handling) const
+{
+    OFCondition result = EC_Normal;
+    /* search for the series in all other studies */
+    const StudyStruct *otherStudy = List.findDifferentStudy(this, seriesUID);
+    if (otherStudy != NULL)
+    {
+        reportDuplicateForReading(createDuplicateSeriesMessage(seriesUID, otherStudy->StudyUID), handling);
+        if (handling != acceptReference)
+            result = SR_EC_SeriesInDifferentStudy;
     }
     return result;
 }
@@ -1159,7 +1261,7 @@ OFCondition DSRSOPInstanceReferenceList::read(DcmItem &dataset,
                 if (study == NULL)
                 {
                     /* if not, create a new study list item */
-                    study = new StudyStruct(studyUID, Index);
+                    study = new StudyStruct(studyUID, *this, Index);
                     if (study != NULL)
                     {
                         /* and add it to the list of studies */
@@ -1238,7 +1340,7 @@ OFCondition DSRSOPInstanceReferenceList::readXML(const DSRXMLDocument &doc,
                     if (study == NULL)
                     {
                         /* if not, create a new study list item */
-                        study = new StudyStruct(studyUID, Index);
+                        study = new StudyStruct(studyUID, *this, Index);
                         if (study != NULL)
                         {
                             /* and add it to the list of studies */
@@ -1374,7 +1476,7 @@ OFCondition DSRSOPInstanceReferenceList::insertItem(StudyStruct *study,
     /* create new study item (if needed) and add it to the list */
     if (result.good() && (study == NULL))
     {
-        study = new StudyStruct(studyUID, Index);
+        study = new StudyStruct(studyUID, *this, Index);
         if (study != NULL)
         {
             StudyList.push_back(study);
@@ -1397,6 +1499,49 @@ OFCondition DSRSOPInstanceReferenceList::insertItem(StudyStruct *study,
 }
 
 
+const DSRSOPInstanceReferenceList::StudyStruct *DSRSOPInstanceReferenceList::findDifferentStudy(const StudyStruct *study,
+                                                                                               const OFString &seriesUID) const
+{
+    const StudyStruct *result = NULL;
+    OFListConstIterator(StudyStruct *) iter = StudyList.begin();
+    const OFListConstIterator(StudyStruct *) last = StudyList.end();
+    /* search for the series in all other studies */
+    while ((iter != last) && (result == NULL))
+    {
+        if ((*iter != NULL) && (*iter != study) && (*iter)->hasSeries(seriesUID))
+            result = *iter;
+        ++iter;
+    }
+    return result;
+}
+
+
+DSRSOPInstanceReferenceList::DuplicateHandling DSRSOPInstanceReferenceList::getDuplicateHandling(const size_t flags,
+                                                                                                 const size_t skipFlag,
+                                                                                                 const size_t acceptFlag)
+{
+    DuplicateHandling result = abortReading;
+    /* the "accept" flag takes precedence */
+    if (flags & acceptFlag)
+        result = acceptReference;
+    else if (flags & skipFlag)
+        result = skipReference;
+    return result;
+}
+
+
+void DSRSOPInstanceReferenceList::reportDuplicateForReading(const OFString &message,
+                                                            const DuplicateHandling handling)
+{
+    if (handling == acceptReference)
+        DCMSR_WARN(message << ", adding it anyway");
+    else if (handling == skipReference)
+        DCMSR_WARN(message << ", ignoring");
+    else
+        DCMSR_ERROR(message);
+}
+
+
 OFCondition DSRSOPInstanceReferenceList::checkDuplicateReference(const StudyStruct *study,
                                                                  const SeriesStruct *series,
                                                                  const OFString &seriesUID,
@@ -1410,15 +1555,8 @@ OFCondition DSRSOPInstanceReferenceList::checkDuplicateReference(const StudyStru
     /* check whether a new series would be added */
     if (series == NULL)
     {
-        OFListConstIterator(StudyStruct *) iter = StudyList.begin();
-        const OFListConstIterator(StudyStruct *) last = StudyList.end();
         /* search for the series in all other studies */
-        while ((iter != last) && (otherStudy == NULL))
-        {
-            if ((*iter != NULL) && (*iter != study) && ((*iter)->hasSeries(seriesUID)))
-                otherStudy = *iter;
-            ++iter;
-        }
+        otherStudy = findDifferentStudy(study, seriesUID);
     }
     /* check whether a new instance would be added (i.e. it is not yet contained in the series) */
     if (Index.findEntry(instanceUID, series) == NULL)
@@ -1433,13 +1571,12 @@ OFCondition DSRSOPInstanceReferenceList::checkDuplicateReference(const StudyStru
     /* report a series that is already referenced in a different study */
     if (otherStudy != NULL)
     {
+        const OFString message = createDuplicateSeriesMessage(seriesUID, otherStudy->StudyUID);
         if (accepted)
         {
-            DCMSR_WARN("Series \"" << seriesUID << "\" already exists in reference list in different study \""
-                << otherStudy->StudyUID << "\", adding anyway");
+            DCMSR_WARN(message << ", adding it anyway");
         } else {
-            DCMSR_DEBUG("Series \"" << seriesUID << "\" already exists in reference list in different study \""
-                << otherStudy->StudyUID << "\", ignoring");
+            DCMSR_DEBUG(message);
         }
         if (!seriesAccepted)
             result = SR_EC_SeriesInDifferentStudy;
@@ -1447,19 +1584,12 @@ OFCondition DSRSOPInstanceReferenceList::checkDuplicateReference(const StudyStru
     /* report a SOP Instance that is already referenced in a different series */
     if (result.good() && (otherEntry != NULL))
     {
-        const OFString &otherSOPClassUID = (*otherEntry->Instance)->SOPClassUID;
-        const OFBool differentSOPClass = (otherSOPClassUID != sopClassUID);
-        OFString message = "SOP Instance \"" + instanceUID + "\"";
-        if (differentSOPClass)
-            message += " (SOP Class \"" + sopClassUID + "\")";
-        message += " already exists in reference list in different series \"" + otherEntry->Series->SeriesUID + "\"";
-        if (differentSOPClass)
-            message += " with different SOP Class \"" + otherSOPClassUID + "\"";
+        const OFString message = createDuplicateInstanceMessage(sopClassUID, instanceUID, (*otherEntry->Instance)->SOPClassUID, otherEntry->Series->SeriesUID);
         if (accepted)
         {
-            DCMSR_WARN(message << ", adding anyway");
+            DCMSR_WARN(message << ", adding it anyway");
         } else {
-            DCMSR_DEBUG(message << ", ignoring");
+            DCMSR_DEBUG(message);
         }
         if (!instanceAccepted)
             result = SR_EC_SOPInstanceInDifferentSeries;

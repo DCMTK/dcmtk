@@ -84,6 +84,8 @@ const size_t DSRTypes::RF_ignoreRelationshipConstraints     = 1 <<  3;
 const size_t DSRTypes::RF_ignoreContentItemErrors           = 1 <<  4;
 const size_t DSRTypes::RF_skipInvalidContentItems           = 1 <<  5;
 const size_t DSRTypes::RF_showCurrentlyProcessedItem        = 1 <<  6;
+const size_t DSRTypes::RF_skipDuplicateReferences           = 1 <<  7;
+const size_t DSRTypes::RF_acceptDuplicateReferences         = 1 <<  8;
 
 /* renderHTML flags */
 const size_t DSRTypes::HF_neverExpandChildrenInline         = 1 <<  0;
@@ -133,6 +135,8 @@ const size_t DSRTypes::XF_validateSchema                    = 1 << 9;
 const size_t DSRTypes::XF_templateElementEnclosesItems      = 1 << 10;
 const size_t DSRTypes::XF_addCommentsForIncludedTemplate    = 1 << 11;
 const size_t DSRTypes::XF_acceptEmptyStudySeriesInstanceUID = 1 << 12;
+const size_t DSRTypes::XF_skipDuplicateReferences           = 1 << 13;
+const size_t DSRTypes::XF_acceptDuplicateReferences         = 1 << 14;
 /* shortcuts */
 const size_t DSRTypes::XF_encodeEverythingAsAttribute       = DSRTypes::XF_codeComponentsAsAttribute |
                                                               DSRTypes::XF_relationshipTypeAsAttribute |
