@@ -791,6 +791,99 @@ OFTEST(dcmsr_addDuplicateReferences)
 }
 
 
+OFTEST(dcmsr_readEmptySeries)
+{
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    /* create reference lists with an empty series before and after a non-empty one,
+       followed by an empty study (the order must not matter) */
+    for (int emptyFirst = 0; emptyFirst <= 1; ++emptyFirst)
+    {
+        DcmItem dataset;
+        DcmItem *studyItem = NULL;
+        DcmItem *seriesItem = NULL;
+        DcmItem *sopItem = NULL;
+        OFCHECK(dataset.findOrCreateSequenceItem(DCM_CurrentRequestedProcedureEvidenceSequence, studyItem, 0).good());
+        if (studyItem != NULL)
+        {
+            OFCHECK(studyItem->putAndInsertString(DCM_StudyInstanceUID, "1.2.3").good());
+            /* empty series (without Referenced SOP Sequence) */
+            OFCHECK(studyItem->findOrCreateSequenceItem(DCM_ReferencedSeriesSequence, seriesItem, emptyFirst ? 0 : 1).good());
+            if (seriesItem != NULL)
+                OFCHECK(seriesItem->putAndInsertString(DCM_SeriesInstanceUID, "1.2.3.5").good());
+            /* non-empty series */
+            OFCHECK(studyItem->findOrCreateSequenceItem(DCM_ReferencedSeriesSequence, seriesItem, emptyFirst ? 1 : 0).good());
+            if (seriesItem != NULL)
+            {
+                OFCHECK(seriesItem->putAndInsertString(DCM_SeriesInstanceUID, "1.2.3.4").good());
+                OFCHECK(seriesItem->findOrCreateSequenceItem(DCM_ReferencedSOPSequence, sopItem, 0).good());
+                if (sopItem != NULL)
+                {
+                    OFCHECK(sopItem->putAndInsertString(DCM_ReferencedSOPClassUID, UID_CTImageStorage).good());
+                    OFCHECK(sopItem->putAndInsertString(DCM_ReferencedSOPInstanceUID, "1.2.3.4.1").good());
+                }
+            }
+        }
+        /* empty study (without Referenced Series Sequence) */
+        OFCHECK(dataset.findOrCreateSequenceItem(DCM_CurrentRequestedProcedureEvidenceSequence, studyItem, 1).good());
+        if (studyItem != NULL)
+            OFCHECK(studyItem->putAndInsertString(DCM_StudyInstanceUID, "1.2.4").good());
+        /* read the reference list from the dataset */
+        DSRSOPInstanceReferenceList refList(DCM_CurrentRequestedProcedureEvidenceSequence);
+        OFCHECK(refList.read(dataset, "1" /*type*/, 0 /*flags*/).good());
+        OFCHECK_EQUAL(refList.getNumberOfStudies(), 1);
+        OFCHECK_EQUAL(refList.getNumberOfInstances(), 1);
+        OFCHECK(refList.gotoItem(UID_CTImageStorage, "1.2.3.4.1").good());
+    }
+}
+
+
+OFTEST(dcmsr_readXMLEmptySeries)
+{
+#ifdef WITH_LIBXML
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    /* create XML documents with an empty series before and after a non-empty one,
+       followed by an empty study (the order must not matter) */
+    for (int emptyFirst = 0; emptyFirst <= 1; ++emptyFirst)
+    {
+        OFString filename;
+        if (OFTempFile::createFile(filename, NULL /*fd_out*/, O_RDWR, "" /*dir*/, "tsrdoc_" /*prefix*/, ".xml" /*postfix*/).good())
+        {
+            const char *emptySeries = "<series uid=\"1.2.3.5\">\n</series>\n";
+            STD_NAMESPACE ofstream stream(filename.c_str());
+            stream << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" << OFendl
+                   << "<evidence type=\"Current Requested Procedure\">" << OFendl
+                   << "<study uid=\"1.2.3\">" << OFendl
+                   << (emptyFirst ? emptySeries : "")
+                   << "<series uid=\"1.2.3.4\">" << OFendl
+                   << "<value><sopclass uid=\"" << UID_CTImageStorage << "\"/><instance uid=\"1.2.3.4.1\"/></value>" << OFendl
+                   << "</series>" << OFendl
+                   << (emptyFirst ? "" : emptySeries)
+                   << "</study>" << OFendl
+                   << "<study uid=\"1.2.4\">" << OFendl
+                   << "</study>" << OFendl
+                   << "</evidence>" << OFendl;
+            stream.close();
+            DSRXMLDocument doc;
+            OFCHECK(doc.read(filename, 0 /*flags*/).good());
+            DSRSOPInstanceReferenceList xmlList(DCM_CurrentRequestedProcedureEvidenceSequence);
+            OFCHECK(xmlList.readXML(doc, doc.getRootNode().getChild(), 0 /*flags*/).good());
+            OFCHECK_EQUAL(xmlList.getNumberOfStudies(), 1);
+            OFCHECK_EQUAL(xmlList.getNumberOfInstances(), 1);
+            OFCHECK(xmlList.gotoItem(UID_CTImageStorage, "1.2.3.4.1").good());
+            OFStandard::deleteFile(filename);
+        } else
+            OFCHECK_FAIL("cannot create temporary file");
+    }
+#else
+    OFTEST_LOG_SKIPPED("libxml");
+#endif
+}
+
+
 OFTEST(dcmsr_readSeriesInMultipleItems)
 {
     /* make sure data dictionary is loaded */

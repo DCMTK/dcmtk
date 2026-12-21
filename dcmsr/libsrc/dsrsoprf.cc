@@ -39,6 +39,16 @@
 #include <set>   /* for std::set */
 
 
+// --- helper function ---
+
+// check whether reading a list of references has to be aborted because of the given status,
+// i.e. whether this is a fatal error (other errors are only reported and the item is skipped)
+static OFBool isFatalReadError(const OFCondition &status)
+{
+    return (status == EC_MemoryExhausted);
+}
+
+
 // --- DSRSOPInstanceReferenceList::InstanceStruct ---
 
 DSRSOPInstanceReferenceList::InstanceStruct::InstanceStruct(const OFString &sopClassUID,
@@ -405,9 +415,15 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::readXML(const DSRXMLDocum
                 cursor.gotoNext();
             }
         } while (cursor.valid());
-        /* report a warning message if no "value" element found */
-        if (result.bad())
+    }
+    /* no new instance has been added, check whether the series is really empty */
+    if (result == SR_EC_InvalidDocument)
+    {
+        /* if so, report a warning message (the series is removed later) */
+        if (InstanceList.empty())
             DCMSR_WARN("Series \"" << SeriesUID << "\" empty in reference list, ignoring");
+        else
+            result = EC_Normal;
     }
     return result;
 }
@@ -709,23 +725,21 @@ OFCondition DSRSOPInstanceReferenceList::StudyStruct::read(DcmItem &dataset,
                 SeriesStruct *series = gotoSeries(seriesUID);
                 if (series == NULL)
                 {
-                    /* if not, create a new series list item */
-                    series = new SeriesStruct(seriesUID, *this, Index);
-                    if (series != NULL)
+                    /* if not, create a new series list item (and select it) */
+                    series = appendSeries(seriesUID);
+                    if (series == NULL)
                     {
-                        /* and add it to the list of series */
-                        SeriesList.push_back(series);
-                        /* set cursor to new position */
-                        Iterator = --SeriesList.end();
-                    } else {
                         result = EC_MemoryExhausted;
                         break;
                     }
                 }
-                if (series != NULL)
+                /* read further attributes on series level and the instance level */
+                const OFCondition status = series->read(*item, flags);
+                /* abort in case of a fatal error (an incomplete item is only reported and skipped) */
+                if (isFatalReadError(status))
                 {
-                    /* read further attributes on series level and the instance level */
-                    result = series->read(*item, flags);
+                    result = status;
+                    break;
                 }
             }
         }
@@ -765,6 +779,7 @@ OFCondition DSRSOPInstanceReferenceList::StudyStruct::readXML(const DSRXMLDocume
                                                               DSRXMLCursor cursor,
                                                               const size_t flags)
 {
+    /* the study is empty unless a non-empty series is found */
     OFCondition result = SR_EC_InvalidDocument;
     if (cursor.valid())
     {
@@ -781,32 +796,39 @@ OFCondition DSRSOPInstanceReferenceList::StudyStruct::readXML(const DSRXMLDocume
                     SeriesStruct *series = gotoSeries(seriesUID);
                     if (series == NULL)
                     {
-                        /* if not, create a new series list item */
-                        series = new SeriesStruct(seriesUID, *this, Index);
-                        if (series != NULL)
+                        /* if not, create a new series list item (and select it) */
+                        series = appendSeries(seriesUID);
+                        if (series == NULL)
                         {
-                            /* and add it to the list of series */
-                            SeriesList.push_back(series);
-                            /* set cursor to new position */
-                            Iterator = --SeriesList.end();
-                        } else {
                             result = EC_MemoryExhausted;
                             break;
                         }
                     }
-                    if (series != NULL)
+                    /* read further attributes on series level and the instance level */
+                    const OFCondition status = series->readXML(doc, cursor.getChild(), flags);
+                    /* abort in case of a fatal error (an incomplete item is only reported and skipped) */
+                    if (isFatalReadError(status))
                     {
-                        /* read further attributes on series level and the instance level */
-                        result = series->readXML(doc, cursor.getChild(), flags);
+                        result = status;
+                        break;
                     }
+                    /* at least one series is not empty */
+                    if (status.good())
+                        result = EC_Normal;
                 }
             }
             /* proceed with next node */
             cursor.gotoNext();
         }
-        /* report a warning message if no "value" element found */
-        if (result.bad())
+    }
+    /* no non-empty series has been found, check whether the study is really empty */
+    if (result == SR_EC_InvalidDocument)
+    {
+        /* if so, report a warning message (the study is removed later) */
+        if (getNumberOfInstances() == 0)
             DCMSR_WARN("Study \"" << StudyUID << "\" empty in reference list, ignoring");
+        else
+            result = EC_Normal;
     }
     return result;
 }
@@ -1132,7 +1154,13 @@ OFCondition DSRSOPInstanceReferenceList::read(DcmItem &dataset,
                 if (study != NULL)
                 {
                     /* read attributes on series and instance level */
-                    result = study->read(*item, flags);
+                    const OFCondition status = study->read(*item, flags);
+                    /* abort in case of a fatal error (an incomplete item is only reported and skipped) */
+                    if (isFatalReadError(status))
+                    {
+                        result = status;
+                        break;
+                    }
                 }
             }
         }
@@ -1205,7 +1233,13 @@ OFCondition DSRSOPInstanceReferenceList::readXML(const DSRXMLDocument &doc,
                     if (study != NULL)
                     {
                         /* read attributes on series and instance level */
-                        result = study->readXML(doc, cursor.getChild(), flags);
+                        const OFCondition status = study->readXML(doc, cursor.getChild(), flags);
+                        /* abort in case of a fatal error (an incomplete item is only reported and skipped) */
+                        if (isFatalReadError(status))
+                        {
+                            result = status;
+                            break;
+                        }
                     }
                 }
             }
