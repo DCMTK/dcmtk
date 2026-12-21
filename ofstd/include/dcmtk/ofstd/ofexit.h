@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2018-2020, OFFIS e.V.
+ *  Copyright (C) 2018-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -56,8 +56,12 @@
 // processing errors (80-99)
 // - defined in the respective modules / tools
 
-// application-specific or user-defined errors (100-127)
+// application-specific or user-defined errors (100-125)
 // - defined in the respective modules / tools
+
+// The codes 126 and 127 should not be used since they have a special meaning
+// in the shell ("command not executable" and "command not found"):
+// - https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html
 
 // GNU recommends that the codes 128-255 be reserved for serious errors:
 // - https://www.gnu.org/software/libc/manual/html_node/Exit-Status.html
