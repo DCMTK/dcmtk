@@ -37,7 +37,9 @@
     shown.  Modules with command line tools are shown with a thicker border.
     The colors of the modules correspond to the groups listed below.
 
+    \htmlonly[block] <div class="moddeps_graph"> \endhtmlonly
     \dotfile moddeps.dot
+    \htmlonly[block] </div> \endhtmlonly
     \else
     The graph of the dependencies between the modules is only available if the
     documentation is created with Graphviz (see \ref file_install "INSTALL").

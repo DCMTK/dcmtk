@@ -53,6 +53,11 @@ pre.fragment {
   margin: 10px 8px 12px 0px;
 }
 
+/* graph of module dependencies left-aligned like the text and the tables */
+div.moddeps_graph div.dotgraph {
+  text-align: left;
+}
+
 /* tables below the graph of module dependencies side by side (if possible) */
 div.moddeps {
   display: flex;
