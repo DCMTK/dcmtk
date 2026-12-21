@@ -83,6 +83,16 @@ validation:
   +Vn  --check-namespace
          check XML namespace in document root
 
+error handling:
+
+  -Ed  --duplicate-refs
+         accept duplicate references, do not abort
+         (e.g. same SOP instance in different series)
+
+  -Es  --skip-duplicate-refs
+         skip duplicate references, do not abort
+         (not with --duplicate-refs)
+
 unique identifiers:
 
   +Ug  --generate-new-uids

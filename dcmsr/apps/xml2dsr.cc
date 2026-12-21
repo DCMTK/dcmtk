@@ -107,6 +107,9 @@ int main(int argc, char *argv[])
         cmd.addOption("--validate-schema",     "+Vs",    "validate XML document against Schema\n(not with --template-envelope)");
 #endif
         cmd.addOption("--check-namespace",     "+Vn",    "check XML namespace in document root");
+      cmd.addSubGroup("error handling:");
+        cmd.addOption("--duplicate-refs",      "-Ed",    "accept duplicate references, do not abort\n(e.g. same SOP instance in different series)");
+        cmd.addOption("--skip-duplicate-refs", "-Es",    "skip duplicate references, do not abort\n(not with --duplicate-refs)");
       cmd.addSubGroup("unique identifiers:");
         cmd.addOption("--generate-new-uids",   "+Ug",    "generate new Study/Series/SOP Instance UID");
         cmd.addOption("--dont-overwrite-uids", "-Uo",    "do not overwrite existing UIDs (default)");
@@ -187,6 +190,14 @@ int main(int argc, char *argv[])
 #endif
         if (cmd.findOption("--check-namespace"))
             opt_readFlags |= DSRTypes::XF_useDcmsrNamespace;
+
+        if (cmd.findOption("--duplicate-refs"))
+            opt_readFlags |= DSRTypes::XF_acceptDuplicateReferences;
+        if (cmd.findOption("--skip-duplicate-refs"))
+        {
+            app.checkConflict("--skip-duplicate-refs", "--duplicate-refs", (opt_readFlags & DSRTypes::XF_acceptDuplicateReferences) > 0);
+            opt_readFlags |= DSRTypes::XF_skipDuplicateReferences;
+        }
 
         if (cmd.findOption("--generate-new-uids"))
         {

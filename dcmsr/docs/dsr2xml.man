@@ -119,6 +119,14 @@ error handling:
   -Ei  --skip-invalid-items
          skip invalid content items (including sub-tree)
 
+  -Ed  --duplicate-refs
+         accept duplicate references, do not abort
+         (e.g. same SOP instance in different series)
+
+  -Es  --skip-duplicate-refs
+         skip duplicate references, do not abort
+         (not with --duplicate-refs)
+
   -Dv  --disable-vr-checker
          disable check for VR-conformant string values
 
@@ -274,11 +282,12 @@ numeric character code.  This might lead to invalid character entity references
 \subsection dsr2xml_error_handling Error Handling
 
 Please be careful with the processing options \e --unknown-relationship,
-\e --invalid-item-value, \e --ignore-constraints, \e --ignore-item-errors and
-\e --skip-invalid-items since they disable certain validation checks on the
-DICOM SR input file and, therefore, might result in non-standard conformant
-output.  However, there might be reasons for using one or more of these
-options, e.g. in order to read and process an incorrectly encoded SR document.
+\e --invalid-item-value, \e --ignore-constraints, \e --ignore-item-errors,
+\e --skip-invalid-items, \e --duplicate-refs and \e --skip-duplicate-refs since
+they disable certain validation checks on the DICOM SR input file and,
+therefore, might result in non-standard conformant output.  However, there
+might be reasons for using one or more of these options, e.g. in order to read
+and process an incorrectly encoded SR document.
 
 \subsection dsr2xml_limitations Limitations
 

@@ -247,6 +247,8 @@ int main(int argc, char *argv[])
         cmd.addOption("--ignore-constraints",   "-Ec",    "ignore relationship content constraints");
         cmd.addOption("--ignore-item-errors",   "-Ee",    "do not abort on content item errors, just warn\n(e.g. missing value type specific attributes)");
         cmd.addOption("--skip-invalid-items",   "-Ei",    "skip invalid content items (incl. sub-tree)");
+        cmd.addOption("--duplicate-refs",       "-Ed",    "accept duplicate references, do not abort\n(e.g. same SOP instance in different series)");
+        cmd.addOption("--skip-duplicate-refs",  "-Es",    "skip duplicate references, do not abort\n(not with --duplicate-refs)");
         cmd.addOption("--disable-vr-checker",   "-Dv",    "disable check for VR-conformant string values");
       cmd.addSubGroup("character set:");
         cmd.addOption("--charset-require",      "+Cr",    "require declaration of ext. charset (default)");
@@ -365,6 +367,13 @@ int main(int argc, char *argv[])
             opt_readFlags |= DSRTypes::RF_ignoreContentItemErrors;
         if (cmd.findOption("--skip-invalid-items"))
             opt_readFlags |= DSRTypes::RF_skipInvalidContentItems;
+        if (cmd.findOption("--duplicate-refs"))
+            opt_readFlags |= DSRTypes::RF_acceptDuplicateReferences;
+        if (cmd.findOption("--skip-duplicate-refs"))
+        {
+            app.checkConflict("--skip-duplicate-refs", "--duplicate-refs", (opt_readFlags & DSRTypes::RF_acceptDuplicateReferences) > 0);
+            opt_readFlags |= DSRTypes::RF_skipDuplicateReferences;
+        }
         if (cmd.findOption("--disable-vr-checker"))
             dcmEnableVRCheckerForStringValues.set(OFFalse);
 

@@ -120,6 +120,14 @@ error handling:
   -Ei   --skip-invalid-items
           skip invalid content items (including sub-tree)
 
+  -Ed   --duplicate-refs
+          accept duplicate references, do not abort
+          (e.g. same SOP instance in different series)
+
+  -Es   --skip-duplicate-refs
+          skip duplicate references, do not abort
+          (not with --duplicate-refs)
+
   -Dv   --disable-vr-checker
           disable check for VR-conformant string values
 
