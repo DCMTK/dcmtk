@@ -448,6 +448,9 @@
 /* Define if iconv_open() accepts "" as an argument */
 #cmakedefine DCMTK_STDLIBC_ICONV_HAS_DEFAULT_ENCODING @DCMTK_STDLIBC_ICONV_HAS_DEFAULT_ENCODING@
 
+/* Define if we are compiling with JasPer support (only affects the dcmjp2k extension module) */
+#cmakedefine WITH_JASPER
+
 /* Define if we are compiling with libpng support */
 #cmakedefine WITH_LIBPNG
 
@@ -457,7 +460,7 @@
 /* Define if we are compiling with libxml support */
 #cmakedefine WITH_LIBXML
 
-/* Define if we are compiling with OpenJPEG support */
+/* Define if we are compiling with OpenJPEG support (only affects the dcmjp2k extension module) */
 #cmakedefine WITH_OPENJPEG
 
 /* Define if we are compiling with OpenSSL support */
