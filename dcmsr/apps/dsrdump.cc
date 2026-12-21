@@ -144,6 +144,8 @@ int main(int argc, char *argv[])
         cmd.addOption("--skip-invalid-items",   "-Ei",  "skip invalid content items (incl. sub-tree)");
         cmd.addOption("--duplicate-refs",       "-Ed",  "accept duplicate references, do not abort\n(e.g. same SOP instance in different series)");
         cmd.addOption("--skip-duplicate-refs",  "-Es",  "skip duplicate references, do not abort\n(not with --duplicate-refs)");
+      cmd.addSubGroup("VR checker:");
+        cmd.addOption("--enable-vr-checker",    "+Dv",  "enable check for VR-conformant string values\n(default)");
         cmd.addOption("--disable-vr-checker",   "-Dv",  "disable check for VR-conformant string values");
 #ifdef DCMTK_ENABLE_CHARSET_CONVERSION
       cmd.addSubGroup("specific character set:");
@@ -256,8 +258,12 @@ int main(int argc, char *argv[])
             app.checkConflict("--skip-duplicate-refs", "--duplicate-refs", (opt_readFlags & DSRTypes::RF_acceptDuplicateReferences) > 0);
             opt_readFlags |= DSRTypes::RF_skipDuplicateReferences;
         }
+        cmd.beginOptionBlock();
+        if (cmd.findOption("--enable-vr-checker"))
+            dcmEnableVRCheckerForStringValues.set(OFTrue);
         if (cmd.findOption("--disable-vr-checker"))
             dcmEnableVRCheckerForStringValues.set(OFFalse);
+        cmd.endOptionBlock();
 #ifdef DCMTK_ENABLE_CHARSET_CONVERSION
         if (cmd.findOption("--convert-to-utf8")) opt_convertToUTF8 = OFTrue;
 #endif

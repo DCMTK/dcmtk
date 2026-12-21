@@ -130,6 +130,12 @@ error handling:
          skip duplicate references, do not abort
          (not with --duplicate-refs)
 
+VR checker:
+
+  +Dv  --enable-vr-checker
+         enable check for VR-conformant string values
+         (default)
+
   -Dv  --disable-vr-checker
          disable check for VR-conformant string values
 

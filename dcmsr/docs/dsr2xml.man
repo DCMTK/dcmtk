@@ -127,6 +127,12 @@ error handling:
          skip duplicate references, do not abort
          (not with --duplicate-refs)
 
+VR checker:
+
+  +Dv  --enable-vr-checker
+         enable check for VR-conformant string values
+         (default)
+
   -Dv  --disable-vr-checker
          disable check for VR-conformant string values
 
@@ -283,11 +289,11 @@ numeric character code.  This might lead to invalid character entity references
 
 Please be careful with the processing options \e --unknown-relationship,
 \e --invalid-item-value, \e --ignore-constraints, \e --ignore-item-errors,
-\e --skip-invalid-items, \e --duplicate-refs and \e --skip-duplicate-refs since
-they disable certain validation checks on the DICOM SR input file and,
-therefore, might result in non-standard conformant output.  However, there
-might be reasons for using one or more of these options, e.g. in order to read
-and process an incorrectly encoded SR document.
+\e --skip-invalid-items, \e --duplicate-refs, \e --skip-duplicate-refs and
+\e --disable-vr-checker since they disable certain validation checks on the
+DICOM SR input file and, therefore, might result in non-standard conformant
+output.  However, there might be reasons for using one or more of these
+options, e.g. in order to read and process an incorrectly encoded SR document.
 
 \subsection dsr2xml_limitations Limitations
 
