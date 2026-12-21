@@ -250,7 +250,7 @@ public:
   OFBool isStandardStream() const
   {
     OFBool result = OFFalse;
-#if defined(WIDE_CHAR_FILE_IO_FUNCTONS) && defined(_WIN32)
+#if defined(WIDE_CHAR_FILE_IO_FUNCTIONS) && defined(_WIN32)
     if (usesWideChars())
     {
         result = (wcscmp(getWideCharPointer(), L"-") == 0);
