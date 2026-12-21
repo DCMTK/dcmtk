@@ -35,7 +35,7 @@
 
 /**
  * helper class for working with radio therapy structure set objects. This class
- * provides several helper functions on top of DRTStructureSet.
+ * provides several helper functions on top of DRTStructureSetIOD.
  *
  * @note These functions hopefully simplify working with DRTStructureSetIOD.
  *   This is a work in progress, please propose any improvements which would make
