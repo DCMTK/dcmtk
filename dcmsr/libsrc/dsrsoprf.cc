@@ -173,7 +173,13 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::read(DcmItem &dataset,
                     }
                 } else {
                     /* report a warning message and ignore this entry */
-                    DCMSR_WARN("SOP Instance \"" << instanceUID << "\" already exists in reference list, ignoring");
+                    if (instance->SOPClassUID != sopClassUID)
+                    {
+                        DCMSR_WARN("SOP Instance \"" << instanceUID << "\" (SOP Class \"" << sopClassUID << "\") already exists in reference list "
+                            << "with different SOP Class \"" << instance->SOPClassUID << "\", ignoring");
+                    } else {
+                        DCMSR_WARN("SOP Instance \"" << instanceUID << "\" already exists in reference list, ignoring");
+                    }
                 }
             }
         }
@@ -293,7 +299,13 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::readXML(const DSRXMLDocum
                         }
                     } else {
                         /* report a warning message and ignore this entry */
-                        DCMSR_WARN("SOP Instance \"" << instanceUID << "\" already exists in reference list, ignoring");
+                        if (instance->SOPClassUID != sopClassUID)
+                        {
+                            DCMSR_WARN("SOP Instance \"" << instanceUID << "\" (SOP Class \"" << sopClassUID << "\") already exists in reference list "
+                                << "with different SOP Class \"" << instance->SOPClassUID << "\", ignoring");
+                        } else {
+                            DCMSR_WARN("SOP Instance \"" << instanceUID << "\" already exists in reference list, ignoring");
+                        }
                     }
                 }
                 /* proceed with next node */

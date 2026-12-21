@@ -719,6 +719,86 @@ OFTEST(dcmsr_readXMLSeriesInMultipleItems)
 }
 
 
+OFTEST(dcmsr_readInstanceWithDifferentSOPClass)
+{
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    OFString value;
+    /* create a reference list with the same instance twice but different SOP Classes */
+    DcmItem dataset;
+    DcmItem *studyItem = NULL;
+    DcmItem *seriesItem = NULL;
+    DcmItem *sopItem = NULL;
+    OFCHECK(dataset.findOrCreateSequenceItem(DCM_CurrentRequestedProcedureEvidenceSequence, studyItem, 0).good());
+    if (studyItem != NULL)
+    {
+        OFCHECK(studyItem->putAndInsertString(DCM_StudyInstanceUID, "1.2.3").good());
+        OFCHECK(studyItem->findOrCreateSequenceItem(DCM_ReferencedSeriesSequence, seriesItem, 0).good());
+        if (seriesItem != NULL)
+        {
+            OFCHECK(seriesItem->putAndInsertString(DCM_SeriesInstanceUID, "1.2.3.4").good());
+            OFCHECK(seriesItem->findOrCreateSequenceItem(DCM_ReferencedSOPSequence, sopItem, 0).good());
+            if (sopItem != NULL)
+            {
+                OFCHECK(sopItem->putAndInsertString(DCM_ReferencedSOPClassUID, UID_CTImageStorage).good());
+                OFCHECK(sopItem->putAndInsertString(DCM_ReferencedSOPInstanceUID, "1.2.3.4.1").good());
+            }
+            OFCHECK(seriesItem->findOrCreateSequenceItem(DCM_ReferencedSOPSequence, sopItem, 1).good());
+            if (sopItem != NULL)
+            {
+                OFCHECK(sopItem->putAndInsertString(DCM_ReferencedSOPClassUID, UID_MRImageStorage).good());
+                OFCHECK(sopItem->putAndInsertString(DCM_ReferencedSOPInstanceUID, "1.2.3.4.1").good());
+            }
+        }
+    }
+    /* read the list: the second entry is ignored (with a warning) */
+    DSRSOPInstanceReferenceList refList(DCM_CurrentRequestedProcedureEvidenceSequence);
+    OFCHECK(refList.read(dataset, "1C", 0 /*flags*/).good());
+    OFCHECK_EQUAL(refList.getNumberOfInstances(), 1);
+    OFCHECK(refList.gotoItem(UID_CTImageStorage, "1.2.3.4.1").good());
+    OFCHECK_EQUAL(refList.getSOPClassUID(value), UID_CTImageStorage);
+}
+
+
+OFTEST(dcmsr_readXMLInstanceWithDifferentSOPClass)
+{
+#ifdef WITH_LIBXML
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    OFString value;
+    /* create an XML document with the same instance twice but different SOP Classes */
+    OFString filename;
+    if (OFTempFile::createFile(filename, NULL /*fd_out*/, O_RDWR, "" /*dir*/, "tsrdoc_" /*prefix*/, ".xml" /*postfix*/).good())
+    {
+        STD_NAMESPACE ofstream stream(filename.c_str());
+        stream << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" << OFendl
+               << "<evidence type=\"Current Requested Procedure\">" << OFendl
+               << "<study uid=\"1.2.3\">" << OFendl
+               << "<series uid=\"1.2.3.4\">" << OFendl
+               << "<value><sopclass uid=\"" << UID_CTImageStorage << "\"/><instance uid=\"1.2.3.4.1\"/></value>" << OFendl
+               << "<value><sopclass uid=\"" << UID_MRImageStorage << "\"/><instance uid=\"1.2.3.4.1\"/></value>" << OFendl
+               << "</series>" << OFendl
+               << "</study>" << OFendl
+               << "</evidence>" << OFendl;
+        stream.close();
+        DSRXMLDocument doc;
+        OFCHECK(doc.read(filename, 0 /*flags*/).good());
+        DSRSOPInstanceReferenceList xmlList(DCM_CurrentRequestedProcedureEvidenceSequence);
+        OFCHECK(xmlList.readXML(doc, doc.getRootNode().getChild(), 0 /*flags*/).good());
+        OFCHECK_EQUAL(xmlList.getNumberOfInstances(), 1);
+        OFCHECK(xmlList.gotoItem(UID_CTImageStorage, "1.2.3.4.1").good());
+        OFCHECK_EQUAL(xmlList.getSOPClassUID(value), UID_CTImageStorage);
+        OFStandard::deleteFile(filename);
+    } else
+        OFCHECK_FAIL("cannot create temporary file");
+#else
+    OFTEST_LOG_SKIPPED("libxml");
+#endif
+}
+
+
 OFTEST(dcmsr_checkEvidence)
 {
     OFList<DSRCompositeReferenceValue> missingObjects;
