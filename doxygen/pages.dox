@@ -155,6 +155,7 @@
     \li \subpage dsr2html
     \li \subpage dsr2xml
     \li \subpage dsrdump
+    \li \subpage dsrmkkos
     \li \subpage dump2dcm
     \li \subpage echoscu
     \li \subpage findscu

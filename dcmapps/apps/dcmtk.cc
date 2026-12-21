@@ -101,6 +101,7 @@ static DcmToolEntry tools[] =
     {"dsr2html", "dsr2html", "Render DICOM SR file and data set to HTML/XHTML", AT_conversion },
     {"dsr2xml",  "dsr2xml",  "Convert DICOM SR file and data set to XML", AT_conversion },
     {"dsrdump",  "dsrdump",  "Dump DICOM SR file and data set", AT_conversion },
+    {"dsrmkkos", "dsrmkkos", "Create DICOM Key Object Selection Document", AT_misc },
     {"dump2dcm", "dump2dcm", "Convert ASCII dump to DICOM file", AT_conversion },
     {"echoscu",  "echoscu",  "DICOM Verification (C-ECHO) SCU", AT_network },
     {"findscu",  "findscu",  "DICOM Query (C-FIND) SCU", AT_network },

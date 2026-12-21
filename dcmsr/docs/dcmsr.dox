@@ -38,6 +38,7 @@ This module contains the following command line tools:
 \li \ref dsr2html
 \li \ref dsr2xml
 \li \ref dsrdump
+\li \ref dsrmkkos
 \li \ref xml2dsr
 
 \section dcmsr_files Files

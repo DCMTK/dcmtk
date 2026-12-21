@@ -154,6 +154,9 @@ if (status.bad())
   cerr << "Error: cannot create Key Object Selection Document (" << status.text() << ")" << endl;
 \endcode
 
+A more comprehensive example, which also deals with different character sets,
+is the source code of the command line tool \ref dsrmkkos "dsrmkkos".
+
 \subsection dcmsr_cmr_examples_consistency Consistency Checks
 
 Before an object is added to a Key Object Selection Document with class
@@ -182,5 +185,9 @@ The document takes over the ownership of the checker, so the result is stored in
 a variable of the caller:
 
 \snippet{trimleft} tsrcmr.cc use counting checker
+
+The command line tool \ref dsrmkkos "dsrmkkos" also uses a derived class, which
+only accepts objects of a single study and adds the filenames to the log
+messages of the consistency checks.
 
 */

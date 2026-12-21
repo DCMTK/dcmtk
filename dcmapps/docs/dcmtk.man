@@ -112,6 +112,7 @@ tool  the DCMTK command line tool to call (see list below)
   dcmsign   - Sign and verify DICOM files
   dcod2lum  - Convert hardcopy characteristic curve file to softcopy format
   dconvlum  - Convert VeriLUM "CCx_xx.dat" files to DCMTK display files
+  dsrmkkos  - Create DICOM Key Object Selection Document
 \endverbatim
 
 \subsection dcmtkapp_aliases aliases for common tools
@@ -188,6 +189,7 @@ Calls the \b dcmodify tool to change the patient's name in 'file.dcm'.
 \ref dsr2html "dsr2html"(1),
 \ref dsr2xml "dsr2xml"(1),
 \ref dsrdump "dsrdump"(1),
+\ref dsrmkkos "dsrmkkos"(1),
 \ref dump2dcm "dump2dcm"(1),
 \ref echoscu "echoscu"(1),
 \ref findscu "findscu"(1),

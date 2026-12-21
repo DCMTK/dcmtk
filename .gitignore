@@ -113,6 +113,7 @@ dcmsign/apps/dcmsign
 dcmsr/apps/dsr2html
 dcmsr/apps/dsr2xml
 dcmsr/apps/dsrdump
+dcmsr/apps/dsrmkkos
 dcmsr/apps/xml2dsr
 dcmsr/tests/mkreport
 dcmwlm/apps/wlmscpfs

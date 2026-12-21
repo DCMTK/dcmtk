@@ -1,0 +1,553 @@
+/*!
+
+\if MANPAGES
+\page dsrmkkos Create DICOM Key Object Selection Document
+\else
+\page dsrmkkos dsrmkkos: Create DICOM Key Object Selection Document
+\endif
+
+\section dsrmkkos_synopsis SYNOPSIS
+
+\verbatim
+dsrmkkos [options] dcmfile-in... [dsrfile-out]
+\endverbatim
+
+\section dsrmkkos_description DESCRIPTION
+
+The \b dsrmkkos utility creates a DICOM Key Object Selection Document (KOS)
+that references the given DICOM files.  The document is based on the template
+TID 2010 (Key Object Selection) and contains an IMAGE, WAVEFORM or COMPOSITE
+content item for each referenced object.  The Current Requested Procedure
+Evidence Sequence is filled automatically from the referenced objects.
+
+The patient and study information is taken from the first valid input file or
+from the file specified with option \e --read-study-data.  The Key Object
+Selection Document is created in a new series of this study.  All input files
+have to belong to the same patient and to the same study.
+
+The document title can be specified with option \e --document-title, either by
+its keyword, its code value or its code (see section "Document Title and
+Modifiers").  By default, the document title "Of Interest" is used.
+
+\section dsrmkkos_parameters PARAMETERS
+
+\verbatim
+dcmfile-in   DICOM file or directory to be referenced
+
+dsrfile-out  DICOM SR output filename ("-" for stdout),
+             not with --output-file
+\endverbatim
+
+\section dsrmkkos_options OPTIONS
+
+\subsection dsrmkkos_general_options general options
+\verbatim
+  -h    --help
+          print this help text and exit
+
+        --version
+          print version information and exit
+
+        --arguments
+          print expanded command line arguments
+
+  -q    --quiet
+          quiet mode, print no warnings and errors
+
+  -v    --verbose
+          verbose mode, print processing details
+
+  -d    --debug
+          debug mode, print debug information
+
+  -ll   --log-level  [l]evel: string constant
+          (fatal, error, warn, info, debug, trace)
+          use level l for the logger
+
+  -lc   --log-config  [f]ilename: string
+          use config file f for the logger
+\endverbatim
+
+\subsection dsrmkkos_input_options input options
+\verbatim
+input file format:
+
+  +f    --read-file
+          read file format or data set (default)
+
+  +fo   --read-file-only
+          read file format only
+
+  -f    --read-dataset
+          read data set without file meta information
+
+input transfer syntax:
+
+  -t=   --read-xfer-auto
+          use TS recognition (default)
+
+  -td   --read-xfer-detect
+          ignore TS specified in the file meta header
+
+  -te   --read-xfer-little
+          read with explicit VR little endian TS
+
+  -tb   --read-xfer-big
+          read with explicit VR big endian TS
+
+  -ti   --read-xfer-implicit
+          read with implicit VR little endian TS
+
+input files:
+
+  +sd   --scan-directories
+          scan directories for input files (dcmfile-in)
+
+  +sp   --scan-pattern  [p]attern: string (only with --scan-directories)
+          pattern for filename matching (wildcards)
+
+          # possibly not available on all systems
+
+  -r    --no-recurse
+          do not recurse within directories (default)
+
+  +r    --recurse
+          recurse within specified directories
+
+error handling:
+
+  +siv  --stop-on-invalid
+          stop at first invalid input file (default)
+
+  -siv  --skip-invalid
+          skip invalid input files with a warning
+
+  +sic  --stop-on-inconsistent
+          stop at first file of a different patient or study (default)
+
+  -sic  --skip-inconsistent
+          skip files of a different patient or study with a warning
+
+  -nh   --no-halt
+          do not halt on invalid or inconsistent files,
+          same as --skip-invalid and --skip-inconsistent
+\endverbatim
+
+\subsection dsrmkkos_processing_options processing options
+\verbatim
+document title:
+
+  -lt   --list-titles
+          list keywords and codes of all document titles (CID 7010)
+          and exit
+
+  -dt   --document-title  [t]itle: keyword, code value or code
+          set document title (default: OfInterest)
+
+document title modifier:
+
+  -ltm  --list-title-modifiers
+          list keywords and codes of all document title modifiers
+          (CID 7011 and 7012) and exit
+
+  -dtm  --set-title-modifier  [m]odifier: keyword, code value or code
+          set document title modifier (CID 7011 or 7012,
+          depending on the document title)
+
+  -atm  --add-title-modifier  [m]odifier: code
+          add further document title modifier
+
+document content:
+
+  -kd   --description  [t]ext: string
+          set key object description
+
+patient and study information:
+
+  -rst  --read-study-data  [f]ilename: string
+          read patient and study data from DICOM file f
+          (default: first valid input file)
+
+specific character set:
+
+  +Cr   --charset-require
+          require declaration of valid charset (default)
+
+  +Ca   --charset-assume  [c]harset: string
+          assume charset c if declared one is missing or invalid
+
+  +Ci   --charset-ignore
+          ignore missing or invalid charset, just warn
+
+  +Ck   --charset-keep
+          use charset of patient and study data for the document
+          (default)
+
+  +U8   --convert-to-utf8
+          convert patient and study data to UTF-8
+
+          # requires support from an underlying character encoding
+          # library (see output of --version on which one is available)
+\endverbatim
+
+\subsection dsrmkkos_output_options output options
+\verbatim
+output file:
+
+  -of   --output-file  [f]ilename: string
+          write document to file f ("-" for stdout),
+          all parameters are treated as input files
+
+  -ow   --dont-overwrite-file
+          do not overwrite existing file (default)
+
+  +ow   --overwrite-file
+          overwrite existing file
+
+  -o    --no-output
+          do not write document, only check whether it could be created
+
+output file format:
+
+  +F    --write-file
+          write file format (default)
+
+  -F    --write-dataset
+          write data set without file meta information
+
+output transfer syntax:
+
+  +te   --write-xfer-little
+          write with explicit VR little endian TS (default)
+
+  +tb   --write-xfer-big
+          write with explicit VR big endian TS
+
+  +ti   --write-xfer-implicit
+          write with implicit VR little endian TS
+\endverbatim
+
+\section dsrmkkos_notes NOTES
+
+\subsection dsrmkkos_title_and_modifiers Document Title and Modifiers
+
+The document title has to be specified either by its keyword (e.g.
+"OfInterest"), by its code value (e.g. "113000") or by its code in the notation
+(\<code value\>,\<coding scheme designator\>,&quot;\<code meaning\>&quot;),
+e.g. (113000,DCM,&quot;Of Interest&quot;).  The coding scheme version can be
+appended to the coding scheme designator in square brackets.  A value is
+regarded as a code if it contains any parentheses, otherwise as a keyword or
+code value.  The keywords and codes of all document titles of CID 7010 (Key
+Object Selection Document Title) can be listed with option \e --list-titles.
+Since this context group is extensible, a code that is not part of it is
+accepted with a warning.
+
+Please note that some document titles can have significant effects on the
+systems that receive the created document.  For example, an archive that
+supports the IHE Imaging Object Change Management (IOCM) profile might hide or
+delete the referenced objects if the document title is "Rejected for Quality
+Reasons", "Rejected for Patient Safety Reasons", "Incorrect Modality Worklist
+Entry" or "Data Retention Policy Expired".  Therefore, these document titles
+should only be used with care.
+
+Depending on the document title, a document title modifier from a specific
+context group can be set with option \e --set-title-modifier, which accepts the
+same notations:
+
+- CID 7011 (Rejected for Quality Reasons) for the document titles
+  "Rejected for Quality Reasons" and "Quality Issue" (optional)
+- CID 7012 (Best In Set) for the document title "Best In Set" (required)
+
+For all other document titles, this option is not allowed.  The keywords and
+codes of these context groups can be listed with option
+\e --list-title-modifiers.  Further document title modifiers without a specific
+context group can be added with option \e --add-title-modifier (for all
+document titles).  This option can be specified multiple times, but only
+accepts codes, i.e. neither keywords nor code values.
+
+Please note that the quotation marks around the code meaning have to be
+protected from the shell, e.g. on Linux and macOS:
+
+<pre class="fragment">
+dsrmkkos -dt '(113000,DCM,&quot;Of Interest&quot;)' image.dcm kos.dcm
+</pre>
+
+and on Windows (Command Prompt):
+
+<pre class="fragment">
+dsrmkkos -dt &quot;(113000,DCM,\\&quot;Of Interest\\&quot;)&quot; image.dcm kos.dcm
+</pre>
+
+\subsection dsrmkkos_input_files Input Files
+
+Each input file has to contain a DICOM object of a known Storage SOP Class
+with a Study, Series, SOP Class and SOP Instance UID.  Files that do not meet
+these requirements (e.g. a DICOMDIR) are regarded as invalid.  This also
+applies to an object that is already referenced in a different series and to
+files where the Patient ID, the Issuer of Patient ID or the Study Instance UID
+is encoded with a wrong VR (e.g. UN).  By default, \b dsrmkkos stops at the
+first invalid file.  With option \e --skip-invalid, invalid files are skipped
+with a warning, and the number of skipped files is reported at the end.  If no
+valid input file remains, no document is created.
+
+The patient and study information as well as the Specific Character Set are
+taken from the first valid input file.  Alternatively, a particular file can
+be specified with option \e --read-study-data.  This file is not referenced
+(unless it is also specified as an input file) and only has to contain a Study
+Instance UID.  If it cannot be used, no document is created, regardless of the
+options for skipping files.
+
+Input files of a different patient or a different study than the file from which
+this information is taken are regarded as inconsistent.  By default, \b dsrmkkos
+stops at the first inconsistent file.  With option \e --skip-inconsistent, these
+files are also skipped with a warning.  If the input files might belong to
+different studies, option \e --read-study-data should be used in addition.
+Otherwise, the first valid input file determines the study.
+
+Option \e --no-halt can be used to skip both invalid and inconsistent files.  If
+it is combined with other options for error handling, the last one takes
+precedence, e.g. "--no-halt --stop-on-inconsistent" only skips invalid files.
+
+For the patient, the Patient ID and the Issuer of Patient ID are compared.  If
+the Patient ID is only missing in the file from which the patient information is
+taken, the other files are regarded as inconsistent.  In this case, another file
+should be specified with option \e --read-study-data.  If the Patient ID is only
+missing in another file, a warning is reported.  If there is no Issuer of
+Patient ID in the file with the patient information, the first one from the
+input files is used for the comparison.  Apart from that, a missing issuer is
+ignored.
+
+If the files use different character sets, the values are converted before they
+are compared.  This requires support from an underlying character encoding
+library.  If a value with non-ASCII characters cannot be converted, e.g. because
+of a missing character set, the original bytes are compared.  The file is also
+regarded as inconsistent if this does not allow for a reliable comparison, e.g.
+because the other value has already been converted with option
+\e --convert-to-utf8.  In this case, option \e --charset-assume might help.
+
+If an object is specified more than once (e.g. explicitly and as part of a
+directory), it is only referenced once and a warning is reported.
+
+Option \e --scan-directories can be used to reference all files in the
+specified directories, e.g. all images of a particular acquisition.  If the
+files in these directories should be selected according to a specific name
+pattern (e.g. using wildcard matching), option \e --scan-pattern has to be
+used.  Please note that the order of the files within a directory is not
+specified.  Therefore, option \e --read-study-data should be used if the
+patient and study information is to be taken from a particular file.
+
+\subsection dsrmkkos_output_file Output File
+
+The output file can be specified either as the last parameter or with option
+\e --output-file.  In the latter case, all parameters are treated as input
+files, i.e. the input files can also be given at the end of the command line.
+
+By default, an existing file is not overwritten but an error is reported.
+This also avoids that an input file is overwritten by accident if the output
+file has been forgotten, e.g. when using wildcards.  With option
+\e --overwrite-file, an existing file is replaced.  In this case, the object
+from this file is never referenced but ignored with a warning, e.g. if the
+document from a previous call is located in one of the scanned directories.
+The object is identified by the SOP Instance UID from the meta-header of this
+file or, if missing, from the data set.
+
+Option \e --no-output can be added to any call in order to check whether it
+would be successful ("dry run").  All steps are performed as usual, including
+the checks of the output file, but the document is not written.  Therefore, the
+output file also has to be specified in this case.
+
+\subsection dsrmkkos_character_set Character Set
+
+By default, the character set of the created document is taken from the same
+file as the patient and study information.  With option \e --convert-to-utf8,
+the document uses UTF-8 (ISO_IR 192) instead, and the patient and study
+information is converted accordingly.
+
+The attribute Specific Character Set (0008,0005) of this file has to be valid
+according to the DICOM standard.  It can only be missing or empty if the
+patient and study information does not contain any non-ASCII characters.
+Otherwise, the file is regarded as invalid.  This also applies if the file
+declares UTF-8 as the character set but the values are encoded differently.
+For other character sets, an incorrect encoding cannot be detected reliably.
+
+With option \e --charset-assume, the character set can be specified manually if
+the one from the file is missing or invalid.  A valid character set is never
+replaced.  The specified value also has to be valid, e.g. "ISO_IR 100" for
+Latin-1.  Multiple values, which are required for code extensions, have to be
+separated by a backslash.
+
+If the correct character set is unknown, option \e --charset-ignore can be used
+to take over the patient and study information unchanged, including an invalid
+character set.  In this case, only a warning is reported.  Please note that the
+created document does not conform to the DICOM standard then, and that other
+systems might reject it or display the values incorrectly.  Together with option
+\e --convert-to-utf8, this is only possible for values that do not have to be
+converted.
+
+The values specified on the command line (e.g. with option \e --description) are
+used as given, i.e. they are not converted.  If such a value contains
+non-ASCII characters, it has to be encoded in the character set of the document.
+This can only be checked for UTF-8, where an error is reported if a value is
+encoded differently.  For all other character sets, a warning is reported.  If
+there is no extended character set, the document is not created.
+
+Therefore, option \e --convert-to-utf8 is recommended if non-ASCII characters
+are to be used on the command line, since most systems use UTF-8 for this
+purpose.  On Windows, however, this is usually only the case if the tool has
+been compiled with support for wide character encoding (see CMake option
+DCMTK_WIDE_CHAR_MAIN_FUNCTION).
+
+\subsection dsrmkkos_dicom_conformance DICOM Conformance
+
+The \b dsrmkkos utility creates instances of the following SOP Class:
+
+\verbatim
+KeyObjectSelectionDocumentStorage    1.2.840.10008.5.1.4.1.1.88.59
+\endverbatim
+
+The document is created with the class DSRKeyObjectSelectionDocumentIOD
+(submodule "cmr" of module "dcmsr").  Observer context (TID 1002), language
+(TID 1204) and the document title "Manifest with Description", which requires
+an image library (TID 1600), are currently not supported.
+
+\section dsrmkkos_examples EXAMPLES
+
+Here are some examples that show how the \b dsrmkkos application can be used.
+
+-# `dsrmkkos image.dcm kos.dcm`<br>
+   Create a Key Object Selection Document with the default document title
+   "Of Interest" that references the DICOM file "image.dcm" and save it to
+   "kos.dcm".  The patient and study information is taken from "image.dcm".
+
+-# `dsrmkkos +sd +r study kos.dcm`<br>
+   Same as 1), but reference all DICOM files in directory "study" and its
+   subdirectories.  The patient and study information is taken from the first
+   valid file found, which can be any of these files.
+
+-# `dsrmkkos +sd +sp "*.dcm" +r study kos.dcm`<br>
+   Same as 2), but only reference files with the extension ".dcm".  The
+   quotation marks prevent the shell from expanding the pattern.
+
+-# `dsrmkkos -rst first.dcm +sd +r study kos.dcm`<br>
+   Same as 2), but take the patient and study information from "first.dcm".
+   This file is only referenced if it is also located in directory "study".
+
+-# `dsrmkkos -dt BestInSet -dtm Series -kd "Best images of the series"
+   +sd +r study kos.dcm`<br>
+   Same as 2), but with the document title "Best In Set", the document title
+   modifier "Series" and a key object description.
+
+-# `dsrmkkos -of kos.dcm +ow image?.dcm`<br>
+   Reference all files in the current directory that match "image?.dcm", e.g.
+   "image1.dcm" and "image2.dcm", and save the document to "kos.dcm".  If this
+   file already exists, it is overwritten.
+
+-# `dsrmkkos -v --no-output -nh +sd +r study kos.dcm`<br>
+   Same as 2), but only check whether the document could be created, i.e. do
+   not write "kos.dcm".  In addition, do not stop at the first invalid or
+   inconsistent file, but report all files that cannot be referenced.
+
+-# `dsrmkkos +Ca "ISO_IR 100" +U8 image.dcm kos.dcm`<br>
+   Same as 1), but use UTF-8 for the document and assume that the character set
+   of "image.dcm" is Latin-1 if the declared one is missing or invalid.
+
+-# `dsrmkkos --list-titles`<br>
+   List the keywords and codes of all document titles that can be specified
+   with option \e --document-title.
+
+\section dsrmkkos_logging LOGGING
+
+The level of logging output of the various command line tools and underlying
+libraries can be specified by the user.  By default, only errors and warnings
+are written to the standard error stream.  Using option \e --verbose also
+informational messages like processing details are reported.  Option
+\e --debug can be used to get more details on the internal activity, e.g. for
+debugging purposes.  Other logging levels can be selected using option
+\e --log-level.  In \e --quiet mode only fatal errors are reported.  In such
+very severe error events, the application will usually terminate.  For more
+details on the different logging levels, see documentation of module "oflog".
+
+In case the logging output should be written to file (optionally with logfile
+rotation), to syslog (Unix) or the event log (Windows) option \e --log-config
+can be used.  This configuration file also allows for directing only certain
+messages to a particular output stream and for filtering certain messages
+based on the module or application where they are generated.  An example
+configuration file is provided in
+<em>\<etcdir\>/</em>\fileref{file_logger,logger.cfg}.
+
+\section dsrmkkos_command_line COMMAND LINE
+
+All command line tools use the following notation for parameters: square
+brackets enclose optional values (0-1), three trailing dots indicate that
+multiple values are allowed (1-n), a combination of both means 0 to n values.
+
+Command line options are distinguished from parameters by a leading '+' or '-'
+sign, respectively.  Usually, order and position of command line options are
+arbitrary (i.e. they can appear anywhere).  However, if options are mutually
+exclusive the rightmost appearance is used.  This behavior conforms to the
+standard evaluation rules of common Unix shells.
+
+In addition, one or more command files can be specified using an '@' sign as a
+prefix to the filename (e.g. <em>\@command.txt</em>).  Such a command argument
+is replaced by the content of the corresponding text file (multiple
+whitespaces are treated as a single separator unless they appear between two
+quotation marks) prior to any further evaluation.  Please note that a command
+file cannot contain another command file.  This simple but effective approach
+allows one to summarize common combinations of options/parameters and avoids
+longish and confusing command lines (an example is provided in file
+<em>\<datadir\>/dumppat.txt</em>).
+
+\section dsrmkkos_exit_codes EXIT CODES
+
+The \b dsrmkkos utility uses the following exit codes when terminating.  This
+enables the user to check for the reason why the application terminated.
+
+\subsection dsrmkkos_exit_codes_general general
+\verbatim
+EXITCODE_NO_ERROR                         0
+EXITCODE_COMMANDLINE_SYNTAX_ERROR         1
+\endverbatim
+
+\subsection dsrmkkos_exit_codes_input_file_errors input file errors
+\verbatim
+EXITCODE_NO_INPUT_FILES                  21
+EXITCODE_INVALID_INPUT_FILE              22
+EXITCODE_NO_VALID_INPUT_FILES            23
+EXITCODE_INCONSISTENT_INPUT_FILES        34
+\endverbatim
+
+\subsection dsrmkkos_exit_codes_output_file_errors output file errors
+\verbatim
+EXITCODE_CANNOT_WRITE_OUTPUT_FILE        40
+\endverbatim
+
+\subsection dsrmkkos_exit_codes_processing_errors processing errors
+\verbatim
+EXITCODE_CANNOT_CREATE_DOCUMENT          80
+\endverbatim
+
+\section dsrmkkos_environment ENVIRONMENT
+
+The \b dsrmkkos utility will attempt to load DICOM data dictionaries specified
+in the \e DCMDICTPATH environment variable.  By default, i.e. if the
+\e DCMDICTPATH environment variable is not set, the file
+<em>\<datadir\>/dicom.dic</em> will be loaded unless the dictionary is built
+into the application (default for Windows).
+
+The default behavior should be preferred and the \e DCMDICTPATH environment
+variable only used when alternative data dictionaries are required.  The
+\e DCMDICTPATH environment variable has the same format as the Unix shell
+\e PATH variable in that a colon (":") separates entries.  On Windows systems,
+a semicolon (";") is used as a separator.  The data dictionary code will
+attempt to load each file specified in the \e DCMDICTPATH environment variable.
+It is an error if no data dictionary can be loaded.
+
+\section dsrmkkos_see_also SEE ALSO
+
+\ref dsrdump "dsrdump"(1), \ref dsr2xml "dsr2xml"(1)
+
+\section dsrmkkos_copyright COPYRIGHT
+
+Copyright (C) 2026 by J. Riesmeier, Oldenburg, Germany.
+
+*/

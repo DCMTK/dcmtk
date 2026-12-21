@@ -21,14 +21,14 @@ dcmimagedir = $(top_srcdir)/../dcmimage
 
 LOCALINCLUDES = -I$(ofstddir)/include -I$(oflogdir)/include -I$(dcmdatadir)/include \
 	-I$(dcmimgledir)/include -I$(dcmimagedir)/include
-LIBDIRS = -L$(top_srcdir)/libsrc -L$(ofstddir)/libsrc -L$(oflogdir)/libsrc \
-	-L$(dcmdatadir)/libsrc -L$(dcmimgledir)/libsrc -L$(dcmimagedir)/libsrc \
-	-L$(oficonvdir)/libsrc
+LIBDIRS = -L$(top_srcdir)/libcmr -L$(top_srcdir)/libsrc -L$(ofstddir)/libsrc \
+	-L$(oflogdir)/libsrc -L$(dcmdatadir)/libsrc -L$(dcmimgledir)/libsrc \
+	-L$(dcmimagedir)/libsrc -L$(oficonvdir)/libsrc
 LOCALLIBS = -ldcmsr -ldcmimage -ldcmimgle -ldcmdata -loflog -lofstd -loficonv \
 	$(TIFFLIBS) $(PNGLIBS) $(XMLLIBS) $(ZLIBLIBS) $(CHARCONVLIBS) $(MATHLIBS)
 
-objs = dsrdump.o dsr2html.o dsr2xml.o xml2dsr.o
-progs = dsrdump dsr2html dsr2xml xml2dsr
+objs = dsrdump.o dsr2html.o dsr2xml.o xml2dsr.o dsrmkkos.o
+progs = dsrdump dsr2html dsr2xml xml2dsr dsrmkkos
 
 
 all: $(progs)
@@ -44,6 +44,9 @@ dsr2xml: dsr2xml.o
 
 xml2dsr: xml2dsr.o
 	$(CXX) $(CXXFLAGS) $(LIBDIRS) $(LDFLAGS) -o $@ $@.o $(LOCALLIBS) $(LIBS)
+
+dsrmkkos: dsrmkkos.o
+	$(CXX) $(CXXFLAGS) $(LIBDIRS) $(LDFLAGS) -o $@ $@.o -lcmr $(LOCALLIBS) $(LIBS)
 
 
 install: all
