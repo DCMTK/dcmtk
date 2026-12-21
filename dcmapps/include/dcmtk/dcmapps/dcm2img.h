@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1996-2025, OFFIS e.V.
+ *  Copyright (C) 1996-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -19,9 +19,7 @@
  *
  */
 
-
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
-
 #include "dcmtk/dcmdata/cmdlnarg.h"      /* for prepareCmdLineArgs */
 #include "dcmtk/dcmdata/dcrledrg.h"      /* for DcmRLEDecoderRegistration */
 #include "dcmtk/dcmdata/dctk.h"          /* for various dcmdata headers */
@@ -44,6 +42,7 @@
 #include "dcmtk/dcmjp2k/dipijp2k.h"      /* for dcmimage JPEG 2000 plugin */
 #include "dcmtk/dcmjp2k/d2decode.h"      /* for JasPer based JPEG 2000 decoder */
 #include "dcmtk/dcmjp2k/o2decode.h"      /* for OpenJPEG based JPEG 2000 decoder */
+#include "dcmtk/dcmjp2k/o2opjpeg.h"      /* for OpenJPEG headers */
 #endif /* BUILD_DCM2IMG_AS_DCM2KIMG */
 
 #ifdef WITH_LIBTIFF
@@ -969,14 +968,19 @@ int main(int argc, char *argv[])
                                                        "number of wavelet resolution levels");
       cmd.addOption("--progression",         "-po", 1, "LRCP/RLCP/RPCL/PCRL/CPRL (default: LRCP)",
                                                        "progression order for layer, resolution,\ncomponent and position");
-#ifdef WITH_OPENJPEG
+
+#if defined(WITH_OPENJPEG) && defined(WITH_JASPER)
      cmd.addSubGroup("JPEG 2000 codec:");
       cmd.addOption("--openjpeg",           "+co",    "use OpenJPEG codec (default)");
 
       cmd.addOption("--jasper",             "+cj",    "use JasPer codec");
       cmd.addOption("--threads",            "+t",  1, "[t]hreads: integer (default: 1)",
                                                       "use t threads in the decoder (not with --jasper)");
-#endif /* WITH_OPENJPEG */
+#elif defined(WITH_OPENJPEG)
+     cmd.addSubGroup("JPEG 2000 codec:");
+      cmd.addOption("--threads",            "+t",  1, "[t]hreads: integer (default: 1)",
+                                                      "use t threads in the decoder (not with --jasper)");
+#endif
 #endif /* BUILD_DCM2IMG_AS_DCM2KIMG */
 
      cmd.addSubGroup("other transformations:");
@@ -1044,6 +1048,14 @@ int main(int argc, char *argv[])
 #ifdef WITH_LIBPNG
                 COUT << "- " << DiPNGPlugin::getLibraryVersionString() << OFendl;
 #endif
+#ifdef BUILD_DCM2IMG_AS_DCM2KIMG
+#ifdef WITH_JASPER
+              COUT << "- JasPer, Version " << D2JPEG2000Library::libraryVersion() << OFendl;
+#endif
+#ifdef WITH_OPENJPEG
+              COUT << "- OpenJPEG, Version " << opj_version() << OFendl;
+#endif
+#endif /* BUILD_DCM2IMG_AS_DCM2KIMG */
                 return 0;
             }
         }
@@ -1491,7 +1503,8 @@ int main(int argc, char *argv[])
         cmd.endOptionBlock();
 
 #ifdef BUILD_DCM2IMG_AS_DCM2KIMG
-#ifdef WITH_OPENJPEG
+
+#if defined(WITH_OPENJPEG) && defined(WITH_JASPER)
         cmd.beginOptionBlock();
         if (cmd.findOption("--openjpeg")) opt_use_openjpeg = OFTrue;
         if (cmd.findOption("--jasper")) opt_use_openjpeg = OFFalse;
@@ -1503,7 +1516,13 @@ int main(int argc, char *argv[])
              // we limit the number of threads for decoding a single JPEG 2000 frame to 1024, which should be more than enough.
             app.checkValue(cmd.getValueAndCheckMinMax(openJPEGNumThreads, 1, 1024));
         }
-#endif /* WITH_OPENJPEG */
+#elif defined(WITH_OPENJPEG)
+        if (cmd.findOption("--threads"))
+        {
+             // we limit the number of threads for decoding a single JPEG 2000 frame to 1024, which should be more than enough.
+            app.checkValue(cmd.getValueAndCheckMinMax(openJPEGNumThreads, 1, 1024));
+        }
+#endif
 
         if (cmd.findOption("--rendered-lossy"))
         {
@@ -1667,7 +1686,7 @@ int main(int argc, char *argv[])
     DJLSDecoderRegistration::registerCodecs();
 
 #ifdef BUILD_DCM2IMG_AS_DCM2KIMG
-#ifdef WITH_OPENJPEG
+#if defined(WITH_OPENJPEG) && defined(WITH_JASPER)
     if (opt_use_openjpeg)
     {
         // register global OpenJPEG decompression codecs
@@ -1678,10 +1697,15 @@ int main(int argc, char *argv[])
         // register global JasPer decompression codecs
         D2DecoderRegistration::registerCodecs(EJ2UC_default, EJ2PC_restore, OFTrue, OFTrue, opt_preserveBitsStored);
     }
-#else /* WITH_OPENJPEG */
+#elif defined(WITH_OPENJPEG)
+    // register global OpenJPEG decompression codecs
+    O2DecoderRegistration::registerCodecs(EJ2UC_default, EJ2PC_restore, OFstatic_cast(int, openJPEGNumThreads), 0 /* decoder flags */, OFTrue, OFTrue, opt_preserveBitsStored);
+#elif defined(WITH_JASPER)
     // register global JasPer decompression codecs
     D2DecoderRegistration::registerCodecs(EJ2UC_default, EJ2PC_restore, OFTrue, OFTrue, opt_preserveBitsStored);
-#endif /* WITH_OPENJPEG */
+#else
+#error dcm2kimg needs either JasPer or OpenJPEG
+#endif
 #endif /* BUILD_DCM2IMG_AS_DCM2KIMG */
 
     DcmDataset *dataset = NULL;
@@ -2067,12 +2091,16 @@ int main(int argc, char *argv[])
     DJLSDecoderRegistration::cleanup();
 
 #ifdef BUILD_DCM2IMG_AS_DCM2KIMG
-#ifdef WITH_OPENJPEG
+#if defined(WITH_OPENJPEG) && defined(WITH_JASPER)
     if (opt_use_openjpeg) O2DecoderRegistration::cleanup();
         else D2DecoderRegistration::cleanup();
-#else /* WITH_OPENJPEG */
+#elif defined(WITH_OPENJPEG)
+    O2DecoderRegistration::cleanup();
+#elif defined(WITH_JASPER)
     D2DecoderRegistration::cleanup();
-#endif /* WITH_OPENJPEG */
+#else
+#error dcm2kimg needs either JasPer or OpenJPEG
+#endif
 #endif /* BUILD_DCM2IMG_AS_DCM2KIMG */
 
     return exitCode;
