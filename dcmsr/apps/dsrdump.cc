@@ -86,7 +86,10 @@ static OFCondition dumpFile(STD_NAMESPACE ostream &out,
             if (result.good())
             {
                 result = dsrdoc.print(out, printFlags);
-                out << OFendl;
+                if (result.good())
+                    out << OFendl;
+                else
+                    OFLOG_ERROR(dsrdumpLogger, OFFIS_CONSOLE_APPLICATION << ": error (" << result.text() << ") printing file: " << ifname);
             } else
                 OFLOG_ERROR(dsrdumpLogger, OFFIS_CONSOLE_APPLICATION << ": error (" << result.text() << ") parsing file: " << ifname);
         }
