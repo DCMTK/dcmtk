@@ -30,6 +30,7 @@
 
 #include "dcmtk/dcmsr/dsrdoc.h"
 #include "dcmtk/dcmsr/dsriodcc.h"
+#include "dcmtk/dcmsr/dsrxmld.h"
 #include "dcmtk/dcmsr/codes/dcm.h"
 #include "dcmtk/dcmdata/dcdatset.h"
 #include "dcmtk/dcmdata/dcdeftag.h"
@@ -610,6 +611,111 @@ OFTEST(dcmsr_addAlreadyReferencedInstance)
     /* the same instance with a different SOP Class is still an error */
     OFCHECK(refList.addItem("1.2.3", "1.2.3.4", UID_MRImageStorage, "1.2.3.4.1") == SR_EC_DifferentSOPClassesForAnInstance);
     OFCHECK_EQUAL(refList.getNumberOfInstances(), 2);
+}
+
+
+OFTEST(dcmsr_readSeriesInMultipleItems)
+{
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    OFString value;
+    /* create a reference list with the same series in two items of a study */
+    DcmItem dataset;
+    DcmItem *studyItem = NULL;
+    DcmItem *seriesItem = NULL;
+    DcmItem *sopItem = NULL;
+    OFCHECK(dataset.findOrCreateSequenceItem(DCM_CurrentRequestedProcedureEvidenceSequence, studyItem, 0).good());
+    if (studyItem != NULL)
+    {
+        OFCHECK(studyItem->putAndInsertString(DCM_StudyInstanceUID, "1.2.3").good());
+        /* first item: Retrieve AE Title and Storage Media File-Set ID */
+        OFCHECK(studyItem->findOrCreateSequenceItem(DCM_ReferencedSeriesSequence, seriesItem, 0).good());
+        if (seriesItem != NULL)
+        {
+            OFCHECK(seriesItem->putAndInsertString(DCM_SeriesInstanceUID, "1.2.3.4").good());
+            OFCHECK(seriesItem->putAndInsertString(DCM_RetrieveAETitle, "AE1").good());
+            OFCHECK(seriesItem->putAndInsertString(DCM_StorageMediaFileSetID, "FS1").good());
+            OFCHECK(seriesItem->findOrCreateSequenceItem(DCM_ReferencedSOPSequence, sopItem, 0).good());
+            if (sopItem != NULL)
+            {
+                OFCHECK(sopItem->putAndInsertString(DCM_ReferencedSOPClassUID, UID_CTImageStorage).good());
+                OFCHECK(sopItem->putAndInsertString(DCM_ReferencedSOPInstanceUID, "1.2.3.4.1").good());
+            }
+        }
+        /* second item: Retrieve URL and a different Storage Media File-Set ID */
+        OFCHECK(studyItem->findOrCreateSequenceItem(DCM_ReferencedSeriesSequence, seriesItem, 1).good());
+        if (seriesItem != NULL)
+        {
+            OFCHECK(seriesItem->putAndInsertString(DCM_SeriesInstanceUID, "1.2.3.4").good());
+            OFCHECK(seriesItem->putAndInsertString(DCM_RetrieveURL, "http://www.example.com/").good());
+            OFCHECK(seriesItem->putAndInsertString(DCM_StorageMediaFileSetID, "FS2").good());
+            OFCHECK(seriesItem->findOrCreateSequenceItem(DCM_ReferencedSOPSequence, sopItem, 0).good());
+            if (sopItem != NULL)
+            {
+                OFCHECK(sopItem->putAndInsertString(DCM_ReferencedSOPClassUID, UID_CTImageStorage).good());
+                OFCHECK(sopItem->putAndInsertString(DCM_ReferencedSOPInstanceUID, "1.2.3.4.2").good());
+            }
+        }
+    }
+    /* read the list: both items are merged, only empty values are set */
+    DSRSOPInstanceReferenceList refList(DCM_CurrentRequestedProcedureEvidenceSequence);
+    OFCHECK(refList.read(dataset, "1C", 0 /*flags*/).good());
+    OFCHECK_EQUAL(refList.getNumberOfStudies(), 1);
+    OFCHECK_EQUAL(refList.getNumberOfInstances(), 2);
+    OFCHECK(refList.gotoItem(UID_CTImageStorage, "1.2.3.4.2").good());
+    OFCHECK_EQUAL(refList.getSeriesInstanceUID(value), "1.2.3.4");
+    OFCHECK_EQUAL(refList.getRetrieveAETitle(value), "AE1");
+    OFCHECK_EQUAL(refList.getRetrieveURL(value), "http://www.example.com/");
+    OFCHECK_EQUAL(refList.getStorageMediaFileSetID(value), "FS1");
+}
+
+
+OFTEST(dcmsr_readXMLSeriesInMultipleItems)
+{
+#ifdef WITH_LIBXML
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    OFString value;
+    /* create an XML document with the same series in two elements of a study */
+    OFString filename;
+    if (OFTempFile::createFile(filename, NULL /*fd_out*/, O_RDWR, "" /*dir*/, "tsrdoc_" /*prefix*/, ".xml" /*postfix*/).good())
+    {
+        STD_NAMESPACE ofstream stream(filename.c_str());
+        stream << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" << OFendl
+               << "<evidence type=\"Current Requested Procedure\">" << OFendl
+               << "<study uid=\"1.2.3\">" << OFendl
+               << "<series uid=\"1.2.3.4\">" << OFendl
+               << "<retrieve><aetitle>AE1</aetitle></retrieve>" << OFendl
+               << "<fileset>FS1</fileset>" << OFendl
+               << "<value><sopclass uid=\"" << UID_CTImageStorage << "\"/><instance uid=\"1.2.3.4.1\"/></value>" << OFendl
+               << "</series>" << OFendl
+               << "<series uid=\"1.2.3.4\">" << OFendl
+               << "<retrieve><url>http://www.example.com/</url></retrieve>" << OFendl
+               << "<fileset>FS2</fileset>" << OFendl
+               << "<value><sopclass uid=\"" << UID_CTImageStorage << "\"/><instance uid=\"1.2.3.4.2\"/></value>" << OFendl
+               << "</series>" << OFendl
+               << "</study>" << OFendl
+               << "</evidence>" << OFendl;
+        stream.close();
+        DSRXMLDocument doc;
+        OFCHECK(doc.read(filename, 0 /*flags*/).good());
+        DSRSOPInstanceReferenceList xmlList(DCM_CurrentRequestedProcedureEvidenceSequence);
+        OFCHECK(xmlList.readXML(doc, doc.getRootNode().getChild(), 0 /*flags*/).good());
+        OFCHECK_EQUAL(xmlList.getNumberOfStudies(), 1);
+        OFCHECK_EQUAL(xmlList.getNumberOfInstances(), 2);
+        OFCHECK(xmlList.gotoItem(UID_CTImageStorage, "1.2.3.4.2").good());
+        OFCHECK_EQUAL(xmlList.getSeriesInstanceUID(value), "1.2.3.4");
+        OFCHECK_EQUAL(xmlList.getRetrieveAETitle(value), "AE1");
+        OFCHECK_EQUAL(xmlList.getRetrieveURL(value), "http://www.example.com/");
+        OFCHECK_EQUAL(xmlList.getStorageMediaFileSetID(value), "FS1");
+        OFStandard::deleteFile(filename);
+    } else
+        OFCHECK_FAIL("cannot create temporary file");
+#else
+    OFTEST_LOG_SKIPPED("libxml");
+#endif
 }
 
 

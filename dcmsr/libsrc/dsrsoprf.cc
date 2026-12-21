@@ -28,6 +28,7 @@
 #include "dcmtk/dcmsr/dsrxmld.h"
 
 #include "dcmtk/dcmdata/dcdeftag.h"
+#include "dcmtk/dcmdata/dctagnam.h"
 #include "dcmtk/dcmdata/dcuid.h"
 #include "dcmtk/dcmdata/dcvrae.h"
 #include "dcmtk/dcmdata/dcvrcs.h"
@@ -131,11 +132,11 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::read(DcmItem &dataset,
                                                             const size_t flags)
 {
     /* first, read optional attributes on series level */
-    getAndCheckStringValueFromDataset(dataset, DCM_RetrieveAETitle, RetrieveAETitle, "1-n", "3", "ReferencedSeriesSequence");
-    getAndCheckStringValueFromDataset(dataset, DCM_RetrieveLocationUID, RetrieveLocationUID, "1", "3", "ReferencedSeriesSequence");
-    getAndCheckStringValueFromDataset(dataset, DCM_RetrieveURL, RetrieveURL, "1", "3", "ReferencedSeriesSequence");
-    getAndCheckStringValueFromDataset(dataset, DCM_StorageMediaFileSetID, StorageMediaFileSetID, "1", "3", "ReferencedSeriesSequence");
-    getAndCheckStringValueFromDataset(dataset, DCM_StorageMediaFileSetUID, StorageMediaFileSetUID, "1", "3", "ReferencedSeriesSequence");
+    readSeriesAttribute(dataset, DCM_RetrieveAETitle, RetrieveAETitle, "1-n");
+    readSeriesAttribute(dataset, DCM_RetrieveLocationUID, RetrieveLocationUID, "1");
+    readSeriesAttribute(dataset, DCM_RetrieveURL, RetrieveURL, "1");
+    readSeriesAttribute(dataset, DCM_StorageMediaFileSetID, StorageMediaFileSetID, "1");
+    readSeriesAttribute(dataset, DCM_StorageMediaFileSetUID, StorageMediaFileSetUID, "1");
     /* then, check whether sequence is present and non-empty */
     DcmSequenceOfItems *sequence = NULL;
     OFCondition result = dataset.findAndGetSequence(DCM_ReferencedSOPSequence, sequence);
@@ -232,19 +233,25 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::readXML(const DSRXMLDocum
     if (cursor.valid())
     {
         /* first, read optional elements on series level */
+        OFString value;
         const DSRXMLCursor retrieveCursor = doc.getNamedNode(cursor, "retrieve", OFFalse /*required*/);
         if (retrieveCursor.valid())
         {
-            doc.getStringFromNodeContent(doc.getNamedChildNode(retrieveCursor, "aetitle", OFFalse /*required*/), RetrieveAETitle);
-            doc.getStringFromAttribute(doc.getNamedChildNode(retrieveCursor, "location", OFFalse /*required*/), RetrieveLocationUID,
+            doc.getStringFromNodeContent(doc.getNamedChildNode(retrieveCursor, "aetitle", OFFalse /*required*/), value);
+            setSeriesAttribute(RetrieveAETitle, DCM_RetrieveAETitle, value);
+            doc.getStringFromAttribute(doc.getNamedChildNode(retrieveCursor, "location", OFFalse /*required*/), value,
                 "uid", OFFalse /*encoding*/, OFFalse /*required*/);
-            doc.getStringFromNodeContent(doc.getNamedChildNode(retrieveCursor, "url", OFFalse /*required*/), RetrieveURL);
+            setSeriesAttribute(RetrieveLocationUID, DCM_RetrieveLocationUID, value);
+            doc.getStringFromNodeContent(doc.getNamedChildNode(retrieveCursor, "url", OFFalse /*required*/), value);
+            setSeriesAttribute(RetrieveURL, DCM_RetrieveURL, value);
         }
         const DSRXMLCursor filesetCursor = doc.getNamedNode(cursor, "fileset", OFFalse /*required*/);
         if (filesetCursor.valid())
         {
-            doc.getStringFromAttribute(filesetCursor, StorageMediaFileSetUID, "uid", OFFalse /*encoding*/, OFFalse /*required*/);
-            doc.getStringFromNodeContent(filesetCursor, StorageMediaFileSetID);
+            doc.getStringFromAttribute(filesetCursor, value, "uid", OFFalse /*encoding*/, OFFalse /*required*/);
+            setSeriesAttribute(StorageMediaFileSetUID, DCM_StorageMediaFileSetUID, value);
+            doc.getStringFromNodeContent(filesetCursor, value);
+            setSeriesAttribute(StorageMediaFileSetID, DCM_StorageMediaFileSetID, value);
         }
         /* then proceed with instance level elements */
         OFString sopClassUID, instanceUID;
@@ -463,6 +470,35 @@ OFCondition DSRSOPInstanceReferenceList::SeriesStruct::removeItem()
         result = EC_Normal;
     }
     return result;
+}
+
+
+void DSRSOPInstanceReferenceList::SeriesStruct::setSeriesAttribute(OFString &member,
+                                                                   const DcmTagKey &tagKey,
+                                                                   const OFString &value)
+{
+    /* only set the value if the member variable is still empty */
+    if (member.empty())
+        member = value;
+    else if (!value.empty() && (value != member))
+    {
+        /* e.g. the same series appears in more than one item */
+        DCMSR_WARN("Different value \"" << value << "\" of " << DcmTagWithName(tagKey) << " for series \""
+            << SeriesUID << "\" in reference list, ignoring");
+    }
+}
+
+
+void DSRSOPInstanceReferenceList::SeriesStruct::readSeriesAttribute(DcmItem &dataset,
+                                                                    const DcmTagKey &tagKey,
+                                                                    OFString &member,
+                                                                    const OFString &vm)
+{
+    OFString value;
+    /* the status is not checked on purpose: an absent attribute results in an empty value
+     * (which is ignored if the member is already set), an invalid value is kept as is */
+    getAndCheckStringValueFromDataset(dataset, tagKey, value, vm, "3", "ReferencedSeriesSequence");
+    setSeriesAttribute(member, tagKey, value);
 }
 
 

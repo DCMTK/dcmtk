@@ -497,6 +497,31 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
          */
         OFCondition removeItem();
 
+        /** set the value of an attribute on series level.  If the member variable is
+         *  empty, it is set to the given value.  Otherwise, a different (non-empty) value
+         *  is ignored and a warning is reported, e.g. if the same series appears in more
+         *  than one item.
+         ** @param  member  member variable storing the value of the attribute
+         *  @param  tagKey  DICOM tag of the attribute (used for the warning message)
+         *  @param  value   value to be set
+         */
+        void setSeriesAttribute(OFString &member,
+                                const DcmTagKey &tagKey,
+                                const OFString &value);
+
+        /** read the value of an attribute on series level from the dataset and set it.
+         *  See setSeriesAttribute() for details.  Invalid values (e.g. violation of the
+         *  VR or VM definition) are reported as a warning but set anyway.
+         ** @param  dataset  DICOM dataset from which the attribute should be read
+         *  @param  tagKey   DICOM tag of the attribute
+         *  @param  member   member variable storing the value of the attribute
+         *  @param  vm       value multiplicity of the attribute (used for checking)
+         */
+        void readSeriesAttribute(DcmItem &dataset,
+                                 const DcmTagKey &tagKey,
+                                 OFString &member,
+                                 const OFString &vm);
+
         /// Series Instance UID (VR=UI, VM=1, type 1)
         const OFString SeriesUID;
         /// Retrieve Application Entity Title (VR=AE, VM=1-n, type 3)
