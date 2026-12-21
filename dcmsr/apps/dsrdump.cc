@@ -360,5 +360,7 @@ int main(int argc, char *argv[])
 #ifdef DEBUG
     dcmDataDict.clear();  /* useful for debugging with dmalloc */
 #endif
-    return errorCount;
+
+    /* limit the exit code, since only 8 bits are used and values above 125 have a special meaning in the shell */
+    return (errorCount > 125) ? 125 : errorCount;
 }
