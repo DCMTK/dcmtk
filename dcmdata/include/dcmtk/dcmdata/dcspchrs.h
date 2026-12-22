@@ -230,6 +230,35 @@ class DCMTK_DCMDATA_EXPORT DcmSpecificCharacterSet
      */
     static size_t countCharactersInUTF8String(const OFString &utf8String);
 
+    /** check whether the given specific character set is valid according to the
+     *  DICOM standard.  This means that there is either a single defined term
+     *  without code extensions (e.g. "ISO_IR 100") or that there are multiple
+     *  defined terms with code extensions (e.g. "\\ISO 2022 IR 87"), where the
+     *  first one is allowed to be empty and none of them is used more than once.
+     *  This method does not require an underlying character encoding library.
+     *  @param  charset  specific character set value(s) to be checked, multiple
+     *                   values are separated by a backslash
+     *  @return OFTrue if the character set is valid (or empty), OFFalse otherwise
+     */
+    static OFBool isValidCharacterSet(const OFString &charset);
+
+    /** check whether the given specific character set is supported as the source
+     *  character set for a conversion, i.e.\ whether selectCharacterSet() is
+     *  expected to succeed.  In contrast to isValidCharacterSet(), this depends
+     *  on the underlying character encoding library.  Usually, the result is
+     *  determined without accessing this library, so it is not checked whether
+     *  additional files that might be required for the conversion are available.
+     *  @note If the iconv function of the C standard library is used, the
+     *    supported character sets depend on the platform.  In this case,
+     *    selectCharacterSet() is called in order to determine the result, which
+     *    might also cause messages to be output to the logger.
+     *  @param  charset  specific character set value(s) to be checked, multiple
+     *                   values are separated by a backslash
+     *  @return OFTrue if the character set is supported, OFFalse otherwise (also
+     *    if no character encoding library is available)
+     */
+    static OFBool isSupportedCharacterSet(const OFString &charset);
+
     /** check whether the given string contains any characters that are not part
      *  of the DICOM default character repertoire (ASCII) when interpreted with
      *  the given specific character set.  This applies to all 8-bit characters

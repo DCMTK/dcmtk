@@ -67,6 +67,82 @@ END_EXTERN_C
 #define MAX_OUTPUT_STRING_LENGTH 60
 
 
+// DICOM defined terms for character sets without code extensions
+static const char *const CharacterSetTerms[] =
+{
+    "ISO_IR 100", "ISO_IR 101", "ISO_IR 109", "ISO_IR 110", "ISO_IR 144",
+    "ISO_IR 127", "ISO_IR 126", "ISO_IR 138", "ISO_IR 148", "ISO_IR 203",
+    "ISO_IR 13",  "ISO_IR 166", "ISO_IR 192", "GB18030",    "GBK"
+};
+
+// DICOM defined terms for character sets with code extensions
+static const char *const CodeExtensionTerms[] =
+{
+    // single-byte character sets
+    "ISO 2022 IR 6",   "ISO 2022 IR 100", "ISO 2022 IR 101", "ISO 2022 IR 109",
+    "ISO 2022 IR 110", "ISO 2022 IR 144", "ISO 2022 IR 127", "ISO 2022 IR 126",
+    "ISO 2022 IR 138", "ISO 2022 IR 148", "ISO 2022 IR 203", "ISO 2022 IR 13",
+    "ISO 2022 IR 166",
+    // multi-byte character sets (not allowed as the first value)
+    "ISO 2022 IR 87",  "ISO 2022 IR 159", "ISO 2022 IR 149", "ISO 2022 IR 58"
+};
+
+static const size_t NumberOfCharacterSetTerms = sizeof(CharacterSetTerms) / sizeof(CharacterSetTerms[0]);
+static const size_t NumberOfCodeExtensionTerms = sizeof(CodeExtensionTerms) / sizeof(CodeExtensionTerms[0]);
+static const size_t NumberOfSingleByteTerms = 13;
+
+
+// search for a defined term in the given list, returns the number of terms if not found
+static size_t findDefinedTerm(const OFString &definedTerm,
+                              const char *const *terms,
+                              const size_t numTerms)
+{
+    size_t i = 0;
+    while ((i < numTerms) && (definedTerm != terms[i]))
+        ++i;
+    return i;
+}
+
+
+// check whether the given character set only consists of defined terms (in a valid combination)
+static OFBool checkDefinedTerms(const OFString &charset,
+                                const OFBool allowDuplicates)
+{
+    OFBool result = OFTrue;
+    // normalize the given string (original VR is "CS" with VM "1-n")
+    OFString normCharset(charset);
+    normalizeString(normCharset, MULTIPART, DELETE_LEADING, DELETE_TRAILING);
+    const unsigned long vm = DcmElement::determineVM(normCharset.c_str(), normCharset.length());
+    if (vm == 1)
+    {
+        // a single character set specified (no code extensions)
+        result = (findDefinedTerm(normCharset, CharacterSetTerms, NumberOfCharacterSetTerms) < NumberOfCharacterSetTerms);
+    }
+    else if (vm > 1)
+    {
+        // multiple character sets specified (code extensions used)
+        size_t pos = 0;
+        OFString definedTerm;
+        // remember which defined terms have already been found (in order to detect duplicates)
+        OFBool alreadyFound[NumberOfCodeExtensionTerms] = { OFFalse };
+        for (unsigned long i = 0; (i < vm) && result; ++i)
+        {
+            // extract single value from string (separated by a backslash)
+            pos = DcmElement::getValueFromString(normCharset.c_str(), pos, normCharset.length(), definedTerm);
+            if (definedTerm.empty() && (i == 0))            // assuming ASCII (according to DICOM PS 3.3)
+                definedTerm = "ISO 2022 IR 6";
+            // multi-byte character sets are not allowed as the first value
+            const size_t numTerms = (i == 0) ? NumberOfSingleByteTerms : NumberOfCodeExtensionTerms;
+            const size_t idx = findDefinedTerm(definedTerm, CodeExtensionTerms, numTerms);
+            result = (idx < numTerms) && (allowDuplicates || !alreadyFound[idx]);
+            if (result)
+                alreadyFound[idx] = OFTrue;
+        }
+    }
+    return result;
+}
+
+
 
 /*------------------*
  *  implementation  *
@@ -953,6 +1029,36 @@ size_t DcmSpecificCharacterSet::countCharactersInUTF8String(const OFString &utf8
 {
     // just call the appropriate function from the underlying class
     return OFCharacterEncoding::countCharactersInUTF8String(utf8String);
+}
+
+
+OFBool DcmSpecificCharacterSet::isValidCharacterSet(const OFString &charset)
+{
+    // just check the defined terms and their combination (duplicates are not allowed)
+    return checkDefinedTerms(charset, OFFalse /*allowDuplicates*/);
+}
+
+
+OFBool DcmSpecificCharacterSet::isSupportedCharacterSet(const OFString &charset)
+{
+    // without an underlying library, no character set is supported
+    OFBool result = isConversionAvailable();
+    if (result)
+    {
+#if DCMTK_ENABLE_CHARSET_CONVERSION == DCMTK_CHARSET_CONVERSION_STDLIBC_ICONV
+        // the supported character sets depend on the platform, so just try to select it
+        DcmSpecificCharacterSet converter;
+        result = converter.selectCharacterSet(charset).good();
+#else
+        // normalize the given string (original VR is "CS" with VM "1-n")
+        OFString normCharset(charset);
+        normalizeString(normCharset, MULTIPART, DELETE_LEADING, DELETE_TRAILING);
+        // the following is not a defined term in DICOM, but it is also accepted (as ASCII)
+        if (normCharset != "ISO_IR 6")
+            result = checkDefinedTerms(normCharset, OFTrue /*allowDuplicates*/);
+#endif
+    }
+    return result;
 }
 
 

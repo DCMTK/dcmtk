@@ -257,3 +257,110 @@ OFTEST(dcmdata_specificCharacterSet_5)
     OFCHECK(DcmSpecificCharacterSet::containsNonASCIICharacters("~5", "ISO_IR 13 "));
     OFCHECK(DcmSpecificCharacterSet::containsNonASCIICharacters("~5", "ISO 2022 IR 13\\ISO 2022 IR 87"));
 }
+
+
+/* check whether the given character set is supported */
+static void checkSupportOfCharacterSet(const OFString &charset)
+{
+    // the result should be the same as if the character set is really selected
+    DcmSpecificCharacterSet converter;
+    if (DcmSpecificCharacterSet::isSupportedCharacterSet(charset) != converter.selectCharacterSet(charset).good())
+        OFCHECK_FAIL("Wrong result on whether character set '" << charset << "' is supported");
+}
+
+
+/* check the result of both methods for a given character set */
+static void checkCharacterSet(const OFString &charset,
+                              const OFBool isValid)
+{
+    if (DcmSpecificCharacterSet::isValidCharacterSet(charset) != isValid)
+        OFCHECK_FAIL("Character set '" << charset << "' should be " << (isValid ? "valid" : "invalid"));
+    checkSupportOfCharacterSet(charset);
+}
+
+
+OFTEST(dcmdata_specificCharacterSet_6)
+{
+    // valid character sets without code extensions
+    checkCharacterSet("", OFTrue);
+    checkCharacterSet("ISO_IR 100", OFTrue);
+    checkCharacterSet("ISO_IR 101", OFTrue);
+    checkCharacterSet("ISO_IR 109", OFTrue);
+    checkCharacterSet("ISO_IR 110", OFTrue);
+    checkCharacterSet("ISO_IR 144", OFTrue);
+    checkCharacterSet("ISO_IR 127", OFTrue);
+    checkCharacterSet("ISO_IR 126", OFTrue);
+    checkCharacterSet("ISO_IR 138", OFTrue);
+    checkCharacterSet("ISO_IR 148", OFTrue);
+    checkCharacterSet("ISO_IR 203", OFTrue);
+    checkCharacterSet(" ISO_IR 13 ", OFTrue);
+    checkCharacterSet("ISO_IR 166", OFTrue);
+    checkCharacterSet("ISO_IR 192", OFTrue);
+    checkCharacterSet("GB18030", OFTrue);
+    checkCharacterSet("GBK", OFTrue);
+    // valid character sets with code extensions
+    checkCharacterSet("\\ISO 2022 IR 100", OFTrue);
+    checkCharacterSet("\\ISO 2022 IR 101", OFTrue);
+    checkCharacterSet("\\ISO 2022 IR 109", OFTrue);
+    checkCharacterSet("\\ISO 2022 IR 110", OFTrue);
+    checkCharacterSet("\\ISO 2022 IR 144", OFTrue);
+    checkCharacterSet("\\ISO 2022 IR 127", OFTrue);
+    checkCharacterSet("\\ISO 2022 IR 126", OFTrue);
+    checkCharacterSet("\\ISO 2022 IR 138", OFTrue);
+    checkCharacterSet("\\ISO 2022 IR 148", OFTrue);
+    checkCharacterSet("\\ISO 2022 IR 203", OFTrue);
+    checkCharacterSet("\\ISO 2022 IR 13", OFTrue);
+    checkCharacterSet("\\ISO 2022 IR 166", OFTrue);
+    checkCharacterSet("\\ISO 2022 IR 87", OFTrue);
+    checkCharacterSet("\\ISO 2022 IR 149", OFTrue);
+    checkCharacterSet("\\ISO 2022 IR 58", OFTrue);
+    checkCharacterSet("ISO 2022 IR 6\\ISO 2022 IR 149", OFTrue);
+    checkCharacterSet("ISO 2022 IR 100\\ISO 2022 IR 144", OFTrue);
+    checkCharacterSet("ISO 2022 IR 13 \\ ISO 2022 IR 87\\ISO 2022 IR 159", OFTrue);
+    // unknown defined terms
+    checkCharacterSet("ISO_IR 6", OFFalse);
+    checkCharacterSet("ISO_IR 999", OFFalse);
+    checkCharacterSet("iso_ir 100", OFFalse);
+    checkCharacterSet("ISO-8859-1", OFFalse);
+    checkCharacterSet("\\ISO 2022 IR 999", OFFalse);
+    // invalid combination of defined terms
+    checkCharacterSet("ISO 2022 IR 100", OFFalse);
+    checkCharacterSet("\\ISO_IR 100", OFFalse);
+    checkCharacterSet("ISO_IR 100\\ISO 2022 IR 144", OFFalse);
+    checkCharacterSet("ISO_IR 192\\ISO 2022 IR 87", OFFalse);
+    checkCharacterSet("ISO 2022 IR 87\\ISO 2022 IR 6", OFFalse);
+    checkCharacterSet("ISO 2022 IR 100\\", OFFalse);
+    checkCharacterSet("\\\\ISO 2022 IR 87", OFFalse);
+    // the same defined term is used more than once
+    checkCharacterSet("\\ISO 2022 IR 6", OFFalse);
+    checkCharacterSet("ISO 2022 IR 100\\ISO 2022 IR 100", OFFalse);
+}
+
+
+OFTEST(dcmdata_specificCharacterSet_7)
+{
+    const char *const terms[] =
+    {
+        // empty value, used for ASCII by some implementations, unknown value
+        "", "ISO_IR 6", "ISO_IR 999",
+        // defined terms without code extensions
+        "ISO_IR 100", "ISO_IR 101", "ISO_IR 109", "ISO_IR 110", "ISO_IR 144",
+        "ISO_IR 127", "ISO_IR 126", "ISO_IR 138", "ISO_IR 148", "ISO_IR 203",
+        "ISO_IR 13",  "ISO_IR 166", "ISO_IR 192", "GB18030",    "GBK",
+        // defined terms with code extensions
+        "ISO 2022 IR 6",   "ISO 2022 IR 100", "ISO 2022 IR 101", "ISO 2022 IR 109",
+        "ISO 2022 IR 110", "ISO 2022 IR 144", "ISO 2022 IR 127", "ISO 2022 IR 126",
+        "ISO 2022 IR 138", "ISO 2022 IR 148", "ISO 2022 IR 203", "ISO 2022 IR 13",
+        "ISO 2022 IR 166", "ISO 2022 IR 87",  "ISO 2022 IR 159", "ISO 2022 IR 149",
+        "ISO 2022 IR 58"
+    };
+    const size_t numTerms = sizeof(terms) / sizeof(terms[0]);
+    for (size_t i = 0; i < numTerms; ++i)
+    {
+        // check each term separately ...
+        checkSupportOfCharacterSet(terms[i]);
+        // ... and in combination with each other
+        for (size_t j = 0; j < numTerms; ++j)
+            checkSupportOfCharacterSet(OFString(terms[i]) + "\\" + terms[j]);
+    }
+}
