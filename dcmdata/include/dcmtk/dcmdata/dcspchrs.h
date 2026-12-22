@@ -26,6 +26,7 @@
 #include "dcmtk/config/osconfig.h"
 
 #include "dcmtk/ofstd/ofchrenc.h"
+#include "dcmtk/ofstd/ofdeprec.h"
 #include "dcmtk/ofstd/ofmap.h"
 #include "dcmtk/dcmdata/dcdefine.h"
 
@@ -277,16 +278,27 @@ class DCMTK_DCMDATA_EXPORT DcmSpecificCharacterSet
     static OFBool containsNonASCIICharacters(const OFString &value,
                                              const OFString &charset);
 
-    /** check whether the given specific character set value belongs to a
-     *  multi-byte character set that is only allowed as a single value in
-     *  the DICOM attribute Specific Character Set (0008,0005) and that may
-     *  contain bytes that look like ASCII (e.g.\ with the highest bit cleared),
-     *  but are part of a multi-byte non-ASCII character.
-     *  This currently includes only Chinese character sets, as in UTF-8 any
-     *  byte belonging to a non-ASCII character has the highest bit set.
+    /** check whether the multi-byte characters of the given specific character
+     *  set may contain bytes that look like ASCII, i.e.\ with the highest bit
+     *  cleared.  Such a byte must not be mistaken for an ASCII character, e.g.
+     *  for a backslash that is used as a delimiter.  This currently applies to
+     *  the Chinese character sets "GBK" and "GB18030" only.  With UTF-8, the
+     *  highest bit of all bytes that belong to a non-ASCII character is set.
+     *  @note Character sets with code extensions, which might also use 7-bit
+     *    codes for multi-byte characters, are not considered by this method.
+     *  @param  charset  specific character set value to be checked (single value)
+     *  @return OFTrue if multi-byte characters may contain bytes that look like
+     *    ASCII, OFFalse otherwise
+     */
+    static OFBool usesASCIIBytesInMultiByteCharacters(const OFString &charset);
+
+    /** check whether the multi-byte characters of the given specific character
+     *  set may contain bytes that look like ASCII
+     *  @deprecated Please use usesASCIIBytesInMultiByteCharacters() instead.
      *  @param  charset  specific character set value to be checked
      *  @return OFTrue if the above check is true, OFFalse otherwise
      */
+    OFdeprecated_msg("use usesASCIIBytesInMultiByteCharacters() instead")
     static OFBool isNonASCIIConformMultiByteSingleValueCharacterSet(const OFString &charset);
 
 

@@ -663,14 +663,14 @@ OFCondition DcmSpecificCharacterSet::convertStringWithoutCodeExtensions(const ch
         size_t pos = 0;
         const char *firstChar = fromString;
         const char *currentChar = fromString;
-        const bool isNonASCIIMultiByte = isNonASCIIConformMultiByteSingleValueCharacterSet(getSourceCharacterSet());
+        const OFBool checkMultiByteChars = usesASCIIBytesInMultiByteCharacters(getSourceCharacterSet());
 
         // iterate over all characters of the string (as long as there is no error)
         while ((pos < fromLength) && status.good())
         {
             const char c0 = *currentChar++;
             // check for 2-byte character or the first or second part of a 4-byte character
-            if (isNonASCIIMultiByte && ((c0 & 0x80) != 0))
+            if (checkMultiByteChars && ((c0 & 0x80) != 0))
             {
                 // make sure that there is another byte in the input string
                 if (pos + 1 < fromLength)
@@ -1082,8 +1082,15 @@ OFBool DcmSpecificCharacterSet::containsNonASCIICharacters(const OFString &value
 }
 
 
-OFBool DcmSpecificCharacterSet::isNonASCIIConformMultiByteSingleValueCharacterSet(const OFString &charset)
+OFBool DcmSpecificCharacterSet::usesASCIIBytesInMultiByteCharacters(const OFString &charset)
 {
     // currently, only Chinese character sets are affected
     return (charset == "GBK") || (charset == "GB18030");
+}
+
+
+OFBool DcmSpecificCharacterSet::isNonASCIIConformMultiByteSingleValueCharacterSet(const OFString &charset)
+{
+    // just call the new method
+    return usesASCIIBytesInMultiByteCharacters(charset);
 }
