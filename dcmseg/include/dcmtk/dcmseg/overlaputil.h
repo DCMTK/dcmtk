@@ -280,10 +280,12 @@ protected:
      */
     OFCondition groupFramesByPosition();
 
-    /** Checks whether the given two frames overlap by comparing their packed pixel
-     *  data using bitwise "and", i.e.\ 8 pixels at once. This works for any number of
-     *  rows and columns since each frame starts at a byte boundary and any unused
-     *  bits in its last byte are 0.
+    /** Checks whether the given two frames overlap, i.e.\ whether at least one pixel
+     *  is set in both frames. For binary segmentations, the packed pixel data is
+     *  compared using bitwise "and", i.e.\ 8 pixels at once. This works for any number
+     *  of rows and columns since each frame starts at a byte boundary and any unused
+     *  bits in its last byte are 0. For fractional segmentations, every value other
+     *  than 0 is considered as set.
      *  @param  f1 Frame 1, provided by its physical frame number
      *  @param  f2 Frame 2, provided by its physical frame number
      *  @param  overlap Resulting overlap (overlaps if OFTrue, otherwise not)

@@ -30,14 +30,23 @@
 #include "dcmtk/dcmseg/segment.h"
 #include "dcmtk/ofstd/oftest.h"
 
-// Create binary segmentation with the given frame size and number of segments,
-// and with the given values for Image Orientation (Patient)
-static DcmSegmentation* createSeg(const Uint16 rows, const Uint16 cols, const Uint16 numSegments, const char* orient[6])
+// Create segmentation with the given frame size and number of segments, and with
+// the given values for Image Orientation (Patient). The segmentation is either
+// binary (default) or fractional.
+static DcmSegmentation* createSeg(const Uint16 rows,
+                                  const Uint16 cols,
+                                  const Uint16 numSegments,
+                                  const char* orient[6],
+                                  const OFBool fractional = OFFalse)
 {
     IODGeneralEquipmentModule::EquipmentInfo eq("OC", "OC_PRODUCT", "OC_DEVICE", "0.1");
     ContentIdentificationMacro ci("1", "LABEL", "DESCRIPTION", "Doe^John");
     DcmSegmentation* seg = NULL;
-    OFCHECK(DcmSegmentation::createBinarySegmentation(seg, rows, cols, eq, ci).good());
+    if (fractional)
+        OFCHECK(DcmSegmentation::createFractionalSegmentation(seg, rows, cols, DcmSegTypes::SFT_OCCUPANCY, 255, eq, ci)
+                    .good());
+    else
+        OFCHECK(DcmSegmentation::createBinarySegmentation(seg, rows, cols, eq, ci).good());
     if (!seg)
         return NULL;
     for (Uint16 s = 0; s < numSegments; ++s)
@@ -205,6 +214,58 @@ OFTEST(dcmseg_overlap_all_sizes)
                                                                << " and " << j + 1 << ", expected " << expected);
                     }
                 }
+            }
+        }
+    }
+}
+
+// Check the overlap matrix for fractional segmentations. Segments overlap if
+// both have a value other than 0 at the same pixel, even if these values do not
+// have any bit in common, like 1 and 2. Each segment covers two pixels: Segment
+// 1 overlaps with segment 2, and segment 2 overlaps with segment 3.
+OFTEST(dcmseg_overlap_fractional)
+{
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    const char* axial[] = { "1.0", "0.0", "0.0", "0.0", "1.0", "0.0" };
+    // Number of pixels is a multiple of 8, or not
+    const Uint16 dims[][2] = { { 2, 4 }, { 3, 3 } };
+    for (size_t d = 0; d < 2; ++d)
+    {
+        const Uint16 rows = dims[d][0];
+        const Uint16 cols = dims[d][1];
+        OFunique_ptr<DcmSegmentation> seg(createSeg(rows, cols, 4, axial, OFTrue));
+        if (!seg)
+            return;
+        // The last pixel is used by segments 2 and 3
+        const size_t last = OFstatic_cast(size_t, rows) * cols - 1;
+        Uint8 pixels[4][9];
+        memset(pixels, 0, sizeof(pixels));
+        pixels[0][0]    = 255;
+        pixels[0][1]    = 1;
+        pixels[1][1]    = 2;
+        pixels[1][last] = 128;
+        pixels[2][2]    = 255;
+        pixels[2][last] = 127;
+        pixels[3][3]    = 255;
+        pixels[3][4]    = 1;
+        for (Uint16 s = 0; s < 4; ++s)
+        {
+            addFrame(seg.get(), OFstatic_cast(Uint16, s + 1), pixels[s], "0.0", "0.0", "0.0");
+        }
+
+        OverlapUtil util;
+        util.setSegmentationObject(seg.get());
+        OverlapUtil::OverlapMatrix matrix;
+        OFCHECK(util.getOverlapMatrix(matrix).good());
+        const int expected[4][4] = { { 0, 1, 0, 0 }, { 1, 0, 1, 0 }, { 0, 1, 0, 0 }, { 0, 0, 0, 0 } };
+        OFCHECK_EQUAL(matrix.size(), 4);
+        for (size_t i = 0; i < matrix.size(); ++i)
+        {
+            for (size_t j = 0; j < matrix[i].size(); ++j)
+            {
+                OFCHECK_EQUAL(OFstatic_cast(int, matrix[i][j]), expected[i][j]);
             }
         }
     }

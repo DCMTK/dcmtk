@@ -649,18 +649,21 @@ OFCondition OverlapUtil::checkFramesOverlap(const Uint32& f1, const Uint32& f2, 
                                                      << " have different length, cannot compare");
         return EC_IllegalCall;
     }
-    // Compare byte by byte (8 pixels at once) using bitwise AND (if both have a 1 at the same position, they
-    // overlap). If the number of pixels is not a multiple of 8, the unused bits of the last byte are always 0,
-    // see DcmSegUtils::packBinaryFrame() and DcmIODUtil::extractBinaryFrames(), i.e. they never overlap.
-    const size_t length  = f1_data->getLengthInBytes();
-    const Uint8* pixels1 = f1_data->m_pixData;
-    const Uint8* pixels2 = f2_data->m_pixData;
+    // Binary segmentations: Compare byte by byte (8 pixels at once) using bitwise AND (if both have a 1 at the
+    // same position, they overlap). If the number of pixels is not a multiple of 8, the unused bits of the last
+    // byte are always 0, see DcmSegUtils::packBinaryFrame() and DcmIODUtil::extractBinaryFrames(), i.e. they
+    // never overlap.
+    // Otherwise, each byte is a single pixel, and frames overlap if both have a value other than 0.
+    const OFBool isBinary = (m_seg->getSegmentationType() == DcmSegTypes::ST_BINARY);
+    const size_t length   = f1_data->getLengthInBytes();
+    const Uint8* pixels1  = f1_data->m_pixData;
+    const Uint8* pixels2  = f2_data->m_pixData;
     for (size_t n = 0; n < length; ++n)
     {
-        if (pixels1[n] & pixels2[n])
+        if (isBinary ? ((pixels1[n] & pixels2[n]) != 0) : (pixels1[n] != 0 && pixels2[n] != 0))
         {
             DCMSEG_DEBUG("checkFramesOverlap(): Frames " << f1 << " and " << f2 << " do overlap in byte " << n
-                                                         << " of their packed pixel data");
+                                                         << " of their pixel data");
             overlap = OFTrue;
             return EC_Normal;
         }
