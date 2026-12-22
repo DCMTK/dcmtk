@@ -244,8 +244,8 @@ OFTEST(dcmsr_findKeywordsInContextGroups)
     OFCHECK(CID7010_KeyObjectSelectionDocumentTitle::findKeyword("AAA", value) == SR_EC_KeywordNotInContextGroup);
     OFCHECK(CID7010_KeyObjectSelectionDocumentTitle::findKeyword("zzz", value) == SR_EC_KeywordNotInContextGroup);
     OFCHECK(value == CID7010_KeyObjectSelectionDocumentTitle::OfInterest);
-    /* an invalid enumerated value results in an empty keyword */
-    OFCHECK_EQUAL(OFString(CID7012_BestInSet::getKeyword(OFstatic_cast(CID7012_BestInSet::EnumType, CID7012_BestInSet::last + 1))), "");
+    /* an invalid enumerated value results in an empty keyword (the value used here is still within the range of the type) */
+    OFCHECK_EQUAL(OFString(CID7010_KeyObjectSelectionDocumentTitle::getKeyword(OFstatic_cast(CID7010_KeyObjectSelectionDocumentTitle::EnumType, CID7010_KeyObjectSelectionDocumentTitle::last + 1))), "");
     /* the keyword of the context group itself is still available */
     OFCHECK_EQUAL(CID7010_KeyObjectSelectionDocumentTitle().getKeyword(), "KeyObjectSelectionDocumentTitle");
 }
