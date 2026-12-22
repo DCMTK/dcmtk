@@ -216,7 +216,7 @@ OFTEST(dcmdata_fhstrm_single) {
   }
 
   if (seq->card() != numGroups) {
-    OFCHECK_FAIL("Number of groups in sequence does not match expected: " << seq->card() << " != " << (int)numGroups << OFendl);
+    OFCHECK_FAIL("Number of groups in sequence does not match expected: " << seq->card() << " != " << OFstatic_cast(int, numGroups) << OFendl);
     fhandle->release();
     return;
   }
@@ -227,7 +227,7 @@ OFTEST(dcmdata_fhstrm_single) {
 
     OFPair<bool, OFString> checkItemResult = checkItem(ditem, group, numElements);
     if (!checkItemResult.first) {
-      OFCHECK_FAIL("Error in group " << (int)g << ": " << checkItemResult.second << OFendl);
+      OFCHECK_FAIL("Error in group " << OFstatic_cast(int, g) << ": " << checkItemResult.second << OFendl);
       fhandle->release();
       return;
     }
@@ -319,7 +319,7 @@ OFTEST(dcmdata_fhstrm_lazy) {
   }
 
   if (seq->card() != numGroups) {
-    OFCHECK_FAIL("Number of groups in sequence does not match expected: " << seq->card() << " != " << (int)numGroups << OFendl);
+    OFCHECK_FAIL("Number of groups in sequence does not match expected: " << seq->card() << " != " << OFstatic_cast(int, numGroups) << OFendl);
     fhandle->release();
     return;
   }
@@ -334,7 +334,7 @@ OFTEST(dcmdata_fhstrm_lazy) {
   for (Uint8 g = 0; g < numGroups; ++g) {
     readers[g]->join();
     if (!readers[g]->isGood()) {
-      OFCHECK_FAIL("Error in group " << (int)g << ": " << readers[g]->getErrMsg() << OFendl);
+      OFCHECK_FAIL("Error in group " << OFstatic_cast(int, g) << ": " << readers[g]->getErrMsg() << OFendl);
     }
     delete readers[g];
   }
@@ -452,7 +452,7 @@ OFTEST(dcmdata_fhstrm_multi) {
   for (Uint8 g = 0; g < numGroups; ++g) {
     readers[g]->join();
     if (!readers[g]->isGood()) {
-      OFCHECK_FAIL("Error in group " << (int)g << ": " << readers[g]->getErrMsg() << OFendl);
+      OFCHECK_FAIL("Error in group " << OFstatic_cast(int, g) << ": " << readers[g]->getErrMsg() << OFendl);
     }
     delete readers[g];
   }

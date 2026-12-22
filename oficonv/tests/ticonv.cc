@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2022, OFFIS e.V.
+ *  Copyright (C) 2022-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -370,7 +370,7 @@ OFTEST(oficonv__iconv)
     size_t OF__iconv_result = OF__iconv(id, &src_ptr, &src_len, &dst_ptr, &dst_len, 0, &invalids);
 
     // since the source sequence contains an illegal byte sequence, this call should have failed
-    OFCHECK(OF__iconv_result == (size_t)-1);
+    OFCHECK(OF__iconv_result == OFstatic_cast(size_t, -1));
 
     // including the illegal byte sequence, there should be 20 bytes left in the source buffer
     OFCHECK(src_len == 20);
@@ -407,7 +407,7 @@ OFTEST(oficonv__iconv)
     OF__iconv_result = OF__iconv(id, &src_ptr, &src_len, &dst_ptr, &dst_len, __ICONV_F_HIDE_INVALID, &invalids);
 
     // since the source sequence contains an illegal byte sequence, this call should have failed
-    OFCHECK(OF__iconv_result == (size_t)-1);
+    OFCHECK(OF__iconv_result == OFstatic_cast(size_t, -1));
 
     // including the illegal byte sequence, there should be 20 bytes left in the source buffer
     OFCHECK(src_len == 20);
@@ -619,7 +619,7 @@ OFTEST(oficonvctl)
     memset(output, 0, MAXLEN);
 
     // perform the conversion. This should fail at the first Japanese character
-    OFCHECK((size_t)-1 == OFiconv(id1, &src_ptr, &src_len, &dst_ptr, &dst_len));
+    OFCHECK(OFstatic_cast(size_t, -1) == OFiconv(id1, &src_ptr, &src_len, &dst_ptr, &dst_len));
 
     // there should be 28 bytes left in the source buffer
     OFCHECK(src_len == 28);

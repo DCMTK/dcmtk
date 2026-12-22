@@ -299,15 +299,15 @@ static void checkNonSegmentedPaletteModule(IODPaletteColorLUTModule& mod, Uint8 
         const Uint16 *dataFound16 = NULL;
         OFCHECK(mod.getRedPaletteColorLookupTableData(dataFound16, entriesFound).good());
         OFCHECK(entriesFound == ((numEntries == 0) ? OFstatic_cast(unsigned long, 65536) : numEntries));
-        OFCHECK(verifyPixelData(dataFound16, (const Uint16*)data, numEntries));
+        OFCHECK(verifyPixelData(dataFound16, OFreinterpret_cast(const Uint16*, data), numEntries));
         delete[] dataFound16; dataFound16 = NULL;
         OFCHECK(mod.getGreenPaletteColorLookupTableData(dataFound16, entriesFound).good());
         OFCHECK(entriesFound == ((numEntries == 0) ? OFstatic_cast(unsigned long, 65536) : numEntries));
-        OFCHECK(verifyPixelData(dataFound16, (const Uint16*)data, numEntries));
+        OFCHECK(verifyPixelData(dataFound16, OFreinterpret_cast(const Uint16*, data), numEntries));
         delete[] dataFound16; dataFound16 = NULL;
         OFCHECK(mod.getBluePaletteColorLookupTableData(dataFound16, entriesFound).good());
         OFCHECK(entriesFound == ((numEntries == 0) ? OFstatic_cast(unsigned long, 65536) : numEntries));
-        OFCHECK(verifyPixelData(dataFound16, (const Uint16*)data, numEntries));
+        OFCHECK(verifyPixelData(dataFound16, OFreinterpret_cast(const Uint16*, data), numEntries));
         delete[] dataFound16;
     }
     // 8 bit data
@@ -317,15 +317,15 @@ static void checkNonSegmentedPaletteModule(IODPaletteColorLUTModule& mod, Uint8 
         const Uint8 *dataFound8 = NULL;
         OFCHECK(mod.getRedPaletteColorLookupTableData(dataFound8, entriesFound).good());
         OFCHECK(entriesFound == ((numEntries == 0) ? OFstatic_cast(unsigned long, 256) : numEntries));
-        OFCHECK(verifyPixelData(dataFound8, (const Uint8*)data, numEntries));
+        OFCHECK(verifyPixelData(dataFound8, OFreinterpret_cast(const Uint8*, data), numEntries));
         delete[] dataFound8; dataFound8 = NULL;
         OFCHECK(mod.getGreenPaletteColorLookupTableData(dataFound8, entriesFound).good());
         OFCHECK(entriesFound == ((numEntries == 0) ? OFstatic_cast(unsigned long, 256) : numEntries));
-        OFCHECK(verifyPixelData(dataFound8, (const Uint8*)data, numEntries));
+        OFCHECK(verifyPixelData(dataFound8, OFreinterpret_cast(const Uint8*, data), numEntries));
         delete[] dataFound8; dataFound8 = NULL;
         OFCHECK(mod.getBluePaletteColorLookupTableData(dataFound8, entriesFound).good());
         OFCHECK(entriesFound == ((numEntries == 0) ? OFstatic_cast(unsigned long, 256) : numEntries));
-        OFCHECK(verifyPixelData(dataFound8, (const Uint8*)data, numEntries));
+        OFCHECK(verifyPixelData(dataFound8, OFreinterpret_cast(const Uint8*, data), numEntries));
         delete[] dataFound8;
     }
     else
@@ -374,15 +374,15 @@ static void checkSegmentedPaletteModule(IODPaletteColorLUTModule& mod, Uint8 bit
         const Uint16 *dataFound16 = NULL;
         OFCHECK(mod.getSegmentedRedPaletteColorLookupTableData(dataFound16, entriesFound).good());
         OFCHECK(entriesFound == ((numEntries == 0) ? OFstatic_cast(unsigned long, 65536) : numEntries));
-        OFCHECK(verifyPixelData(dataFound16, (const Uint16*)data, numEntries));
+        OFCHECK(verifyPixelData(dataFound16, OFreinterpret_cast(const Uint16*, data), numEntries));
         delete[] dataFound16; dataFound16 = NULL;
         OFCHECK(mod.getSegmentedGreenPaletteColorLookupTableData(dataFound16, entriesFound).good());
         OFCHECK(entriesFound == ((numEntries == 0) ? OFstatic_cast(unsigned long, 65536) : numEntries));
-        OFCHECK(verifyPixelData(dataFound16, (const Uint16*)data, numEntries));
+        OFCHECK(verifyPixelData(dataFound16, OFreinterpret_cast(const Uint16*, data), numEntries));
         delete[] dataFound16; dataFound16 = NULL;
         OFCHECK(mod.getSegmentedBluePaletteColorLookupTableData(dataFound16, entriesFound).good());
         OFCHECK(entriesFound == ((numEntries == 0) ? OFstatic_cast(unsigned long, 65536) : numEntries));
-        OFCHECK(verifyPixelData(dataFound16, (const Uint16*)data, numEntries));
+        OFCHECK(verifyPixelData(dataFound16, OFreinterpret_cast(const Uint16*, data), numEntries));
         delete[] dataFound16;
     }
     // 8 bit data
@@ -391,15 +391,15 @@ static void checkSegmentedPaletteModule(IODPaletteColorLUTModule& mod, Uint8 bit
         const Uint8 *dataFound8 = NULL;
         OFCHECK(mod.getSegmentedRedPaletteColorLookupTableData(dataFound8, entriesFound).good());
         OFCHECK(entriesFound == ((numEntries == 0) ? OFstatic_cast(unsigned long, 256) : numEntries));
-        OFCHECK(verifyPixelData(dataFound8, (const Uint8*)data, numEntries));
+        OFCHECK(verifyPixelData(dataFound8, OFreinterpret_cast(const Uint8*, data), numEntries));
         delete[] dataFound8; dataFound8 = NULL;
         OFCHECK(mod.getSegmentedGreenPaletteColorLookupTableData(dataFound8, entriesFound).good());
         OFCHECK(entriesFound == ((numEntries == 0) ? OFstatic_cast(unsigned long, 256) : numEntries));
-        OFCHECK(verifyPixelData(dataFound8, (const Uint8*)data, numEntries));
+        OFCHECK(verifyPixelData(dataFound8, OFreinterpret_cast(const Uint8*, data), numEntries));
         delete[] dataFound8; dataFound8 = NULL;
         OFCHECK(mod.getSegmentedBluePaletteColorLookupTableData(dataFound8, entriesFound).good());
         OFCHECK(entriesFound == ((numEntries == 0) ? OFstatic_cast(unsigned long, 256) : numEntries));
-        OFCHECK(verifyPixelData(dataFound8, (const Uint8*)data, numEntries));
+        OFCHECK(verifyPixelData(dataFound8, OFreinterpret_cast(const Uint8*, data), numEntries));
         delete[] dataFound8;
     }
     else

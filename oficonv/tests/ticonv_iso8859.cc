@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2022, OFFIS e.V.
+ *  Copyright (C) 2022-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -199,7 +199,7 @@ OFTEST(oficonv_open_into)
   if (-1 != result)
   {
     // cast the iconv_allocation_t block to iconv_t, which is a pointer to struct
-    id = (iconv_t) (&space);
+    id = OFreinterpret_cast(iconv_t, &space);
 
     // convert the characters below 128 to UTF-8. The output should be identical to the input.
     do_conversion(id, char_20_to_7e, sizeof(char_20_to_7e), char_20_to_7e, sizeof(char_20_to_7e));
