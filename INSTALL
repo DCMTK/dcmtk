@@ -1007,17 +1007,17 @@ options), E.2 and E.3 (C++ standard and sanitizers) as well as F.2 to F.4
     DCMTK_WITH_WRAP (not on Windows)   --with-libwrap             ON / auto
     DCMTK_WITH_SNDFILE                 --with-libsndfile          OFF / no
     DCMTK_WITH_ICONV                   --with-libiconv            ON / auto
-    WITH_...INC (Windows)              --with-...inc=DIR          -
+    WITH_...INC (Windows)              --with-...inc=DIR          - (3)
   Character set conversion and data dictionary:
     DCMTK_ENABLE_CHARSET_CONVERSION    --enable-charconv=TYPE     oficonv
-    DCMTK_ENABLE_BUILTIN_OFICONV_DATA  --enable-builtin-oficonv   (3)
-    DCMTK_DEFAULT_DICT                 --enable-default-dict=TYPE (4)
+    DCMTK_ENABLE_BUILTIN_OFICONV_DATA  --enable-builtin-oficonv   OFF / no (4)
+    DCMTK_DEFAULT_DICT                 --enable-default-dict=TYPE external (5)
     DCMTK_USE_DCMDICTPATH              --enable-dcmdictpath       ON / yes
     DCMTK_ENABLE_PRIVATE_TAGS          --enable-private-tags      OFF / no
   Documentation:
     DCMTK_WITH_DOXYGEN                 -                          ON
     DCMTK_WITH_GRAPHVIZ                --with-graphviz            ON / auto
-    DCMTK_ENABLE_MANPAGES              -                          (5)
+    DCMTK_ENABLE_MANPAGES              -                          ON (6)
   Extension module dcmjp2k (JPEG 2000, available separately):
     DCMTK_WITH_OPENJPEG                --with-openjpeg            ON / auto
     DCMTK_WITH_JASPER                  --enable-jasper            ON / yes
@@ -1026,10 +1026,11 @@ options), E.2 and E.3 (C++ standard and sanitizers) as well as F.2 to F.4
     Windows.
 (2) CMake: only for single-configuration generators (see section C.4).
     Autoconf: without debug code and with optimization.
-(3) CMake: "ON" when building shared libraries, "OFF" otherwise.
-    Autoconf: disabled.
-(4) "builtin" on Windows, "external" otherwise.
-(5) "ON" on all platforms except Windows.
+(3) CMake: not used if the libraries are searched with "find_package()", as on
+    all other platforms (see sections C.1 and C.2).
+(4) CMake: "ON" when building shared libraries.
+(5) CMake: "builtin" on Windows.
+(6) "OFF" on Windows.
 
 
 E.2 C++ language standard
