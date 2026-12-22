@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2019, Open Connections GmbH
+ *  Copyright (C) 2019-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -40,12 +40,7 @@ FGIrradiationEventIdentification::~FGIrradiationEventIdentification()
 
 FGBase* FGIrradiationEventIdentification::clone() const
 {
-    FGIrradiationEventIdentification* copy = new FGIrradiationEventIdentification();
-    if (copy)
-    {
-        copy->m_IrraditionEventUID = this->m_IrraditionEventUID;
-    }
-    return copy;
+    return new FGIrradiationEventIdentification(*this);
 }
 
 void FGIrradiationEventIdentification::clearData()

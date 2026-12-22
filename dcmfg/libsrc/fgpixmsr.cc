@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2019, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -40,14 +40,7 @@ FGPixelMeasures::~FGPixelMeasures()
 
 FGBase* FGPixelMeasures::clone() const
 {
-    FGPixelMeasures* copy = new FGPixelMeasures();
-    if (copy)
-    {
-        copy->m_PixelSpacing         = this->m_PixelSpacing;
-        copy->m_SliceThickness       = this->m_SliceThickness;
-        copy->m_SpacingBetweenSlices = this->m_SpacingBetweenSlices;
-    }
-    return copy;
+    return new FGPixelMeasures(*this);
 }
 
 void FGPixelMeasures::clearData()

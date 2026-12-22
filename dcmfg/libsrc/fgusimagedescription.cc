@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2019, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -42,14 +42,7 @@ FGUSImageDescription::~FGUSImageDescription()
 
 FGBase* FGUSImageDescription::clone() const
 {
-    FGUSImageDescription* copy = new FGUSImageDescription();
-    if (copy)
-    {
-        copy->m_FrameType                       = this->m_FrameType;
-        copy->m_VolumetricProperties            = this->m_VolumetricProperties;
-        copy->m_VolumeBasedCalculationTechnique = this->m_VolumeBasedCalculationTechnique;
-    }
-    return copy;
+    return new FGUSImageDescription(*this);
 }
 
 void FGUSImageDescription::clearData()

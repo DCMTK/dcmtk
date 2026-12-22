@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2019-2024, Open Connections GmbH
+ *  Copyright (C) 2019-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -138,19 +138,7 @@ FGCTXRayDetails::FGCTXRayDetailsItem::~FGCTXRayDetailsItem()
 
 FGCTXRayDetails::FGCTXRayDetailsItem* FGCTXRayDetails::FGCTXRayDetailsItem::clone() const
 {
-    FGCTXRayDetailsItem* copy = new FGCTXRayDetailsItem();
-    if (copy)
-    {
-        copy->m_ReferencedPathIndex             = this->m_ReferencedPathIndex;
-        copy->m_KVP                             = this->m_KVP;
-        copy->m_FocalSpots                      = this->m_FocalSpots;
-        copy->m_FilterType                      = this->m_FilterType;
-        copy->m_FilterMaterial                  = this->m_FilterMaterial;
-        copy->m_CalciumScoringMassFactorPatient = this->m_CalciumScoringMassFactorPatient;
-        copy->m_CalciumScoringMassFactorDevice  = this->m_CalciumScoringMassFactorDevice;
-        copy->m_EnergyWeightingFactor           = this->m_EnergyWeightingFactor;
-    }
-    return copy;
+    return new FGCTXRayDetailsItem(*this);
 }
 
 void FGCTXRayDetails::FGCTXRayDetailsItem::clearData()

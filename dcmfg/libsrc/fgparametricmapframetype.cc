@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2016-2019, Open Connections GmbH
+ *  Copyright (C) 2016-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -42,12 +42,7 @@ void FGParametricMapFrameType::clearData()
 
 FGBase* FGParametricMapFrameType::clone() const
 {
-    if (FGParametricMapFrameType* copy = new FGParametricMapFrameType)
-    {
-        copy->m_FrameType = m_FrameType;
-        return copy;
-    }
-    return OFnullptr;
+    return new FGParametricMapFrameType(*this);
 }
 
 OFCondition FGParametricMapFrameType::read(DcmItem& item)

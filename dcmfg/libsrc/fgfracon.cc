@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2019, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -51,23 +51,7 @@ FGFrameContent::~FGFrameContent()
 
 FGBase* FGFrameContent::clone() const
 {
-    FGFrameContent* copy = new FGFrameContent();
-    if (copy)
-    {
-        copy->m_FrameAcquisitonNumber    = this->m_FrameAcquisitonNumber;
-        copy->m_FrameReferenceDateTime   = this->m_FrameReferenceDateTime;
-        copy->m_FrameAcquisitionDateTime = this->m_FrameAcquisitionDateTime;
-        copy->m_FrameAcquisitionDuration = this->m_FrameAcquisitionDuration;
-        copy->m_CardiacCyclePosition     = this->m_CardiacCyclePosition;
-        copy->m_RespiratoryCyclePosition = this->m_RespiratoryCyclePosition;
-        copy->m_DimensionIndexValues     = this->m_DimensionIndexValues;
-        copy->m_TemporalPositionIndex    = this->m_TemporalPositionIndex;
-        copy->m_StackID                  = this->m_StackID;
-        copy->m_InStackPositionNumber    = this->m_InStackPositionNumber;
-        copy->m_FrameComments            = this->m_FrameComments;
-        copy->m_FrameLabel               = this->m_FrameLabel;
-    }
-    return copy;
+    return new FGFrameContent(*this);
 }
 
 void FGFrameContent::clearData()

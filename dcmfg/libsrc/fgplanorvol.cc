@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2018, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -41,12 +41,7 @@ FGPlaneOrientationVolume::~FGPlaneOrientationVolume()
 
 FGBase* FGPlaneOrientationVolume::clone() const
 {
-    FGPlaneOrientationVolume* copy = new FGPlaneOrientationVolume();
-    if (copy)
-    {
-        copy->m_ImageOrientationVolume = this->m_ImageOrientationVolume;
-    }
-    return copy;
+    return new FGPlaneOrientationVolume(*this);
 }
 
 void FGPlaneOrientationVolume::clearData()

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2019-2021, Open Connections GmbH
+ *  Copyright (C) 2019-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -133,14 +133,7 @@ FGCTTableDynamics::FGCTTableDynamicsItem::~FGCTTableDynamicsItem()
 
 FGCTTableDynamics::FGCTTableDynamicsItem* FGCTTableDynamics::FGCTTableDynamicsItem::clone() const
 {
-    FGCTTableDynamicsItem* copy = new FGCTTableDynamicsItem();
-    if (copy)
-    {
-        copy->m_TableSpeed           = this->m_TableSpeed;
-        copy->m_TableFeedPerRotation = this->m_TableFeedPerRotation;
-        copy->m_SpiralPitchFactor    = this->m_SpiralPitchFactor;
-    }
-    return copy;
+    return new FGCTTableDynamicsItem(*this);
 }
 
 void FGCTTableDynamics::FGCTTableDynamicsItem::clearData()

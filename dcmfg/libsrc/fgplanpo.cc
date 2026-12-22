@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2019, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -34,12 +34,7 @@ FGPlanePosPatient::FGPlanePosPatient()
 
 FGBase* FGPlanePosPatient::clone() const
 {
-    FGPlanePosPatient* copy = new FGPlanePosPatient();
-    if (copy)
-    {
-        copy->m_ImagePositionPatient = this->m_ImagePositionPatient;
-    }
-    return copy;
+    return new FGPlanePosPatient(*this);
 }
 
 FGPlanePosPatient* FGPlanePosPatient::createMinimal(const OFString& imagePositionPatientX,

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2025, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -38,12 +38,7 @@ FGSegmentation::~FGSegmentation()
 
 FGBase* FGSegmentation::clone() const
 {
-    FGSegmentation* copy = new FGSegmentation();
-    if (copy)
-    {
-        copy->m_ReferencedSegmentNumber = this->m_ReferencedSegmentNumber;
-    }
-    return copy;
+    return new FGSegmentation(*this);
 }
 
 void FGSegmentation::clearData()

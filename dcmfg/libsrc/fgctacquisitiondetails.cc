@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2019, Open Connections GmbH
+ *  Copyright (C) 2019-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -382,17 +382,5 @@ OFCondition FGCTAcquisitionDetails::FGCTAcquisitionDetailsItem::write(DcmItem& i
 
 FGCTAcquisitionDetails::FGCTAcquisitionDetailsItem* FGCTAcquisitionDetails::FGCTAcquisitionDetailsItem::clone() const
 {
-    FGCTAcquisitionDetails::FGCTAcquisitionDetailsItem* copy = new FGCTAcquisitionDetails::FGCTAcquisitionDetailsItem();
-    if (copy)
-    {
-        copy->m_ReferencedPathIndex    = this->m_ReferencedPathIndex;
-        copy->m_RotationDirection      = this->m_RotationDirection;
-        copy->m_RevolutionTime         = this->m_RevolutionTime;
-        copy->m_SingleCollimationWidth = this->m_SingleCollimationWidth;
-        copy->m_TotalCollimationWidth  = this->m_TotalCollimationWidth;
-        copy->m_TableHeight            = this->m_TableHeight;
-        copy->m_GantryDetectorTilt     = this->m_GantryDetectorTilt;
-        copy->m_DataCollectionDiameter = this->m_DataCollectionDiameter;
-    }
-    return copy;
+    return new FGCTAcquisitionDetailsItem(*this);
 }

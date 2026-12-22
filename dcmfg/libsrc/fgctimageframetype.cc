@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2019, Open Connections GmbH
+ *  Copyright (C) 2019-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -52,15 +52,7 @@ FGCTImageFrameType::~FGCTImageFrameType()
 
 FGBase* FGCTImageFrameType::clone() const
 {
-    FGCTImageFrameType* copy = new FGCTImageFrameType();
-    if (copy)
-    {
-        copy->m_FrameType                       = this->m_FrameType;
-        copy->m_PixelPresentation               = this->m_PixelPresentation;
-        copy->m_VolumetricProperties            = this->m_VolumetricProperties;
-        copy->m_VolumeBasedCalculationTechnique = this->m_VolumeBasedCalculationTechnique;
-    }
-    return copy;
+    return new FGCTImageFrameType(*this);
 }
 
 void FGCTImageFrameType::clearData()

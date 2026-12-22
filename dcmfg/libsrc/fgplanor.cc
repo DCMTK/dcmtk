@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2019, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -46,12 +46,7 @@ OFCondition FGPlaneOrientationPatient::check() const
 
 FGBase* FGPlaneOrientationPatient::clone() const
 {
-    FGPlaneOrientationPatient* copy = new FGPlaneOrientationPatient();
-    if (copy)
-    {
-        copy->m_ImageOrientationPatient = this->m_ImageOrientationPatient;
-    }
-    return copy;
+    return new FGPlaneOrientationPatient(*this);
 }
 
 FGPlaneOrientationPatient* FGPlaneOrientationPatient::createMinimal(const OFString& imageOrientationPatientRowX,

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2019, Open Connections GmbH
+ *  Copyright (C) 2019-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -47,12 +47,7 @@ OFCondition FGTemporalPosition::check() const
 
 FGBase* FGTemporalPosition::clone() const
 {
-    if (FGTemporalPosition* copy = new FGTemporalPosition)
-    {
-        copy->m_TemporalPositionTimeOffset = m_TemporalPositionTimeOffset;
-        return copy;
-    }
-    return OFnullptr;
+    return new FGTemporalPosition(*this);
 }
 
 OFCondition FGTemporalPosition::read(DcmItem& item)

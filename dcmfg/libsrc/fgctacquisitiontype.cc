@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2019-2021, Open Connections GmbH
+ *  Copyright (C) 2019-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -49,15 +49,7 @@ FGCTAcquisitionType::~FGCTAcquisitionType()
 
 FGBase* FGCTAcquisitionType::clone() const
 {
-    FGCTAcquisitionType* copy = new FGCTAcquisitionType();
-    if (copy)
-    {
-        copy->m_AcquisitionType    = this->m_AcquisitionType;
-        copy->m_TubeAngle          = this->m_TubeAngle;
-        copy->m_ConstantVolumeFlag = this->m_ConstantVolumeFlag;
-        copy->m_FluoroscopyFlag    = this->m_FluoroscopyFlag;
-    }
-    return copy;
+    return new FGCTAcquisitionType(*this);
 }
 
 void FGCTAcquisitionType::clearData()

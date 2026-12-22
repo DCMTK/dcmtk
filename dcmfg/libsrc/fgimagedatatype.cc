@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2016-2022, Open Connections GmbH
+ *  Copyright (C) 2016-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -43,22 +43,7 @@ FGImageDataType::~FGImageDataType()
 
 FGBase* FGImageDataType::clone() const
 {
-    FGImageDataType* copy = new FGImageDataType();
-    if (copy)
-    {
-        copy->m_DataType        = this->m_DataType;
-        copy->m_AliasedDataType = this->m_AliasedDataType;
-        if (!OFconst_cast(DcmSignedShort*, &this->m_ZeroVelocityPixelValueSS)->isEmpty())
-        {
-            copy->m_ZeroVelocityPixelValueSS = this->m_ZeroVelocityPixelValueSS;
-        }
-        else if (!OFconst_cast(DcmUnsignedShort*, &this->m_ZeroVelocityPixelValueUS)->isEmpty())
-        {
-            copy->m_ZeroVelocityPixelValueUS = this->m_ZeroVelocityPixelValueUS;
-        }
-        // both empty? nothing to do then
-    }
-    return copy;
+    return new FGImageDataType(*this);
 }
 
 void FGImageDataType::clearData()

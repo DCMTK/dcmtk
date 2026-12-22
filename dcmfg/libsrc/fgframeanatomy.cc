@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2019, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -39,13 +39,7 @@ FGFrameAnatomy::~FGFrameAnatomy()
 
 FGBase* FGFrameAnatomy::clone() const
 {
-    FGFrameAnatomy* copy = new FGFrameAnatomy();
-    if (copy)
-    {
-        copy->m_FrameLaterality = this->m_FrameLaterality;
-        copy->m_Anatomy         = this->m_Anatomy;
-    }
-    return copy;
+    return new FGFrameAnatomy(*this);
 }
 
 void FGFrameAnatomy::clearData()

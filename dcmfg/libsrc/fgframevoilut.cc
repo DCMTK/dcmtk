@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2024, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -48,15 +48,7 @@ FGFrameVOILUT::~FGFrameVOILUT()
 
 FGBase* FGFrameVOILUT::clone() const
 {
-    FGFrameVOILUT* copy = new FGFrameVOILUT();
-    if (copy)
-    {
-        copy->m_WindowCenter                       = this->m_WindowCenter;
-        copy->m_WindowWidth                        = this->m_WindowWidth;
-        copy->m_WindowCenterWindowWidthExplanation = this->m_WindowCenterWindowWidthExplanation;
-        copy->m_VOILUTFunction                     = this->m_VOILUTFunction;
-    }
-    return copy;
+    return new FGFrameVOILUT(*this);
 }
 
 void FGFrameVOILUT::clearData()

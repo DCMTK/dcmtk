@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2019, Open Connections GmbH
+ *  Copyright (C) 2019-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -41,14 +41,7 @@ FGCTGeometry::FGCTGeometryItem::~FGCTGeometryItem()
 
 FGCTGeometry::FGCTGeometryItem* FGCTGeometry::FGCTGeometryItem::clone() const
 {
-    FGCTGeometryItem* copy = new FGCTGeometryItem();
-    if (copy)
-    {
-        copy->m_ReferencedPathIndex                  = this->m_ReferencedPathIndex;
-        copy->m_DistanceSourceToDetector             = this->m_DistanceSourceToDetector;
-        copy->m_DistanceSourceToDataCollectionCenter = this->m_DistanceSourceToDataCollectionCenter;
-    }
-    return copy;
+    return new FGCTGeometryItem(*this);
 }
 
 void FGCTGeometry::FGCTGeometryItem::clearData()

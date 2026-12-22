@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2019-2021, Open Connections GmbH
+ *  Copyright (C) 2019-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -69,28 +69,7 @@ FGCTExposure::FGCTExposureItem::~FGCTExposureItem()
 
 FGCTExposure::FGCTExposureItem* FGCTExposure::FGCTExposureItem::clone() const
 {
-    OFCondition result;
-    OFunique_ptr<FGCTExposureItem> copy(new FGCTExposureItem);
-    if (copy)
-    {
-        copy->m_ReferencedPathIndex                = this->m_ReferencedPathIndex;
-        copy->m_ExposureTimeInMs                   = this->m_ExposureTimeInMs;
-        copy->m_XRayTubeCurrentInMa                = this->m_XRayTubeCurrentInMa;
-        copy->m_ExposureInMas                      = this->m_ExposureInMas;
-        copy->m_ExposureModulationType             = this->m_ExposureModulationType;
-        copy->m_EstimatedDoseSaving                = this->m_EstimatedDoseSaving;
-        copy->m_CTDIVol                            = this->m_CTDIVol;
-        copy->m_WaterEquivalentDiameter            = this->m_WaterEquivalentDiameter;
-        copy->m_ImageAndFluoroscopyAreaDoseProduct = this->m_ImageAndFluoroscopyAreaDoseProduct;
-        // Copy sequences
-        result = DcmIODUtil::copyContainer(this->m_CTDIPhantomTypeCodeSequence, copy->m_CTDIPhantomTypeCodeSequence);
-        if (result.good())
-            DcmIODUtil::copyContainer(this->m_WaterEquivalentDiameterCalculationMethodCodeSequence,
-                                      copy->m_WaterEquivalentDiameterCalculationMethodCodeSequence);
-        if (result.good())
-            return copy.release();
-    }
-    return OFnullptr;
+    return new FGCTExposureItem(*this);
 }
 
 void FGCTExposure::FGCTExposureItem::clearData()

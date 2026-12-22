@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2019-2021, Open Connections GmbH
+ *  Copyright (C) 2019-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -154,19 +154,7 @@ void FGCTAdditionalXRaySource::FGCTAdditionalXRaySourceItem::clearData()
 FGCTAdditionalXRaySource::FGCTAdditionalXRaySourceItem*
 FGCTAdditionalXRaySource::FGCTAdditionalXRaySourceItem::clone() const
 {
-    if (FGCTAdditionalXRaySourceItem* copy = new FGCTAdditionalXRaySourceItem)
-    {
-        copy->m_KVP                    = m_KVP;
-        copy->m_XRayTubeCurrentInmA    = m_XRayTubeCurrentInmA;
-        copy->m_DataCollectionDiameter = m_DataCollectionDiameter;
-        copy->m_FocalSpots             = m_FocalSpots;
-        copy->m_FilterType             = m_FilterType;
-        copy->m_FilterMaterial         = m_FilterMaterial;
-        copy->m_ExposureInmAs          = m_ExposureInmAs;
-        copy->m_EnergyWeightingFactor  = m_EnergyWeightingFactor;
-        return copy;
-    }
-    return OFnullptr;
+    return new FGCTAdditionalXRaySourceItem(*this);
 }
 
 OFCondition FGCTAdditionalXRaySource::FGCTAdditionalXRaySourceItem::read(DcmItem& item)

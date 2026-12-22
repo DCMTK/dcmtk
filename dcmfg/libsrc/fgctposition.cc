@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2019-2021, Open Connections GmbH
+ *  Copyright (C) 2019-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -42,14 +42,7 @@ FGCTPosition::~FGCTPosition()
 
 FGBase* FGCTPosition::clone() const
 {
-    FGCTPosition* copy = new FGCTPosition();
-    if (copy)
-    {
-        copy->m_TablePosition                     = this->m_TablePosition;
-        copy->m_DataCollectionCenterPatient       = this->m_DataCollectionCenterPatient;
-        copy->m_ReconstructionTargetCenterPatient = this->m_ReconstructionTargetCenterPatient;
-    }
-    return copy;
+    return new FGCTPosition(*this);
 }
 
 void FGCTPosition::clearData()

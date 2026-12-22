@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2024, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -40,12 +40,7 @@ FGPlanePositionVolume::~FGPlanePositionVolume()
 
 FGBase* FGPlanePositionVolume::clone() const
 {
-    FGPlanePositionVolume* copy = new FGPlanePositionVolume();
-    if (copy)
-    {
-        copy->m_ImagePositionVolume = this->m_ImagePositionVolume;
-    }
-    return copy;
+    return new FGPlanePositionVolume(*this);
 }
 
 void FGPlanePositionVolume::clearData()

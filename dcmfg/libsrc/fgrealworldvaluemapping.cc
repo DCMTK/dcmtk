@@ -26,6 +26,7 @@
 #include "dcmtk/dcmdata/dcvrss.h"
 #include "dcmtk/dcmdata/dcvrus.h"
 #include "dcmtk/dcmdata/dcvrsh.h"
+#include "dcmtk/ofstd/ofmem.h"
 #include "dcmtk/dcmiod/iodutil.h"
 
 // Per-class default IODRules shared across instances (copy-on-write; see
@@ -56,21 +57,19 @@ FGRealWorldValueMapping::~FGRealWorldValueMapping()
 
 FGBase* FGRealWorldValueMapping::clone() const
 {
-    FGRealWorldValueMapping* copy = new FGRealWorldValueMapping();
+    OFunique_ptr<FGRealWorldValueMapping> copy(new FGRealWorldValueMapping());
     if (copy)
     {
-        for (OFVector<FGRealWorldValueMapping::RWVMItem*>::const_iterator it = m_Items.begin(); it < m_Items.end();
+        for (OFVector<FGRealWorldValueMapping::RWVMItem*>::const_iterator it = m_Items.begin(); it != m_Items.end();
              it++)
         {
-            if (*it == NULL)
-                return NULL;
-            FGRealWorldValueMapping::RWVMItem* item = (*it)->clone();
+            FGRealWorldValueMapping::RWVMItem* item = (*it == NULL) ? NULL : (*it)->clone();
             if (item == NULL)
                 return NULL;
             copy->m_Items.push_back(item);
         }
     }
-    return copy;
+    return copy.release();
 }
 
 void FGRealWorldValueMapping::clearData()

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2019, Open Connections GmbH
+ *  Copyright (C) 2019-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -47,19 +47,7 @@ FGCTReconstruction::~FGCTReconstruction()
 
 FGBase* FGCTReconstruction::clone() const
 {
-    FGCTReconstruction* copy = new FGCTReconstruction();
-    if (copy)
-    {
-        copy->m_ReconstructionAlgorithm    = this->m_ReconstructionAlgorithm;
-        copy->m_ConvolutionKernel          = this->m_ConvolutionKernel;
-        copy->m_ConvolutionKernelGroup     = this->m_ConvolutionKernelGroup;
-        copy->m_ReconstructionDiameter     = this->m_ReconstructionDiameter;
-        copy->m_ReconstructionFieldOfView  = this->m_ReconstructionFieldOfView;
-        copy->m_ReconstructionPixelSpacing = this->m_ReconstructionPixelSpacing;
-        copy->m_ReconstructionAngle        = this->m_ReconstructionAngle;
-        copy->m_ImageFilter                = this->m_ImageFilter;
-    }
-    return copy;
+    return new FGCTReconstruction(*this);
 }
 
 void FGCTReconstruction::clearData()
