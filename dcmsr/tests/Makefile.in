@@ -44,10 +44,10 @@ tests: $(test_objs)
 
 
 check: tests
-	DCMDICTPATH=../../dcmdata/data/dicom.dic ./tests
+	DCMICONVPATH=../../oficonv/data DCMDICTPATH=../../dcmdata/data/dicom.dic ./tests
 
 check-exhaustive: tests
-	DCMDICTPATH=../../dcmdata/data/dicom.dic ./tests -x
+	DCMICONVPATH=../../oficonv/data DCMDICTPATH=../../dcmdata/data/dicom.dic ./tests -x
 
 
 install: all

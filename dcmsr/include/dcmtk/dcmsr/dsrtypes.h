@@ -261,6 +261,15 @@ extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_SOPInstanceInDifferentSer
 /// error: the series is already referenced in a different study
 extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_SeriesInDifferentStudy;
 
+/// error: there are non-ASCII characters but no character set is specified
+extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_MissingCharacterSet;
+
+/// error: there are characters that do not match the character set of the document
+extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_IncompatibleCharacterSet;
+
+/// error: the character set is invalid or does not match the encoding of the values
+extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_InvalidCharacterSet;
+
 ///@}
 
 
@@ -318,6 +327,23 @@ class DCMTK_DCMSR_EXPORT DSRTypes
     /// See RF_skipDuplicateReferences for details.  If both flags are set, duplicate
     /// references are accepted.
     static const size_t RF_acceptDuplicateReferences;
+
+    /// ignore the character set when reading patient and study data separately.
+    /// Specific Character Set (0008,0005) is neither checked nor taken over by
+    /// DSRDocument::readPatientData() and DSRDocument::readStudyData().
+    static const size_t RF_ignoreCharacterSet;
+
+    /// accept a missing or invalid character set when reading patient and study data.
+    /// The values and the character set are taken over unchanged (with warning), so
+    /// the document might not conform to DICOM.  If the document already has a
+    /// character set, non-ASCII values are only accepted if both character sets are
+    /// the same and the flag RF_convertCharacterSet is not set.
+    static const size_t RF_acceptInvalidCharacterSet;
+
+    /// convert patient and study data to the character set of the document (if any).
+    /// This is not possible if this character set uses code extensions.  See class
+    /// DcmSpecificCharacterSet for details.
+    static const size_t RF_convertCharacterSet;
     ///@}
 
 

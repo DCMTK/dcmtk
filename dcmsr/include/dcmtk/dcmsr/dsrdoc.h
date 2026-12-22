@@ -44,6 +44,7 @@
 #include "dcmtk/dcmdata/dcvrui.h"
 
 #include "dcmtk/ofstd/ofstream.h"
+#include "dcmtk/ofstd/ofvector.h"
 
 
 // include this file in doxygen documentation
@@ -139,11 +140,25 @@ class DCMTK_DCMSR_EXPORT DSRDocument
 
     /** read patient data from DICOM dataset.
      *  The list of data elements that are read can be found under "Patient Module" in the
-     *  member variable section of this class.  Other data is not changed, so be careful
-     *  when using this method.
+     *  member variable section of this class.  If no character set has been specified for
+     *  this document, the Specific Character Set (0008,0005) is also taken over from the
+     *  dataset.  Values that have already been set are not converted, so this method should
+     *  be called before setting other values.  If a character set has already been specified,
+     *  it remains unchanged.  In this case, values with characters that depend on the character
+     *  set are only read if they can be converted (see flag RF_convertCharacterSet).  Otherwise,
+     *  an error is returned.
+     *  An error is also returned if the character set of the dataset is invalid, or if it is
+     *  missing but any of the values to be read contains non-ASCII characters.  This can be
+     *  changed to a warning with the flag RF_acceptInvalidCharacterSet.
+     *  Other data is not changed, so be careful when using this method.
      *  @param  dataset  reference to DICOM dataset from which the data should be read
-     *  @param  flags    optional flag used to customize the reading process (see DSRTypes::RF_xxx)
-     ** @return status, EC_Normal if successful, an error code otherwise
+     *  @param  flags    optional flag used to customize the reading process (see DSRTypes::RF_xxx),
+     *                   i.e. RF_ignoreCharacterSet, RF_acceptInvalidCharacterSet and
+     *                   RF_convertCharacterSet
+     ** @return status, EC_Normal if successful, an error code otherwise, e.g.
+     *          SR_EC_MissingCharacterSet, SR_EC_InvalidCharacterSet or
+     *          SR_EC_IncompatibleCharacterSet.  If an error is returned because of the
+     *          character set (including the conversion), the document is not changed.
      */
     virtual OFCondition readPatientData(DcmItem &dataset,
                                         const size_t flags = 0);
@@ -151,10 +166,11 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     /** read study data from DICOM dataset.  Also reads patient data.
      *  The list of data elements that are read can be found under "Patient Module", "General
      *  Study Module" and "Patient Study Module" in the member variable section of this class.
+     *  Regarding the character set, see readPatientData().
      *  Other data is not changed, so be careful when using this method.
      *  @param  dataset  reference to DICOM dataset from which the data should be read
-     *  @param  flags    optional flag used to customize the reading process (see DSRTypes::RF_xxx)
-     ** @return status, EC_Normal if successful, an error code otherwise
+     *  @param  flags    optional flag used to customize the reading process, see readPatientData()
+     ** @return status, EC_Normal if successful, an error code otherwise, see readPatientData()
      */
     virtual OFCondition readStudyData(DcmItem &dataset,
                                       const size_t flags = 0);
@@ -1270,6 +1286,35 @@ class DCMTK_DCMSR_EXPORT DSRDocument
 
 
   protected:
+
+    /** get copies of the given attributes from the dataset for use in this document.
+     *  If no character set has been specified for this document, the one from the dataset is
+     *  taken over.  Otherwise, the copied values are converted to the character set of this
+     *  document if needed.  This requires the flag RF_convertCharacterSet, without it an
+     *  error is returned.  The dataset itself is never changed.
+     *  An error is also returned if the character set of the dataset is invalid, or if it is
+     *  missing although needed (unless the flag RF_acceptInvalidCharacterSet is set).
+     *  With the flag RF_ignoreCharacterSet, the attributes are only copied.
+     ** @param  dataset     DICOM dataset from which the attributes should be copied
+     *  @param  tagKeys     list of attributes to be copied (at the main level of the dataset).
+     *                      The Specific Character Set is always copied, i.e. it does not have
+     *                      to be listed.
+     *  @param  flags       flag used to customize the reading process (see DSRTypes::RF_xxx)
+     *  @param  attributes  item to which the copies are added (should be empty, since all
+     *                      of its values are converted).  Attributes that are missing in the
+     *                      dataset are not added.
+     ** @return status, EC_Normal if successful, an error code otherwise (see readPatientData())
+     */
+    OFCondition copyAndConvertAttributes(DcmItem &dataset,
+                                         const OFVector<DcmTagKey> &tagKeys,
+                                         const size_t flags,
+                                         DcmItem &attributes);
+
+    /** read attributes of the Patient Module from dataset.
+     *  See DICOM PS 3.3, Table C.7-1.
+     ** @param  dataset  DICOM dataset from which the attributes should be read
+     */
+    void readPatientModule(DcmItem &dataset);
 
     /** read attributes of the SR Document Series Module from dataset.
      *  See DICOM PS 3.3, Table C.17-1.  The Modality is expected to be checked already.

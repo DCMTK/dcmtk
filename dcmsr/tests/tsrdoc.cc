@@ -34,6 +34,7 @@
 #include "dcmtk/dcmsr/codes/dcm.h"
 #include "dcmtk/dcmdata/dcdatset.h"
 #include "dcmtk/dcmdata/dcdeftag.h"
+#include "dcmtk/dcmdata/dcspchrs.h"
 #include "dcmtk/dcmdata/dcuid.h"
 #include "dcmtk/dcmdata/dctest.h"     /* for DCMDATA_REQUIRE_DICTIONARY() */
 
@@ -99,6 +100,390 @@ OFTEST(dcmsr_setSpecificCharacterSet)
     OFCHECK(doc.setPatientName("Riesmeier^J\366rg", OFTrue /*check*/).bad());
     OFCHECK(doc.setSpecificCharacterSet("ISO_IR 6").good());
     OFCHECK_EQUAL(doc.getSpecificCharacterSetType(), DSRTypes::CS_ASCII);
+}
+
+
+/* create a dataset with the patient and study data to be read */
+static void createPatientStudyData(DcmDataset &dataset,
+                                   const char *charset,
+                                   const char *patientName,
+                                   const char *studyDescription)
+{
+    dataset.clear();
+    OFCHECK(dataset.putAndInsertOFStringArray(DCM_SpecificCharacterSet, charset).good());
+    OFCHECK(dataset.putAndInsertString(DCM_PatientName, patientName).good());
+    OFCHECK(dataset.putAndInsertString(DCM_StudyInstanceUID, "1.2.3").good());
+    OFCHECK(dataset.putAndInsertString(DCM_StudyDescription, studyDescription).good());
+    /* this value is not read, so it should never be reported */
+    OFCHECK(dataset.putAndInsertString(DCM_InstitutionName, "K\366ln").good());
+}
+
+
+OFTEST(dcmsr_readStudyDataAllAttributes)
+{
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+    DcmDataset dataset;
+    OFCHECK(dataset.putAndInsertString(DCM_StudyInstanceUID, "1.2.3").good());
+    OFCHECK(dataset.putAndInsertString(DCM_StudyDate, "20261223").good());
+    OFCHECK(dataset.putAndInsertString(DCM_StudyTime, "120000").good());
+    OFCHECK(dataset.putAndInsertString(DCM_ReferringPhysicianName, "Doe^Jane").good());
+    OFCHECK(dataset.putAndInsertString(DCM_StudyID, "S1").good());
+    OFCHECK(dataset.putAndInsertString(DCM_AccessionNumber, "A1").good());
+    OFCHECK(dataset.putAndInsertString(DCM_StudyDescription, "Test").good());
+    OFCHECK(dataset.putAndInsertString(DCM_PatientAge, "066Y").good());
+    OFCHECK(dataset.putAndInsertString(DCM_PatientSize, "1.8").good());
+    OFCHECK(dataset.putAndInsertString(DCM_PatientWeight, "80").good());
+    OFCHECK(dataset.putAndInsertString(DCM_PatientName, "Doe^John").good());
+    OFCHECK(dataset.putAndInsertString(DCM_PatientID, "P1").good());
+    OFCHECK(dataset.putAndInsertString(DCM_IssuerOfPatientID, "Hospital").good());
+    OFCHECK(dataset.putAndInsertString(DCM_PatientBirthDate, "19600707").good());
+    OFCHECK(dataset.putAndInsertString(DCM_PatientSex, "M").good());
+    /* make sure that all attributes are really read (also optional ones, where a missing value is not reported) */
+    OFString value;
+    DSRDocument doc;
+    OFCHECK(doc.readStudyData(dataset).good());
+    OFCHECK(doc.getStudyInstanceUID(value).good());
+    OFCHECK_EQUAL(value, "1.2.3");
+    OFCHECK(doc.getStudyDate(value).good());
+    OFCHECK_EQUAL(value, "20261223");
+    OFCHECK(doc.getStudyTime(value).good());
+    OFCHECK_EQUAL(value, "120000");
+    OFCHECK(doc.getReferringPhysicianName(value).good());
+    OFCHECK_EQUAL(value, "Doe^Jane");
+    OFCHECK(doc.getStudyID(value).good());
+    OFCHECK_EQUAL(value, "S1");
+    OFCHECK(doc.getAccessionNumber(value).good());
+    OFCHECK_EQUAL(value, "A1");
+    OFCHECK(doc.getStudyDescription(value).good());
+    OFCHECK_EQUAL(value, "Test");
+    OFCHECK(doc.getPatientAge(value).good());
+    OFCHECK_EQUAL(value, "066Y");
+    OFCHECK(doc.getPatientSize(value).good());
+    OFCHECK_EQUAL(value, "1.8");
+    OFCHECK(doc.getPatientWeight(value).good());
+    OFCHECK_EQUAL(value, "80");
+    /* the attributes of the patient module are read by both methods */
+    DSRDocument doc2;
+    OFCHECK(doc2.readPatientData(dataset).good());
+    DSRDocument *docs[] = { &doc, &doc2 };
+    for (size_t i = 0; i < 2; ++i)
+    {
+        OFCHECK(docs[i]->getPatientName(value).good());
+        OFCHECK_EQUAL(value, "Doe^John");
+        OFCHECK(docs[i]->getPatientID(value).good());
+        OFCHECK_EQUAL(value, "P1");
+        OFCHECK(docs[i]->getIssuerOfPatientID(value).good());
+        OFCHECK_EQUAL(value, "Hospital");
+        OFCHECK(docs[i]->getPatientBirthDate(value).good());
+        OFCHECK_EQUAL(value, "19600707");
+        OFCHECK(docs[i]->getPatientSex(value).good());
+        OFCHECK_EQUAL(value, "M");
+    }
+}
+
+
+OFTEST(dcmsr_readStudyDataWithCharacterSet)
+{
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+    DcmDataset dataset;
+    OFString value;
+    /* the character set is taken over if there is none in the document */
+    {
+        DSRDocument doc;
+        createPatientStudyData(dataset, "ISO_IR 100", "Riesmeier^J\366rg", "Test");
+        OFCHECK(doc.readStudyData(dataset).good());
+        OFCHECK_EQUAL(doc.getSpecificCharacterSetType(), DSRTypes::CS_Latin1);
+        OFCHECK(doc.getPatientName(value).good());
+        OFCHECK_EQUAL(value, "Riesmeier^J\366rg");
+        OFCHECK(doc.getStudyDescription(value).good());
+        OFCHECK_EQUAL(value, "Test");
+        /* the same character set can be used again, but not a different one */
+        createPatientStudyData(dataset, "ISO_IR 100", "M\374ller", "Test");
+        OFCHECK(doc.readStudyData(dataset).good());
+        createPatientStudyData(dataset, "ISO_IR 192", "Riesmeier^J\303\266rg", "New");
+        OFCHECK(doc.readStudyData(dataset) == SR_EC_IncompatibleCharacterSet);
+        OFCHECK(doc.readPatientData(dataset) == SR_EC_IncompatibleCharacterSet);
+        /* the document should not have been changed */
+        OFCHECK_EQUAL(doc.getSpecificCharacterSetType(), DSRTypes::CS_Latin1);
+        OFCHECK(doc.getPatientName(value).good());
+        OFCHECK_EQUAL(value, "M\374ller");
+        OFCHECK(doc.getStudyDescription(value).good());
+        OFCHECK_EQUAL(value, "Test");
+        /* a different character set is no problem for ASCII characters */
+        createPatientStudyData(dataset, "ISO_IR 192", "Doe^John", "New");
+        OFCHECK(doc.readStudyData(dataset).good());
+        OFCHECK_EQUAL(doc.getSpecificCharacterSetType(), DSRTypes::CS_Latin1);
+        OFCHECK(doc.getPatientName(value).good());
+        OFCHECK_EQUAL(value, "Doe^John");
+    }
+    /* the character set is also taken over by readPatientData() */
+    {
+        DSRDocument doc(DSRTypes::DT_BasicTextSR);
+        DcmDataset newDataset;
+        createPatientStudyData(dataset, "\\ISO 2022 IR 87", "Yamada^Tarou=\033$B;3ED\033(B", "Test");
+        OFCHECK(doc.readPatientData(dataset).good());
+        OFCHECK(doc.getTree().addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container) > 0);
+        OFCHECK(doc.getTree().getCurrentContentItem().setConceptName(DSRCodedEntryValue("1234", "99_TEST", "Title")).good());
+        OFCHECK(doc.write(newDataset).good());
+        OFCHECK(newDataset.findAndGetOFStringArray(DCM_SpecificCharacterSet, value).good());
+        OFCHECK_EQUAL(value, "\\ISO 2022 IR 87");
+    }
+    /* non-ASCII characters are not allowed without a character set */
+    {
+        DSRDocument doc;
+        createPatientStudyData(dataset, "", "Riesmeier^J\366rg", "Test");
+        OFCHECK(doc.readStudyData(dataset) == SR_EC_MissingCharacterSet);
+        createPatientStudyData(dataset, "", "Yamada^Tarou=\033$B;3ED\033(B", "Test");
+        OFCHECK(doc.readStudyData(dataset) == SR_EC_MissingCharacterSet);
+        /* the study description is only read by one of the methods */
+        createPatientStudyData(dataset, "", "Doe^John", "J\366rg");
+        OFCHECK(doc.readStudyData(dataset) == SR_EC_MissingCharacterSet);
+        OFCHECK(doc.readPatientData(dataset).good());
+        OFCHECK(doc.getStudyDescription(value).good());
+        OFCHECK(value.empty());
+        /* do not check the character set */
+        OFCHECK(doc.readStudyData(dataset, DSRTypes::RF_ignoreCharacterSet).good());
+        OFCHECK_EQUAL(doc.getSpecificCharacterSetType(), DSRTypes::CS_ASCII);
+        OFCHECK(doc.getStudyDescription(value).good());
+        OFCHECK_EQUAL(value, "J\366rg");
+    }
+    /* the tilde is a different character in "ISO_IR 13" (JIS X 0201) */
+    {
+        DSRDocument doc;
+        OFCHECK(doc.setSpecificCharacterSet("ISO_IR 13").good());
+        createPatientStudyData(dataset, "", "Doe^John", "Test");
+        OFCHECK(doc.readStudyData(dataset).good());
+        createPatientStudyData(dataset, "", "Doe^John", "~5");
+        OFCHECK(doc.readStudyData(dataset) == SR_EC_IncompatibleCharacterSet);
+    }
+    /* an empty first value has the same meaning as "ISO 2022 IR 6" (if code extensions are used) */
+    {
+        const char *charsets[] = { "\\ISO 2022 IR 87", "ISO 2022 IR 6\\ISO 2022 IR 87" };
+        for (size_t i = 0; i < 2; ++i)
+        {
+            DSRDocument doc;
+            OFCHECK(doc.setSpecificCharacterSet(charsets[i]).good());
+            createPatientStudyData(dataset, charsets[1 - i], "Yamada^Tarou=\033$B;3ED\033(B^\033$BB@O:\033(B", "Test");
+            OFCHECK(doc.readStudyData(dataset).good());
+            OFCHECK(doc.getPatientName(value).good());
+            OFCHECK_EQUAL(value, "Yamada^Tarou=\033$B;3ED\033(B^\033$BB@O:\033(B");
+            /* the character set of the document should not have been changed */
+            OFCHECK(doc.getSpecificCharacterSet(value, -1 /* all components */).good());
+            OFCHECK_EQUAL(value, charsets[i]);
+            /* but further character sets make a difference */
+            createPatientStudyData(dataset, "ISO 2022 IR 6\\ISO 2022 IR 87\\ISO 2022 IR 159", "Yamada^Tarou=\033$B;3ED\033(B", "Test");
+            OFCHECK(doc.readStudyData(dataset) == SR_EC_IncompatibleCharacterSet);
+        }
+    }
+}
+
+
+OFTEST(dcmsr_readStudyDataWithInvalidCharacterSet)
+{
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+    DcmDataset dataset;
+    OFString value;
+    /* an invalid character set is always an error, even if there are only ASCII characters */
+    {
+        DSRDocument doc;
+        createPatientStudyData(dataset, "ISO_IR 999", "Riesmeier^J\366rg", "Test");
+        OFCHECK(doc.readStudyData(dataset) == SR_EC_InvalidCharacterSet);
+        OFCHECK(doc.readPatientData(dataset) == SR_EC_InvalidCharacterSet);
+        createPatientStudyData(dataset, "ISO 2022 IR 100", "Doe^John", "Test");
+        OFCHECK(doc.readStudyData(dataset) == SR_EC_InvalidCharacterSet);
+        /* the document should not have been changed */
+        OFCHECK_EQUAL(doc.getSpecificCharacterSetType(), DSRTypes::CS_ASCII);
+        OFCHECK(doc.getPatientName(value).good());
+        OFCHECK(value.empty());
+        /* the value "ISO_IR 6" is not a defined term but treated like an empty one */
+        createPatientStudyData(dataset, "ISO_IR 6", "Doe^John", "Test");
+        OFCHECK(doc.readStudyData(dataset).good());
+        OFCHECK_EQUAL(doc.getSpecificCharacterSetType(), DSRTypes::CS_ASCII);
+    }
+    /* accept an invalid character set, which is taken over together with the values */
+    {
+        DSRDocument doc;
+        createPatientStudyData(dataset, "ISO_IR 999", "Riesmeier^J\366rg", "Test");
+        OFCHECK(doc.readStudyData(dataset, DSRTypes::RF_acceptInvalidCharacterSet).good());
+        OFCHECK(doc.getSpecificCharacterSet(value).good());
+        OFCHECK_EQUAL(value, "ISO_IR 999");
+        OFCHECK(doc.getPatientName(value).good());
+        OFCHECK_EQUAL(value, "Riesmeier^J\366rg");
+        /* reading the same dataset again should also work (the character set has already been taken over) */
+        OFCHECK(doc.readPatientData(dataset, DSRTypes::RF_acceptInvalidCharacterSet).good());
+        OFCHECK(doc.readStudyData(dataset, DSRTypes::RF_acceptInvalidCharacterSet).good());
+    }
+    /* also accept a missing character set */
+    {
+        DSRDocument doc;
+        createPatientStudyData(dataset, "", "Riesmeier^J\366rg", "Test");
+        OFCHECK(doc.readStudyData(dataset, DSRTypes::RF_acceptInvalidCharacterSet).good());
+        OFCHECK_EQUAL(doc.getSpecificCharacterSetType(), DSRTypes::CS_ASCII);
+        OFCHECK(doc.getPatientName(value).good());
+        OFCHECK_EQUAL(value, "Riesmeier^J\366rg");
+    }
+    /* but do not mix values with a different encoding (unless there are only ASCII characters) */
+    {
+        const size_t flags = DSRTypes::RF_acceptInvalidCharacterSet;
+        DSRDocument doc;
+        OFCHECK(doc.setSpecificCharacterSetType(DSRTypes::CS_Latin1).good());
+        OFCHECK(doc.readStudyData(dataset, flags) == SR_EC_MissingCharacterSet);
+        OFCHECK(doc.readStudyData(dataset, flags | DSRTypes::RF_convertCharacterSet) == SR_EC_MissingCharacterSet);
+        createPatientStudyData(dataset, "ISO_IR 999", "Riesmeier^J\366rg", "Test");
+        OFCHECK(doc.readStudyData(dataset, flags) == SR_EC_InvalidCharacterSet);
+        OFCHECK(doc.readStudyData(dataset, flags | DSRTypes::RF_convertCharacterSet) == SR_EC_InvalidCharacterSet);
+        OFCHECK(doc.getPatientName(value).good());
+        OFCHECK(value.empty());
+        createPatientStudyData(dataset, "ISO_IR 999", "Doe^John", "Test");
+        OFCHECK(doc.readStudyData(dataset, flags).good());
+        OFCHECK_EQUAL(doc.getSpecificCharacterSetType(), DSRTypes::CS_Latin1);
+        OFCHECK(doc.getPatientName(value).good());
+        OFCHECK_EQUAL(value, "Doe^John");
+    }
+    /* check whether the values are really encoded in UTF-8 */
+    {
+        DSRDocument doc;
+        createPatientStudyData(dataset, "ISO_IR 192", "Riesmeier^J\366rg", "Test");
+        OFCHECK(doc.readStudyData(dataset) == SR_EC_InvalidCharacterSet);
+        OFCHECK_EQUAL(doc.getSpecificCharacterSetType(), DSRTypes::CS_ASCII);
+        OFCHECK(doc.readStudyData(dataset, DSRTypes::RF_acceptInvalidCharacterSet).good());
+        OFCHECK_EQUAL(doc.getSpecificCharacterSetType(), DSRTypes::CS_UTF8);
+        OFCHECK(doc.getPatientName(value).good());
+        OFCHECK_EQUAL(value, "Riesmeier^J\366rg");
+        /* the character set of the document is already UTF-8, so the values should not be accepted if converted */
+        OFCHECK(doc.readStudyData(dataset, DSRTypes::RF_acceptInvalidCharacterSet | DSRTypes::RF_convertCharacterSet) == SR_EC_InvalidCharacterSet);
+        /* but reading the same dataset again should work */
+        OFCHECK(doc.readStudyData(dataset, DSRTypes::RF_acceptInvalidCharacterSet).good());
+    }
+}
+
+
+// derived class that reads the specimen description in addition to the study data
+class SpecimenDocument
+  : public DSRDocument
+{
+
+  public:
+
+    virtual OFCondition readStudyData(DcmItem &dataset,
+                                      const size_t flags = 0)
+    {
+        OFCondition result = DSRDocument::readStudyData(dataset, flags);
+        Attributes.clear();
+        if (result.good())
+            result = copyAndConvertAttributes(dataset, { DCM_SpecimenDescriptionSequence }, flags, Attributes);
+        return result;
+    }
+
+    DcmDataset Attributes;
+};
+
+
+OFTEST(dcmsr_readStudyDataWithConversion)
+{
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+    DcmDataset dataset;
+    OFString value;
+    /* without a character set in the document, there is nothing to be converted */
+    {
+        DSRDocument doc;
+        createPatientStudyData(dataset, "ISO_IR 100", "Riesmeier^J\366rg", "Test");
+        OFCHECK(doc.readStudyData(dataset, DSRTypes::RF_convertCharacterSet).good());
+        OFCHECK_EQUAL(doc.getSpecificCharacterSetType(), DSRTypes::CS_Latin1);
+        OFCHECK(doc.getPatientName(value).good());
+        OFCHECK_EQUAL(value, "Riesmeier^J\366rg");
+    }
+    /* all of the following requires a conversion library */
+    if (DcmSpecificCharacterSet::isSupportedCharacterSet("ISO_IR 100"))
+    {
+        DSRDocument doc;
+        OFCHECK(doc.setSpecificCharacterSetType(DSRTypes::CS_UTF8).good());
+        createPatientStudyData(dataset, "ISO_IR 100", "Riesmeier^J\366rg", "K\366ln");
+        OFCHECK(doc.readStudyData(dataset, DSRTypes::RF_convertCharacterSet).good());
+        OFCHECK_EQUAL(doc.getSpecificCharacterSetType(), DSRTypes::CS_UTF8);
+        OFCHECK(doc.getPatientName(value).good());
+        OFCHECK_EQUAL(value, "Riesmeier^J\303\266rg");
+        OFCHECK(doc.getStudyDescription(value).good());
+        OFCHECK_EQUAL(value, "K\303\266ln");
+        /* the dataset should not have been changed */
+        OFCHECK(dataset.findAndGetOFString(DCM_PatientName, value).good());
+        OFCHECK_EQUAL(value, "Riesmeier^J\366rg");
+        OFCHECK(dataset.findAndGetOFString(DCM_SpecificCharacterSet, value).good());
+        OFCHECK_EQUAL(value, "ISO_IR 100");
+        /* also check the method that only reads patient data */
+        createPatientStudyData(dataset, "ISO_IR 100", "M\374ller", "New");
+        OFCHECK(doc.readPatientData(dataset, DSRTypes::RF_convertCharacterSet).good());
+        OFCHECK(doc.getPatientName(value).good());
+        OFCHECK_EQUAL(value, "M\303\274ller");
+        OFCHECK(doc.getStudyDescription(value).good());
+        OFCHECK_EQUAL(value, "K\303\266ln");
+        /* missing character set, i.e. the encoding is unknown */
+        createPatientStudyData(dataset, "", "Riesmeier^J\366rg", "New");
+        OFCHECK(doc.readStudyData(dataset, DSRTypes::RF_convertCharacterSet) == SR_EC_MissingCharacterSet);
+    }
+    /* values within a sequence, which are only read by the derived class */
+    if (DcmSpecificCharacterSet::isSupportedCharacterSet("ISO_IR 100"))
+    {
+        DcmItem *item = NULL;
+        SpecimenDocument doc;
+        OFCHECK(doc.setSpecificCharacterSetType(DSRTypes::CS_UTF8).good());
+        createPatientStudyData(dataset, "ISO_IR 100", "Riesmeier^Joerg", "Test");
+        OFCHECK(dataset.findOrCreateSequenceItem(DCM_SpecimenDescriptionSequence, item).good());
+        OFCHECK(item->putAndInsertString(DCM_SpecimenShortDescription, "Bl\366cke").good());
+        OFCHECK(doc.readStudyData(dataset, DSRTypes::RF_convertCharacterSet).good());
+        OFCHECK(doc.Attributes.findAndGetOFString(DCM_SpecimenShortDescription, value, 0, OFTrue /*searchIntoSub*/).good());
+        OFCHECK_EQUAL(value, "Bl\303\266cke");
+        /* the conversion is needed, but has not been enabled */
+        OFCHECK(doc.readStudyData(dataset) == SR_EC_IncompatibleCharacterSet);
+        /* missing character set, i.e. the encoding is unknown */
+        OFCHECK(dataset.findAndDeleteElement(DCM_SpecificCharacterSet).good());
+        OFCHECK(doc.readStudyData(dataset, DSRTypes::RF_convertCharacterSet) == SR_EC_MissingCharacterSet);
+    }
+    /* the conversion is not possible, so the document should not be changed */
+    if (DcmSpecificCharacterSet::isSupportedCharacterSet("ISO_IR 100"))
+    {
+        DSRDocument doc;
+        OFCHECK(doc.setSpecificCharacterSetType(DSRTypes::CS_Latin1).good());
+        OFCHECK(doc.setPatientName("M\374ller").good());
+        /* the patient name can be converted, but not the study description (Greek letter) */
+        createPatientStudyData(dataset, "ISO_IR 192", "Riesmeier^J\303\266rg", "\316\261");
+        OFCHECK(doc.readStudyData(dataset, DSRTypes::RF_convertCharacterSet).bad());
+        OFCHECK_EQUAL(doc.getSpecificCharacterSetType(), DSRTypes::CS_Latin1);
+        OFCHECK(doc.getPatientName(value).good());
+        OFCHECK_EQUAL(value, "M\374ller");
+        OFCHECK(doc.getStudyInstanceUID(value).good());
+        OFCHECK(value != "1.2.3");
+        /* code extensions are not supported for the document */
+        OFCHECK(doc.setSpecificCharacterSet("\\ISO 2022 IR 100").good());
+        createPatientStudyData(dataset, "ISO_IR 192", "Riesmeier^J\303\266rg", "Test");
+        OFCHECK(doc.readStudyData(dataset, DSRTypes::RF_convertCharacterSet).bad());
+        OFCHECK(doc.getPatientName(value).good());
+        OFCHECK_EQUAL(value, "M\374ller");
+    }
+}
+
+
+OFTEST(dcmsr_readDocumentWithMissingCharacterSet)
+{
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+    /* first, create a simple document and write it to a dataset */
+    DSRDocument doc(DSRTypes::DT_BasicTextSR);
+    DcmDataset dataset;
+    OFString value;
+    OFCHECK(doc.getTree().addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container) > 0);
+    OFCHECK(doc.getTree().getCurrentContentItem().setConceptName(DSRCodedEntryValue("1234", "99_TEST", "Title")).good());
+    OFCHECK(doc.write(dataset).good());
+    /* then add a non-ASCII character without specifying the character set */
+    OFCHECK(dataset.putAndInsertString(DCM_PatientName, "Riesmeier^J\366rg").good());
+    /* it should still be possible to read such a document */
+    OFCHECK(doc.read(dataset).good());
+    OFCHECK(doc.getPatientName(value).good());
+    OFCHECK_EQUAL(value, "Riesmeier^J\366rg");
 }
 
 

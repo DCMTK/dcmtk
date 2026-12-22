@@ -86,6 +86,9 @@ const size_t DSRTypes::RF_skipInvalidContentItems           = 1 <<  5;
 const size_t DSRTypes::RF_showCurrentlyProcessedItem        = 1 <<  6;
 const size_t DSRTypes::RF_skipDuplicateReferences           = 1 <<  7;
 const size_t DSRTypes::RF_acceptDuplicateReferences         = 1 <<  8;
+const size_t DSRTypes::RF_ignoreCharacterSet                = 1 <<  9;
+const size_t DSRTypes::RF_acceptInvalidCharacterSet         = 1 << 10;
+const size_t DSRTypes::RF_convertCharacterSet               = 1 << 11;
 
 /* renderHTML flags */
 const size_t DSRTypes::HF_neverExpandChildrenInline         = 1 <<  0;
@@ -328,6 +331,9 @@ makeOFConditionConst(SR_EC_InvalidCodeFormat,                   OFM_dcmsr, 43, O
 makeOFConditionConst(SR_EC_SOPInstanceAlreadyReferenced,        OFM_dcmsr, 44, OF_ok,    "SOP Instance already referenced");
 makeOFConditionConst(SR_EC_SOPInstanceInDifferentSeries,        OFM_dcmsr, 45, OF_error, "SOP Instance already referenced in different series");
 makeOFConditionConst(SR_EC_SeriesInDifferentStudy,              OFM_dcmsr, 46, OF_error, "Series already referenced in different study");
+makeOFConditionConst(SR_EC_MissingCharacterSet,                 OFM_dcmsr, 47, OF_error, "Non-ASCII characters used but Specific Character Set missing");
+makeOFConditionConst(SR_EC_IncompatibleCharacterSet,            OFM_dcmsr, 48, OF_error, "Specific Character Set incompatible with the one of the document");
+makeOFConditionConst(SR_EC_InvalidCharacterSet,                 OFM_dcmsr, 49, OF_error, "Specific Character Set invalid or not matching the encoding of the values");
 
 // NOTE:
 // error codes 500 and above are reserved for the SR IOD classes (see "cmr/ioddef.h"),

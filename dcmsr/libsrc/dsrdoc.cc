@@ -30,11 +30,14 @@
 #include "dcmtk/dcmsr/dsrdtitn.h"
 #include "dcmtk/dcmsr/dsrtimtn.h"
 
+#include "dcmtk/dcmdata/dcdatset.h"
 #include "dcmtk/dcmdata/dcdeftag.h"
+#include "dcmtk/dcmdata/dcspchrs.h"
 #include "dcmtk/dcmdata/dctagnam.h"
 #include "dcmtk/dcmdata/dcuid.h"
 #include "dcmtk/dcmdata/dcvrdt.h"
 
+#include "dcmtk/ofstd/ofchrenc.h"
 #include "dcmtk/ofstd/ofmap.h"
 #include "dcmtk/ofstd/ofutil.h"
 
@@ -58,6 +61,51 @@
 /*--------------------*
  *  helper functions  *
  *--------------------*/
+
+// check whether the character set of the dataset is valid and matches the values of the attributes.
+// Also determine the first element with a value that depends on the character set (if any).
+static OFCondition checkCharacterSet(DcmItem &attributes,
+                                     const OFString &newCharset,
+                                     const OFString &oldCharset,
+                                     DcmElement *&affectedElement,
+                                     OFOStringStream &message)
+{
+    OFCondition result = EC_Normal;
+    if (!DcmSpecificCharacterSet::isValidCharacterSet(newCharset))
+    {
+        message << "Value \"" << newCharset << "\" of " << DcmTagWithName(DCM_SpecificCharacterSet) << " is invalid or unknown";
+        result = SR_EC_InvalidCharacterSet;
+    }
+    DcmStack stack;
+    /* iterate over all elements, including those within sequences */
+    while (attributes.nextObject(stack, OFTrue /*intoSub*/).good())
+    {
+        DcmObject *object = stack.top();
+        if (object->isLeaf() && object->isAffectedBySpecificCharacterSet())
+        {
+            DcmElement *element = OFstatic_cast(DcmElement *, object);
+            OFString value;
+            element->getOFStringArray(value);
+            const OFBool nonASCII = DcmSpecificCharacterSet::containsNonASCIICharacters(value, newCharset);
+            /* ASCII characters might also be different, e.g. the tilde with "ISO_IR 13" */
+            if ((affectedElement == NULL) && (nonASCII || DcmSpecificCharacterSet::containsNonASCIICharacters(value, oldCharset)))
+                affectedElement = element;
+            /* only report the first problem */
+            if (result.good() && nonASCII && newCharset.empty())
+            {
+                message << "Value of " << DcmTagWithName(element->getTag()) << " contains non-ASCII characters but no extended character set is declared in the dataset";
+                result = SR_EC_MissingCharacterSet;
+            }
+            else if (result.good() && (newCharset == "ISO_IR 192") && !OFCharacterEncoding::isValidUTF8String(value))
+            {
+                message << "Value of " << DcmTagWithName(element->getTag()) << " is not encoded in UTF-8 as declared in the dataset";
+                result = SR_EC_InvalidCharacterSet;
+            }
+        }
+    }
+    return result;
+}
+
 
 // type used for the fast lookup of composite objects (SOP Instance UID -> SOP Class UID)
 typedef OFMap<OFString, OFString> CompositeObjectMap;
@@ -706,7 +754,9 @@ OFCondition DSRDocument::read(DcmItem &dataset,
         }
 
         // --- General Study and Patient Module ---
-        readStudyData(dataset, flags);
+
+        /* the character set has already been read above (a missing one is not an error here) */
+        readStudyData(dataset, flags | RF_ignoreCharacterSet);
 
         if (requiresEnhancedEquipmentModule(documentType))
         {
@@ -879,8 +929,81 @@ OFCondition DSRDocument::readKeyObjectDocumentModule(DcmItem &dataset,
 }
 
 
-OFCondition DSRDocument::readPatientData(DcmItem &dataset,
-                                         const size_t /*flags*/)
+OFCondition DSRDocument::copyAndConvertAttributes(DcmItem &dataset,
+                                                  const OFVector<DcmTagKey> &tagKeys,
+                                                  const size_t flags,
+                                                  DcmItem &attributes)
+{
+    OFCondition result = EC_Normal;
+    /* determine the character set of this document (old) and of the dataset (new) */
+    OFString oldCharset, newCharset;
+    getStringValueFromElement(SpecificCharacterSet, oldCharset, -1 /* all components */);
+    /* also copy the character set, since it is needed when checking the values */
+    dataset.findAndInsertCopyOfElement(DCM_SpecificCharacterSet, &attributes);
+    attributes.findAndGetOFStringArray(DCM_SpecificCharacterSet, newCharset);
+    /* some implementations write "ISO_IR 6" for ASCII, although it is not a defined term in DICOM */
+    if (oldCharset == "ISO_IR 6")
+        oldCharset.clear();
+    if (newCharset == "ISO_IR 6")
+        newCharset.clear();
+    const OFBool sameCharset = DcmSpecificCharacterSet::isSameCharacterSet(oldCharset, newCharset);
+    for (size_t i = 0; i < tagKeys.size(); ++i)
+        dataset.findAndInsertCopyOfElement(tagKeys[i], &attributes);
+    if (!(flags & RF_ignoreCharacterSet))
+    {
+        /* check whether the copied values can be used with the character set of the dataset,
+         * and whether any of them depends on the character set (affected element) */
+        DcmElement *affectedElement = NULL;
+        OFOStringStream stream;
+        result = checkCharacterSet(attributes, newCharset, oldCharset, affectedElement, stream);
+        if (result.bad())
+        {
+            stream << OFStringStream_ends;
+            OFSTRINGSTREAM_GETOFSTRING(stream, message)
+            /* values with an unknown encoding cannot be converted, so they are only accepted unchanged */
+            const OFBool canBeAccepted = oldCharset.empty() || (affectedElement == NULL) ||
+                (sameCharset && !(flags & RF_convertCharacterSet));
+            if ((flags & RF_acceptInvalidCharacterSet) && canBeAccepted)
+            {
+                DCMSR_WARN(message << ", accepting it anyway");
+                result = EC_Normal;
+            } else
+                DCMSR_ERROR(message);
+        }
+        /* the document has no character set yet, so use the one of the dataset */
+        if (result.good() && oldCharset.empty() && !newCharset.empty())
+        {
+            DCMSR_DEBUG("Taking over value \"" << newCharset << "\" of " << DcmTagWithName(DCM_SpecificCharacterSet) << " from dataset");
+            result = setSpecificCharacterSet(newCharset, OFFalse /* check */);
+        }
+        /* the character sets are different, which only matters if there is an affected element */
+        else if (result.good() && !oldCharset.empty() && !sameCharset && (affectedElement != NULL))
+        {
+            const OFString message = "from " + (newCharset.empty() ? OFString("ASCII") : "character set \"" + newCharset + "\"")
+                + " to character set \"" + oldCharset + "\"";
+            if (flags & RF_convertCharacterSet)
+            {
+                DCMSR_DEBUG("Converting attribute values " << message);
+                DcmSpecificCharacterSet converter;
+                result = converter.selectCharacterSet(newCharset, oldCharset);
+                if (result.good())
+                    result = attributes.convertCharacterSet(converter);
+                /* the copied character set should always match the copied values */
+                if (result.good())
+                    result = attributes.putAndInsertOFStringArray(DCM_SpecificCharacterSet, oldCharset);
+                if (result.bad())
+                    DCMSR_ERROR("Cannot convert attribute values " << message << ": " << result.text());
+            } else {
+                DCMSR_ERROR("Value of " << DcmTagWithName(affectedElement->getTag()) << " has to be converted " << message << " first");
+                result = SR_EC_IncompatibleCharacterSet;
+            }
+        }
+    }
+    return result;
+}
+
+
+void DSRDocument::readPatientModule(DcmItem &dataset)
 {
     // --- Patient Module ---
     getAndCheckElementFromDataset(dataset, PatientName, "1", "2", "PatientModule");
@@ -888,28 +1011,55 @@ OFCondition DSRDocument::readPatientData(DcmItem &dataset,
     getAndCheckElementFromDataset(dataset, IssuerOfPatientID, "1", "3", "PatientModule");
     getAndCheckElementFromDataset(dataset, PatientBirthDate, "1", "2", "PatientModule");
     getAndCheckElementFromDataset(dataset, PatientSex, "1", "2", "PatientModule");
-    /* always return success */
-    return EC_Normal;
+}
+
+
+OFCondition DSRDocument::readPatientData(DcmItem &dataset,
+                                         const size_t flags)
+{
+    /* copy all attributes from below and convert them if needed (the dataset is not changed) */
+    static const OFVector<DcmTagKey> tagKeys = { DCM_PatientName, DCM_PatientID, DCM_IssuerOfPatientID, DCM_PatientBirthDate, DCM_PatientSex };
+    DcmDataset attributes;
+    OFCondition result = copyAndConvertAttributes(dataset, tagKeys, flags, attributes);
+    if (result.good())
+    {
+        readPatientModule(attributes);
+    }
+    return result;
 }
 
 
 OFCondition DSRDocument::readStudyData(DcmItem &dataset,
                                        const size_t flags)
 {
-    // --- General Study Module ---
-    getAndCheckElementFromDataset(dataset, StudyInstanceUID, "1", "1", "GeneralStudyModule");
-    getAndCheckElementFromDataset(dataset, StudyDate, "1", "2", "GeneralStudyModule");
-    getAndCheckElementFromDataset(dataset, StudyTime, "1", "2", "GeneralStudyModule");
-    getAndCheckElementFromDataset(dataset, ReferringPhysicianName, "1", "2", "GeneralStudyModule");
-    getAndCheckElementFromDataset(dataset, StudyID, "1", "2", "GeneralStudyModule");
-    getAndCheckElementFromDataset(dataset, AccessionNumber, "1", "2", "GeneralStudyModule");
-    getAndCheckElementFromDataset(dataset, StudyDescription, "1", "3", "GeneralStudyModule");
-    // --- Patient Study Module ---
-    getAndCheckElementFromDataset(dataset, PatientAge, "1", "3", "PatientStudyModule");
-    getAndCheckElementFromDataset(dataset, PatientSize, "1", "3", "PatientStudyModule");
-    getAndCheckElementFromDataset(dataset, PatientWeight, "1", "3", "PatientStudyModule");
-    /* also read data from Patient Module */
-    return readPatientData(dataset, flags);
+    /* copy all attributes from below (including patient data) and convert them if needed */
+    static const OFVector<DcmTagKey> tagKeys =
+    {
+        DCM_StudyInstanceUID,  DCM_StudyDate,        DCM_StudyTime,        DCM_ReferringPhysicianName,
+        DCM_StudyID,           DCM_AccessionNumber,  DCM_StudyDescription, DCM_PatientAge,
+        DCM_PatientSize,       DCM_PatientWeight,    DCM_PatientName,      DCM_PatientID,
+        DCM_IssuerOfPatientID, DCM_PatientBirthDate, DCM_PatientSex
+    };
+    DcmDataset attributes;
+    OFCondition result = copyAndConvertAttributes(dataset, tagKeys, flags, attributes);
+    if (result.good())
+    {
+        // --- General Study Module ---
+        getAndCheckElementFromDataset(attributes, StudyInstanceUID, "1", "1", "GeneralStudyModule");
+        getAndCheckElementFromDataset(attributes, StudyDate, "1", "2", "GeneralStudyModule");
+        getAndCheckElementFromDataset(attributes, StudyTime, "1", "2", "GeneralStudyModule");
+        getAndCheckElementFromDataset(attributes, ReferringPhysicianName, "1", "2", "GeneralStudyModule");
+        getAndCheckElementFromDataset(attributes, StudyID, "1", "2", "GeneralStudyModule");
+        getAndCheckElementFromDataset(attributes, AccessionNumber, "1", "2", "GeneralStudyModule");
+        getAndCheckElementFromDataset(attributes, StudyDescription, "1", "3", "GeneralStudyModule");
+        // --- Patient Study Module ---
+        getAndCheckElementFromDataset(attributes, PatientAge, "1", "3", "PatientStudyModule");
+        getAndCheckElementFromDataset(attributes, PatientSize, "1", "3", "PatientStudyModule");
+        getAndCheckElementFromDataset(attributes, PatientWeight, "1", "3", "PatientStudyModule");
+        /* also read data from Patient Module */
+        readPatientModule(attributes);
+    }
+    return result;
 }
 
 
