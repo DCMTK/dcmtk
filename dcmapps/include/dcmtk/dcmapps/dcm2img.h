@@ -40,6 +40,7 @@
 
 #ifdef BUILD_DCM2IMG_AS_DCM2KIMG
 #include "dcmtk/dcmjp2k/dipijp2k.h"      /* for dcmimage JPEG 2000 plugin */
+#include "dcmtk/dcmjp2k/d2init.h"        /* for class D2JPEG2000Library */
 #include "dcmtk/dcmjp2k/d2decode.h"      /* for JasPer based JPEG 2000 decoder */
 #include "dcmtk/dcmjp2k/o2decode.h"      /* for OpenJPEG based JPEG 2000 decoder */
 #include "dcmtk/dcmjp2k/o2opjpeg.h"      /* for OpenJPEG headers */
