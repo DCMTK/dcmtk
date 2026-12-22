@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2025, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -42,7 +42,9 @@ public:
      *          either 0 (not set) or non-0 (set)
      *  @param  rows Number of rows in the pixel data
      *  @param  columns The number of columns in the pixel data
-     *  @return The frame data if successful, NULL if an error occurs
+     *  @return The frame data if successful, NULL if an error occurs. If the
+     *          number of pixels is not a multiple of 8, the unused bits in the
+     *          last byte are 0.
      */
     template <typename T>
     static DcmIODTypes::Frame<T>* packBinaryFrame(const T* pixelData, const Uint16 rows, const Uint16 columns);
@@ -144,13 +146,26 @@ DcmSegUtils::packBinaryFrame(const Uint8* pixelData, const Uint16 rows, const Ui
     }
     memset(packedData, 0, totalBytes); // Initialize to 0
 
-    // Pack the bits
-    for (Uint32 i = 0; i < totalBits; ++i) {
-        if (pixelData[i] != 0) {
-            Uint32 byteIndex = i / 8;
-            Uint32 bitIndex = i % 8;
-            DCMSEG_TRACE("bitIndex: " << bitIndex << ", byteIndex: " << byteIndex << ", packedData[byteIndex]: " << DcmSegUtils::debugByte2Bin(packedData[byteIndex]));
-            packedData[byteIndex] |= (1 << bitIndex); // Fill from right to left
+    // Pack the bits, 8 pixels at a time. The first pixel goes into the lowest
+    // bit of the first byte, i.e. each byte is filled from right to left.
+    const size_t fullBytes = totalBits / 8;
+    const Uint8* pixel     = pixelData;
+    for (size_t byteIndex = 0; byteIndex < fullBytes; ++byteIndex, pixel += 8)
+    {
+        unsigned int value = 0;
+        for (unsigned int bit = 0; bit < 8; ++bit)
+        {
+            value |= OFstatic_cast(unsigned int, pixel[bit] != 0) << bit;
+        }
+        packedData[byteIndex] = OFstatic_cast(Uint8, value);
+    }
+    // Pack the remaining 1-7 pixels if the number of pixels is not a multiple
+    // of 8. The unused bits of the last byte remain 0.
+    for (size_t bit = 0; bit < totalBits % 8; ++bit)
+    {
+        if (pixel[bit] != 0)
+        {
+            packedData[fullBytes] |= OFstatic_cast(Uint8, 1 << bit);
         }
     }
 

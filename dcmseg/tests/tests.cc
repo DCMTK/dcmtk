@@ -28,6 +28,7 @@ OFTEST_REGISTER(dcmseg_debugByte2Bin);
 OFTEST_REGISTER(dcmseg_packBinaryFrame);
 OFTEST_REGISTER(dcmseg_packAndUnpackBinaryFrame);
 OFTEST_REGISTER(dcmseg_concatBinaryFrames);
+OFTEST_REGISTER(dcmseg_binaryFramesAllSizes);
 OFTEST_REGISTER(dcmseg_extractBinaryFrames);
 OFTEST_REGISTER(dcmseg_segments_add_get_binary);
 OFTEST_REGISTER(dcmseg_segments_add_get_labelmap);

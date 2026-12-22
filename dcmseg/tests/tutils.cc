@@ -233,6 +233,140 @@ OFTEST(dcmseg_concatBinaryFrames)
     delete[] pixData;
 }
 
+// Send the given number of random frames through the complete chain, i.e. pack,
+// concatenate, extract and unpack them. All buffers have exactly the required
+// size, so that valgrind and similar tools find any access beyond their end.
+// Returns an empty string if successful, otherwise a description of the error.
+static OFString checkBinaryFrames(const Uint16 rows, const Uint16 cols, const size_t numFrames, unsigned int& seed)
+{
+    const size_t numPixels  = OFstatic_cast(size_t, rows) * cols;
+    const size_t total      = numPixels * numFrames;
+    const size_t totalBytes = total / 8 + ((total % 8 != 0) ? 1 : 0);
+    OFString error;
+
+    // About half of the pixels are set, using any value from 1 to 255
+    OFVector<Uint8> pixels(total);
+    for (size_t p = 0; p < total; p++)
+    {
+        const OFBool isSet = (OFrand_r(seed) % 2) != 0;
+        pixels[p] = OFstatic_cast(Uint8, isSet ? OFrand_r(seed) % 255 + 1 : 0);
+    }
+
+    OFVector<DcmIODTypes::FrameBase*> packed;
+    OFVector<DcmIODTypes::FrameBase*> extracted;
+    for (size_t f = 0; f < numFrames && error.empty(); f++)
+    {
+        DcmIODTypes::FrameBase* frame = DcmSegUtils::packBinaryFrame(&pixels[f * numPixels], rows, cols);
+        if (frame)
+            packed.push_back(frame);
+        else
+            error = "packing failed";
+    }
+
+    // Compare each byte of the concatenated frames with its expected value,
+    // which is the sum of the values 1, 2, 4, ..., 128 of all pixels being set.
+    // By intention, this does not use the bit operations of the code under test.
+    // Unused bits at the end must be 0.
+    OFVector<Uint8> stream(totalBytes);
+    if (error.empty() && DcmSegUtils::concatBinaryFrames(packed, rows, cols, &stream[0], totalBytes).bad())
+        error = "concatenating failed";
+    for (size_t b = 0; b < totalBytes && error.empty(); b++)
+    {
+        unsigned int expected = 0;
+        unsigned int bitValue = 1;
+        for (size_t p = b * 8; p < b * 8 + 8; p++)
+        {
+            if (p < total && pixels[p] != 0)
+                expected += bitValue;
+            bitValue *= 2;
+        }
+        if (stream[b] != expected)
+            error = "wrong value in concatenated frames";
+    }
+
+    if (error.empty() && DcmIODUtil::extractBinaryFrames(&stream[0], totalBytes, numFrames, numPixels, extracted).bad())
+        error = "extracting failed";
+    if (error.empty() && extracted.size() != numFrames)
+        error = "wrong number of extracted frames";
+    for (size_t f = 0; f < numFrames && error.empty(); f++)
+    {
+        // Extracted frame must be the same as the packed one, including unused bits
+        const size_t length = packed[f]->getLengthInBytes();
+        if (length != (numPixels + 7) / 8 || extracted[f]->getLengthInBytes() != length)
+            error = "wrong length of packed or extracted frame";
+        else if (memcmp(packed[f]->getPixelData(), extracted[f]->getPixelData(), length) != 0)
+            error = "extracted frame differs from packed frame";
+        else if (numPixels % 8 != 0
+                 && (OFstatic_cast(Uint8*, extracted[f]->getPixelData())[length - 1] >> (numPixels % 8)) != 0)
+            error = "unused bits of the last byte are not 0";
+        else
+        {
+            DcmIODTypes::Frame<Uint8>* unpacked = DcmSegUtils::unpackBinaryFrame(
+                OFstatic_cast(DcmIODTypes::Frame<Uint8>*, extracted[f]), rows, cols);
+            if (!unpacked || unpacked->getLengthInBytes() != numPixels)
+                error = "unpacking failed";
+            for (size_t p = 0; p < numPixels && error.empty(); p++)
+            {
+                if (unpacked->m_pixData[p] != ((pixels[f * numPixels + p] != 0) ? 1 : 0))
+                    error = "unpacked frame differs from original frame";
+            }
+            delete unpacked;
+        }
+    }
+
+    // Concatenating must ignore the unused bits of each frame, even if they are set
+    if (error.empty() && numPixels % 8 != 0)
+    {
+        for (size_t f = 0; f < numFrames; f++)
+            OFstatic_cast(Uint8*, packed[f]->getPixelData())[numPixels / 8] |= OFstatic_cast(Uint8, 0xFF << (numPixels % 8));
+        OFVector<Uint8> stream2(totalBytes);
+        if (DcmSegUtils::concatBinaryFrames(packed, rows, cols, &stream2[0], totalBytes).bad() || stream2 != stream)
+            error = "unused bits of frames are not ignored when concatenating";
+    }
+
+    for (size_t f = 0; f < packed.size(); f++)
+        delete packed[f];
+    for (size_t f = 0; f < extracted.size(); f++)
+        delete extracted[f];
+    return error;
+}
+
+
+// Check packing, concatenating, extracting and unpacking for every combination
+// of 1-20 rows, 1-20 columns and 1-17 frames, and for some large odd sizes.
+// Since bits are organized in bytes, this covers every possible position of a
+// frame's start and end within a byte. The seed is fixed so that any failure
+// can be reproduced.
+OFTEST(dcmseg_binaryFramesAllSizes)
+{
+    unsigned int seed = 4711;
+    for (Uint16 rows = 1; rows <= 20; rows++)
+    {
+        for (Uint16 cols = 1; cols <= 20; cols++)
+        {
+            for (size_t numFrames = 1; numFrames <= 17; numFrames++)
+            {
+                const OFString error = checkBinaryFrames(rows, cols, numFrames, seed);
+                if (!error.empty())
+                    OFCHECK_FAIL(error << ": rows=" << rows << " cols=" << cols << " frames=" << numFrames);
+            }
+        }
+    }
+
+    const Uint16 largeSizes[][2] = { { 511, 513 }, { 512, 512 }, { 1, 65535 }, { 65535, 1 }, { 333, 777 } };
+    for (size_t s = 0; s < sizeof(largeSizes) / sizeof(largeSizes[0]); s++)
+    {
+        for (size_t numFrames = 1; numFrames <= 3; numFrames++)
+        {
+            const OFString error = checkBinaryFrames(largeSizes[s][0], largeSizes[s][1], numFrames, seed);
+            if (!error.empty())
+                OFCHECK_FAIL(error << ": rows=" << largeSizes[s][0] << " cols=" << largeSizes[s][1]
+                                   << " frames=" << numFrames);
+        }
+    }
+}
+
+
 // Test DcmSegUtils::debugByte2Bin()
 OFTEST(dcmseg_debugByte2Bin)
 {

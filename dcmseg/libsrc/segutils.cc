@@ -64,7 +64,7 @@ OFCondition DcmSegUtils::concatBinaryFrames(const OFVector<DcmIODTypes::FrameBas
         }
         // Cast the frame to the appropriate type to make access easier
         DcmIODTypes::Frame<Uint8>* frame = OFstatic_cast(DcmIODTypes::Frame<Uint8>*,frames[frameIndex]);
-        size_t frameBits = rows * cols;
+        const size_t frameBits = OFstatic_cast(size_t, rows) * cols;
         // If a frame always has bytes fully packed, i.e. number of bits i a multiple of 8,
         // we can copy the bytes directly and don't have to fiddle with the bits
         if (frameBits % 8 == 0)
@@ -76,20 +76,34 @@ OFCondition DcmSegUtils::concatBinaryFrames(const OFVector<DcmIODTypes::FrameBas
         }
         else
         {
-            // we need to copy bitwise, so we iterate over the bits
+            // The frame does not end at a byte boundary, so the next one starts within a byte.
+            // Each byte of the frame is shifted to its position in the target, where it is
+            // spread over two bytes (if shift is not 0). All accessed bytes exist since there
+            // is at least 1 remaining bit after the full bytes.
             DCMSEG_TRACE("Copying " << frameBits << " bits from frame " << frameIndex << " to pixData at index " << (bitIndex / 8));
-            for (size_t i = 0; i < frameBits; ++i)
+            const size_t fullBytes       = frameBits / 8;
+            const unsigned int remaining = OFstatic_cast(unsigned int, frameBits % 8);
+            const unsigned int shift     = OFstatic_cast(unsigned int, bitIndex % 8);
+            const Uint8* source          = frame->m_pixData;
+            Uint8* target                = pixData + bitIndex / 8;
+            // Ignore any unused bits in the last byte of the frame
+            const unsigned int lastByte = source[fullBytes] & ((1u << remaining) - 1);
+            // The first byte may already contain the last bits of the previous frame
+            if (fullBytes > 0)
             {
-                size_t byteIndex = i / 8;
-                size_t bitPos = i % 8;
-                if (frame->m_pixData[byteIndex] & (1 << bitPos % 8)) {
-                    size_t targetByteIndex = bitIndex / 8;
-                    size_t targetBitPos = bitIndex % 8;
-                    pixData[targetByteIndex] |= (1 << targetBitPos);
-                    DCMSEG_TRACE("Setting bit at targetByteIndex: " << targetByteIndex << ", targetBitPos: " << targetBitPos << ", frame->pixData[" << byteIndex << "]: " << DcmSegUtils::debugByte2Bin(OFstatic_cast(Uint8*, frame->getPixelData())[byteIndex]) << ", value: " << DcmSegUtils::debugByte2Bin(pixData[targetByteIndex]));
+                target[0] |= OFstatic_cast(Uint8, source[0] << shift);
+                for (size_t n = 1; n < fullBytes; ++n)
+                {
+                    target[n] = OFstatic_cast(Uint8, (source[n - 1] >> (8 - shift)) | (source[n] << shift));
                 }
-                bitIndex++;
+                target[fullBytes] = OFstatic_cast(Uint8, source[fullBytes - 1] >> (8 - shift));
             }
+            target[fullBytes] |= OFstatic_cast(Uint8, lastByte << shift);
+            if (shift + remaining > 8)
+            {
+                target[fullBytes + 1] = OFstatic_cast(Uint8, lastByte >> (8 - shift));
+            }
+            bitIndex += frameBits;
         }
     }
 
@@ -107,7 +121,7 @@ DcmIODTypes::Frame<Uint8>* DcmSegUtils::unpackBinaryFrame(const DcmIODTypes::Fra
     }
 
     // Calculate total number of pixels
-    Uint32 totalPixels = rows * cols;
+    const size_t totalPixels = OFstatic_cast(size_t, rows) * cols;
 
     // Allocate memory for the unpacked pixel data
     DcmIODTypes::Frame<Uint8>* result = new DcmIODTypes::Frame<Uint8>();
@@ -126,16 +140,23 @@ DcmIODTypes::Frame<Uint8>* DcmSegUtils::unpackBinaryFrame(const DcmIODTypes::Fra
     result->m_numPixels = totalPixels;
     memset(result->m_pixData, 0, totalPixels); // Initialize to 0
 
-    // Unpack the bits
-    for (Uint32 i = 0; i < totalPixels; ++i) {
-        Uint32 byteIndex = i / 8;
-        Uint32 bitIndex = i % 8;
-        if (frame->m_pixData[byteIndex] & (1 << (bitIndex))) {
-            result->m_pixData[i] = 1;
-        } else
+    // Unpack the bits, 8 pixels at a time. The first pixel is stored in the
+    // lowest bit of the first byte.
+    const size_t fullBytes = totalPixels / 8;
+    Uint8* pixel           = result->m_pixData;
+    for (size_t byteIndex = 0; byteIndex < fullBytes; ++byteIndex, pixel += 8)
+    {
+        const unsigned int value = frame->m_pixData[byteIndex];
+        for (unsigned int bit = 0; bit < 8; ++bit)
         {
-            result->m_pixData[i] = 0;
+            pixel[bit] = OFstatic_cast(Uint8, (value >> bit) & 1);
         }
+    }
+    // Unpack the remaining 1-7 pixels if the number of pixels is not a multiple
+    // of 8. The unused bits of the last byte are ignored.
+    for (size_t bit = 0; bit < totalPixels % 8; ++bit)
+    {
+        pixel[bit] = OFstatic_cast(Uint8, (frame->m_pixData[fullBytes] >> bit) & 1);
     }
     return result;
 }

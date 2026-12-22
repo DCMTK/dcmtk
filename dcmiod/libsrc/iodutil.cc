@@ -851,46 +851,28 @@ OFCondition DcmIODUtil::extractBinaryFrames(Uint8* pixData,
     }
     else
     {
-        // Slow path: frames are not byte-aligned, extract bit by bit.
-        size_t bitsLeftInInputByte = 8;
-        size_t bitsLeftInTargetByte = 8;
-        size_t bitsLeftInFrame = bitsPerFrame;
-        size_t inputByteIndex = 0;
-        size_t targetFrameIndex = 0;
-        size_t targetByteIndex = 0;
-        Uint8* targetData = OFstatic_cast(Uint8*, results[0]->getPixelData());
-        for (size_t i = 0; i < numFrames * bitsPerFrame; i++)
+        // Slow path: frames are not byte-aligned, i.e. each byte of a frame is usually
+        // spread over two bytes of the input. All accessed bytes exist since there is
+        // at least 1 remaining bit after the full bytes.
+        const size_t fullBytes       = bitsPerFrame / 8;
+        const unsigned int remaining = OFstatic_cast(unsigned int, bitsPerFrame % 8);
+        for (size_t f = 0; f < numFrames; f++)
         {
-            // Get current bit from input
-            Uint8 bit = (pixData[inputByteIndex] >> (8 - bitsLeftInInputByte)) & 0x01;
-
-            // Set bit in current frame
-            targetData[targetByteIndex] |= (bit << (8 - bitsLeftInTargetByte));
-
-            // Move to next bit
-            bitsLeftInInputByte--;
-            bitsLeftInFrame--;
-            bitsLeftInTargetByte--;
-
-            if (bitsLeftInInputByte == 0)
+            const size_t firstBit    = f * bitsPerFrame;
+            const unsigned int shift = OFstatic_cast(unsigned int, firstBit % 8);
+            const Uint8* source      = pixData + firstBit / 8;
+            Uint8* target            = OFstatic_cast(Uint8*, results[f]->getPixelData());
+            for (size_t n = 0; n < fullBytes; n++)
             {
-                bitsLeftInInputByte = 8;
-                inputByteIndex++;
+                target[n] = OFstatic_cast(Uint8, (source[n] >> shift) | (source[n + 1] << (8 - shift)));
             }
-            if (bitsLeftInFrame == 0)
+            // Copy the remaining 1-7 bits, and leave the unused bits of the last byte 0
+            unsigned int lastByte = source[fullBytes] >> shift;
+            if (shift + remaining > 8)
             {
-                bitsLeftInFrame = bitsPerFrame;
-                targetFrameIndex++;
-                targetByteIndex = 0;
-                bitsLeftInTargetByte = 8;
-                if (targetFrameIndex < numFrames)
-                    targetData = OFstatic_cast(Uint8*, results[targetFrameIndex]->getPixelData());
+                lastByte |= OFstatic_cast(unsigned int, source[fullBytes + 1]) << (8 - shift);
             }
-            if (bitsLeftInTargetByte == 0)
-            {
-                bitsLeftInTargetByte = 8;
-                targetByteIndex++;
-            }
+            target[fullBytes] = OFstatic_cast(Uint8, lastByte & ((1u << remaining) - 1));
         }
     }
     return EC_Normal;
