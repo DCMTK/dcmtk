@@ -698,7 +698,8 @@ typedef long ssize_t;
 #endif
 
 
-/* Define if we are compiling with JasPer support. */
+/* Define if we are compiling with JasPer support (only affects the dcmjp2k
+   extension module) */
 #undef WITH_JASPER
 
 /* Define if we are compiling with libiconv support. */
@@ -713,7 +714,8 @@ typedef long ssize_t;
 /* Define if we are compiling with libxml support. */
 #undef WITH_LIBXML
 
-/* Define if we are compiling with OpenJPEG support. */
+/* Define if we are compiling with OpenJPEG support (only affects the dcmjp2k
+   extension module) */
 #undef WITH_OPENJPEG
 
 /* Define if we are compiling with OpenSSL support. */

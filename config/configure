@@ -764,7 +764,7 @@ with_libwrapinc
 with_libwrap
 with_openjpeginc
 with_openjpeg
-with_jasper
+enable_jasper
 with_libsndfileinc
 with_libsndfile
 with_libiconvinc
@@ -1427,6 +1427,8 @@ Optional Features:
   --enable-private-tags   enable private tag dictionary
   --disable-private-tags  don't enable private tag dictionary (default)
   --disable-rpath         do not hardcode runtime library paths
+  --enable-jasper         include JasPer support (default)
+  --disable-jasper        don't include JasPer support
   --enable-charconv=TYPE  enable character set conversion support
                           (libiconv/stdlibc/oficonv=default)
   --disable-charconv      disable character set conversion support
@@ -1465,8 +1467,6 @@ Optional Packages:
                           specified, otherwise OpenJPEG will not be found)
   --with-openjpeg         include OpenJPEG support (default: auto)
   --without-openjpeg      don't include OpenJPEG support
-  --with-jasper           include JasPer support (default: yes)
-  --without-jasper        don't include JasPer support
   --with-libsndfileinc=DIR
                           location of libsndfile includes and libraries
   --with-libsndfile       include libsndfile support (default: no)
@@ -10994,31 +10994,30 @@ fi
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether to include JasPer support" >&5
 printf %s "checking whether to include JasPer support... " >&6; }
 
-
-# Check whether --with-jasper was given.
-if test ${with_jasper+y}
+# Check whether --enable-jasper was given.
+if test ${enable_jasper+y}
 then :
-  withval=$with_jasper;  case "$withval" in
-  yes)
+  enableval=$enable_jasper;  case "$enableval" in
+  no)
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf "%s\n" "no" >&6; }
+    ;;
+  *)
     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
 printf "%s\n" "yes" >&6; }
     printf "%s\n" "#define WITH_JASPER 1" >>confdefs.h
 
     ;;
-  *)
-    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
-printf "%s\n" "no" >&6; }
-    ;;
   esac
 else case e in #(
-  e)  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
+  e) { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
 printf "%s\n" "yes" >&6; }
-    printf "%s\n" "#define WITH_JASPER 1" >>confdefs.h
+
+printf "%s\n" "#define WITH_JASPER 1" >>confdefs.h
 
  ;;
 esac
 fi
-
 
 
 

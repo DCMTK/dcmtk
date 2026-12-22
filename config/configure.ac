@@ -1194,7 +1194,7 @@ dnl -------------------------------------------------------
 AC_MY_OPENJPEG_PATH()
 
 AC_MSG_CHECKING(whether to include OpenJPEG support)
-AH_TEMPLATE(WITH_OPENJPEG, [Define if we are compiling with OpenJPEG support.])
+AH_TEMPLATE(WITH_OPENJPEG, [Define if we are compiling with OpenJPEG support (only affects the dcmjp2k extension module)])
 AC_ARG_WITH(openjpeg,
 [AS_HELP_STRING([--with-openjpeg], [include OpenJPEG support (default: auto)])
 AS_HELP_STRING([--without-openjpeg], [don't include OpenJPEG support])],
@@ -1223,23 +1223,22 @@ dnl Check for JasPer support
 dnl -------------------------------------------------------
 
 AC_MSG_CHECKING(whether to include JasPer support)
-AH_TEMPLATE(WITH_JASPER, [Define if we are compiling with JasPer support.])
-AC_ARG_WITH(jasper,
-[AS_HELP_STRING([--with-jasper], [include JasPer support (default: yes)])
-AS_HELP_STRING([--without-jasper], [don't include JasPer support])],
-[ case "$withval" in
-  yes)
+
+AC_ARG_ENABLE(jasper,
+[  --enable-jasper         include JasPer support (default)
+  --disable-jasper        don't include JasPer support],
+[ case "$enableval" in
+  no)
+    AC_MSG_RESULT(no)
+    ;;
+  *)
     AC_MSG_RESULT(yes)
     AC_DEFINE(WITH_JASPER)
     ;;
-  *)
-    AC_MSG_RESULT(no)
-    ;;
   esac ],
-  [ AC_MSG_RESULT(yes)
-    AC_DEFINE(WITH_JASPER) ]
+  AC_MSG_RESULT(yes)
+  AC_DEFINE(WITH_JASPER, 1, [Define if we are compiling with JasPer support (only affects the dcmjp2k extension module)])
 )
-
 
 dnl -------------------------------------------------------
 dnl Check for libsndfile support

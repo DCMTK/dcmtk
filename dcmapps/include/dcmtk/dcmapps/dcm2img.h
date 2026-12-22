@@ -979,7 +979,7 @@ int main(int argc, char *argv[])
 #elif defined(WITH_OPENJPEG)
      cmd.addSubGroup("JPEG 2000 codec:");
       cmd.addOption("--threads",            "+t",  1, "[t]hreads: integer (default: 1)",
-                                                      "use t threads in the decoder (not with --jasper)");
+                                                      "use t threads in the decoder");
 #endif
 #endif /* BUILD_DCM2IMG_AS_DCM2KIMG */
 
