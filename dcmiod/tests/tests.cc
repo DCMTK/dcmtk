@@ -33,6 +33,7 @@ OFTEST_REGISTER(dcmiod_component_check_max_length_violated);
 OFTEST_REGISTER(dcmiod_component_check_missing_value);
 OFTEST_REGISTER(dcmiod_component_check_vm_violated);
 OFTEST_REGISTER(dcmiod_component_check_vr_violated);
+OFTEST_REGISTER(dcmiod_module_check_value_on_write);
 OFTEST_REGISTER(dcmiod_codes);
 OFTEST_REGISTER(dcmiod_equipment_pixel_padding_value_vr);
 OFTEST_REGISTER(dcmiod_equipment_institutional_department_name);

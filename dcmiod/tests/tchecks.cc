@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2024-2025, OFFIS e.V.
+ *  Copyright (C) 2024-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -25,6 +25,7 @@
 #include "dcmtk/dcmdata/dcdict.h"
 #include "dcmtk/ofstd/oftest.h"
 #include "dcmtk/dcmiod/iodcommn.h"
+#include "dcmtk/dcmiod/modpatient.h"
 
 
 /** Setup that is run for all test cases.
@@ -182,4 +183,25 @@ OFTEST(dcmiod_component_check_missing_value)
     destination.clear();
     iod.setValueCheckOnWrite(OFFalse);
     OFCHECK(iod.write(destination) == EC_InvalidValue);
+}
+
+// Check that a module that is created on its own, i.e. without an IOD, refuses to
+// write invalid values by default, and that this can be disabled.
+OFTEST(dcmiod_module_check_value_on_write)
+{
+    // Make sure data dictionary is loaded
+    if (!dcmDataDict.isDictionaryLoaded())
+    {
+        OFCHECK_FAIL("no data dictionary loaded, check environment variable: " DCM_DICT_ENVIRONMENT_VARIABLE);
+        return;
+    }
+    IODPatientModule patient;
+    OFCHECK(patient.getValueCheckOnWrite());
+    OFCHECK(patient.setPatientBirthDate("INVALID", OFFalse /* don't check on insertion */).good());
+    DcmItem destination;
+    OFCHECK(patient.write(destination) == EC_ValueRepresentationViolated);
+    destination.clear();
+    patient.setValueCheckOnWrite(OFFalse);
+    OFCHECK(patient.write(destination).good());
+    OFCHECK(destination.tagExists(DCM_PatientBirthDate));
 }

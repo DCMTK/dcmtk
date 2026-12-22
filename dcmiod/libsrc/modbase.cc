@@ -56,7 +56,9 @@ IODComponent::IODComponent(IODComponent* parent)
     , m_Parent(parent)
     , m_HasOwnRules(OFTrue)
     , m_ExternalRules(OFFalse)
-    , m_CheckValueOnWrite()
+    // Without parent, nobody could disable the check for components that are
+    // nested in an IOD, so invalid values only lead to a warning in this case
+    , m_CheckValueOnWrite(OFFalse)
 {
     m_Item.reset(new DcmItem());
     m_Rules.reset(new IODRules());
@@ -286,7 +288,8 @@ OFBool IODComponent::getValueCheckOnWrite() const
 IODModule::IODModule()
     : IODComponent()
 {
-    // nothing to do, IODComponent does the work
+    // Modules check values on writing by default, no matter how they are created
+    m_CheckValueOnWrite = OFTrue;
 }
 
 IODModule::IODModule(const IODModule& rhs)
