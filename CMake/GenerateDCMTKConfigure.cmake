@@ -92,10 +92,18 @@ if(DCMTK_ENABLE_CHARSET_CONVERSION STREQUAL "oficonv" OR DCMTK_ENABLE_CHARSET_CO
   set(DCMTK_ENABLE_CHARSET_CONVERSION "DCMTK_CHARSET_CONVERSION_OFICONV")
   set(CHARSET_CONVERSION_LIBS)
 elseif(DCMTK_ENABLE_CHARSET_CONVERSION STREQUAL "libiconv" OR DCMTK_ENABLE_CHARSET_CONVERSION STREQUAL "DCMTK_CHARSET_CONVERSION_ICONV")
+  # stop if the user selected an implementation that is not available
+  if(NOT DCMTK_WITH_ICONV)
+    message(FATAL_ERROR "DCMTK_ENABLE_CHARSET_CONVERSION is set to \"libiconv\", but libiconv is not available (see INSTALL).")
+  endif()
   message(STATUS "Info: Building DCMTK with character set conversion support using libiconv")
   set(DCMTK_ENABLE_CHARSET_CONVERSION "DCMTK_CHARSET_CONVERSION_ICONV")
   set(CHARSET_CONVERSION_LIBS ${LIBICONV_LIBS})
 elseif(DCMTK_ENABLE_CHARSET_CONVERSION STREQUAL "stdlibc (iconv)" OR DCMTK_ENABLE_CHARSET_CONVERSION STREQUAL "DCMTK_CHARSET_CONVERSION_STDLIBC_ICONV")
+  # stop if the user selected an implementation that is not available
+  if(NOT DCMTK_WITH_STDLIBC_ICONV)
+    message(FATAL_ERROR "DCMTK_ENABLE_CHARSET_CONVERSION is set to \"stdlibc (iconv)\", but iconv is not available in the C standard library (see INSTALL).")
+  endif()
   message(STATUS "Info: Building DCMTK with character set conversion support using builtin iconv functions from the C standard library")
   set(DCMTK_ENABLE_CHARSET_CONVERSION "DCMTK_CHARSET_CONVERSION_STDLIBC_ICONV")
 else()
@@ -810,11 +818,11 @@ function(DCMTK_CHECK_ENABLE_LFS)
     set(DCMTK_ENABLE_LFS "off")
   elseif(DCMTK_ENABLE_LFS STREQUAL "lfs64" AND NOT DCMTK_LFS64_AVAILABLE)
     # test if the explicitly chosen implementation is really available
-    message(WARNING "LFS64 was enabled but LFS64 support is not available, focing DCMTK_ENABLE_LFS to \"off\"")
+    message(WARNING "LFS64 was enabled but LFS64 support is not available, forcing DCMTK_ENABLE_LFS to \"off\"")
     set(DCMTK_ENABLE_LFS "off")
   elseif(DCMTK_ENABLE_LFS STREQUAL "lfs" AND NOT DCMTK_LFS_AVAILABLE)
     # test if the explicitly chosen implementation is really available
-    message(WARNING "LFS was enabled but LFS support is not available, focing DCMTK_ENABLE_LFS to \"off\"")
+    message(WARNING "LFS was enabled but LFS support is not available, forcing DCMTK_ENABLE_LFS to \"off\"")
     set(DCMTK_ENABLE_LFS "off")
   endif()
   # create a list of available LFS types for the CMake GUI

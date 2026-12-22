@@ -365,9 +365,8 @@ set conversion can be used:
 
 DCMTK selects the built-in module oficonv by default.  Other implementations
 can be activated by the user via the "--enable-charconv" argument (Autoconf)
-or "DCMTK_ENABLE_CHARSET_CONVERSION" (CMake).  Selecting an implementation
-that is not available will be ignored, i.e. the user's choice will be
-overridden.
+or "DCMTK_ENABLE_CHARSET_CONVERSION" (CMake).  If the selected implementation
+is not available, the configuration stops with an error message.
 
 The exact values that can be chosen for "--enable-charconv" and
 DCMTK_ENABLE_CHARSET_CONVERSION are:
@@ -389,7 +388,11 @@ releases may work as well.
 
 When using CMake, a compiled version of the libiconv and libcharset libraries
 and include files must be available during compilation of DCMTK.  See section C
-for details.
+for details.  If the C standard library also provides an iconv implementation
+(e.g. on Linux), CMake's "find_package()" mechanism usually prefers this one
+over a separately installed libiconv.  In this case, the location of libiconv
+has to be specified with the CMake variables "Iconv_INCLUDE_DIR" and
+"Iconv_LIBRARY".
 
 
 B.7.2 Support for iconv provided in the C standard library
@@ -413,7 +416,10 @@ B.7.3 Known issues
 If both the iconv implementation from the C standard library and the libiconv
 are available in the default search paths, the wrong "<iconv.h>" file might be
 included independently from the user's choice, i.e. "--enable-charconv" or
-"DCMTK_ENABLE_CHARSET_CONVERSION".
+"DCMTK_ENABLE_CHARSET_CONVERSION".  If the file provided by libiconv is found
+first, both build systems also report that the C standard library does not
+provide an iconv implementation, and selecting it ("stdlibc") results in an
+error message.
 
 DCMTK currently has no mechanism to force including a certain "<iconv.h>"
 instead, so this has to be achieved by manually modifying the include paths

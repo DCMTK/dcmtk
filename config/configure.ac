@@ -1283,15 +1283,10 @@ AH_TEMPLATE(WITH_LIBICONV, [Define if we are compiling with libiconv support.])
 AC_ARG_WITH(libiconv,
 [AS_HELP_STRING([--with-libiconv], [include libiconv support (default: auto)])
 AS_HELP_STRING([--without-libiconv], [don't include libiconv support])],
-[ case "$withval" in
-  yes)
-    WITH_LIBICONV=yes
-    AC_DEFINE(WITH_LIBICONV)
-    ICONVLIBS="-liconv -lcharset"
-    ;;
-  *)
-    ;;
-  esac ],
+[],
+[ with_libiconv=yes ])
+dnl always check whether libiconv is available, even if "--with-libiconv" is given
+AS_IF([test "$with_libiconv" = "yes"],
 [ SAVELIBS="$LIBS"
   LIBS="$LIBS -liconv -lcharset"
   AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <iconv.h>]], [[iconv_t cd = iconv_open("", ""); iconv(cd, 0, 0, 0, 0); iconv_close(cd);]])],
@@ -1349,6 +1344,9 @@ AC_DEFUN([AC_CHOOSE_CHARSET_OFICONV],
 AC_DEFUN([AC_CHOOSE_CHARSET_LIBICONV],
 [
     AC_MSG_RESULT([yes, type=libiconv])
+    if test "$WITH_LIBICONV" != "yes"; then
+      AC_MSG_ERROR([libiconv selected with --enable-charconv, but not available])
+    fi
     CHARCONVLIBS="$ICONVLIBS"
     DCMTK_ENABLE_CHARSET_CONVERSION="DCMTK_CHARSET_CONVERSION_ICONV"
 ])
@@ -1356,6 +1354,9 @@ AC_DEFUN([AC_CHOOSE_CHARSET_LIBICONV],
 AC_DEFUN([AC_CHOOSE_CHARSET_STDLIBC_ICONV],
 [
     AC_MSG_RESULT([yes, type=stdlibc])
+    if test "$WITH_STDLIBC_ICONV" != "yes"; then
+      AC_MSG_ERROR([stdlibc selected with --enable-charconv, but iconv not available])
+    fi
     DCMTK_ENABLE_CHARSET_CONVERSION="DCMTK_CHARSET_CONVERSION_STDLIBC_ICONV"
 ])
 

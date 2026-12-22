@@ -11139,18 +11139,15 @@ printf %s "checking whether to include libiconv support... " >&6; }
 # Check whether --with-libiconv was given.
 if test ${with_libiconv+y}
 then :
-  withval=$with_libiconv;  case "$withval" in
-  yes)
-    WITH_LIBICONV=yes
-    printf "%s\n" "#define WITH_LIBICONV 1" >>confdefs.h
-
-    ICONVLIBS="-liconv -lcharset"
-    ;;
-  *)
-    ;;
-  esac
+  withval=$with_libiconv;
 else case e in #(
-  e)  SAVELIBS="$LIBS"
+  e)  with_libiconv=yes  ;;
+esac
+fi
+
+if test "$with_libiconv" = "yes"
+then :
+   SAVELIBS="$LIBS"
   LIBS="$LIBS -liconv -lcharset"
   cat confdefs.h - <<_ACEOF >conftest.$ac_ext
 /* end confdefs.h.  */
@@ -11172,10 +11169,8 @@ then :
 fi
 rm -f core conftest.err conftest.$ac_objext conftest.beam \
     conftest$ac_exeext conftest.$ac_ext
-  LIBS="$SAVELIBS"  ;;
-esac
+  LIBS="$SAVELIBS"
 fi
-
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $WITH_LIBICONV" >&5
 printf "%s\n" "$WITH_LIBICONV" >&6; }
 
@@ -11356,6 +11351,9 @@ printf "%s\n" "yes, type=oficonv" >&6; }
 
     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes, type=libiconv" >&5
 printf "%s\n" "yes, type=libiconv" >&6; }
+    if test "$WITH_LIBICONV" != "yes"; then
+      as_fn_error $? "libiconv selected with --enable-charconv, but not available" "$LINENO" 5
+    fi
     CHARCONVLIBS="$ICONVLIBS"
     DCMTK_ENABLE_CHARSET_CONVERSION="DCMTK_CHARSET_CONVERSION_ICONV"
 
@@ -11364,6 +11362,9 @@ printf "%s\n" "yes, type=libiconv" >&6; }
 
     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes, type=stdlibc" >&5
 printf "%s\n" "yes, type=stdlibc" >&6; }
+    if test "$WITH_STDLIBC_ICONV" != "yes"; then
+      as_fn_error $? "stdlibc selected with --enable-charconv, but iconv not available" "$LINENO" 5
+    fi
     DCMTK_ENABLE_CHARSET_CONVERSION="DCMTK_CHARSET_CONVERSION_STDLIBC_ICONV"
 
     ;;
