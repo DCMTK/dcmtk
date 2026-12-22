@@ -29,7 +29,7 @@ LOCALLIBS = -ldcmseg -ldcmfg -ldcmiod -ldcmimgle -ldcmdata \
 	-loflog -lofstd -loficonv $(ZLIBLIBS) $(CHARCONVLIBS) $(MATHLIBS)
 
 test_objs = tbigdim.o tconcat_binary.o tests.o tlabelmap.o tlabelmapbg.o \
-	troundtrip.o tsegments.o tutils.o
+	toverlap.o troundtrip.o tsegments.o tutils.o
 objs = $(test_objs)
 progs = tests
 

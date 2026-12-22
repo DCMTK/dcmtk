@@ -1344,7 +1344,7 @@ SOPInstanceReferenceMacro& DcmSegmentation::getReferencedPPS()
 
 const DcmIODTypes::FrameBase* DcmSegmentation::getFrame(const size_t& frameNo)
 {
-    if (frameNo > m_Frames.size() - 1)
+    if (frameNo >= m_Frames.size())
     {
         return NULL;
     }

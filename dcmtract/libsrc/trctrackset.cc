@@ -393,7 +393,7 @@ OFCondition TrcTrackSet::findMeasurementsByType(const CodeSequenceMacro& type,
 OFCondition TrcTrackSet::getMeasurement(const size_t measurementIndex,
                                         TrcMeasurement*& measurement)
 {
-  if (measurementIndex > m_Measurements.size() - 1)
+  if (measurementIndex >= m_Measurements.size())
   {
     return TRC_EC_NoSuchMeasurement;
   }

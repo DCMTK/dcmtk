@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2023-2025, Open Connections GmbH
+ *  Copyright (C) 2023-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -424,10 +424,11 @@ OFCondition OverlapUtil::getNonOverlappingSegments(SegmentGroups& segmentGroups)
                              << " exceeds maximum number of possible segments (2^32-1)");
                 return EC_IllegalParameter;
             }
-            // Loop over all groups and check whether the current segment overlaps with any of them
+            // Loop over all groups and use the first one that does not overlap with the current segment
             OFBool overlaps = OFFalse;
             for (size_t j = 0; j < m_nonOverlappingSegments.size(); ++j)
             {
+                overlaps = OFFalse;
                 // Loop over all segments in the current group
                 for (OFVector<Uint32>::iterator it = m_nonOverlappingSegments[j].begin();
                      it != m_nonOverlappingSegments[j].end();
@@ -569,8 +570,8 @@ OFCondition OverlapUtil::buildOverlapMatrix()
         m_segmentOverlapMatrix[i][i] = 0;
     }
     // Go through all logical frame positions, and compare all segments at each position
-    size_t index1, index2;
-    index1 = index2 = 0;
+    const Uint16 rows = m_seg->getRows();
+    const Uint16 cols = m_seg->getColumns();
     for (size_t i = 0; i < m_segmentsByPosition.size(); ++i)
     {
         DCMSEG_TRACE("getOverlappingSegments(): Comparing segments at logical frame position " << i);
@@ -579,16 +580,10 @@ OFCondition OverlapUtil::buildOverlapMatrix()
              it != m_segmentsByPosition[i].end();
              ++it)
         {
-            index1++;
-            for (OFVector<SegNumAndFrameNum>::iterator it2 = m_segmentsByPosition[i].begin();
-                 it2 != m_segmentsByPosition[i].end();
-                 ++it2)
+            // Compare each pair only once, i.e. start with the segment following the current one
+            for (OFVector<SegNumAndFrameNum>::iterator it2 = it + 1; it2 != m_segmentsByPosition[i].end(); ++it2)
             {
-                index2++;
-                // Skip comparison of same segments in reverse order (index2 < index1)
-                if (index2 <= index1)
-                    continue;
-                // Skip self-comparison (diagonal is always 0); (index1==index2)
+                // Skip self-comparison (diagonal is always 0)
                 if (it->m_segmentNumber != it2->m_segmentNumber)
                 {
                     // Check if we already have found an overlap on another logical frame, and if so, skip
@@ -604,7 +599,7 @@ OFCondition OverlapUtil::buildOverlapMatrix()
                     // Compare pixels of the frames referenced by each segments.
                     // If they overlap, mark as overlapping
                     OFBool overlap = OFFalse;
-                    checkFramesOverlap(it->m_frameNumber, it2->m_frameNumber, overlap);
+                    checkFramesOverlap(it->m_frameNumber, it2->m_frameNumber, rows, cols, overlap);
 
                     // Enter result into overlap matrix
                     m_segmentOverlapMatrix[(*it).m_segmentNumber - 1][(*it2).m_segmentNumber - 1] = overlap ? 1 : 0;
@@ -635,7 +630,11 @@ OFCondition OverlapUtil::buildOverlapMatrix()
     return EC_Normal;
 }
 
-OFCondition OverlapUtil::checkFramesOverlap(const Uint32& f1, const Uint32& f2, OFBool& overlap)
+OFCondition OverlapUtil::checkFramesOverlap(const Uint32& f1,
+                                            const Uint32& f2,
+                                            const Uint16 rows,
+                                            const Uint16 cols,
+                                            OFBool& overlap)
 {
     if (f1 == f2)
     {
@@ -647,11 +646,7 @@ OFCondition OverlapUtil::checkFramesOverlap(const Uint32& f1, const Uint32& f2, 
     OFCondition result;
     const DcmIODTypes::Frame<Uint8>* f1_data = OFstatic_cast(const DcmIODTypes::Frame<Uint8>*, m_seg->getFrame(f1));
     const DcmIODTypes::Frame<Uint8>* f2_data = OFstatic_cast(const DcmIODTypes::Frame<Uint8>*, m_seg->getFrame(f2));
-    Uint16 rows, cols;
-    // Cast to DcmSegmentation base class (DcmIodImage)
-    rows = m_seg->getRows();
-    cols = m_seg->getColumns();
-    if (rows * cols % 8 != 0)
+    if (OFstatic_cast(size_t, rows) * cols % 8 != 0)
     {
         // We must compare pixel by pixel of the unpacked frames (for now)
         result = checkFramesOverlapUnpacked(f1, f2, f1_data, f2_data, rows, cols, overlap);
@@ -689,12 +684,15 @@ OFCondition OverlapUtil::checkFramesOverlapBinary(const Uint32& f1,
         return EC_IllegalCall;
     }
     // Compare byte (8 pixels at once) using bitwise AND (if both have a 1 at the same position, they overlap)
-    for (size_t n = 0; n < f1_data->getLengthInBytes(); ++n)
+    const size_t length  = f1_data->getLengthInBytes();
+    const Uint8* pixels1 = f1_data->m_pixData;
+    const Uint8* pixels2 = f2_data->m_pixData;
+    for (size_t n = 0; n < length; ++n)
     {
-        if (f1_data->m_pixData[n] & f2_data->m_pixData[n])
+        if (pixels1[n] & pixels2[n])
         {
             DCMSEG_DEBUG("checkFramesOverlap(): Frames " << f1 << " and " << f2 << " do overlap, pixel value "
-                                                         << OFstatic_cast(Uint16, f1_data->m_pixData[n]) << " at index "
+                                                         << OFstatic_cast(Uint16, pixels1[n]) << " at index "
                                                          << n << " is the same");
             overlap = OFTrue;
             break;
@@ -764,7 +762,18 @@ OFCondition OverlapUtil::groupFramesByLogicalPosition()
         }
     }
 
+    if (m_framePositions.empty())
+    {
+        DCMSEG_ERROR("groupFramesByPosition(): No frames found");
+        return FG_EC_NotEnoughFrames;
+    }
+
     Uint8 relevantCoordinate = identifyChangingCoordinate(m_imageOrientation);
+    if (relevantCoordinate > 2)
+    {
+        DCMSEG_ERROR("groupFramesByPosition(): Cannot determine slice direction from Image Orientation (Patient)");
+        return EC_InvalidValue;
+    }
 
     // vec will contain all frame numbers that are at the same position
     OFVector<Uint32> vec;
@@ -816,18 +825,12 @@ Uint8 OverlapUtil::identifyChangingCoordinate(const OFVector<Float64>& imageOrie
     cross_product[1] = OverlapUtil::fabs(imageOrientation[2] * imageOrientation[3] - imageOrientation[0] * imageOrientation[5]);
     cross_product[2] = OverlapUtil::fabs(imageOrientation[0] * imageOrientation[4] - imageOrientation[1] * imageOrientation[3]);
     // Find out which coordinate is changing the most (biggest absolute coordinate value of cross product)
-    if ((cross_product[0] > cross_product[1]) && (cross_product[0] > cross_product[2]))
-    {
-        return 0;
-    }
-    if ((cross_product[1] > cross_product[0]) && (cross_product[1] > cross_product[2]))
-    {
-        return 1;
-    }
-    if ((cross_product[2] > cross_product[0]) && (cross_product[2] > cross_product[1]))
-    {
-        return 2;
-    }
-    // No clear winner
-    return 3;
+    // If this applies to more than one coordinate, any of them can be used.
+    Uint8 result = 0;
+    if (cross_product[1] > cross_product[result])
+        result = 1;
+    if (cross_product[2] > cross_product[result])
+        result = 2;
+    // Vectors that are parallel or zero do not define a slice direction
+    return (cross_product[result] > 0) ? result : 3;
 }

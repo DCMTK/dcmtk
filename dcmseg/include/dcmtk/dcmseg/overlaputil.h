@@ -283,10 +283,16 @@ protected:
     /** Checks whether the given two frames overlap
      *  @param  f1 Frame 1, provided by its physical frame number
      *  @param  f2 Frame 2, provided by its physical frame number
+     *  @param  rows Number of rows of the frame(s)
+     *  @param  cols Number of columns of the frame(s)
      *  @param  overlap Resulting overlap (overlaps if OFTrue, otherwise not)
      *  @return EC_Normal if successful, error otherwise
      */
-    OFCondition checkFramesOverlap(const Uint32& f1, const Uint32& f2, OFBool& overlap);
+    OFCondition checkFramesOverlap(const Uint32& f1,
+                                   const Uint32& f2,
+                                   const Uint16 rows,
+                                   const Uint16 cols,
+                                   OFBool& overlap);
 
     /** Checks whether the given two frames overlap by using comparing their pixel data
      *  by bitwise "and". This is very efficient, however, only works and is called (right now),
@@ -331,7 +337,8 @@ protected:
 
     /** Return the most relevant (changing) coordinate, computed by multiplying
      *  x and y vectors of the image orientation and selecting the coordinate
-     *  with the largest absolute value.
+     *  with the largest absolute value. If this applies to more than one
+     *  coordinate, the first one is returned.
      *  @param  imageOrientation Image orientation patient (3 coordinates for x vector,
      *  3 coordinates for y vector )
      *  @return 0 if x, 1 if y, 2 if z, 3 if not determinable

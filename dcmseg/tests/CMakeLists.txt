@@ -5,6 +5,7 @@ DCMTK_ADD_TEST_EXECUTABLE(dcmseg_tests
   tests.cc
   tlabelmap.cc
   tlabelmapbg.cc
+  toverlap.cc
   tsegments.cc
   troundtrip.cc
   tutils.cc
