@@ -956,6 +956,26 @@ size_t DcmSpecificCharacterSet::countCharactersInUTF8String(const OFString &utf8
 }
 
 
+OFBool DcmSpecificCharacterSet::containsNonASCIICharacters(const OFString &value,
+                                                           const OFString &charset)
+{
+    OFBool result = OFFalse;
+    // only the first value determines the initial state (without escape sequences)
+    OFString firstCharset = charset.substr(0, charset.find('\\'));
+    normalizeString(firstCharset, !MULTIPART, DELETE_LEADING, DELETE_TRAILING);
+    // with JIS X 0201, there is a yen sign and overline instead of backslash and tilde
+    const OFBool isJISX0201 = (firstCharset == "ISO_IR 13") || (firstCharset == "ISO 2022 IR 13");
+    const size_t length = value.length();
+    // iterate over the string of characters and search for the first non-ASCII character
+    for (size_t i = 0; (i < length) && !result; ++i)
+    {
+        const unsigned char c = OFstatic_cast(unsigned char, value.at(i));
+        result = (c > 127) || (c == '\033') || (isJISX0201 && ((c == '\\') || (c == '~')));
+    }
+    return result;
+}
+
+
 OFBool DcmSpecificCharacterSet::isNonASCIIConformMultiByteSingleValueCharacterSet(const OFString &charset)
 {
     // currently, only Chinese character sets are affected

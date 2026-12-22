@@ -232,3 +232,28 @@ OFTEST(dcmdata_specificCharacterSet_4)
         OFTEST_LOG_SKIPPED("character set conversion");
     }
 }
+
+
+OFTEST(dcmdata_specificCharacterSet_5)
+{
+    // check for non-ASCII characters (does not require a conversion library)
+    OFCHECK(!DcmSpecificCharacterSet::containsNonASCIICharacters("", ""));
+    OFCHECK(!DcmSpecificCharacterSet::containsNonASCIICharacters("Joerg", ""));
+    OFCHECK(!DcmSpecificCharacterSet::containsNonASCIICharacters("Joerg", "ISO_IR 192"));
+    OFCHECK(!DcmSpecificCharacterSet::containsNonASCIICharacters("Joerg", "ISO_IR 13"));
+    // Latin-1 and UTF-8
+    OFCHECK(DcmSpecificCharacterSet::containsNonASCIICharacters("J\366rg", ""));
+    OFCHECK(DcmSpecificCharacterSet::containsNonASCIICharacters("J\366rg", "ISO_IR 100"));
+    OFCHECK(DcmSpecificCharacterSet::containsNonASCIICharacters("J\303\266rg", "ISO_IR 192"));
+    // Japanese characters encoded with 7-bit codes, i.e. there is only an escape character
+    OFCHECK(DcmSpecificCharacterSet::containsNonASCIICharacters("\033$B;3ED\033(B", ""));
+    OFCHECK(DcmSpecificCharacterSet::containsNonASCIICharacters("\033$B;3ED\033(B", "\\ISO 2022 IR 87"));
+    // backslash and tilde are different in JIS X 0201
+    OFCHECK(!DcmSpecificCharacterSet::containsNonASCIICharacters("C:\\temp", ""));
+    OFCHECK(!DcmSpecificCharacterSet::containsNonASCIICharacters("~5", "ISO_IR 100"));
+    OFCHECK(!DcmSpecificCharacterSet::containsNonASCIICharacters("~5", "\\ISO 2022 IR 87"));
+    OFCHECK(!DcmSpecificCharacterSet::containsNonASCIICharacters("~5", "\\ISO 2022 IR 13"));
+    OFCHECK(DcmSpecificCharacterSet::containsNonASCIICharacters("C:\\temp", "ISO_IR 13"));
+    OFCHECK(DcmSpecificCharacterSet::containsNonASCIICharacters("~5", "ISO_IR 13 "));
+    OFCHECK(DcmSpecificCharacterSet::containsNonASCIICharacters("~5", "ISO 2022 IR 13\\ISO 2022 IR 87"));
+}

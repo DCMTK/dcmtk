@@ -230,6 +230,24 @@ class DCMTK_DCMDATA_EXPORT DcmSpecificCharacterSet
      */
     static size_t countCharactersInUTF8String(const OFString &utf8String);
 
+    /** check whether the given string contains any characters that are not part
+     *  of the DICOM default character repertoire (ASCII) when interpreted with
+     *  the given specific character set.  This applies to all 8-bit characters
+     *  and to escape sequences, which are used for code extension techniques.
+     *  If the (first) value of the character set is "ISO_IR 13" or "ISO 2022
+     *  IR 13", this also applies to the byte values of the backslash and tilde
+     *  since they represent the yen sign and overline.  This method does not
+     *  require an underlying character encoding library.
+     *  @note The string should only consist of a single value.  Otherwise, the
+     *    backslash that separates multiple values might also be reported.
+     *  @param  value    character string to be checked (single value)
+     *  @param  charset  specific character set value(s) used for this string,
+     *                   an empty string means that no value is specified
+     *  @return OFTrue if any non-ASCII characters are found, OFFalse otherwise
+     */
+    static OFBool containsNonASCIICharacters(const OFString &value,
+                                             const OFString &charset);
+
     /** check whether the given specific character set value belongs to a
      *  multi-byte character set that is only allowed as a single value in
      *  the DICOM attribute Specific Character Set (0008,0005) and that may
