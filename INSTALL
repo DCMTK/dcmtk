@@ -1004,7 +1004,6 @@ options), E.2 and E.3 (C++ standard and sanitizers) as well as F.2 to F.4
     DCMTK_WITH_TIFF                    --with-libtiff             ON / auto
     DCMTK_WITH_PNG                     --with-libpng              ON / auto
     DCMTK_WITH_XML                     --with-libxml              ON / auto
-    DCMTK_WITH_OPENJPEG                --with-openjpeg            ON / auto
     DCMTK_WITH_WRAP (not on Windows)   --with-libwrap             ON / auto
     DCMTK_WITH_SNDFILE                 --with-libsndfile          OFF / no
     DCMTK_WITH_ICONV                   --with-libiconv            ON / auto
@@ -1019,6 +1018,9 @@ options), E.2 and E.3 (C++ standard and sanitizers) as well as F.2 to F.4
     DCMTK_WITH_DOXYGEN                 -                          ON
     DCMTK_WITH_GRAPHVIZ                --with-graphviz            ON / auto
     DCMTK_ENABLE_MANPAGES              -                          (5)
+  Extension module dcmjp2k (JPEG 2000, available separately):
+    DCMTK_WITH_OPENJPEG                --with-openjpeg            ON / auto
+    DCMTK_WITH_JASPER                  --enable-jasper            ON / yes
 
 (1) "/usr/local" on Unix; CMake uses a subdirectory of "Program Files" on
     Windows.
@@ -1317,4 +1319,4 @@ Have fun.
 M. Eichelberg, J. Riesmeier, M. Onken, T. Xu, H. Roesen
 DCMTK Development Team, Oldenburg, Germany.
 
-Last revised: 2026-12-10.
+Last revised: 2026-12-22.
