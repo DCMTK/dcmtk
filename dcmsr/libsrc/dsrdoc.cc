@@ -798,7 +798,8 @@ OFCondition DSRDocument::read(DcmItem &dataset,
         /* update internal enumerated value and check Specific Character Set */
         getStringValueFromElement(SpecificCharacterSet, tmpString, -1 /* all components */);
         SpecificCharacterSetEnum = definedTermToCharacterSet(tmpString);
-        if ((SpecificCharacterSetEnum == CS_invalid) && !tmpString.empty())
+        /* there is not always a mapping to HTML/XML, so also check for a valid character set */
+        if ((SpecificCharacterSetEnum == CS_invalid) && !DcmSpecificCharacterSet::isValidCharacterSet(tmpString))
             printUnknownValueWarningMessage(DCM_SpecificCharacterSet, tmpString.c_str());
 
         /* read SR document tree */
@@ -2181,13 +2182,10 @@ OFCondition DSRDocument::renderHTML(STD_NAMESPACE ostream &stream,
             stream << "<?xml version=\"1.0\"";
             /* optional character set */
             tmpString = characterSetToXMLName(SpecificCharacterSetEnum);
-            if (!tmpString.empty())
-            {
-                if (tmpString != "?")
-                    stream << " encoding=\"" << tmpString << "\"";
-                else
-                    DCMSR_WARN("Cannot map SpecificCharacterSet to equivalent XML encoding");
-            }
+            if ((SpecificCharacterSetEnum == CS_invalid) || (tmpString == "?"))
+                DCMSR_WARN("Cannot map SpecificCharacterSet to equivalent XML encoding");
+            else if (!tmpString.empty())
+                stream << " encoding=\"" << tmpString << "\"";
             stream << "?>" << OFendl;
         }
 
@@ -2247,16 +2245,14 @@ OFCondition DSRDocument::renderHTML(STD_NAMESPACE ostream &stream,
             }
             /* optional character set */
             tmpString = characterSetToHTMLName(SpecificCharacterSetEnum);
-            if (!tmpString.empty())
+            if ((SpecificCharacterSetEnum == CS_invalid) || (tmpString == "?"))
+                DCMSR_WARN("Cannot map SpecificCharacterSet to equivalent HTML charset");
+            else if (!tmpString.empty())
             {
-                if (tmpString != "?")
-                {
-                    stream << "<meta http-equiv=\"Content-Type\" content=\"text/html; charset=" << tmpString << "\"";
-                    if (newFlags & HF_XHTML11Compatibility)
-                        stream << " /";
-                    stream << ">" << OFendl;
-                } else
-                    DCMSR_WARN("Cannot map SpecificCharacterSet to equivalent HTML charset");
+                stream << "<meta http-equiv=\"Content-Type\" content=\"text/html; charset=" << tmpString << "\"";
+                if (newFlags & HF_XHTML11Compatibility)
+                    stream << " /";
+                stream << ">" << OFendl;
             }
         }
         /* generator meta element referring to the DCMTK */
@@ -3035,7 +3031,8 @@ OFCondition DSRDocument::setSpecificCharacterSet(const OFString &value,
     {
         /* try to map the given string to an enum value */
         SpecificCharacterSetEnum = definedTermToCharacterSet(value);
-        if (SpecificCharacterSetEnum == CS_unknown)
+        /* there is not always a mapping to HTML/XML, so also check for a valid character set */
+        if ((SpecificCharacterSetEnum == CS_unknown) && !DcmSpecificCharacterSet::isValidCharacterSet(value))
             DCMSR_WARN("Setting unknown/unsupported value \"" << value << "\" for SpecificCharacterSet");
         /* in any case, store the passed string value */
         result = SpecificCharacterSet.putOFStringArray(value);
