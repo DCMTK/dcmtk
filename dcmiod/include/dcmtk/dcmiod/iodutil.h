@@ -1040,6 +1040,30 @@ public:
     static void resetValueCheckResult(OFCondition& result, const OFBool checkValue, DcmElement& elem);
 
 private:
+    /** Add given element to the dataset, see variant with IODRule parameter
+     *  @param  result Reference to status variable (checked before adding and
+     *          updated afterwards!)
+     *  @param  dataset Reference to DICOM dataset to which the element should
+     *          be added
+     *  @param  delem Pointer to DICOM element which should be added. The element
+     *          is always consumed by this function.
+     *  @param  tagKey Tag key of the element (used if delem is NULL)
+     *  @param  vm Value multiplicity to be checked for
+     *  @param  type Value type, i.e.\ "1", "1C", "2", "2C" or "3"
+     *  @param  moduleName Module name to be printed (might be NULL)
+     *  @param  checkValue If OFTrue, an invalid value is handled as an error,
+     *          otherwise only a warning is printed
+     *  @return Current value of 'result', EC_Normal if successful, an error code otherwise
+     */
+    static OFCondition addElementToDataset(OFCondition& result,
+                                           DcmItem& dataset,
+                                           DcmElement* delem,
+                                           const DcmTagKey& tagKey,
+                                           const OFString& vm,
+                                           const OFString& type,
+                                           const char* moduleName,
+                                           const OFBool checkValue);
+
     // We only have static functions so we do not need an instance of
     // this class so far.
 

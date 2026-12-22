@@ -217,7 +217,7 @@ IODRule* IODRule::clone()
     return copy;
 }
 
-OFString IODRule::getPrivateCreator() const
+const OFString& IODRule::getPrivateCreator() const
 {
     return m_PrivateCreator;
 }
@@ -227,22 +227,22 @@ DcmTagKey IODRule::getTagKey() const
     return m_Key;
 }
 
-OFString IODRule::getModule() const
+const OFString& IODRule::getModule() const
 {
     return m_Module;
 }
 
-OFString IODRule::getType() const
+const OFString& IODRule::getType() const
 {
     return m_Type;
 }
 
-OFString IODRule::getVM() const
+const OFString& IODRule::getVM() const
 {
     return m_VM;
 }
 
-OFString IODRule::getDefaultValue() const
+const OFString& IODRule::getDefaultValue() const
 {
     return m_DefaultValue;
 }
@@ -318,14 +318,13 @@ OFCondition IODRule::check(DcmItem& item, const OFBool quiet)
         return EC_Normal;
 
     OFCondition result;
-    const OFString tagName = DcmTag(m_Key).getTagName();
     DcmElement* elem       = NULL;
     OFCondition searchCond = item.findAndGetElement(m_Key, elem, OFFalse /* only this level */);
     /* NB: type 1C and 2C cannot be checked, assuming to be optional */
     if (((m_Type == "1") || (m_Type == "2")) && searchCond.bad())
     {
         if (!quiet)
-            DCMIOD_WARN(tagName << " " << m_Key << " absent in " << m_Module << " (type " << m_Type << ")");
+            DCMIOD_WARN(DcmTag(m_Key).getTagName() << " " << m_Key << " absent in " << m_Module << " (type " << m_Type << ")");
         result = EC_MissingAttribute;
     }
     else if ((elem == NULL) || elem->isEmpty(OFTrue /*normalize*/))
@@ -334,7 +333,7 @@ OFCondition IODRule::check(DcmItem& item, const OFBool quiet)
         if (((m_Type == "1") || (m_Type == "1C")) && searchCond.good())
         {
             if (!quiet)
-                DCMIOD_WARN(tagName << " " << m_Key << " empty in " << m_Module << " (type " << m_Type << ")");
+                DCMIOD_WARN(DcmTag(m_Key).getTagName() << " " << m_Key << " empty in " << m_Module << " (type " << m_Type << ")");
             result = EC_MissingValue;
         }
     }
@@ -344,32 +343,32 @@ OFCondition IODRule::check(DcmItem& item, const OFBool quiet)
         if (checkResult == EC_InvalidCharacter)
         {
             if (!quiet)
-                DCMIOD_WARN(tagName << " " << m_Key << " contains invalid character(s) in " << m_Module);
+                DCMIOD_WARN(DcmTag(m_Key).getTagName() << " " << m_Key << " contains invalid character(s) in " << m_Module);
             result = checkResult;
         }
         else if (checkResult == EC_ValueRepresentationViolated)
         {
             if (!quiet)
-                DCMIOD_WARN(tagName << " " << m_Key << " violates VR definition in " << m_Module);
+                DCMIOD_WARN(DcmTag(m_Key).getTagName() << " " << m_Key << " violates VR definition in " << m_Module);
             result = checkResult;
         }
         else if (checkResult == EC_ValueMultiplicityViolated)
         {
             const OFString vmText = (elem->getVR() == EVR_SQ) ? " #items" : " VM";
             if (!quiet)
-                DCMIOD_WARN(tagName << " " << m_Key << vmText << " != " << m_VM << " in " << m_Module);
+                DCMIOD_WARN(DcmTag(m_Key).getTagName() << " " << m_Key << vmText << " != " << m_VM << " in " << m_Module);
             result = checkResult;
         }
         else if (checkResult == EC_MaximumLengthViolated)
         {
             if (!quiet)
-                DCMIOD_WARN(tagName << " " << m_Key << " violates maximum VR length in " << m_Module);
+                DCMIOD_WARN(DcmTag(m_Key).getTagName() << " " << m_Key << " violates maximum VR length in " << m_Module);
             result = checkResult;
         }
         else if (checkResult.bad())
         {
             if (!quiet)
-                DCMIOD_DEBUG("INTERNAL ERROR while checking value of " << tagName << " " << m_Key << " in "
+                DCMIOD_DEBUG("INTERNAL ERROR while checking value of " << DcmTag(m_Key).getTagName() << " " << m_Key << " in "
                                                                        << m_Module);
             result = EC_InternalError;
         }

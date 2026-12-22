@@ -138,100 +138,122 @@ OFCondition DcmIODUtil::copyElementToDataset(OFCondition& result,
                                              const OFString& type,
                                              const char* moduleName)
 {
-    // Create temporary rule (in order to avoid code-copying)
-    IODRule rule(delem.getTag(), vm, type, moduleName, DcmIODTypes::IE_UNDEFINED);
-    return copyElementToDataset(result, dataset, delem, &rule);
+    if (result.bad())
+        return result;
+
+    // addElementToDataset() consumes element, so create a copy
+    DcmElement* copy = OFstatic_cast(DcmElement*, delem.clone());
+    if (!copy)
+        return EC_MemoryExhausted;
+
+    return addElementToDataset(result, dataset, copy, delem.getTag(), vm, type, moduleName, OFTrue /*checkValue*/);
 }
 
 OFCondition
 DcmIODUtil::addElementToDataset(OFCondition& result, DcmItem& dataset, DcmElement* delem, const IODRule* rule, const OFBool checkValue)
 {
-    OFBool insertionOK = OFFalse;
     if (result.good())
     {
-        if (rule != NULL)
-        {
-            // A rule that is not active on writing is skipped: the related
-            // attribute is not written (and, for type 1/2, its absence is not
-            // treated as an error). We own delem, so free it here.
-            if (!rule->isActiveOnWrite())
-            {
-                DCMIOD_DEBUG(DcmTag(rule->getTagKey()).getTagName()
-                             << " " << rule->getTagKey() << " not written to " << rule->getModule()
-                             << " (rule inactive on write)");
-                delete delem;
-                return EC_Normal;
-            }
-            // Create empty type 2 element if required
-            OFString type = rule->getType();
-            if (delem == NULL)
-            {
-                if (type == "2")
-                {
-                    delem = DcmItem::newDicomElement(rule->getTagKey());
-                    if (delem == NULL)
-                    {
-                        result = EC_MemoryExhausted;
-                        return result;
-                    };
-                }
-                else if (type != "1")
-                {
-                    // Not type 1 or type 2 means the is type 1C, 2C or 3. For those it is
-                    // fine to not insert anything
-                    return EC_Normal;
-                }
-                else
-                {
-                    // type 1 is missing
-                    DCMIOD_ERROR(DcmTag(rule->getTagKey()).getTagName()
-                                 << " " << rule->getTagKey() << " absent in " << rule->getModule() << " (type "
-                                 << rule->getType() << ")");
-                    result = IOD_EC_MissingAttribute;
-                    return result;
-                }
-            }
-            // At this point, we certainly have an element. Check its value (empty ok for type 2).
-            dcmtk::log4cplus::LogLevel logLevel;
-            if (checkValue) logLevel = dcmtk::log4cplus::ERROR_LOG_LEVEL; else logLevel = dcmtk::log4cplus::WARN_LOG_LEVEL;
-            if ((type == "2") || !delem->isEmpty())
-            {
-                // Insert non-empty element or empty "type 2" element. First, perform the insertion, and then
-                // check the value. This is (at least) required for checking the character set of string values which
-                // relies on the element context, i.e. the surrounding item or dataset.
-                result = dataset.insert(delem, OFTrue /*replaceOld*/);
-                if (result.good())
-                {
-                    result = checkElementValue(*delem,
-                                               rule->getVM(),
-                                               type,
-                                               result,
-                                               rule->getModule().c_str(),
-                                               logLevel);
-                    resetValueCheckResult(result, checkValue, *delem);
-                }
-                if (result.good())
-                {
-                    insertionOK = OFTrue;
-                }
-                // remove element if value is invalid
-                else
-                {
-                    dataset.remove(delem);
-                }
-            }
-            else if (type == "1")
-            {
-                // Empty element value not allowed for "type 1"
-                result = EC_InvalidValue;
-                checkElementValue(
-                    *delem, rule->getVM(), type, result, rule->getModule().c_str(), logLevel);
-            }
-        }
-        else
+        if (rule == NULL)
         {
             // No rule, no checks
             result = EC_CannotCheck;
+        }
+        else if (rule->isActiveOnWrite())
+        {
+            return addElementToDataset(result,
+                                       dataset,
+                                       delem,
+                                       rule->getTagKey(),
+                                       rule->getVM(),
+                                       rule->getType(),
+                                       rule->getModule().c_str(),
+                                       checkValue);
+        }
+        else
+        {
+            // A rule that is not active on writing is skipped: the related
+            // attribute is not written (and, for type 1/2, its absence is not
+            // treated as an error).
+            DCMIOD_DEBUG(DcmTag(rule->getTagKey()).getTagName()
+                         << " " << rule->getTagKey() << " not written to " << rule->getModule()
+                         << " (rule inactive on write)");
+        }
+    }
+    // Delete element since dataset did not take over ownership
+    delete delem;
+    return result;
+}
+
+OFCondition DcmIODUtil::addElementToDataset(OFCondition& result,
+                                            DcmItem& dataset,
+                                            DcmElement* delem,
+                                            const DcmTagKey& tagKey,
+                                            const OFString& vm,
+                                            const OFString& type,
+                                            const char* moduleName,
+                                            const OFBool checkValue)
+{
+    OFBool insertionOK = OFFalse;
+    if (result.good())
+    {
+        // Create empty type 2 element if required
+        if (delem == NULL)
+        {
+            if (type == "2")
+            {
+                delem = DcmItem::newDicomElement(tagKey);
+                if (delem == NULL)
+                {
+                    result = EC_MemoryExhausted;
+                    return result;
+                };
+            }
+            else if (type != "1")
+            {
+                // Not type 1 or type 2 means the is type 1C, 2C or 3. For those it is
+                // fine to not insert anything
+                return EC_Normal;
+            }
+            else
+            {
+                // type 1 is missing
+                DCMIOD_ERROR(DcmTag(tagKey).getTagName() << " " << tagKey << " absent in "
+                                                         << ((moduleName == NULL) ? "IOD" : moduleName) << " (type "
+                                                         << type << ")");
+                result = IOD_EC_MissingAttribute;
+                return result;
+            }
+        }
+        // At this point, we certainly have an element. Check its value (empty ok for type 2).
+        dcmtk::log4cplus::LogLevel logLevel;
+        if (checkValue) logLevel = dcmtk::log4cplus::ERROR_LOG_LEVEL; else logLevel = dcmtk::log4cplus::WARN_LOG_LEVEL;
+        if ((type == "2") || !delem->isEmpty())
+        {
+            // Insert non-empty element or empty "type 2" element. First, perform the insertion, and then
+            // check the value. This is (at least) required for checking the character set of string values which
+            // relies on the element context, i.e. the surrounding item or dataset.
+            result = dataset.insert(delem, OFTrue /*replaceOld*/);
+            if (result.good())
+            {
+                result = checkElementValue(*delem, vm, type, result, moduleName, logLevel);
+                resetValueCheckResult(result, checkValue, *delem);
+            }
+            if (result.good())
+            {
+                insertionOK = OFTrue;
+            }
+            // remove element if value is invalid
+            else
+            {
+                dataset.remove(delem);
+            }
+        }
+        else if (type == "1")
+        {
+            // Empty element value not allowed for "type 1"
+            result = EC_InvalidValue;
+            checkElementValue(*delem, vm, type, result, moduleName, logLevel);
         }
     }
     if (!insertionOK)

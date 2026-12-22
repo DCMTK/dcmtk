@@ -168,30 +168,30 @@ public:
     /** Get private creator of the related attribute
      *  @return The private creator of the attribute
      */
-    virtual OFString getPrivateCreator() const;
+    virtual const OFString& getPrivateCreator() const;
 
     /** The requirement type of the attribute (1, 1C, 2, 2C or 3)
      *  @return The requirement type of the attribute
      */
-    virtual OFString getType() const;
+    virtual const OFString& getType() const;
 
     /** The VM of the attribute as noted in the DICOM standard part 6,
      *  e.g.\ "1-n" or "2". For Sequences (VR SQ) whose VM is always 1 by the
      *  standard, this denotes the number of items permitted.
      *  @return The VM (or number of items permitted)
      */
-    virtual OFString getVM() const;
+    virtual const OFString& getVM() const;
 
     /** Get module (or component name) the related attribute belongs to
      *  @return The module or component name (e.g. "PatientModule" or
      *          "CodeSequenceMacro")
      */
-    virtual OFString getModule() const;
+    virtual const OFString& getModule() const;
 
     /** Get default value of this attribute
      *  @return The default value (might be empty)
      */
-    virtual OFString getDefaultValue() const;
+    virtual const OFString& getDefaultValue() const;
 
     /** Get Information Entity the related attribute belongs to
      *  @return The Information Entity (might be empty)
