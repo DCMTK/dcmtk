@@ -27,6 +27,7 @@
 #include "dcmtk/ofstd/ofvector.h"
 #include "dcmtk/ofstd/ofthread.h"
 #include "dcmtk/ofstd/ofmem.h"
+#include "dcmtk/dcmdata/dcdatset.h"
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcsequen.h"
 
@@ -129,6 +130,7 @@ FGInterface::ThreadedFGReader::ThreadedFGReader()
     , m_endFrame(0)
     , m_errorMutex(OFnullptr)
     , m_errorOccurred(OFnullptr)
+    , m_specificCharacterSet(OFnullptr)
 {
 }
 
@@ -141,7 +143,8 @@ void FGInterface::ThreadedFGReader::init(OFVector<DcmItem*>* perFrameItems,
                                          Uint32 endFrame,
                                          OFMutex* errorMutex,
                                          OFConditionConst* errorOccurred,
-                                         FGInterface* fgInterfacePtr)
+                                         FGInterface* fgInterfacePtr,
+                                         const OFString* specificCharacterSet)
 {
     m_perFrameItems = perFrameItems;
     m_perFrameItemsMutex = perFrameItemsMutex;
@@ -152,6 +155,7 @@ void FGInterface::ThreadedFGReader::init(OFVector<DcmItem*>* perFrameItems,
     m_errorMutex = errorMutex;
     m_errorOccurred = errorOccurred;
     m_fgInterfacePtr = fgInterfacePtr;
+    m_specificCharacterSet = specificCharacterSet;
 }
 
 FGInterface::ThreadedFGReader::~ThreadedFGReader()
@@ -169,6 +173,19 @@ void FGInterface::ThreadedFGReader::run()
         *m_errorOccurred = FG_EC_ParallelProcessingFailed;
         m_errorMutex->unlock();
         return;
+    }
+
+    // The per-frame items must not refer to their real parent while being read,
+    // since looking up the Specific Character Set in the dataset is not
+    // thread-safe. Therefore, each thread provides its own parent dataset that
+    // only contains the Specific Character Set.
+    DcmDataset threadDataset;
+    DcmSequenceOfItems threadSequence(DCM_PerFrameFunctionalGroupsSequence);
+    if (m_specificCharacterSet)
+    {
+        if (!m_specificCharacterSet->empty())
+            threadDataset.putAndInsertOFStringArray(DCM_SpecificCharacterSet, *m_specificCharacterSet);
+        threadSequence.setParent(&threadDataset);
     }
 
     // Iterate over all frames and read the functional groups
@@ -206,11 +223,9 @@ void FGInterface::ThreadedFGReader::run()
             return;
         }
         // Read the functional groups from the per-frame item
-        // Remove parent item since otherwise the code will try to access the parent item
-        // to find the Specific Character Set, and this will crash if multiple threads
-        // try to access the same parent item.
+        // Temporarily replace the parent, see above
         DcmSequenceOfItems* perFrameFGSeq = OFstatic_cast(DcmSequenceOfItems*, perFrameItem->getParent());
-        perFrameItem->setParent(OFnullptr);
+        perFrameItem->setParent(&threadSequence);
         OFCondition result = m_fgInterfacePtr->readSingleFG(*perFrameItem, *groupsOneFrame);
         perFrameItem->setParent(perFrameFGSeq); // Restore parent item
         if (result.bad())
@@ -450,7 +465,7 @@ OFCondition FGInterface::readPerFrameFG(DcmItem& dataset)
     Uint32 threadsUsed = findAdequateNumberOfThreads(OFstatic_cast(Uint32, numFrames), m_numThreads);
     if (threadsUsed > 1)
     {
-        result = readPerFrameFGParallel(*perFrame, m_numThreads);
+        result = readPerFrameFGParallel(*perFrame, threadsUsed);
     }
     else
     {
@@ -520,6 +535,21 @@ OFCondition FGInterface::readPerFrameFGParallel(DcmSequenceOfItems& perFrameFGSe
         count++;
     }
 
+    // Determine the Specific Character Set that applies to the per-frame items.
+    // Stays NULL if there is no dataset that could provide it.
+    OFString charset;
+    const OFString* charsetPtr = OFnullptr;
+    DcmItem* parentItem = perFrameInputItems[0]->getParentItem();
+    while ((parentItem != NULL) && (charsetPtr == OFnullptr))
+    {
+        if (parentItem->checkForSpecificCharacterSet())
+        {
+            parentItem->findAndGetOFStringArray(DCM_SpecificCharacterSet, charset);
+            charsetPtr = &charset;
+        }
+        parentItem = parentItem->getParentItem();
+    }
+
     // Create a mutex for error handling
     OFConditionConst errorOccurred = EC_Normal;
     OFMutex errorMutex;
@@ -539,7 +569,7 @@ OFCondition FGInterface::readPerFrameFGParallel(DcmSequenceOfItems& perFrameFGSe
                          &perFrameResultGroups, OFnullptr,
                          startFrame,
                          endFrame,
-                         &errorMutex, &errorOccurred, this);
+                         &errorMutex, &errorOccurred, this, charsetPtr);
     }
     // Start all threads
     for (Uint32 i = 0; i < numThreads; ++i)
@@ -782,7 +812,7 @@ OFCondition FGInterface::writePerFrameFG(DcmItem& dataset)
     Uint32 threadsUsed = findAdequateNumberOfThreads(OFstatic_cast(Uint32, numFrames), m_numThreads);
     if (threadsUsed > 1)
     {
-        result = writePerFrameFGParallel(dataset, m_numThreads);
+        result = writePerFrameFGParallel(dataset, threadsUsed);
     }
     else
     {
@@ -895,7 +925,8 @@ OFCondition FGInterface::writePerFrameFGParallel(DcmItem& dataset, const Uint32 
         DCMFG_ERROR("Error occurred in one or more threads: " << OFCondition(errorOccurred).text());
         return OFCondition(errorOccurred);
     }
-    // insert all per-frame items into the dataset
+    // insert all per-frame items into the dataset, without creating items for
+    // frames that do not have any functional groups
     OFCondition result;
     for (size_t idx = 0; idx < perFrameItems.size(); ++idx)
     {
@@ -904,7 +935,7 @@ OFCondition FGInterface::writePerFrameFGParallel(DcmItem& dataset, const Uint32 
         if (perFrameItem != NULL)
         {
             DCMFG_DEBUG("Inserting per-frame item for frame #" << frameNo);
-            result = dataset.insertSequenceItem(DCM_PerFrameFunctionalGroupsSequence, perFrameItem, OFstatic_cast(long, frameNo));
+            result = dataset.insertSequenceItem(DCM_PerFrameFunctionalGroupsSequence, perFrameItem, OFstatic_cast(long, idx));
             if (result.bad())
             {
                 DCMFG_ERROR("Error inserting per-frame item for frame #" << frameNo << ": " << result.text());

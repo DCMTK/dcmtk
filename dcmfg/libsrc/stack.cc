@@ -38,7 +38,8 @@ FGStack::FGStack(const OFString& stackID)
 
 OFBool FGStack::addFrame(const Uint32 frameNumber, const Uint32 inStackPos)
 {
-    m_FrameNumbers.insert(OFMake_pair(frameNumber, inStackPos));
+    // Overwrites the old position if the frame is already part of the stack
+    m_FrameNumbers[frameNumber] = inStackPos;
     return OFTrue;
 }
 
@@ -87,7 +88,7 @@ void FGStack::getFramesAtStackPos(const Uint32 inStackPos, OFVector<Uint32>& res
     {
         if ((*it).second == inStackPos)
         {
-            resultFrameNumbers.push_back((*it).second);
+            resultFrameNumbers.push_back((*it).first);
         }
         it++;
     }

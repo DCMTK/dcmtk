@@ -237,7 +237,7 @@ ConcatenationLoader::load(const OFString& concatenationUID, DcmDataset* dataset,
     if (concat != m_Concats.end())
     {
         Info* c = concat->second;
-        if (c || !c->m_Files.empty())
+        if (c && !c->m_Files.empty())
         {
             // Create dataset to work with from first concatenation instance
             DCMFG_DEBUG("Loading Concatenation " << concatenationUID << " from " << c->m_Files.size() << " instances");

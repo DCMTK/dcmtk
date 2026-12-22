@@ -23,6 +23,7 @@
 
 #include "dcmtk/dcmfg/fgfracon.h"
 #include "dcmtk/dcmfg/fginterface.h"
+#include "dcmtk/dcmfg/fgpixeltransform.h"
 #include "dcmtk/dcmfg/fgplanpo.h"
 #include "dcmtk/dcmfg/fgpixmsr.h"
 #include "dcmtk/ofstd/oftest.h"
@@ -446,5 +447,65 @@ OFTEST(dcmfg_fginterface_write_1based_frames)
             OFStandard::snprintf(buf, sizeof(buf), "F%u", f + 1);
             OFCHECK(val == buf);
         }
+    }
+}
+
+
+// Check that writing with multiple threads produces the same sequence as
+// writing with a single thread if there are frames without functional groups.
+OFTEST(dcmfg_fginterface_write_parallel_gaps)
+{
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    FGInterface fgi;
+    fgi.setCheckOnWrite(OFFalse);
+    // Use frames 1-20 and 31-50, i.e. frame 0 and frames 21-30 do not exist
+    for (Uint32 f = 1; f <= 50; f++)
+    {
+        if ((f > 20) && (f <= 30))
+            continue;
+        FGFrameContent fc;
+        OFCHECK(fc.setInStackPositionNumber(f).good());
+        OFCHECK(fgi.addPerFrame(f, fc).good());
+    }
+
+    DcmItem sequential, parallel;
+    OFCHECK(fgi.write(sequential).good());
+    fgi.setUseThreads(2);
+    OFCHECK(fgi.write(parallel).good());
+
+    DcmSequenceOfItems* perFrameSeq = NULL;
+    OFCHECK(parallel.findAndGetSequence(DCM_PerFrameFunctionalGroupsSequence, perFrameSeq).good());
+    if (perFrameSeq)
+    {
+        OFCHECK_EQUAL(perFrameSeq->card(), 40);
+    }
+    OFCHECK_EQUAL(sequential.compare(parallel), 0);
+}
+
+
+// Check that the functional group interface, which stores a copy of the given
+// functional group, keeps the sub type of Pixel Value Transformation groups.
+OFTEST(dcmfg_fginterface_pixel_value_transformation)
+{
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    FGPixelValueTransformation trans;
+    trans.setFGType(FGPixelValueTransformation::E_PixelValTrans_CT);
+    OFCHECK(trans.setRescaleIntercept("-1024").good());
+    OFCHECK(trans.setRescaleSlope("1").good());
+    OFCHECK(trans.setRescaleType("HU").good());
+
+    FGInterface fgi;
+    OFCHECK(fgi.addPerFrame(0, trans).good());
+    FGPixelValueTransformation* copy
+        = OFstatic_cast(FGPixelValueTransformation*, fgi.get(0, DcmFGTypes::EFG_PIXELVALUETRANSMETA));
+    OFCHECK(copy != NULL);
+    if (copy)
+    {
+        OFCHECK(copy->getFGType() == FGPixelValueTransformation::E_PixelValTrans_CT);
+        OFCHECK_EQUAL(copy->compare(trans), 0);
     }
 }

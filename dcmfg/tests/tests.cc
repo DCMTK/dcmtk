@@ -40,10 +40,16 @@ OFTEST_REGISTER(dcmfg_ct_acquisition_details);
 OFTEST_REGISTER(dcmfg_ct_table_dynamics);
 OFTEST_REGISTER(dcmfg_ct_position);
 OFTEST_REGISTER(dcmfg_derivation_image);
+OFTEST_REGISTER(dcmfg_derivation_image_compare);
 OFTEST_REGISTER(dcmfg_fgbase_fgunknown);
 OFTEST_REGISTER(dcmfg_frame_content);
+OFTEST_REGISTER(dcmfg_framesorter_ipp);
 OFTEST_REGISTER(dcmfg_irradiation_event_identification);
 OFTEST_REGISTER(dcmfg_real_world_value_mapping_first_last_value_mapped);
+OFTEST_REGISTER(dcmfg_stack_frames);
+OFTEST_REGISTER(dcmfg_stackinterface_clear);
+OFTEST_REGISTER(dcmfg_stackinterface_roundtrip);
+OFTEST_REGISTER(dcmfg_stackinterface_check);
 
 OFTEST_REGISTER(dcmfg_fginterface_add_get);
 OFTEST_REGISTER(dcmfg_fginterface_shared);
@@ -55,5 +61,7 @@ OFTEST_REGISTER(dcmfg_fginterface_write_read_roundtrip);
 OFTEST_REGISTER(dcmfg_fginterface_clear);
 OFTEST_REGISTER(dcmfg_fginterface_convert_shared_to_perframe);
 OFTEST_REGISTER(dcmfg_fginterface_write_1based_frames);
+OFTEST_REGISTER(dcmfg_fginterface_write_parallel_gaps);
+OFTEST_REGISTER(dcmfg_fginterface_pixel_value_transformation);
 
 OFTEST_MAIN("dcmfg")

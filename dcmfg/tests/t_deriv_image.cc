@@ -172,3 +172,45 @@ OFTEST(dcmfg_derivation_image)
     OFCHECK(clone->compare(fg) == 0);
     delete clone;
 }
+
+
+// Check that comparing Derivation Image functional groups considers all parts
+// of the source image items, and copes with a different number of items.
+OFTEST(dcmfg_derivation_image_compare)
+{
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    CodeSequenceMacro derivCode("CODE_VALUE", "99DCMFG", "Code Meaning Derivation Description");
+    CodeSequenceMacro purpose("PURPOSE CODE", "99DCMFG", "Code Meaning Purpose");
+    OFVector<ImageSOPInstanceReferenceMacro> refs(1);
+    OFCHECK(refs[0].setReferencedSOPClassUID(UID_CTImageStorage).good());
+    OFCHECK(refs[0].setReferencedSOPInstanceUID("1.2.3.4").good());
+    OFunique_ptr<FGDerivationImage> fg1(FGDerivationImage::createMinimal(refs, "Desc", derivCode, purpose));
+    OFunique_ptr<FGDerivationImage> fg2(FGDerivationImage::createMinimal(refs, "Desc", derivCode, purpose));
+    OFCHECK(fg1 && fg2);
+    if (!fg1 || !fg2)
+        return;
+    OFCHECK_EQUAL(fg1->compare(*fg1), 0);
+    OFCHECK_EQUAL(fg1->compare(*fg2), 0);
+
+    // Different image reference
+    SourceImageItem* source = fg2->getDerivationImageItems()[0]->getSourceImageItems()[0];
+    OFCHECK(source->getImageSOPInstanceReference().setReferencedSOPInstanceUID("1.2.3.5").good());
+    OFCHECK(fg1->compare(*fg2) != 0);
+    OFCHECK(source->getImageSOPInstanceReference().setReferencedSOPInstanceUID("1.2.3.4").good());
+    OFCHECK_EQUAL(fg1->compare(*fg2), 0);
+
+    // Different value for Spatial Locations Preserved
+    OFCHECK(source->setSpatialLocationsPreserved("YES", OFTrue).good());
+    OFCHECK(fg1->compare(*fg2) != 0);
+    OFCHECK(source->setSpatialLocationsPreserved("", OFTrue).good());
+
+    // Different number of source images and derivation codes
+    fg2->getDerivationImageItems()[0]->getSourceImageItems().push_back(new SourceImageItem());
+    OFCHECK(fg1->compare(*fg2) != 0);
+    OFCHECK(fg2->compare(*fg1) != 0);
+    fg2->getDerivationImageItems()[0]->getDerivationCodeItems().push_back(new CodeSequenceMacro(derivCode));
+    OFCHECK(fg1->compare(*fg2) != 0);
+    OFCHECK(fg2->compare(*fg1) != 0);
+}

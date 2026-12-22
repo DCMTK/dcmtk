@@ -428,6 +428,9 @@ protected:
         /// It is set by the init() method and used in the run() method to read
         /// each functional group
         FGInterface* m_fgInterfacePtr; // Pointer to the FGInterface instance to read from
+        /// Specific Character Set that applies to the per-frame items (might be
+        /// empty), or NULL if it is unknown
+        const OFString* m_specificCharacterSet;
 
         /** Initialize the thread
          * @param perFrameItems Input vector of per-frame items, one item per frame
@@ -443,6 +446,8 @@ protected:
          *        during reading. The main thread can check this variable to see if an error occurred.
          * @param fgInterfacePtr Pointer to the FGInterface instance;
          *        used to access its readSingleFG() method
+         * @param specificCharacterSet Specific Character Set that applies to the
+         *        per-frame items (might be empty), or NULL if it is unknown
          */
         void init(OFVector<DcmItem*>* perFrameItems,
                   OFMutex* perFrameItemsMutex,
@@ -452,7 +457,8 @@ protected:
                   Uint32 endFrame,
                   OFMutex* errorMutex,
                   OFConditionConst* errorOccurred,
-                  FGInterface* fgInterfacePtr);
+                  FGInterface* fgInterfacePtr,
+                  const OFString* specificCharacterSet);
 
         /// Default constructor
         ThreadedFGReader();

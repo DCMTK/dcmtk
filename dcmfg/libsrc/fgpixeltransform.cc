@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2016-2019, Open Connections GmbH
+ *  Copyright (C) 2016-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -138,14 +138,7 @@ void FGPixelValueTransformation::clearData()
 
 FGBase* FGPixelValueTransformation::clone() const
 {
-    if (FGPixelValueTransformation* copy = new FGPixelValueTransformation)
-    {
-        copy->m_RescaleIntercept = m_RescaleIntercept;
-        copy->m_RescaleSlope     = m_RescaleSlope;
-        copy->m_RescaleType      = m_RescaleType;
-        return copy;
-    }
-    return OFnullptr;
+    return new FGPixelValueTransformation(*this);
 }
 
 OFCondition FGPixelValueTransformation::read(DcmItem& item)

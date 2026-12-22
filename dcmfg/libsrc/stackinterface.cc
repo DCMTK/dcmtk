@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2021, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -31,24 +31,16 @@ FGStackInterface::FGStackInterface()
 
 FGStackInterface::~FGStackInterface()
 {
-    while (m_Stacks.size() != 0)
-    {
-        OFMap<OFString, FGStack*>::iterator it = m_Stacks.begin();
-        FGStack* toDelete                      = (*it).second;
-        m_Stacks.erase(it);
-        delete toDelete;
-    }
+    FGStackInterface::clear();
 }
 
 void FGStackInterface::clear()
 {
-    size_t stackSize = m_Stacks.size();
-    OFMap<OFString, FGStack*>::iterator it;
-    for (size_t count = 0; count < stackSize; count++)
+    for (OFMap<OFString, FGStack*>::iterator it = m_Stacks.begin(); it != m_Stacks.end(); ++it)
     {
-        it = m_Stacks.begin();
-        m_Stacks.erase(it);
+        delete (*it).second;
     }
+    m_Stacks.clear();
 }
 
 OFCondition FGStackInterface::read(FGInterface& fgSource)
@@ -68,22 +60,14 @@ OFCondition FGStackInterface::read(FGInterface& fgSource)
             if ((fracon->getStackID(stackID).good()) && (fracon->getInStackPositionNumber(inStackPos).good()))
             {
                 // Check whether this is a stack ID we do not know yet
-                OFMap<OFString, FGStack*>::iterator it = m_Stacks.begin();
-                while (it != m_Stacks.end())
+                OFMap<OFString, FGStack*>::iterator it = m_Stacks.find(stackID);
+                if (it != m_Stacks.end())
                 {
-                    // If this is an old stack, add frame to it
-                    if ((*it).second->getStackID() == stackID)
-                    {
-                        // Add frame to stack if it is not in yet
-                        if ((*it).second->getInStackPos(OFstatic_cast(Uint32, count)) == 0)
-                        {
-                            (*it).second->addFrame(OFstatic_cast(Uint32, count), inStackPos);
-                        }
-                    }
-                    it++;
+                    // This is an old stack, add frame to it
+                    (*it).second->addFrame(OFstatic_cast(Uint32, count), inStackPos);
                 }
                 // If this is a new stack, add it to the list
-                if (it == m_Stacks.end())
+                else
                 {
                     FGStack* stack = new FGStack(stackID);
                     if (stack == NULL)
@@ -153,8 +137,7 @@ OFCondition FGStackInterface::write(FGInterface& fgDestination)
             if (result.good())
                 result = fg->setStackID(stackID);
             if (result.good())
-                result = fg->setInStackPositionNumber(inStackPos
-                                                      + 1 /* vector counts from 0, position in DICOM starts with 1 */);
+                result = fg->setInStackPositionNumber(inStackPos);
             if (result.bad())
             {
                 DCMFG_ERROR("Could not create or add stack with ID " << stackID << " to frame " << frameNo << ": "
@@ -248,19 +231,20 @@ size_t FGStackInterface::checkContext(FGStack* stack, FGInterface* context)
     // in-stack position is in range with the number of available frames
     size_t errors                       = 0;
     const OFMap<Uint32, Uint32>& frames = stack->m_FrameNumbers;
-    FGStack::const_iterator it          = frames.begin();
-    for (size_t count = 0; count < numFrames; count++)
+    for (FGStack::const_iterator it = frames.begin(); it != frames.end(); ++it)
     {
-        // Frame number must be in range
-        if ((*it).first > numFrames)
+        // Frame number (starting from 0) must be in range
+        if ((*it).first >= numFrames)
         {
-            DCMFG_ERROR("Stack references frame #" << (*it).first << " but only #" << numFrames << " frames exist");
+            DCMFG_ERROR("Stack references frame #" << (*it).first << " but only " << numFrames << " frames exist");
             errors++;
         }
-        if ((*it).second > numFrames)
+        // In-stack position (starting from 1) must be in range
+        if (((*it).second == 0) || ((*it).second > numFrames))
         {
-            DCMFG_ERROR("Stack references in-stack position #" << (*it).first << " but only #" << numFrames
-                                                               << " frames exist");
+            DCMFG_ERROR("Stack references in-stack position #" << (*it).second << " for frame #" << (*it).first
+                                                               << " but only positions 1 to " << numFrames
+                                                               << " are permitted");
             errors++;
         }
     }

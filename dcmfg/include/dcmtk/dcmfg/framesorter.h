@@ -33,7 +33,8 @@
 #include "dcmtk/ofstd/ofcond.h"
 #include "dcmtk/dcmfg/fgtypes.h"
 
-#include <stdlib.h>                     // for qsort
+#include <algorithm>                    // for std::stable_sort
+#include <stdlib.h>                     // for atof
 
 typedef OFVector<Float64> ImagePosition;      // Image Position Patient
 typedef OFPair<Uint32, Float64> FrameWithPos; // DICOM frame number and Image Position Patient
@@ -307,7 +308,7 @@ public:
         results.errorCode = FG_EC_TooManyItems;
         return;
     }
-    OrderedFrameItem* orderedFrameItems = new OrderedFrameItem[numFrames];
+    OFVector<OrderedFrameItem> orderedFrameItems(numFrames);
 
     for(Uint32 frameId=0;frameId<numFrames;frameId++)
     {
@@ -337,15 +338,14 @@ public:
       orderedFrameItems[frameId].framePos = sOrigin;
     }
 
-    qsort(&orderedFrameItems[0], numFrames, sizeof(OrderedFrameItem), &compareIPPKeys);
+    // Frames with the same key keep their order
+    std::stable_sort(orderedFrameItems.begin(), orderedFrameItems.end(), compareIPPKeys);
 
     for(Uint32 count=0;count<numFrames;count++)
     {
       results.frameNumbers.push_back(orderedFrameItems[count].frameId);
       results.framePositions.push_back(orderedFrameItems[count].framePos);
     }
-
-    delete [] orderedFrameItems;
 
     return;
   }
@@ -386,32 +386,20 @@ private:
   }
 
 
-  /** Compare function for qsort to sort OrderedFrameItem by their key.
-   *  @param a Pointer to first OrderedFrameItem
-   *  @param b Pointer to second OrderedFrameItem
-   *  @return Negative value if a < b, zero if a == b, positive if a > b
+  /** Compare function used to sort OrderedFrameItem by their key
+   *  @param a First OrderedFrameItem
+   *  @param b Second OrderedFrameItem
+   *  @return OFTrue if a must be sorted before b, OFFalse otherwise. Keys that
+   *          are not a number (NaN) are sorted behind all other keys.
    */
-  static int compareIPPKeys(const void *a, const void *b);
+  static OFBool compareIPPKeys(const OrderedFrameItem& a, const OrderedFrameItem& b)
+  {
+    return (a.key < b.key) || ((a.key == a.key) && (b.key != b.key));
+  }
 
   /// The slice direction vector
   OFVector<Float64> sliceDirection;
 
 };
-
-/* Compare function to compare OrderedFrameItem by their key.
- *  @param a Pointer to first OrderedFrameItem
- *  @param b Pointer to second OrderedFrameItem
- *  @return Returns 1 for a > b, -1 otherwise
- */
-int FrameSorterIPP::compareIPPKeys(const void *a, const void *b)
-{
-  FrameSorterIPP::OrderedFrameItem *i1, *i2;
-  i1 = (FrameSorterIPP::OrderedFrameItem*) a;
-  i2 = (FrameSorterIPP::OrderedFrameItem*) b;
-  if(i1->key > i2->key)
-    return 1;
-  else
-    return -1;
-}
 
 #endif // FRAMESORTHER_H

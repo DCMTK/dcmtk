@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2016-2025, Open Connections GmbH
+ *  Copyright (C) 2016-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -280,11 +280,11 @@ OFCondition SourceImageItem::check() const
 int SourceImageItem::compare(const SourceImageItem& rhs) const
 {
     int result = this->m_PurposeOfReferenceCode.compare(rhs.m_PurposeOfReferenceCode);
-    if (result != 0)
+    if (result == 0)
     {
         result = this->m_ImageSOPInstanceReference.compare(rhs.m_ImageSOPInstanceReference);
     }
-    if (result != 0)
+    if (result == 0)
     {
         result = this->m_SpatialLocationsPreserved.compare(rhs.m_SpatialLocationsPreserved);
     }
@@ -394,7 +394,7 @@ void DerivationImageItem::clearData()
 int DerivationImageItem::compare(const DerivationImageItem& rhs) const
 {
     if (this == &rhs)
-        return OFTrue;
+        return 0;
 
     int result = m_DerivationDescription.compare(rhs.m_DerivationDescription);
     if (result != 0)
@@ -402,8 +402,15 @@ int DerivationImageItem::compare(const DerivationImageItem& rhs) const
 
     size_t numThis = m_DerivationCodeItems.size();
     size_t numRhs  = rhs.m_DerivationCodeItems.size();
-    size_t maxSize = (numThis > numRhs) ? numThis : numRhs;
-    for (size_t count = 0; count < maxSize; count++)
+    if (numThis < numRhs)
+    {
+        return 1;
+    }
+    else if (numThis > numRhs)
+    {
+        return -1;
+    }
+    for (size_t count = 0; count < numThis; count++)
     {
         int error = (*m_DerivationCodeItems[count]).compare(*(rhs.m_DerivationCodeItems[count]));
         if (error != 0)
@@ -411,6 +418,9 @@ int DerivationImageItem::compare(const DerivationImageItem& rhs) const
             return error;
         }
     }
+
+    numThis = m_SourceImageItems.size();
+    numRhs  = rhs.m_SourceImageItems.size();
     if (numThis < numRhs)
     {
         return 1;
@@ -419,25 +429,13 @@ int DerivationImageItem::compare(const DerivationImageItem& rhs) const
     {
         return -1;
     }
-
-    numThis = m_SourceImageItems.size();
-    numRhs  = rhs.m_SourceImageItems.size();
-    maxSize = (numThis > numRhs) ? numThis : numRhs;
-    for (size_t count = 0; count < maxSize; count++)
+    for (size_t count = 0; count < numThis; count++)
     {
         int error = (*m_SourceImageItems[count]).compare(*(rhs.m_SourceImageItems[count]));
         if (error != 0)
         {
             return error;
         }
-    }
-    if (numThis < numRhs)
-    {
-        return 1;
-    }
-    else if (numThis > numRhs)
-    {
-        return -1;
     }
 
     // If we get here, the object values must be identical
