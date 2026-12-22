@@ -227,7 +227,8 @@ DCMTK can make use of the following third-party libraries:
 - libwrap: Support for network access control (TCP wrapper)
 - For character set support, either one of:
   - oficonv (default, and built into DCMTK)
-  - libiconv (GNU, standalone or provided by the C standard library)
+  - libiconv (GNU)
+  - iconv implementation provided by the C standard library
 
 Further information about each of the libraries can be found below.  These
 libraries are usually detected automatically on Unix-like operating systems
@@ -532,23 +533,29 @@ Through CMake, perform the following steps:
        set "DCMTK_WITH_ZLIB" to "ON" and
        set "WITH_ZLIBINC" e.g. to "C:\zlib-1.3.2"
 
+     libiconv support:
+       set "DCMTK_WITH_ICONV" to "ON" and
+       set "WITH_LIBICONVINC" e.g. to "C:\libiconv-1.19"
+       (only needed if libiconv is selected, see section B.7)
+
    All these variables are set to "ON" by default.  If the corresponding
    directory is not specified, CMake turns the support off and prints a
    warning.
 
    In order to turn the support of a certain external library off, set the
    value of the corresponding variable ("DCMTK_WITH_XML", "DCMTK_WITH_PNG",
-   "DCMTK_WITH_TIFF", "DCMTK_WITH_OPENSSL" or "DCMTK_WITH_ZLIB") to "OFF".
+   "DCMTK_WITH_TIFF", "DCMTK_WITH_OPENSSL", "DCMTK_WITH_ZLIB" or
+   "DCMTK_WITH_ICONV") to "OFF".
 
    (Please note that the include files of all external libraries are always
    expected in a directory named "include" below the directory that is
    specified in "WITH_LIBXMLINC", "WITH_LIBPNGINC", "WITH_LIBTIFFINC",
-   "WITH_OPENSSLINC" or "WITH_ZLIBINC".)
+   "WITH_OPENSSLINC", "WITH_ZLIBINC" or "WITH_LIBICONVINC".)
 
    (Please note also that the library files of all external libraries are always
    expected in a directory named "lib" below the directory that is specified in
-   "WITH_LIBXMLINC", "WITH_LIBPNGINC", "WITH_LIBTIFFINC", "WITH_OPENSSLINC"
-   or "WITH_ZLIBINC".  Moreover, note that the following
+   "WITH_LIBXMLINC", "WITH_LIBPNGINC", "WITH_LIBTIFFINC", "WITH_OPENSSLINC",
+   "WITH_ZLIBINC" or "WITH_LIBICONVINC".  Moreover, note that the following
    filenames must be used for the corresponding lib files:
 
      libxml2:
@@ -573,6 +580,10 @@ Through CMake, perform the following steps:
        "zlib_d.lib"        - debug version
        "zlib_o.lib"        - release version (optimized)
 
+     libiconv:
+       "libiconv_d.lib"    - debug version
+       "libiconv_o.lib"    - release version (optimized)
+
    The debug and release versions of all libraries must be compiled with the
    same runtime library dependency as DCMTK (i.e., /MT[d] or /MD[d]).
    By default, DCMTK is compiled with /MTd for Debug and /MT for Release mode
@@ -580,15 +591,15 @@ Through CMake, perform the following steps:
    "BUILD_SHARED_LIBS" (see below) are set to true, in which case DCMTK is
    compiled with /MDd for Debug and /MD for Release mode.
 
-   Precompiled versions of all libraries (for both /MT[d] and /MD[d]) can
-   be downloaded from https://dcmtk.org/develop/#lib-win .
+   Precompiled versions of all libraries except for libiconv (for both /MT[d]
+   and /MD[d]) can be downloaded from https://dcmtk.org/develop/#lib-win .
 
 
    In the CMake GUI, there are a few more settings that can be modified
    to affect the way DCMTK is compiled.  The most important of these are:
 
     - DCMTK_OVERWRITE_WIN32_COMPILER_FLAGS: By default, DCMTK will compile
-      using the default compiler options selected by CMake.  When this macro
+      using the default compiler options selected by CMake.  When this option
       is enabled, these default options are modified based on the value
       of the "DCMTK_COMPILE_WIN32_MULTITHREADED_DLL" setting (see below).
       When disabled, the runtime library is selected by CMake (usually
@@ -614,6 +625,7 @@ Through CMake, perform the following steps:
       data files (such as the DICOM dictionary "dicom.dic" and the oficonv
       character set mapping tables) and configuration files to be installed
       and expected in a subdirectory of the "ProgramData" directory.
+      Default: OFF.
 
 6. Press "Configure" a second time.  (CMake will adjust the configuration
    according to the displayed specifications.)
@@ -703,7 +715,7 @@ The format is "NAME:TYPE=VALUE".  Use ccmake to find out the variable names and
 their types ("BOOL" with "TRUE"/"FALSE" or "STRING").  Some of the more
 important variables are:
 
-  - BUILD_APPS: Build the DCMTK command line tools? Default: ON.
+  - BUILD_APPS: Build the DCMTK command line tools?  Default: ON.
   - BUILD_SHARED_LIBS: Build the DCMTK libraries as shared libraries?
     Default: OFF.
   - CMAKE_BUILD_TYPE: Debug or Release build.  Default: Release.
@@ -773,8 +785,9 @@ In this case, CMake expects all test results that are normally achieved by
 executing certain test programs to be provided by the user on the command line.
 In detail, these are the variables that need to be provided:
 
-  The following variables are only used when compiling with libiconv support
-  and can otherwise be set to default values:
+  The following variables are required if libiconv has been found or if the C
+  standard library provides an iconv implementation, even if DCMTK is configured
+  to use oficonv.  In the latter case, they can be set to default values:
   - DCMTK_ICONV_FLAGS_ANALYZED: should always be set to TRUE
   - DCMTK_FIXED_ICONV_CONVERSION_FLAGS: The output printed by the test program
     "config/tests/iconv.cc", when run on the target platform.  This value is
@@ -785,8 +798,9 @@ In detail, these are the variables that need to be provided:
     - "DiscardIllegalSequences"
   - DCMTK_STDLIBC_ICONV_HAS_DEFAULT_ENCODING: true if the test program
     "config/tests/lciconv.cc" exits with a return code of zero, false otherwise.
-    This test determines if libiconv has a default encoding, i.e. if
-    "iconv_open()" accepts "" as an argument.  Use FALSE as default.
+    This test determines if the iconv implementation of the C standard library
+    has a default encoding, i.e. if "iconv_open()" accepts "" as an argument.
+    Use FALSE as default.
 
 For further information on cross-compiling DCMTK, see:
 https://support.dcmtk.org/redmine/projects/dcmtk/wiki/Cross_Compiling
@@ -1011,19 +1025,19 @@ options), E.2 and E.3 (C++ standard and sanitizers) as well as F.2 to F.4
     DCMTK_WITH_PNG                     --with-libpng              ON / auto
     DCMTK_WITH_XML                     --with-libxml              ON / auto
     DCMTK_WITH_WRAP (not on Windows)   --with-libwrap             ON / auto
-    DCMTK_WITH_SNDFILE                 --with-libsndfile          OFF / no
+    DCMTK_WITH_SNDFILE                 --with-libsndfile          OFF / no (3)
     DCMTK_WITH_ICONV                   --with-libiconv            ON / auto
-    WITH_...INC (Windows)              --with-...inc=DIR          - (3)
+    WITH_...INC (Windows)              --with-...inc=DIR          - (4)
   Character set conversion and data dictionary:
     DCMTK_ENABLE_CHARSET_CONVERSION    --enable-charconv=TYPE     oficonv
-    DCMTK_ENABLE_BUILTIN_OFICONV_DATA  --enable-builtin-oficonv   OFF / no (4)
-    DCMTK_DEFAULT_DICT                 --enable-default-dict=TYPE external (5)
+    DCMTK_ENABLE_BUILTIN_OFICONV_DATA  --enable-builtin-oficonv   OFF / no (5)
+    DCMTK_DEFAULT_DICT                 --enable-default-dict=TYPE external (6)
     DCMTK_USE_DCMDICTPATH              --enable-dcmdictpath       ON / yes
     DCMTK_ENABLE_PRIVATE_TAGS          --enable-private-tags      OFF / no
   Documentation:
     DCMTK_WITH_DOXYGEN                 -                          ON
     DCMTK_WITH_GRAPHVIZ                --with-graphviz            ON / auto
-    DCMTK_ENABLE_MANPAGES              -                          ON (6)
+    DCMTK_ENABLE_MANPAGES              -                          ON (7)
   Extension module dcmjp2k (JPEG 2000, available separately):
     DCMTK_WITH_OPENJPEG                --with-openjpeg            ON / auto
     DCMTK_WITH_JASPER                  --enable-jasper            ON / yes
@@ -1032,11 +1046,12 @@ options), E.2 and E.3 (C++ standard and sanitizers) as well as F.2 to F.4
     Windows.
 (2) CMake: only for single-configuration generators (see section C.4).
     Autoconf: without debug code and with optimization.
-(3) CMake: not used if the libraries are searched with "find_package()", as on
+(3) Only needed for the module dcmwave, which is not part of the public DCMTK.
+(4) CMake: not used if the libraries are searched with "find_package()", as on
     all other platforms (see sections C.1 and C.2).
-(4) CMake: "ON" when building shared libraries.
-(5) CMake: "builtin" on Windows.
-(6) "OFF" on Windows.
+(5) CMake: "ON" when building shared libraries.
+(6) CMake: "builtin" on Windows.
+(7) "OFF" on Windows.
 
 
 E.2 C++ language standard
@@ -1260,11 +1275,9 @@ disabled with the CMake option "DCMTK_WITH_GRAPHVIZ" (default: "ON"), which is
 turned off automatically if "dot" is not found, or with the configure option
 "--without-graphviz" (Autoconf).
 
-Currently, dcmapps, dcmect, dcmfg, dcmiod, dcmimage, dcmimgle, dcmjpeg, dcmpmap,
-dcmpstat, dcmrt, dcmseg, dcmsign, dcmsr, dcmtls, dcmtract, dcmwlm, oficonv and
-ofstd are completely documented; dcmdata, dcmjpls, dcmnet, dcmqrdb and oflog
-are almost completely documented.  See FAQ entry: "Where is rest of the
-documentation?"
+The API of most modules is well documented.  The exceptions are dcmnet (mainly
+its older C-style API), dcmqrdb (based on the former "imagectn" application) and
+oflog (mainly the code taken from log4cplus), which are only partly documented.
 
 On Unix platforms, man pages for all command line tools are installed during the
 "make install" step.  When using CMake, this is controlled by the option
