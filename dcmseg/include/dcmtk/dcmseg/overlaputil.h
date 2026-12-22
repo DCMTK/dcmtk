@@ -280,60 +280,16 @@ protected:
      */
     OFCondition groupFramesByPosition();
 
-    /** Checks whether the given two frames overlap
+    /** Checks whether the given two frames overlap by comparing their packed pixel
+     *  data using bitwise "and", i.e.\ 8 pixels at once. This works for any number of
+     *  rows and columns since each frame starts at a byte boundary and any unused
+     *  bits in its last byte are 0.
      *  @param  f1 Frame 1, provided by its physical frame number
      *  @param  f2 Frame 2, provided by its physical frame number
-     *  @param  rows Number of rows of the frame(s)
-     *  @param  cols Number of columns of the frame(s)
      *  @param  overlap Resulting overlap (overlaps if OFTrue, otherwise not)
      *  @return EC_Normal if successful, error otherwise
      */
-    OFCondition checkFramesOverlap(const Uint32& f1,
-                                   const Uint32& f2,
-                                   const Uint16 rows,
-                                   const Uint16 cols,
-                                   OFBool& overlap);
-
-    /** Checks whether the given two frames overlap by using comparing their pixel data
-     *  by bitwise "and". This is very efficient, however, only works and is called (right now),
-     *  if row*cols % 8 = 0, so we can easily extract frames as binary bitsets without unpacking them.
-     *  TODO: Check whether this can be easily extended to other cases as well.
-     *  @param  f1 Frame 1, provided by its physical frame number
-     *  @param  f2 Frame 2, provided by its physical frame number
-     *  @param  f1_data Pixel data of frame 1
-     *  @param  f2_data Pixel data of frame 2
-     *  @param  rows Number of rows of the frame(s), not used right now
-     *  @param  cols Number of columns of the frame(s), not used right now
-     *  @param  overlap Resulting overlap (overlaps if OFTrue, otherwise not)
-     *  @return EC_Normal if successful, error otherwise
-     */
-    static OFCondition checkFramesOverlapBinary(const Uint32& f1,
-                                         const Uint32& f2,
-                                         const DcmIODTypes::Frame<Uint8>* f1_data,
-                                         const DcmIODTypes::Frame<Uint8>* f2_data,
-                                         const Uint16& rows,
-                                         const Uint16& cols,
-                                         OFBool& overlap);
-
-    /** Checks whether the given two frames overlap by using comparing their pixel data
-     *  after unpacking, i.e.\ expanding every bit to a byte, and then comparing whether the two
-     *  related bytes of each frame are both non-zero. This is less efficient than checkFramesOverlapBinary(),
-     *  @param  f1 Frame 1, provided by its physical frame number
-     *  @param  f2 Frame 2, provided by its physical frame number
-     *  @param  f1_data Pixel data of frame 1
-     *  @param  f2_data Pixel data of frame 2
-     *  @param  rows Number of rows of the frame(s)
-     *  @param  cols Number of columns of the frame(s)
-     *  @param  overlap Resulting overlap (overlaps if OFTrue, otherwise not)
-     *  @return EC_Normal if successful, error otherwise
-     */
-    static OFCondition checkFramesOverlapUnpacked(const Uint32& f1,
-                                           const Uint32& f2,
-                                           const DcmIODTypes::Frame<Uint8>* f1_data,
-                                           const DcmIODTypes::Frame<Uint8>* f2_data,
-                                           const Uint16& rows,
-                                           const Uint16 cols,
-                                           OFBool& overlap);
+    OFCondition checkFramesOverlap(const Uint32& f1, const Uint32& f2, OFBool& overlap);
 
     /** Return the most relevant (changing) coordinate, computed by multiplying
      *  x and y vectors of the image orientation and selecting the coordinate

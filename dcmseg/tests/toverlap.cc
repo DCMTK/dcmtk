@@ -92,8 +92,8 @@ OFTEST(dcmseg_get_frame_range)
     OFCHECK(seg->getFrame(1) == NULL);
 }
 
-// Check overlap matrix and segment groups, both for frames that can be compared
-// byte by byte and for frames that must be unpacked first. Segment 1 overlaps
+// Check overlap matrix and segment groups, both for frames that completely fill
+// their last byte and for frames that do not. Segment 1 overlaps
 // with segments 2 and 3, on different slices. Segment 4 does not overlap at all.
 // Therefore, two groups are sufficient.
 OFTEST(dcmseg_overlap_groups)
@@ -148,6 +148,64 @@ OFTEST(dcmseg_overlap_groups)
             OFCHECK_EQUAL(groups[1].size(), 2);
             OFCHECK_EQUAL(groups[1].front(), 2);
             OFCHECK_EQUAL(groups[1].back(), 3);
+        }
+    }
+}
+
+// Check the overlap matrix for every combination of 1-9 rows and 1-9 columns.
+// For each pixel there is a segment that only contains this pixel. A further
+// segment contains all pixels except for the last one, and another one contains
+// only the last one. So a single pixel at each possible position decides whether
+// two segments overlap. The expected result is computed from the original pixels.
+OFTEST(dcmseg_overlap_all_sizes)
+{
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    const char* axial[] = { "1.0", "0.0", "0.0", "0.0", "1.0", "0.0" };
+    for (Uint16 rows = 1; rows <= 9; ++rows)
+    {
+        for (Uint16 cols = 1; cols <= 9; ++cols)
+        {
+            const size_t numPixels   = OFstatic_cast(size_t, rows) * cols;
+            const size_t numSegments = numPixels + 2;
+            OFunique_ptr<DcmSegmentation> seg(createSeg(rows, cols, OFstatic_cast(Uint16, numSegments), axial));
+            if (!seg)
+                return;
+            OFVector<OFVector<Uint8> > pixels(numSegments, OFVector<Uint8>(numPixels, 0));
+            for (size_t p = 0; p < numPixels; ++p)
+            {
+                pixels[p][p]         = 1;
+                pixels[numPixels][p] = (p + 1 < numPixels) ? 1 : 0;
+            }
+            pixels[numPixels + 1][numPixels - 1] = 1;
+            for (size_t s = 0; s < numSegments; ++s)
+            {
+                addFrame(seg.get(), OFstatic_cast(Uint16, s + 1), &pixels[s][0], "0.0", "0.0", "0.0");
+            }
+
+            OverlapUtil util;
+            util.setSegmentationObject(seg.get());
+            OverlapUtil::OverlapMatrix matrix;
+            OFCHECK(util.getOverlapMatrix(matrix).good());
+            OFCHECK_EQUAL(matrix.size(), numSegments);
+            for (size_t i = 0; i < matrix.size(); ++i)
+            {
+                for (size_t j = 0; j < matrix[i].size(); ++j)
+                {
+                    int expected = 0;
+                    for (size_t p = 0; p < numPixels && i != j; ++p)
+                    {
+                        if (pixels[i][p] != 0 && pixels[j][p] != 0)
+                            expected = 1;
+                    }
+                    if (matrix[i][j] != expected)
+                    {
+                        OFCHECK_FAIL("Wrong overlap for rows=" << rows << " cols=" << cols << " segments " << i + 1
+                                                               << " and " << j + 1 << ", expected " << expected);
+                    }
+                }
+            }
         }
     }
 }

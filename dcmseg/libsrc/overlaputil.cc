@@ -30,7 +30,6 @@
 #include "dcmtk/dcmiod/iodtypes.h"
 #include "dcmtk/dcmseg/segdoc.h"
 #include "dcmtk/dcmseg/segtypes.h"
-#include "dcmtk/dcmseg/segutils.h"
 #include "dcmtk/ofstd/ofcond.h"
 #include "dcmtk/ofstd/ofstream.h"
 #include "dcmtk/ofstd/oftimer.h"
@@ -570,8 +569,6 @@ OFCondition OverlapUtil::buildOverlapMatrix()
         m_segmentOverlapMatrix[i][i] = 0;
     }
     // Go through all logical frame positions, and compare all segments at each position
-    const Uint16 rows = m_seg->getRows();
-    const Uint16 cols = m_seg->getColumns();
     for (size_t i = 0; i < m_segmentsByPosition.size(); ++i)
     {
         DCMSEG_TRACE("getOverlappingSegments(): Comparing segments at logical frame position " << i);
@@ -599,7 +596,7 @@ OFCondition OverlapUtil::buildOverlapMatrix()
                     // Compare pixels of the frames referenced by each segments.
                     // If they overlap, mark as overlapping
                     OFBool overlap = OFFalse;
-                    checkFramesOverlap(it->m_frameNumber, it2->m_frameNumber, rows, cols, overlap);
+                    checkFramesOverlap(it->m_frameNumber, it2->m_frameNumber, overlap);
 
                     // Enter result into overlap matrix
                     m_segmentOverlapMatrix[(*it).m_segmentNumber - 1][(*it2).m_segmentNumber - 1] = overlap ? 1 : 0;
@@ -630,48 +627,17 @@ OFCondition OverlapUtil::buildOverlapMatrix()
     return EC_Normal;
 }
 
-OFCondition OverlapUtil::checkFramesOverlap(const Uint32& f1,
-                                            const Uint32& f2,
-                                            const Uint16 rows,
-                                            const Uint16 cols,
-                                            OFBool& overlap)
+OFCondition OverlapUtil::checkFramesOverlap(const Uint32& f1, const Uint32& f2, OFBool& overlap)
 {
+    overlap = OFFalse;
     if (f1 == f2)
     {
         // The same frame should not be considered overlapping at all
-        overlap = OFFalse;
         return EC_Normal;
     }
-    overlap = OFFalse;
-    OFCondition result;
+    DCMSEG_TRACE("checkFramesOverlap(): Comparing frames " << f1 << " and " << f2 << " for overlap");
     const DcmIODTypes::Frame<Uint8>* f1_data = OFstatic_cast(const DcmIODTypes::Frame<Uint8>*, m_seg->getFrame(f1));
     const DcmIODTypes::Frame<Uint8>* f2_data = OFstatic_cast(const DcmIODTypes::Frame<Uint8>*, m_seg->getFrame(f2));
-    if (OFstatic_cast(size_t, rows) * cols % 8 != 0)
-    {
-        // We must compare pixel by pixel of the unpacked frames (for now)
-        result = checkFramesOverlapUnpacked(f1, f2, f1_data, f2_data, rows, cols, overlap);
-    }
-    else
-    {
-        // We can compare byte by byte using bitwise AND (if both have a 1 at the same position, they overlap)
-        result = checkFramesOverlapBinary(f1, f2, f1_data, f2_data, rows, cols, overlap);
-    }
-    if (result.good() && !overlap)
-    {
-        DCMSEG_TRACE("checkFramesOverlap(): Frames " << f1 << " and " << f2 << " don't overlap");
-    }
-    return result;
-}
-
-OFCondition OverlapUtil::checkFramesOverlapBinary(const Uint32& f1,
-                                                  const Uint32& f2,
-                                                  const DcmIODTypes::Frame<Uint8>* f1_data,
-                                                  const DcmIODTypes::Frame<Uint8>* f2_data,
-                                                  const Uint16& /* rows */,
-                                                  const Uint16& /* cols */,
-                                                  OFBool& overlap)
-{
-    DCMSEG_TRACE("checkFramesOverlap(): Comparing frames " << f1 << " and " << f2 << " for overlap (fast binary mode)");
     if (!f1_data || !f2_data)
     {
         DCMSEG_ERROR("checkFramesOverlap(): Cannot access binary frames " << f1 << " and " << f2 << " for comparison");
@@ -683,7 +649,9 @@ OFCondition OverlapUtil::checkFramesOverlapBinary(const Uint32& f1,
                                                      << " have different length, cannot compare");
         return EC_IllegalCall;
     }
-    // Compare byte (8 pixels at once) using bitwise AND (if both have a 1 at the same position, they overlap)
+    // Compare byte by byte (8 pixels at once) using bitwise AND (if both have a 1 at the same position, they
+    // overlap). If the number of pixels is not a multiple of 8, the unused bits of the last byte are always 0,
+    // see DcmSegUtils::packBinaryFrame() and DcmIODUtil::extractBinaryFrames(), i.e. they never overlap.
     const size_t length  = f1_data->getLengthInBytes();
     const Uint8* pixels1 = f1_data->m_pixData;
     const Uint8* pixels2 = f2_data->m_pixData;
@@ -691,52 +659,13 @@ OFCondition OverlapUtil::checkFramesOverlapBinary(const Uint32& f1,
     {
         if (pixels1[n] & pixels2[n])
         {
-            DCMSEG_DEBUG("checkFramesOverlap(): Frames " << f1 << " and " << f2 << " do overlap, pixel value "
-                                                         << OFstatic_cast(Uint16, pixels1[n]) << " at index "
-                                                         << n << " is the same");
+            DCMSEG_DEBUG("checkFramesOverlap(): Frames " << f1 << " and " << f2 << " do overlap in byte " << n
+                                                         << " of their packed pixel data");
             overlap = OFTrue;
-            break;
+            return EC_Normal;
         }
     }
-    return EC_Normal;
-}
-
-OFCondition OverlapUtil::checkFramesOverlapUnpacked(const Uint32& f1,
-                                                    const Uint32& f2,
-                                                    const DcmIODTypes::Frame<Uint8>* f1_data,
-                                                    const DcmIODTypes::Frame<Uint8>* f2_data,
-                                                    const Uint16& rows,
-                                                    const Uint16 cols,
-                                                    OFBool& overlap)
-{
-    DCMSEG_TRACE("checkFramesOverlap(): Comparing frames " << f1 << " and " << f2
-                                                           << " for overlap (slow unpacked mode)");
-    OFunique_ptr<DcmIODTypes::Frame<Uint8> > f1_unpacked(DcmSegUtils::unpackBinaryFrame(f1_data, rows, cols));
-    OFunique_ptr<DcmIODTypes::Frame<Uint8> > f2_unpacked(DcmSegUtils::unpackBinaryFrame(f2_data, rows, cols));
-    if (!f1_unpacked || !f2_unpacked)
-    {
-        DCMSEG_ERROR("checkFramesOverlap(): Cannot unpack frames " << f1 << " and " << f2 << " for comparison");
-        return EC_IllegalCall;
-    }
-    if (f1_unpacked->getLengthInBytes() != f2_unpacked->getLengthInBytes())
-    {
-        DCMSEG_ERROR("checkFramesOverlap(): Frames " << f1 << " and " << f2
-                                                     << " have different length, cannot compare");
-        return EC_IllegalCall;
-    }
-    // Compare pixels of both frames and check whether at least one has the same value
-    DCMSEG_TRACE("checkFramesOverlap(): Comparing frames " << f1 << " and " << f2 << " for overlap");
-    for (size_t n = 0; n < f1_unpacked->getLengthInBytes(); ++n)
-    {
-        if (f1_unpacked->m_pixData[n] != 0 && (f1_unpacked->m_pixData[n] == f2_unpacked->m_pixData[n]))
-        {
-            DCMSEG_DEBUG("checkFramesOverlap(): Frames " << f1 << " and " << f2 << " do overlap, pixel value "
-                                                         << OFstatic_cast(Uint16, f1_unpacked->m_pixData[n])
-                                                         << " at index " << n << " is the same");
-            overlap = OFTrue;
-            break;
-        }
-    }
+    DCMSEG_TRACE("checkFramesOverlap(): Frames " << f1 << " and " << f2 << " don't overlap");
     return EC_Normal;
 }
 
