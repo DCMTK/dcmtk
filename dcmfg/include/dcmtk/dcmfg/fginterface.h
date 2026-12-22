@@ -210,6 +210,22 @@ public:
      */
     virtual OFBool getCheckOnWrite();
 
+    /** Enables or disables the check of attribute values in the read() method,
+     *  e.g.\ whether they conform to their Value Representation. The result of
+     *  these checks is only reported to the logger, so disabling them does not
+     *  change the data that is read, but makes reading faster. See
+     *  DcmIODReadCheckGuard for details. If checks are already disabled by such
+     *  a guard, they are not enabled by this method.<br>
+     *  Per default, values are checked.
+     *  @param  doCheck If OFTrue, values are checked, otherwise they are not.
+     */
+    virtual void setValueCheckOnRead(const OFBool doCheck);
+
+    /** Returns whether attribute values are checked in the read() method
+     *  @return OFTrue if values are checked, OFFalse otherwise
+     */
+    virtual OFBool getValueCheckOnRead() const;
+
     /** Sets the maximum number of threads to be used for reading and writing per-frame functional groups.
      *  @param  numThreads The maximum number of threads to use
      *    The number of threads will be adjusted to the number of frames, i.e. there will
@@ -431,6 +447,8 @@ protected:
         /// Specific Character Set that applies to the per-frame items (might be
         /// empty), or NULL if it is unknown
         const OFString* m_specificCharacterSet;
+        /// Denotes whether attribute values are checked while reading
+        OFBool m_checkValues;
 
         /** Initialize the thread
          * @param perFrameItems Input vector of per-frame items, one item per frame
@@ -448,6 +466,7 @@ protected:
          *        used to access its readSingleFG() method
          * @param specificCharacterSet Specific Character Set that applies to the
          *        per-frame items (might be empty), or NULL if it is unknown
+         * @param checkValues If OFTrue, attribute values are checked while reading
          */
         void init(OFVector<DcmItem*>* perFrameItems,
                   OFMutex* perFrameItemsMutex,
@@ -458,7 +477,8 @@ protected:
                   OFMutex* errorMutex,
                   OFConditionConst* errorOccurred,
                   FGInterface* fgInterfacePtr,
-                  const OFString* specificCharacterSet);
+                  const OFString* specificCharacterSet,
+                  const OFBool checkValues);
 
         /// Default constructor
         ThreadedFGReader();
@@ -486,6 +506,10 @@ private:
     /// If enabled, functional group structure is checked on write(). Otherwise,
     /// checks are skipped.
     OFBool m_checkOnWrite;
+
+    /// If enabled, attribute values are checked on read(). Otherwise, checks
+    /// are skipped.
+    OFBool m_valueCheckOnRead;
 
     /// Maximum number of threads to use for reading and writing per-frame functional groups,
     /// default is 1 thread (sequential writing). The number provided by the user

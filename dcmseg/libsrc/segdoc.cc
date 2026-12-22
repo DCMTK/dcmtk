@@ -28,6 +28,7 @@
 #include "dcmtk/dcmfg/concatenationcreator.h"
 #include "dcmtk/dcmfg/fgderimg.h"
 #include "dcmtk/dcmfg/fgseg.h"
+#include "dcmtk/dcmiod/iodreadcheckguard.h"
 #include "dcmtk/dcmiod/iodtypes.h"
 #include "dcmtk/dcmiod/iodutil.h"
 #include "dcmtk/dcmseg/segdoc.h"
@@ -210,6 +211,7 @@ OFCondition DcmSegmentation::loadDataset(DcmDataset& dataset, DcmSegmentation*& 
     }
     // Apply the loading flags
     temp->getFunctionalGroups().setUseThreads(flags.m_numThreads);
+    DcmIODReadCheckGuard checkGuard(flags.m_checkValuesOnRead);
     // Start actual reading
     result = temp->read(dataset);
     if (result.good())

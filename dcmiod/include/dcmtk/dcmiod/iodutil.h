@@ -204,6 +204,9 @@ public:
      *  @param  searchCond Optional flag indicating the status of a previous 'search' function call
      *  @param  moduleName Optional module name to be printed (default: "IOD" if NULL)
      *  @param  logLevel The log level to log errors to
+     *  @param  checkValue If OFFalse, only check whether the element is missing or
+     *          empty, and the number of items in case of a sequence. The value of
+     *          other elements is not checked.
      *  @return EC_Normal if element value is correct, error otherwise
      */
     static OFCondition checkElementValue(const DcmElement* delem,
@@ -212,7 +215,8 @@ public:
                                          const OFString& type,
                                          const OFCondition& searchCond             = EC_Normal,
                                          const char* moduleName                    = NULL,
-                                         const dcmtk::log4cplus::LogLevel logLevel = dcmtk::log4cplus::WARN_LOG_LEVEL);
+                                         const dcmtk::log4cplus::LogLevel logLevel = dcmtk::log4cplus::WARN_LOG_LEVEL,
+                                         const OFBool checkValue                   = OFTrue);
 
     /** Check element value for correct value multiplicity and type.
      *  @param  delem DICOM element to be checked

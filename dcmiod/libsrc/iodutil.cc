@@ -22,6 +22,7 @@
 #include "dcmtk/config/osconfig.h" /* make sure OS specific configuration is included first */
 #include "dcmtk/dcmiod/iodutil.h"
 #include "dcmtk/dcmdata/dctypes.h" // logger
+#include "dcmtk/dcmiod/iodreadcheckguard.h"
 #include "dcmtk/dcmiod/iodrules.h"
 #include "dcmtk/dcmiod/iodtypes.h"
 #include "dcmtk/dcmdata/dcdeftag.h"
@@ -35,6 +36,28 @@
 #include "dcmtk/dcmdata/dcvrtm.h"
 #include "dcmtk/ofstd/ofstd.h"
 #include "dcmtk/ofstd/ofstring.h"
+
+// --- setting for value checks while reading ---
+
+// Not a member of DcmIODReadCheckGuard since thread-local variables cannot be
+// exported from a Windows DLL
+static thread_local OFBool checkValuesOnRead = OFTrue;
+
+DcmIODReadCheckGuard::DcmIODReadCheckGuard(const OFBool checkValues)
+    : m_previous(checkValuesOnRead)
+{
+    checkValuesOnRead = m_previous && checkValues;
+}
+
+DcmIODReadCheckGuard::~DcmIODReadCheckGuard()
+{
+    checkValuesOnRead = m_previous;
+}
+
+OFBool DcmIODReadCheckGuard::checkValues()
+{
+    return checkValuesOnRead;
+}
 
 // --- static helpers ---
 
@@ -55,7 +78,8 @@ OFCondition DcmIODUtil::getAndCheckElementFromDataset(
                           type,
                           result,
                           moduleName,
-                          dcmtk::log4cplus::WARN_LOG_LEVEL);
+                          dcmtk::log4cplus::WARN_LOG_LEVEL,
+                          DcmIODReadCheckGuard::checkValues());
     }
     /* the element could not be found in the dataset */
     else
@@ -88,7 +112,8 @@ OFCondition DcmIODUtil::getAndCheckElementFromDataset(DcmItem& dataset,
                           type,
                           result,
                           moduleName,
-                          dcmtk::log4cplus::WARN_LOG_LEVEL);
+                          dcmtk::log4cplus::WARN_LOG_LEVEL,
+                          DcmIODReadCheckGuard::checkValues());
     }
     /* the element could not be found in the dataset */
     else
@@ -289,7 +314,8 @@ OFCondition DcmIODUtil::checkElementValue(const DcmElement* delem,
                                           const OFString& type,
                                           const OFCondition& searchCond,
                                           const char* moduleName,
-                                          const dcmtk::log4cplus::LogLevel logLevel)
+                                          const dcmtk::log4cplus::LogLevel logLevel,
+                                          const OFBool checkValue)
 {
     OFCondition result = EC_Normal;
     /* NB: type 1C and 2C cannot be checked, assuming to be optional */
@@ -308,7 +334,8 @@ OFCondition DcmIODUtil::checkElementValue(const DcmElement* delem,
             result = EC_MissingValue;
         }
     }
-    else
+    /* the number of items in a sequence is always checked */
+    else if (checkValue || (delem->ident() == EVR_SQ))
     {
         result = OFconst_cast(DcmElement*, delem)
                      ->checkValue(vm, OFTrue /*oldFormat*/); // cast away constness of delem; value modification can

@@ -24,6 +24,7 @@
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmfg/fgimagedatatype.h"
 #include "dcmtk/dcmfg/fgtypes.h"
+#include "dcmtk/dcmiod/iodreadcheckguard.h"
 #include "dcmtk/dcmiod/iodutil.h"
 
 // Constructor
@@ -144,7 +145,14 @@ OFCondition FGImageDataType::read(DcmItem& item)
     // and then check it in an extra step, afterwards access value depending on
     // the element's VR.
     seqItem->findAndGetElement(DCM_ZeroVelocityPixelValue, elem);
-    DcmIODUtil::checkElementValue(elem, DCM_ZeroVelocityPixelValue, "1", "1C", EC_Normal, "ImageDataTypeMacro");
+    DcmIODUtil::checkElementValue(elem,
+                                  DCM_ZeroVelocityPixelValue,
+                                  "1",
+                                  "1C",
+                                  EC_Normal,
+                                  "ImageDataTypeMacro",
+                                  dcmtk::log4cplus::WARN_LOG_LEVEL,
+                                  DcmIODReadCheckGuard::checkValues());
     if (elem)
     {
         if (elem->getVR() == EVR_SS)

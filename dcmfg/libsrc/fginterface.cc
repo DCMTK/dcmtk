@@ -24,6 +24,7 @@
 #include "dcmtk/dcmfg/fg.h"
 #include "dcmtk/dcmfg/fgfact.h" // for creating new functional groups
 #include "dcmtk/dcmfg/fginterface.h"
+#include "dcmtk/dcmiod/iodreadcheckguard.h"
 #include "dcmtk/ofstd/ofvector.h"
 #include "dcmtk/ofstd/ofthread.h"
 #include "dcmtk/ofstd/ofmem.h"
@@ -131,6 +132,7 @@ FGInterface::ThreadedFGReader::ThreadedFGReader()
     , m_errorMutex(OFnullptr)
     , m_errorOccurred(OFnullptr)
     , m_specificCharacterSet(OFnullptr)
+    , m_checkValues(OFTrue)
 {
 }
 
@@ -144,7 +146,8 @@ void FGInterface::ThreadedFGReader::init(OFVector<DcmItem*>* perFrameItems,
                                          OFMutex* errorMutex,
                                          OFConditionConst* errorOccurred,
                                          FGInterface* fgInterfacePtr,
-                                         const OFString* specificCharacterSet)
+                                         const OFString* specificCharacterSet,
+                                         const OFBool checkValues)
 {
     m_perFrameItems = perFrameItems;
     m_perFrameItemsMutex = perFrameItemsMutex;
@@ -156,6 +159,7 @@ void FGInterface::ThreadedFGReader::init(OFVector<DcmItem*>* perFrameItems,
     m_errorOccurred = errorOccurred;
     m_fgInterfacePtr = fgInterfacePtr;
     m_specificCharacterSet = specificCharacterSet;
+    m_checkValues = checkValues;
 }
 
 FGInterface::ThreadedFGReader::~ThreadedFGReader()
@@ -174,6 +178,9 @@ void FGInterface::ThreadedFGReader::run()
         m_errorMutex->unlock();
         return;
     }
+
+    // Take over setting from the thread that started this one
+    DcmIODReadCheckGuard checkGuard(m_checkValues);
 
     // The per-frame items must not refer to their real parent while being read,
     // since looking up the Specific Character Set in the dataset is not
@@ -251,6 +258,7 @@ FGInterface::FGInterface()
     : m_shared()
     , m_perFrame()
     , m_checkOnWrite(OFTrue)
+    , m_valueCheckOnRead(OFTrue)
     , m_numThreads(1) // Default to 1 thread
 {
 }
@@ -390,6 +398,9 @@ OFCondition FGInterface::read(DcmItem& dataset)
 
     // clear any old values
     clear();
+
+    // Skip value checks until the end of this method, if desired
+    DcmIODReadCheckGuard checkGuard(m_valueCheckOnRead);
 
     /* read shared functional groups */
     if (result.good())
@@ -569,7 +580,8 @@ OFCondition FGInterface::readPerFrameFGParallel(DcmSequenceOfItems& perFrameFGSe
                          &perFrameResultGroups, OFnullptr,
                          startFrame,
                          endFrame,
-                         &errorMutex, &errorOccurred, this, charsetPtr);
+                         &errorMutex, &errorOccurred, this, charsetPtr,
+                         DcmIODReadCheckGuard::checkValues());
     }
     // Start all threads
     for (Uint32 i = 0; i < numThreads; ++i)
@@ -743,6 +755,16 @@ void FGInterface::setCheckOnWrite(const OFBool doCheck)
 OFBool FGInterface::getCheckOnWrite()
 {
     return m_checkOnWrite;
+}
+
+void FGInterface::setValueCheckOnRead(const OFBool doCheck)
+{
+    m_valueCheckOnRead = doCheck;
+}
+
+OFBool FGInterface::getValueCheckOnRead() const
+{
+    return m_valueCheckOnRead;
 }
 
 void FGInterface::setUseThreads(const Uint32 numThreads)

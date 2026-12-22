@@ -665,22 +665,29 @@ public:
     /// configure the loading of segmentation objects.
     struct LoadingFlags
     {
-        // Number of threads to use for reading per-frame functional groups
-        // (will also be applied to writing, if applicable later on)
+        /// Number of threads to use for reading per-frame functional groups
+        /// (will also be applied to writing, if applicable later on)
         Uint32 m_numThreads;
 
-        // Transfer syntax to use for reading/writing.
-        // transfer syntax used to read the data (auto detection if EXS_Unknown)
+        /// Transfer syntax to use for reading/writing.
+        /// transfer syntax used to read the data (auto detection if EXS_Unknown)
         E_TransferSyntax m_readTransferSyntax;
 
+        /// If OFFalse, attribute values are not checked while reading, e.g.
+        /// whether they conform to their Value Representation. This makes loading
+        /// faster and does not change the data that is read, but invalid values
+        /// are not reported to the logger. See DcmIODReadCheckGuard for details.
+        OFBool m_checkValuesOnRead;
+
         /** Constructor to initialize the flags */
-        LoadingFlags() : m_numThreads(1), m_readTransferSyntax(EXS_Unknown) {}
+        LoadingFlags() : m_numThreads(1), m_readTransferSyntax(EXS_Unknown), m_checkValuesOnRead(OFTrue) {}
 
         /** Clear all flags to their default values */
         void clear()
         {
             m_numThreads = 1;
             m_readTransferSyntax = EXS_Unknown;
+            m_checkValuesOnRead = OFTrue;
         }
     };
 

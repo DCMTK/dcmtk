@@ -9,6 +9,7 @@ DCMTK_ADD_TEST_EXECUTABLE(dcmiod_tests
   tmacro.cc
   tmultiframedim.cc
   tpalette.cc
+  treadcheck.cc
   tstaticrules.cc
   tultrasound.cc
   tests.cc

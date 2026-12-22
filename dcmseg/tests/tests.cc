@@ -40,6 +40,8 @@ OFTEST_REGISTER(dcmseg_segments_compat_caching);
 OFTEST_REGISTER(dcmseg_get_frame_range);
 OFTEST_REGISTER(dcmseg_overlap_groups);
 OFTEST_REGISTER(dcmseg_overlap_oblique);
+OFTEST_REGISTER(dcmseg_load_without_value_checks);
+OFTEST_REGISTER(dcmseg_read_fg_without_value_checks);
 OFTEST_REGISTER(dcmseg_roundtrip);
 OFTEST_REGISTER(dcmseg_pixel_data_length_overflow);
 OFTEST_REGISTER(dcmseg_concat_binary);
