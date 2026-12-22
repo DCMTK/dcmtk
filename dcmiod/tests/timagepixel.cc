@@ -56,3 +56,35 @@ OFTEST(dcmiod_double_float_pixel_padding)
     OFCHECK(module.getDoubleFloatPixelPaddingRangeLimit(value).good());
     OFCHECK_EQUAL(value, -2000.25);
 }
+
+// Check that copying and assigning a frame copies all of its pixels, and that
+// the copy owns its pixel data even if the original does not.
+OFTEST(dcmiod_frame_copy)
+{
+    Uint16 pixels[4] = { 0x1111, 0x2222, 0x3333, 0x4444 };
+    DcmIODTypes::Frame<Uint16> frame(pixels, sizeof(pixels));
+    frame.setReleaseMemory(OFFalse);
+
+    DcmIODTypes::Frame<Uint16> copied(frame);
+    DcmIODTypes::Frame<Uint16> assigned(2);
+    assigned = frame;
+    OFCHECK_EQUAL(copied.getLengthInBytes(), sizeof(pixels));
+    OFCHECK_EQUAL(assigned.getLengthInBytes(), sizeof(pixels));
+    OFCHECK(copied.getPixelData() != frame.getPixelData());
+    OFCHECK(assigned.getPixelData() != frame.getPixelData());
+    OFCHECK(memcmp(copied.getPixelData(), pixels, sizeof(pixels)) == 0);
+    OFCHECK(memcmp(assigned.getPixelData(), pixels, sizeof(pixels)) == 0);
+    OFCHECK(copied.m_releaseMemory);
+    OFCHECK(assigned.m_releaseMemory);
+
+    // Assigning to a frame must not free pixel data the frame does not own
+    DcmIODTypes::Frame<Uint16> external(pixels, sizeof(pixels));
+    external.setReleaseMemory(OFFalse);
+    external = copied;
+    OFCHECK(external.getPixelData() != pixels);
+
+    // Empty frames can be copied, too
+    DcmIODTypes::Frame<Uint16> empty;
+    DcmIODTypes::Frame<Uint16> emptyCopy(empty);
+    OFCHECK_EQUAL(emptyCopy.getLengthInBytes(), 0);
+}

@@ -50,6 +50,7 @@ OFTEST_REGISTER(dcmiod_multiframe_dimension_add_index_errors);
 OFTEST_REGISTER(dcmiod_icc_profile_module);
 OFTEST_REGISTER(dcmiod_imagepixel);
 OFTEST_REGISTER(dcmiod_double_float_pixel_padding);
+OFTEST_REGISTER(dcmiod_frame_copy);
 OFTEST_REGISTER(dcmiod_tcielabutil);
 OFTEST_REGISTER(dcmiod_tcielabutil_roundtrip_exhaustive);
 OFTEST_REGISTER(dcmiod_palette_color_lut_module);

@@ -146,19 +146,17 @@ public:
             m_numPixels = sizeInBytes / sizeof(PixelType);
         }
 
-        /** Copy constructor, copies pixel data
+        /** Copy constructor, copies pixel data. The copy always owns its pixel
+         *  data, even if the original does not.
          *  @param rhs Frame to copy
          */
-        Frame(const Frame& rhs)
+        Frame(const Frame& rhs) : FrameBase(rhs), m_pixData(NULL), m_numPixels(0), m_releaseMemory(OFTrue)
         {
-            delete[] m_pixData;
-            m_pixData = new PixelType[rhs.m_numPixels];
-            memcpy(m_pixData, rhs.m_pixData, rhs.m_numPixels);
-            m_numPixels = rhs.m_numPixels;
-            m_releaseMemory = rhs.m_releaseMemory;
-        };
+            *this = rhs;
+        }
 
-        /** Assignment constructor, copies pixel data
+        /** Assignment operator, copies pixel data. Afterwards, this object always
+         *  owns its pixel data, even if the original does not.
          *  @param rhs Frame to copy from
          *  @return Reference to this object
          */
@@ -166,11 +164,17 @@ public:
         {
             if (this != &rhs)
             {
-                delete[] m_pixData;
-                m_pixData = new PixelType[rhs.m_numPixels];
-                memcpy(m_pixData, rhs.m_pixData, rhs.m_numPixels);
+                PixelType* pixData = NULL;
+                if (rhs.m_pixData != NULL)
+                {
+                    pixData = new PixelType[rhs.m_numPixels];
+                    memcpy(pixData, rhs.m_pixData, rhs.m_numPixels * sizeof(PixelType));
+                }
+                if (m_releaseMemory)
+                    delete[] m_pixData;
+                m_pixData = pixData;
                 m_numPixels = rhs.m_numPixels;
-                m_releaseMemory = rhs.m_releaseMemory;
+                m_releaseMemory = OFTrue;
             }
             return *this;
         }
