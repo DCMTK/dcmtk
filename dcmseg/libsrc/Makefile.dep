@@ -208,6 +208,7 @@ segdoc.o: segdoc.cc ../../config/include/dcmtk/config/osconfig.h \
  ../../dcmiod/include/dcmtk/dcmiod/modbase.h \
  ../../dcmdata/include/dcmtk/dcmdata/dcvrst.h \
  ../../dcmfg/include/dcmtk/dcmfg/fgseg.h \
+ ../../dcmiod/include/dcmtk/dcmiod/iodreadcheckguard.h \
  ../../dcmiod/include/dcmtk/dcmiod/iodutil.h \
  ../../dcmdata/include/dcmtk/dcmdata/dcdatset.h \
  ../../dcmdata/include/dcmtk/dcmdata/dcvrda.h \
