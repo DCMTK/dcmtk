@@ -1072,12 +1072,12 @@ OFCondition DcmSpecificCharacterSet::convertStringWithCodeExtensions(const char 
                         // so according to DICOM PS 3.5 Section 6.2.1.2 an explicit switch to the default is required
                         checkDelimiters = (key != "ISO 2022 IR 87") && (key != "ISO 2022 IR 159");
                         // determine number of bytes per character (used by the selected character set)
-                        if ((key == "ISO 2022 IR 87") || (key == "ISO 2022 IR 159") || (key == "ISO 2022 IR 58"))
+                        if ((key == "ISO 2022 IR 87") || (key == "ISO 2022 IR 159"))
                         {
                             DCMDATA_TRACE("    Now using 2 bytes per character");
                             bytesPerChar = 2;
                         }
-                        else if (key == "ISO 2022 IR 149")
+                        else if ((key == "ISO 2022 IR 149") || (key == "ISO 2022 IR 58"))
                         {
                             DCMDATA_TRACE("    Now using 1 or 2 bytes per character");
                             bytesPerChar = 0;      // special handling for single- and multi-byte
@@ -1093,8 +1093,8 @@ OFCondition DcmSpecificCharacterSet::convertStringWithCodeExtensions(const char 
                         status = makeOFCondition(OFM_dcmdata, EC_CODE_CannotConvertCharacterSet, OF_error, message.c_str());
                     }
                 }
-                pos += escLength;
             }
+            pos += escLength;
             // check whether the escape sequence was complete
             if (status.good() && (pos >= fromLength))
             {
@@ -1122,6 +1122,7 @@ OFCondition DcmSpecificCharacterSet::convertStringWithCodeExtensions(const char 
                 DCMDATA_TRACE("  Switching back to the default character set (because a delimiter was found)");
                 converter = DefaultEncodingConverter;
                 checkDelimiters = OFTrue;
+                bytesPerChar = 1;
             }
             // start new sub-string after delimiter
             firstChar = currentChar;

@@ -552,3 +552,33 @@ OFTEST(dcmdata_countCharactersInString)
     OFCHECK(DcmSpecificCharacterSet::countCharactersInString("M\374ller", "ISO_IR 100\\ISO 2022 IR 87", count).bad());
     OFCHECK_EQUAL(count, 0);
 }
+
+
+OFTEST(dcmdata_convertStringWithCodeExtensions)
+{
+    DcmSpecificCharacterSet converter;
+    if (converter.isConversionAvailable())
+    {
+        OFString resultStr;
+        // odd number of ASCII characters after switching to a Chinese character set
+        OFCHECK(converter.selectCharacterSet("ISO 2022 IR 100\\ISO 2022 IR 58").good());
+        OFCHECK(converter.convertString("\033$)A\315\365A\033-A\374", resultStr).good());
+        OFCHECK_EQUAL(resultStr, "\347\216\213A\303\274");
+        OFCHECK(converter.convertString("\033$)A\315\365A\\\374\344", resultStr, "\\").good());
+        OFCHECK_EQUAL(resultStr, "\347\216\213A\\\303\274\303\244");
+        // same with a Korean character set
+        OFCHECK(converter.selectCharacterSet("ISO 2022 IR 100\\ISO 2022 IR 149").good());
+        OFCHECK(converter.convertString("\033$)C\310\253A\033-A\374", resultStr).good());
+        OFCHECK_EQUAL(resultStr, "\355\231\215A\303\274");
+        // single-byte character between a delimiter and the next escape sequence
+        OFCHECK(converter.convertString("\033$)C\310\253\r\374\033$)C\310\253", resultStr).good());
+        OFCHECK_EQUAL(resultStr, "\355\231\215\r\303\274\355\231\215");
+        // incomplete escape sequence at the end of the string
+        OFCHECK(converter.convertString("ABC\033", resultStr).bad());
+        OFCHECK(converter.convertString("ABC\033$", resultStr).bad());
+        OFCHECK(converter.convertString("ABC\033$)", resultStr).bad());
+    } else {
+        // in case there is no conversion library, report a warning but do not fail
+        OFTEST_LOG_SKIPPED("character set conversion");
+    }
+}
