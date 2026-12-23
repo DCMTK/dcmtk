@@ -70,7 +70,7 @@
  *
  *  Example (most error handling code has been omitted for better readability, also
  *  see this \ref dcmsr_example_kos "example" in the documentation of the
- *  \ref mod_dcmsr "module dcmsr"):
+ *  \ref dcmsr_cmr "submodule cmr"):
  *  \code
  *  DSRKeyObjectSelectionDocumentIOD kos;
  *  kos.createNewDocument(CID7010_KeyObjectSelectionDocumentTitle::OfInterest);

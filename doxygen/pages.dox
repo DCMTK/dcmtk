@@ -80,8 +80,10 @@
     \li \ref dcmrt_examples "dcmrt": access an RT Dose object, modify an RT Plan
         object
     \li \ref dcmsign_examples "dcmsign": verify and create digital signatures
-    \li \ref dcmsr_examples "dcmsr": render, create and modify a Structured
-        Report, search for content items
+    \li \ref dcmsr_examples "dcmsr": render, create, modify and search a
+        Structured Report
+      - \ref dcmsr_cmr_examples "cmr": use templates, create a Key Object
+        Selection Document
     \li \ref dcmtls_examples "dcmtls": use TLS for a network connection
     \li \ref dcmtract_examples "dcmtract": dump and create a Tractography
         Results object

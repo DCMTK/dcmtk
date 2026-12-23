@@ -1,0 +1,157 @@
+/*!
+
+\page dcmsr_cmr dcmsr/cmr: classes for SR templates, context groups and IODs
+
+The submodule "cmr" (Content Mapping Resource) of module \ref mod_dcmsr "dcmsr"
+provides classes for selected templates and context groups from DICOM PS3.16, as
+well as for selected SR IODs. It is built as a separate library, which has to be
+linked in addition to "dcmsr". The header files are located in the subdirectory
+"dcmtk/dcmsr/cmr".
+
+\section dcmsr_cmr_templates Templates
+
+Currently, the following SR templates are implemented (see notes in the
+documentation of the respective class for details):
+\li \b TID300_Measurement
+\li \b TID1001_ObservationContext
+\li \b TID1002_ObserverContext
+\li \b TID1204_LanguageOfContentItemAndDescendants
+\li \b TID1411_VolumetricROIMeasurements
+\li \b TID1419_ROIMeasurements_Measurement
+\li \b TID1500_MeasurementReport
+\li \b TID1501_MeasurementGroup
+\li \b TID1600_ImageLibrary
+\li \b TID2010_KeyObjectSelection
+\li \b TID4019_AlgorithmIdentification
+
+\section dcmsr_cmr_context_groups Context Groups
+
+The following context groups are implemented (see base class
+\b DSRContextGroup).  For some of them, there is also an enhanced version (with
+an "e" after the number), e.g. for mapping the value of a DICOM attribute to the
+associated code.  For instance, \b CID244e_Laterality supports the values of
+Image Laterality (0020,0062).
+
+\li \b CID11_AdministrationRoute
+\li \b CID29_AcquisitionModality (enhanced version: \b CID29e_AcquisitionModality)
+\li \b CID42_NumericValueQualifier
+\li \b CID100_QuantitativeDiagnosticImagingProcedure
+\li \b CID218_QuantitativeImageFeature (enhanced version: \b CID218e_QuantitativeImageFeature)
+\li \b CID244_Laterality (enhanced version: \b CID244e_Laterality)
+\li \b CID247_LateralityLeftRightOnly
+\li \b CID270_ObserverType
+\li \b CID4020_PETRadionuclide
+\li \b CID4021_PETRadiopharmaceutical
+\li \b CID4031_CommonAnatomicRegion (enhanced version: \b CID4031e_CommonAnatomicRegion)
+\li \b CID5000_Language
+\li \b CID5001_Country
+\li \b CID6147_ResponseCriteria
+\li \b CID7010_KeyObjectSelectionDocumentTitle
+\li \b CID7011_RejectedForQualityReason
+\li \b CID7012_BestInSet
+\li \b CID7021_MeasurementReportDocumentTitle
+\li \b CID7181_AbstractMultiDimensionalImageModelComponentUnit
+\li \b CID7445_DeviceParticipatingRole
+\li \b CID7452_OrganizationalRole
+\li \b CID7453_PerformingRole
+\li \b CID7464_GeneralRegionOfInterestMeasurementModifier
+\li \b CID7469_GenericIntensityAndSizeMeasurement
+\li \b CID7551_GenericPurposeOfReferenceToImagesAndCoordinatesInMeasurement
+\li \b CID10013_CTAcquisitionType (enhanced version: \b CID10013e_CTAcquisitionType)
+\li \b CID10033_CTReconstructionAlgorithm (enhanced version: \b CID10033e_CTReconstructionAlgorithm)
+
+\section dcmsr_cmr_iods SR IODs
+
+The following SR IODs are supported by dedicated classes (see base class
+\b DSRBaseIOD), which only provide the methods applicable to the IOD and
+create the content of a new document based on the root template (e.g.
+TID 2010 for the Key Object Selection Document):
+\li \b DSRKeyObjectSelectionDocumentIOD
+
+\section dcmsr_cmr_examples Examples
+
+Most error handling code has been omitted from the following examples for
+better readability.
+
+The following example shows how to deal with SR templates, e.g. when creating a
+DICOM Structured Report that is based on TID 1500 (Measurement Report):
+
+\code
+TID1500_MeasurementReport report(CMR_CID7021::ImagingMeasurementReport);
+report.setLanguage(CID5000_Language::English);
+report.getObservationContext().addPersonObserver("Doe^Jane", "Some Organization");
+/* ... */
+CMR_TID1411_in_TID1500 &volumetric = report.getVolumetricROIMeasurements();
+volumetric.setActivitySession("1");
+volumetric.setTrackingIdentifier("aorta reference region");
+/* ... */
+CMR_TID1419_in_TID1411_in_TID1500 &measurement = volumetric.getMeasurement();
+measurement.createNewMeasurement(CMR_CID7469::Volume, CMR_TID1419_in_TID1411_in_TID1500::MeasurementValue("15", CMR_CID7181::mm3));
+measurement.setDerivation(CMR_CID7464::StandardDeviation);
+/* ... */
+DSRDocument document;
+document.setPatientName("Last Name^First Name");
+/* ... */
+if (document.setTreeFromRootTemplate(report).good())
+  document.print(cout, DSRTypes::PF_printTemplateIdentification);
+else
+  cerr << "Error: cannot set template content as document tree" << endl;
+\endcode
+
+The next example creates the same Key Object Selection Document as the third one
+of the \ref dcmsr_examples "examples" for the module dcmsr, but this time based
+on TID 2010 (Key Object Selection):
+
+\code
+TID2010_KeyObjectSelection kos(CMR_CID7010::OfInterest);
+DSRImageReferenceValue imageRef(UID_UltrasoundMultiframeImageStorage, /* image UID */,
+                                UID_GrayscaleSoftcopyPresentationStateStorage, /* GSPS UID */);
+imageRef.getFrameList().addItem(2);
+imageRef.getFrameList().addItem(5);
+kos.addImageReference(imageRef);
+kos.addPersonObserver(TID2010_KeyObjectSelection::PersonObserver("Doe^Jane"));
+/* ... */
+DSRDocument document;
+/* add all referenced objects to the Current Requested Procedure Evidence, e.g. by
+   calling addItem() with the dataset of each object, and verify with checkEvidence() */
+/* ... */
+if (document.setTreeFromRootTemplate(kos).good())
+  document.print(cout, DSRTypes::PF_printTemplateIdentification);
+else
+  cerr << "Error: cannot set template content as document tree" << endl;
+\endcode
+
+\anchor dcmsr_example_kos
+The final example uses the dedicated class for the Key Object Selection Document
+IOD, which also adds the referenced objects to the Current Requested Procedure
+Evidence and checks the evidence before writing the document:
+
+\code
+OFVector<OFFilename> filenames;   /* images from the same patient and study */
+/* ... */
+DSRKeyObjectSelectionDocumentIOD kos;
+kos.createNewDocument(CMR_CID7010::OfInterest);
+kos.getTemplateContent().setKeyObjectDescription("Some description");
+/* add references to all images */
+OFCondition status = EC_Normal;
+for (size_t i = 0; (i < filenames.size()) && status.good(); ++i)
+{
+  DcmFileFormat image;
+  status = image.loadFile(filenames[i]);
+  /* take over patient and study data (incl. the character set) from the first image */
+  if (status.good() && (i == 0))
+    status = kos.readStudyData(*image.getDataset());
+  if (status.good())
+    status = kos.addObjectReference(*image.getDataset());
+}
+/* ... */
+DcmFileFormat fileformat;
+if (status.good())
+  status = kos.write(*fileformat.getDataset());
+if (status.good())
+  status = fileformat.saveFile("kos.dcm", EXS_LittleEndianExplicit);
+if (status.bad())
+  cerr << "Error: cannot create Key Object Selection Document (" << status.text() << ")" << endl;
+\endcode
+
+*/

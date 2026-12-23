@@ -20,24 +20,8 @@ Here are some further classes that are useful when implementing SR templates:
 \li \b DSRRootTemplate
 \li \b DSRSubTemplate
 
-Currently, the following SR templates are implemented (see notes for details):
-\li \b TID300_Measurement
-\li \b TID1001_ObservationContext
-\li \b TID1002_ObserverContext
-\li \b TID1204_LanguageOfContentItemAndDescendants
-\li \b TID1411_VolumetricROIMeasurements
-\li \b TID1419_ROIMeasurements_Measurement
-\li \b TID1500_MeasurementReport
-\li \b TID1501_MeasurementGroup
-\li \b TID1600_ImageLibrary
-\li \b TID2010_KeyObjectSelection
-\li \b TID4019_AlgorithmIdentification
-
-The following SR IODs are supported by dedicated classes (see base class
-\b DSRBaseIOD), which only provide the methods applicable to the IOD and
-create the content of a new document based on the root template (e.g.
-TID 2010 for the Key Object Selection Document):
-\li \b DSRKeyObjectSelectionDocumentIOD
+Classes for selected templates, context groups and SR IODs are provided by the
+\subpage dcmsr_cmr "submodule cmr".
 
 \section dcmsr_tools Tools
 
@@ -163,71 +147,8 @@ if (tree.gotoMatchingNode(filter))
 }
 \endcode
 
-The following example shows how to deal with SR templates, e.g. when creating a
-DICOM Structured Report that is based on TID 1500 (Measurement Report):
-
-\code
-TID1500_MeasurementReport report(CMR_CID7021::ImagingMeasurementReport);
-report.setLanguage(CID5000_Language::English);
-report.getObservationContext().addPersonObserver("Doe^Jane", "Some Organization");
-/* ... */
-CMR_TID1411_in_TID1500 &volumetric = report.getVolumetricROIMeasurements();
-volumetric.setActivitySession("1");
-volumetric.setTrackingIdentifier("aorta reference region");
-/* ... */
-CMR_TID1419_in_TID1411_in_TID1500 &measurement = volumetric.getMeasurement();
-measurement.createNewMeasurement(CMR_CID7469::Volume, CMR_TID1419_in_TID1411_in_TID1500::MeasurementValue("15", CMR_CID7181::mm3));
-measurement.setDerivation(CMR_CID7464::StandardDeviation);
-/* ... */
-DSRDocument document;
-document.setPatientName("Last Name^First Name");
-/* ... */
-if (document.setTreeFromRootTemplate(report).good())
-  document.print(cout, DSRTypes::PF_printTemplateIdentification);
-else
-  cerr << "Error: cannot set template content as document tree" << endl;
-\endcode
-
-The next example creates the same Key Object Selection Document as the third
-example above, but this time based on TID 2010 (Key Object Selection):
-
-\code
-TID2010_KeyObjectSelection kos(CMR_CID7010::OfInterest);
-DSRImageReferenceValue imageRef(UID_UltrasoundMultiframeImageStorage, /* image UID */,
-                                UID_GrayscaleSoftcopyPresentationStateStorage, /* GSPS UID */);
-imageRef.getFrameList().addItem(2);
-imageRef.getFrameList().addItem(5);
-kos.addImageReference(imageRef);
-kos.addPersonObserver(TID2010_KeyObjectSelection::PersonObserver("Doe^Jane"));
-/* ... */
-DSRDocument document;
-/* add all referenced objects to the Current Requested Procedure Evidence, e.g. by
-   calling addItem() with the dataset of each object, and verify with checkEvidence() */
-/* ... */
-if (document.setTreeFromRootTemplate(kos).good())
-  document.print(cout, DSRTypes::PF_printTemplateIdentification);
-else
-  cerr << "Error: cannot set template content as document tree" << endl;
-\endcode
-
-\anchor dcmsr_example_kos
-The final example uses the dedicated class for the Key Object Selection Document
-IOD, which also adds the referenced objects to the Current Requested Procedure
-Evidence and checks the evidence before writing the document:
-
-\code
-DSRKeyObjectSelectionDocumentIOD kos;
-kos.createNewDocument(CMR_CID7010::OfInterest);
-kos.readStudyData(imageDataset);   /* patient and study of the referenced image */
-kos.addObjectReference(imageDataset);
-kos.getTemplateContent().setKeyObjectDescription("Some description");
-/* ... */
-DcmFileFormat fileformat;
-if (kos.write(*fileformat.getDataset()).good())
-  fileformat.saveFile("kos.dcm", EXS_LittleEndianExplicit);
-else
-  cerr << "Error: cannot write Key Object Selection Document" << endl;
-\endcode
+Further examples that use the classes for templates and SR IODs can be found in
+the \ref dcmsr_cmr_examples "documentation" of the submodule "cmr".
 
 */
 
