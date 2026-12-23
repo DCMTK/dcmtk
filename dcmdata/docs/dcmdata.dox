@@ -12,8 +12,13 @@ The main interface classes are:
 \li \b DcmElement
 
 Here are some further classes that are of interest:
+\li \b DcmDataDictionary
+\li \b DcmPixelData
+\li \b DcmSequenceOfItems
+\li \b DcmSpecificCharacterSet
 \li \b DcmTag
 \li \b DcmTagKey
+\li \b DcmXfer
 \li \b DicomDirInterface
 
 \section dcmdata_tools Tools
