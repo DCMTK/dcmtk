@@ -291,7 +291,7 @@ OFTEST(dcmsr_rootTemplate)
 }
 
 
-OFTEST(dcmsr_subTemplate_1)
+OFTEST(dcmsr_insertTemplateIntoDocTree)
 {
     /* first, create an empty SR document */
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
@@ -322,7 +322,7 @@ OFTEST(dcmsr_subTemplate_1)
 }
 
 
-OFTEST(dcmsr_subTemplate_2)
+OFTEST(dcmsr_insertExtraTemplate)
 {
     /* first, create an empty SR document */
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
@@ -351,7 +351,7 @@ OFTEST(dcmsr_subTemplate_2)
 }
 
 
-OFTEST(dcmsr_subTemplate_3)
+OFTEST(dcmsr_addExtraContentItem)
 {
     /* first, create an almost empty "Planar ROI Measurements" (TID 1410) */
     SRTestTemplate1410 templ;
@@ -465,7 +465,7 @@ OFTEST(dcmsr_collectReferencedCompositeObjects)
 }
 
 
-OFTEST(dcmsr_templateWithByReferenceRelationship_1)
+OFTEST(dcmsr_templateWithByReferenceRelationship)
 {
     /* first, create an almost empty "Planar ROI Measurements" (TID 1410) */
     SRTestTemplate1410 templ;
@@ -494,7 +494,7 @@ OFTEST(dcmsr_templateWithByReferenceRelationship_1)
 }
 
 
-OFTEST(dcmsr_templateWithByReferenceRelationship_2)
+OFTEST(dcmsr_nestedTemplateWithByReferenceRelationship)
 {
     DSRDocument doc;
     /* first, create a sub-template with included sub-template */
@@ -532,7 +532,7 @@ OFTEST(dcmsr_templateWithByReferenceRelationship_2)
 }
 
 
-OFTEST(dcmsr_templateWithByReferenceRelationship_3)
+OFTEST(dcmsr_repeatedTemplateWithByReferenceRelationship)
 {
     /* create a root template that includes the same sub-template twice:
      *   1          CONTAINER (root)

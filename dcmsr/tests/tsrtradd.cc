@@ -30,7 +30,7 @@
 #include "tsrhelp.h"
 
 
-OFTEST(dcmsr_addTreeNode_1)
+OFTEST(dcmsr_addTreeNode)
 {
     DSRTree<> tree;
     const DSRTypes::NodeID nodeID = tree.getNextNodeID();
@@ -115,7 +115,7 @@ OFTEST(dcmsr_addTreeNode_1)
 }
 
 
-OFTEST(dcmsr_addTreeNode_2)
+OFTEST(dcmsr_addTreeNodesAfterCurrent)
 {
     DSRTree<> tree;
     const DSRTypes::NodeID nodeID = tree.getNextNodeID();
@@ -150,7 +150,7 @@ OFTEST(dcmsr_addTreeNode_2)
 }
 
 
-OFTEST(dcmsr_addTreeNode_3)
+OFTEST(dcmsr_addTreeNodesBeforeCurrent)
 {
     DSRTree<> tree;
     const DSRTypes::NodeID nodeID = tree.getNextNodeID();
@@ -185,7 +185,7 @@ OFTEST(dcmsr_addTreeNode_3)
 }
 
 
-OFTEST(dcmsr_addTreeNode_4)
+OFTEST(dcmsr_addTreeNodesBelowCurrent)
 {
     DSRTree<> tree;
     const DSRTypes::NodeID nodeID = tree.getNextNodeID();
@@ -231,7 +231,7 @@ OFTEST(dcmsr_addTreeNode_4)
 }
 
 
-OFTEST(dcmsr_addTreeNode_5)
+OFTEST(dcmsr_addTreeNodesBeforeFirstChild)
 {
     DSRTree<> tree;
     const DSRTypes::NodeID nodeID = tree.getNextNodeID();
@@ -277,7 +277,7 @@ OFTEST(dcmsr_addTreeNode_5)
 }
 
 
-OFTEST(dcmsr_addTreeNode_6)
+OFTEST(dcmsr_addTreeNodesBeforeRoot)
 {
     DSRTree<> tree;
     const DSRTypes::NodeID nodeID = tree.getNextNodeID();

@@ -322,7 +322,7 @@ OFTEST(dcmsr_assignTree)
 }
 
 
-OFTEST(dcmsr_cloneSubTree_1)
+OFTEST(dcmsr_cloneSubTreeUpToGivenNode)
 {
     DSRTree<> tree;
     const DSRTypes::NodeID nodeID = tree.getNextNodeID();
@@ -382,7 +382,7 @@ OFTEST(dcmsr_cloneSubTree_1)
 }
 
 
-OFTEST(dcmsr_cloneSubTree_2)
+OFTEST(dcmsr_cloneSubTree)
 {
     DSRTree<> tree;
     const DSRTypes::NodeID nodeID = tree.getNextNodeID();

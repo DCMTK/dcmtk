@@ -46,7 +46,7 @@
 #include "tsrhelp.h"
 
 
-OFTEST(dcmsr_addContentItem_1)
+OFTEST(dcmsr_addContentItem)
 {
     /* first, create an SR document to get an empty SR tree */
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
@@ -78,7 +78,7 @@ OFTEST(dcmsr_addContentItem_1)
 }
 
 
-OFTEST(dcmsr_addContentItem_2)
+OFTEST(dcmsr_addInvalidContentItem)
 {
     /* first, create an empty document subtree */
     DSRDocumentSubTree tree;
@@ -211,7 +211,7 @@ OFTEST(dcmsr_readInternalValueTypes)
 }
 
 
-OFTEST(dcmsr_addContentItem_3)
+OFTEST(dcmsr_addByReferenceRelationshipWithLoop)
 {
     /* first, create an empty document subtree */
     DSRDocumentSubTree tree;
@@ -245,7 +245,7 @@ class DocumentTreeNodeCounter
 };
 
 
-OFTEST(dcmsr_addContentItem_4)
+OFTEST(dcmsr_addContentItemWithoutUniqueNodeID)
 {
     /* first, create an empty document subtree */
     DSRDocumentSubTree tree;

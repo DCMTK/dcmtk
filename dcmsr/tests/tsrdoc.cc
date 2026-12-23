@@ -487,7 +487,7 @@ OFTEST(dcmsr_readDocumentWithMissingCharacterSet)
 }
 
 
-OFTEST(dcmsr_changeDocumentType_1)
+OFTEST(dcmsr_changeDocumentType)
 {
     /* first, create an SR document to get an empty SR tree */
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
@@ -504,7 +504,7 @@ OFTEST(dcmsr_changeDocumentType_1)
 }
 
 
-OFTEST(dcmsr_changeDocumentType_2)
+OFTEST(dcmsr_changeDocumentTypeWithByReferenceRelationship)
 {
     /* first, create an SR document to get an empty SR tree */
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);

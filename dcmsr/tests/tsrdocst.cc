@@ -177,7 +177,7 @@ OFTEST(dcmsr_cloneDocSubTree)
 }
 
 
-OFTEST(dcmsr_insertDocSubTree_1)
+OFTEST(dcmsr_insertDocSubTree)
 {
     /* first, create an empty document subtree*/
     DSRDocumentSubTree tree;
@@ -235,7 +235,7 @@ OFTEST(dcmsr_insertDocSubTree_1)
 }
 
 
-OFTEST(dcmsr_insertDocSubTree_2)
+OFTEST(dcmsr_insertEmptyDocSubTree)
 {
     /* first, create an empty document subtree*/
     DSRDocumentSubTree tree;
@@ -258,7 +258,7 @@ OFTEST(dcmsr_insertDocSubTree_2)
 }
 
 
-OFTEST(dcmsr_insertDocSubTree_3)
+OFTEST(dcmsr_insertClonedDocSubTree)
 {
     /* first, create a new SR document */
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
@@ -351,7 +351,7 @@ OFTEST(dcmsr_removeDocSubTree)
 }
 
 
-OFTEST(dcmsr_extractDocSubTree_1)
+OFTEST(dcmsr_extractDocSubTree)
 {
     /* first, create a new SR document */
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
@@ -388,7 +388,7 @@ OFTEST(dcmsr_extractDocSubTree_1)
 }
 
 
-OFTEST(dcmsr_extractDocSubTree_2)
+OFTEST(dcmsr_extractDocSubTreeWithByReferenceRelationship)
 {
     /* first, create a new SR document */
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
@@ -434,7 +434,7 @@ OFTEST(dcmsr_extractDocSubTree_2)
 }
 
 
-OFTEST(dcmsr_extractAndInsertDocSubTree_1)
+OFTEST(dcmsr_extractAndInsertCompleteDocTree)
 {
     /* first, create a new SR document */
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
@@ -472,7 +472,7 @@ OFTEST(dcmsr_extractAndInsertDocSubTree_1)
 }
 
 
-OFTEST(dcmsr_extractAndInsertDocSubTree_2)
+OFTEST(dcmsr_extractAndInsertInvalidDocTree)
 {
     /* first, create a new SR document */
     DSRDocument doc(DSRTypes::DT_ComprehensiveSR);
