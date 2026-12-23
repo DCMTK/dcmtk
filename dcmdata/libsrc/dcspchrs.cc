@@ -108,6 +108,39 @@ static OFString normalizeCharacterSet(const OFString &charset)
 }
 
 
+// convert the given string to UTF-8 (not needed if there are only ASCII characters)
+static OFCondition convertStringToUTF8(const OFString &fromString,
+                                       const OFString &charset,
+                                       const OFString &delimiters,
+                                       OFString &utf8String)
+{
+    OFCondition status = EC_Normal;
+    if (!DcmSpecificCharacterSet::containsNonASCIICharacters(fromString, charset))
+        utf8String = fromString;
+    else if (normalizeCharacterSet(charset).empty())
+    {
+        // this has to be checked first, since escape sequences would be accepted when converting from ASCII
+        status = makeOFCondition(OFM_dcmdata, EC_CODE_CannotConvertCharacterSet, OF_error,
+            "Cannot convert character set: Non-ASCII characters used but no SpecificCharacterSet (0008,0005) defined");
+    } else {
+        DcmSpecificCharacterSet converter;
+        status = converter.selectCharacterSet(charset);
+        if (status.good())
+            status = converter.convertString(fromString, utf8String, delimiters);
+    }
+    return status;
+}
+
+
+// check whether the character set of the given string is known (not needed if there are only ASCII characters)
+static OFBool isCharacterSetKnown(const OFString &value,
+                                  const OFString &charset)
+{
+    return !DcmSpecificCharacterSet::containsNonASCIICharacters(value, charset) ||
+        (!normalizeCharacterSet(charset).empty() && DcmSpecificCharacterSet::isValidCharacterSet(charset));
+}
+
+
 // search for a defined term in the given list, returns the number of terms if not found
 static size_t findDefinedTerm(const OFString &definedTerm,
                               const char *const *terms,
@@ -1117,4 +1150,37 @@ OFBool DcmSpecificCharacterSet::isNonASCIIConformMultiByteSingleValueCharacterSe
 {
     // just call the new method
     return usesASCIIBytesInMultiByteCharacters(charset);
+}
+
+
+OFCondition DcmSpecificCharacterSet::compareStrings(const OFString &string1,
+                                                    const OFString &charset1,
+                                                    const OFString &string2,
+                                                    const OFString &charset2,
+                                                    OFBool &sameText,
+                                                    const OFString &delimiters)
+{
+    sameText = OFFalse;
+    OFString utf8String1, utf8String2;
+    OFCondition status = convertStringToUTF8(string1, charset1, delimiters, utf8String1);
+    if (status.good())
+        status = convertStringToUTF8(string2, charset2, delimiters, utf8String2);
+    if (status.good())
+        sameText = (utf8String1 == utf8String2);
+    else
+    {
+        // if the conversion failed, check whether comparing the given strings is also reliable
+        const OFBool sameString = (string1 == string2);
+        OFBool isReliable = OFFalse;
+        if (!isCharacterSetKnown(string1, charset1) || !isCharacterSetKnown(string2, charset2))
+            isReliable = sameString;
+        else if (isSameCharacterSet(charset1, charset2))
+            isReliable = sameString || (charset1.find('\\') == OFString_npos /* no code extensions */);
+        if (isReliable)
+        {
+            sameText = sameString;
+            status = EC_Normal;
+        }
+    }
+    return status;
 }

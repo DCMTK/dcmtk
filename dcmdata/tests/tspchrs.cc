@@ -405,3 +405,78 @@ OFTEST(dcmdata_specificCharacterSet_8)
     compareCharacterSets("\\ISO 2022 IR 87", "\\ISO 2022 IR 87\\ISO 2022 IR 159", OFFalse);
     compareCharacterSets("\\ISO 2022 IR 87\\ISO 2022 IR 159", "\\ISO 2022 IR 159\\ISO 2022 IR 87", OFFalse);
 }
+
+
+// check both directions, since the order of the parameters should not make a difference
+static void compareStrings(const OFString &string1,
+                           const OFString &charset1,
+                           const OFString &string2,
+                           const OFString &charset2,
+                           const OFBool canCompare,
+                           const OFBool expected,
+                           const OFString &delimiters = "")
+{
+    OFBool sameText1 = !expected;
+    OFBool sameText2 = !expected;
+    const OFCondition status1 = DcmSpecificCharacterSet::compareStrings(string1, charset1, string2, charset2, sameText1, delimiters);
+    const OFCondition status2 = DcmSpecificCharacterSet::compareStrings(string2, charset2, string1, charset1, sameText2, delimiters);
+    if ((status1.good() != canCompare) || (status2.good() != canCompare))
+    {
+        OFCHECK_FAIL("Strings '" << string1 << "' (" << charset1 << ") and '" << string2 << "' (" << charset2 << ") should "
+            << (canCompare ? "" : "not ") << "be comparable: " << status1.text() << " / " << status2.text());
+    }
+    if ((sameText1 != expected) || (sameText2 != expected))
+    {
+        OFCHECK_FAIL("Strings '" << string1 << "' (" << charset1 << ") and '" << string2 << "' (" << charset2 << ") should "
+            << (expected ? "" : "not ") << "be reported as the same text");
+    }
+}
+
+
+OFTEST(dcmdata_compareStrings)
+{
+    const OFString kanji = "\033$B;3ED\033(B";
+    const OFString kanji2 = "\033$B;3\033(B\033$BED\033(B";
+    // ASCII characters only (the character set does not matter)
+    compareStrings("", "", "", "ISO_IR 100", OFTrue, OFTrue);
+    compareStrings("", "", "ABC", "", OFTrue, OFFalse);
+    compareStrings("ABC", "", "ABC", "ISO_IR 192", OFTrue, OFTrue);
+    compareStrings("ABC", "ISO_IR 100", "ABC", "\\ISO 2022 IR 87", OFTrue, OFTrue);
+    compareStrings("ABC", "ISO_IR 999", "ABC", "ISO_IR 13", OFTrue, OFTrue);
+    compareStrings("ABC", "ISO_IR 6", "abc", "ISO_IR 100", OFTrue, OFFalse);
+    // same character set
+    compareStrings("M\374ller", "ISO_IR 100", "M\374ller", "ISO_IR 100", OFTrue, OFTrue);
+    compareStrings("M\374ller", "ISO_IR 100", "M\366ller", " ISO_IR 100 ", OFTrue, OFFalse);
+    compareStrings("M\374ller", "ISO_IR 100", "Muller", "ISO_IR 100", OFTrue, OFFalse);
+    compareStrings("M\303\274ller", "ISO_IR 192", "M\303\274ller", "ISO_IR 192", OFTrue, OFTrue);
+    compareStrings(kanji, "\\ISO 2022 IR 87", kanji, "ISO 2022 IR 6\\ISO 2022 IR 87", OFTrue, OFTrue);
+    // missing or invalid character set
+    compareStrings("M\374ller", "", "M\374ller", "ISO_IR 100", OFTrue, OFTrue);
+    compareStrings("M\374ller", "ISO_IR 6", "M\374ller", "ISO_IR 999", OFTrue, OFTrue);
+    compareStrings("M\374ller", "", "M\366ller", "", OFFalse, OFFalse);
+    compareStrings("M\374ller", "", "M\366ller", "ISO_IR 100", OFFalse, OFFalse);
+    compareStrings("M\374ller", "ISO_IR 999", "M\303\274ller", "ISO_IR 192", OFFalse, OFFalse);
+    compareStrings("M\374ller", "", "ABC", "", OFFalse, OFFalse);
+    compareStrings(kanji, "", kanji, "\\ISO 2022 IR 87", OFTrue, OFTrue);
+    compareStrings(kanji, "", kanji2, "\\ISO 2022 IR 87", OFFalse, OFFalse);
+    // different character sets
+    OFBool canConvert = DcmSpecificCharacterSet::isSupportedCharacterSet("ISO_IR 100") && DcmSpecificCharacterSet::isSupportedCharacterSet("ISO_IR 101");
+    compareStrings("M\374ller", "ISO_IR 100", "M\303\274ller", "ISO_IR 192", canConvert, canConvert);
+    compareStrings("M\374ller", "ISO_IR 100", "M\303\266ller", "ISO_IR 192", canConvert, OFFalse);
+    compareStrings("M\374ller", "ISO_IR 100", "M\374ller", "ISO_IR 101", canConvert, canConvert);
+    compareStrings("M\343", "ISO_IR 100", "M\343", "ISO_IR 101", canConvert, OFFalse);
+    compareStrings("ABC", "", "M\374ller", "ISO_IR 100", canConvert, OFFalse);
+    // in "ISO_IR 13", the tilde is replaced by an overline
+    canConvert = DcmSpecificCharacterSet::isSupportedCharacterSet("ISO_IR 13");
+    compareStrings("A~B", "", "A~B", "ISO_IR 100", OFTrue, OFTrue);
+    compareStrings("A~B", "ISO_IR 13", "A~B", "ISO_IR 13", OFTrue, OFTrue);
+    compareStrings("A~B", "", "A~B", "ISO_IR 13", canConvert, OFFalse);
+    // delimiters cause a switch back to the default character set (e.g. in person names)
+    canConvert = DcmSpecificCharacterSet::isSupportedCharacterSet("ISO 2022 IR 100\\ISO 2022 IR 149");
+    compareStrings("\033$)C\310\253^\374\344", "ISO 2022 IR 100\\ISO 2022 IR 149", "\355\231\215^\303\274\303\244", "ISO_IR 192", canConvert, canConvert, "\\^=");
+    compareStrings("\033$)C\310\253^\374\344", "ISO 2022 IR 100\\ISO 2022 IR 149", "\355\231\215^\303\274\303\244", "ISO_IR 192", canConvert, OFFalse);
+    // with code extensions, the same text can be encoded differently
+    canConvert = DcmSpecificCharacterSet::isSupportedCharacterSet("\\ISO 2022 IR 87");
+    compareStrings(kanji, "\\ISO 2022 IR 87", kanji2, "\\ISO 2022 IR 87", canConvert, canConvert);
+    compareStrings(kanji, "\\ISO 2022 IR 87", "\345\261\261\347\224\260", "ISO_IR 192", canConvert, canConvert);
+}

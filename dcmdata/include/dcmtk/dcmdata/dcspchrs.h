@@ -316,6 +316,46 @@ class DCMTK_DCMDATA_EXPORT DcmSpecificCharacterSet
     OFdeprecated_msg("use usesASCIIBytesInMultiByteCharacters() instead")
     static OFBool isNonASCIIConformMultiByteSingleValueCharacterSet(const OFString &charset);
 
+    /** compare two strings that might use different specific character sets.
+     *  If possible, both strings are converted to UTF-8 before they are compared,
+     *  which requires an underlying character encoding library.  No conversion is
+     *  needed for strings that only consist of ASCII characters.  If at least one of
+     *  the strings cannot be converted, e.g. because its character set is missing or
+     *  invalid or because there is no such library, the given bytes are compared:
+     *  - If the bytes are the same, the text is regarded as the same, unless both
+     *    character sets are valid but different.
+     *  - If the bytes are different, the text is regarded as different, but only if
+     *    both strings use the same valid character set without code extensions.
+     *
+     *  In all other cases, the result would not be reliable, so an error is returned.
+     *  @note The strings are not normalized, i.e. any padding should be removed by
+     *    the caller.  Also, characters that look the same but are represented by
+     *    different code points in Unicode are regarded as different.
+     *  @param  string1     first string to be compared
+     *  @param  charset1    specific character set value(s) used for the first
+     *                      string, an empty string means that no value is specified
+     *  @param  string2     second string to be compared
+     *  @param  charset2    specific character set value(s) used for the second
+     *                      string, an empty string means that no value is specified
+     *  @param  sameText    reference to variable where the result is stored.  OFTrue
+     *                      if both strings represent the same text, OFFalse otherwise
+     *                      (also in case of error).
+     *  @param  delimiters  optional string of characters that are regarded as
+     *                      delimiters (in both strings), i.e. when found the
+     *                      character set is switched back to the default.  This is
+     *                      needed for person names and multiple values.  CR, LF, FF
+     *                      and HT are always regarded as delimiters (see DICOM
+     *                      PS 3.5).
+     *  @return status, EC_Normal if the strings could be compared, an error code
+     *    otherwise (i.e. if it is unknown whether the text is the same)
+     */
+    static OFCondition compareStrings(const OFString &string1,
+                                      const OFString &charset1,
+                                      const OFString &string2,
+                                      const OFString &charset2,
+                                      OFBool &sameText,
+                                      const OFString &delimiters = "");
+
 
   protected:
 

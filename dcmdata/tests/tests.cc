@@ -137,6 +137,7 @@ OFTEST_REGISTER(dcmdata_specificCharacterSet_5);
 OFTEST_REGISTER(dcmdata_specificCharacterSet_6);
 OFTEST_REGISTER(dcmdata_specificCharacterSet_7);
 OFTEST_REGISTER(dcmdata_specificCharacterSet_8);
+OFTEST_REGISTER(dcmdata_compareStrings);
 OFTEST_REGISTER(dcmdata_attribute_filter);
 OFTEST_REGISTER(dcmdata_attribute_matching);
 OFTEST_REGISTER(dcmdata_attribute_matching_manyWildcards);
