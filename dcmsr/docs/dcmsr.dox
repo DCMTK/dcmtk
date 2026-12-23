@@ -95,7 +95,7 @@ tree.addChildContentItem(DSRTypes::RT_hasObsContext, DSRTypes::VT_Code, CODE_DCM
 tree.getCurrentContentItem().setCodeValue(CODE_DCM_Person);
 /* ... */
 DcmFileFormat fileformat;
-OFCondition status = document.write(*fileformat.getDataset())
+OFCondition status = document.write(*fileformat.getDataset());
 if (status.good())
 {
   status = fileformat.saveFile("test.dcm", EXS_LittleEndianExplicit);
@@ -117,7 +117,7 @@ DSRCodedEntryValue *codePtr = tree.getCurrentContentItem().getConceptNamePtr();
 if (codePtr != NULL)
   codePtr->setCode("113000", "DCM", "Of Interest");
 /* ... */
-tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Image);
+tree.addContentItem(DSRTypes::RT_contains, DSRTypes::VT_Image, DSRTypes::AM_belowCurrent);
 DSRImageReferenceValue *imagePtr = tree.getCurrentContentItem().getImageReferencePtr();
 if (imagePtr != NULL)
 {
@@ -144,7 +144,7 @@ DSRDocumentTree &tree = document.getTree();
 if (tree.gotoNamedNode(CODE_DCM_ProcedureReported))
 {
   do {
-    const DSRDocumentTreeNode *node = tree.getNode();
+    const DSRDocumentTreeNode *node = tree.getCurrentNode();
     /* and check for expected value type */
     if ((node != NULL) && (node->getValueType() == DSRTypes::VT_Code))
     {
@@ -176,7 +176,7 @@ volumetric.setActivitySession("1");
 volumetric.setTrackingIdentifier("aorta reference region");
 /* ... */
 CMR_TID1419_in_TID1411_in_TID1500 &measurement = volumetric.getMeasurement();
-measurement.createNewMeasurement(CMR_CID7469::Volume, CMR_TID1419_in_TID1411_in_TID1500::MeasurementValue("15", CMR_CID7181::CubicMillimeter));
+measurement.createNewMeasurement(CMR_CID7469::Volume, CMR_TID1419_in_TID1411_in_TID1500::MeasurementValue("15", CMR_CID7181::mm3));
 measurement.setDerivation(CMR_CID7464::StandardDeviation);
 /* ... */
 DSRDocument document;
