@@ -260,6 +260,21 @@ class DCMTK_DCMDATA_EXPORT DcmSpecificCharacterSet
      */
     static OFBool isSupportedCharacterSet(const OFString &charset);
 
+    /** check whether the two given specific character sets have the same meaning,
+     *  even if they are written differently.  If there are multiple values, an
+     *  empty first one means "ISO 2022 IR 6".  The value "ISO_IR 6", which is not
+     *  a defined term in DICOM, is treated like an empty string, i.e. as ASCII.
+     *  The order of multiple values is regarded as significant.  It is not checked
+     *  whether the character sets are valid, see isValidCharacterSet().
+     *  This method does not require an underlying character encoding library.
+     *  @param  charset1  specific character set value(s) to be compared, multiple
+     *                    values are separated by a backslash
+     *  @param  charset2  specific character set value(s) to be compared with
+     *  @return OFTrue if both character sets are the same, OFFalse otherwise
+     */
+    static OFBool isSameCharacterSet(const OFString &charset1,
+                                     const OFString &charset2);
+
     /** check whether the given string contains any characters that are not part
      *  of the DICOM default character repertoire (ASCII) when interpreted with
      *  the given specific character set.  This applies to all 8-bit characters

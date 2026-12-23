@@ -364,3 +364,44 @@ OFTEST(dcmdata_specificCharacterSet_7)
             checkSupportOfCharacterSet(OFString(terms[i]) + "\\" + terms[j]);
     }
 }
+
+
+// check both directions, since the order of the parameters should not make a difference
+static void compareCharacterSets(const OFString &charset1,
+                                 const OFString &charset2,
+                                 const OFBool expected)
+{
+    if ((DcmSpecificCharacterSet::isSameCharacterSet(charset1, charset2) != expected) ||
+        (DcmSpecificCharacterSet::isSameCharacterSet(charset2, charset1) != expected))
+    {
+        OFCHECK_FAIL("Character sets '" << charset1 << "' and '" << charset2 << "' should be " << (expected ? "the same" : "different"));
+    }
+}
+
+
+OFTEST(dcmdata_specificCharacterSet_8)
+{
+    // identical values
+    compareCharacterSets("", "", OFTrue);
+    compareCharacterSets("ISO_IR 100", "ISO_IR 100", OFTrue);
+    compareCharacterSets("\\ISO 2022 IR 87", "\\ISO 2022 IR 87", OFTrue);
+    compareCharacterSets("ISO_IR 999", "ISO_IR 999", OFTrue);
+    // different notation but same meaning
+    compareCharacterSets("", "ISO_IR 6", OFTrue);
+    compareCharacterSets("", " ", OFTrue);
+    compareCharacterSets("ISO_IR 13", " ISO_IR 13 ", OFTrue);
+    compareCharacterSets("\\ISO 2022 IR 87", "ISO 2022 IR 6\\ISO 2022 IR 87", OFTrue);
+    compareCharacterSets(" \\ISO 2022 IR 87 ", "ISO 2022 IR 6 \\ ISO 2022 IR 87", OFTrue);
+    compareCharacterSets("\\ISO 2022 IR 87\\ISO 2022 IR 159", "ISO 2022 IR 6\\ISO 2022 IR 87\\ISO 2022 IR 159", OFTrue);
+    // different meaning
+    compareCharacterSets("", "ISO_IR 100", OFFalse);
+    compareCharacterSets("", "ISO 2022 IR 6", OFFalse);
+    compareCharacterSets("", "\\ISO 2022 IR 87", OFFalse);
+    compareCharacterSets("ISO_IR 100", "ISO_IR 192", OFFalse);
+    compareCharacterSets("ISO_IR 100", "iso_ir 100", OFFalse);
+    compareCharacterSets("ISO_IR 100", "ISO 2022 IR 100", OFFalse);
+    compareCharacterSets("\\ISO 2022 IR 87", "\\ISO 2022 IR 159", OFFalse);
+    compareCharacterSets("\\ISO 2022 IR 87", "ISO 2022 IR 13\\ISO 2022 IR 87", OFFalse);
+    compareCharacterSets("\\ISO 2022 IR 87", "\\ISO 2022 IR 87\\ISO 2022 IR 159", OFFalse);
+    compareCharacterSets("\\ISO 2022 IR 87\\ISO 2022 IR 159", "\\ISO 2022 IR 159\\ISO 2022 IR 87", OFFalse);
+}

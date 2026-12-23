@@ -92,6 +92,22 @@ static const size_t NumberOfCodeExtensionTerms = sizeof(CodeExtensionTerms) / si
 static const size_t NumberOfSingleByteTerms = 13;
 
 
+// normalize the given character set, so that different notations with the same meaning can be compared
+static OFString normalizeCharacterSet(const OFString &charset)
+{
+    // original VR is "CS" with VM "1-n"
+    OFString result(charset);
+    normalizeString(result, MULTIPART, DELETE_LEADING, DELETE_TRAILING);
+    // the following is not a defined term in DICOM, but it is used by some implementations (for ASCII)
+    if (result == "ISO_IR 6")
+        result.clear();
+    // an empty first value has a special meaning, but only if there are further values
+    else if (!result.empty() && (result.at(0) == '\\'))
+        result.insert(0, "ISO 2022 IR 6");
+    return result;
+}
+
+
 // search for a defined term in the given list, returns the number of terms if not found
 static size_t findDefinedTerm(const OFString &definedTerm,
                               const char *const *terms,
@@ -1059,6 +1075,14 @@ OFBool DcmSpecificCharacterSet::isSupportedCharacterSet(const OFString &charset)
 #endif
     }
     return result;
+}
+
+
+OFBool DcmSpecificCharacterSet::isSameCharacterSet(const OFString &charset1,
+                                                   const OFString &charset2)
+{
+    // just compare the normalized values
+    return normalizeCharacterSet(charset1) == normalizeCharacterSet(charset2);
 }
 
 
