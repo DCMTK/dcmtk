@@ -33,9 +33,11 @@ code, tt, kbd, samp, pre, div.fragment, div.line {
   font-variant-ligatures: none;
 }
 
-/* highlight code in running text (same colors as for code fragments) */
+/* highlight code in running text (same colors and font size as for code
+   fragments) */
 div.contents p code, div.contents li code,
 div.contents p tt, div.contents li tt {
+  font-size: 13px;
   background-color: var(--fragment-background-color);
   padding: 0px 3px;
   border-radius: 3px;
