@@ -3578,6 +3578,8 @@ tid2010.o: tid2010.cc ../../config/include/dcmtk/config/osconfig.h \
  ../include/dcmtk/dcmsr/cmr/cid7011.h \
  ../include/dcmtk/dcmsr/cmr/cid7012.h ../include/dcmtk/dcmsr/cmr/logger.h \
  ../include/dcmtk/dcmsr/codes/dcm.h ../include/dcmtk/dcmsr/dsrtpltn.h \
+ ../include/dcmtk/dcmsr/dsrimgtn.h ../include/dcmtk/dcmsr/dsrwavtn.h \
+ ../include/dcmtk/dcmsr/dsrcomtn.h \
  ../../dcmdata/include/dcmtk/dcmdata/dcdeftag.h \
  ../../dcmdata/include/dcmtk/dcmdata/dctagnam.h \
  ../../dcmdata/include/dcmtk/dcmdata/dcuid.h
