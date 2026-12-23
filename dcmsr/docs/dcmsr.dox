@@ -20,6 +20,15 @@ Here are some further classes that are useful when implementing SR templates:
 \li \b DSRRootTemplate
 \li \b DSRSubTemplate
 
+The subdirectory "dcmtk/dcmsr/codes" contains header files with predefined codes
+from DICOM PS3.16 (e.g. \c CODE_DCM_Person), one for each coding scheme:
+\li \b dcm.h (DICOM Controlled Terminology)
+\li \b ncit.h (NCI Thesaurus)
+\li \b sct.h (SNOMED CT, only a few codes)
+\li \b srt.h (SNOMED RT, deprecated, use \b sct.h instead)
+\li \b ucum.h (UCUM, only a few codes)
+\li \b umls.h (UMLS)
+
 Classes for selected templates, context groups and SR IODs are provided by the
 \subpage dcmsr_cmr "submodule cmr".
 
