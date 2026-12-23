@@ -89,7 +89,7 @@ static void checkPathHandling(const OFString& input, const OFString& normalized,
 
 }
 
-OFTEST(ofstd_testPaths_1)
+OFTEST(ofstd_testPaths_normalizeAndCombine)
 {
     OFString result;
     OFString sourceRoot;
@@ -273,7 +273,7 @@ OFTEST(ofstd_testPaths_1)
 #endif
 }
 
-OFTEST(ofstd_testPaths_2)
+OFTEST(ofstd_testPaths_getDirNameAndFilename)
 {
     OFString result;
     OFString pathSeparator;

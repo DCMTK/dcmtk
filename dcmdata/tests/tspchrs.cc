@@ -28,7 +28,7 @@
 #include "dcmtk/dcmdata/dctypes.h"
 
 
-OFTEST(dcmdata_specificCharacterSet_1)
+OFTEST(dcmdata_selectCharacterSet)
 {
     DcmSpecificCharacterSet converter;
     if (converter.isConversionAvailable())
@@ -95,7 +95,7 @@ OFTEST(dcmdata_specificCharacterSet_1)
     }
 }
 
-OFTEST(dcmdata_specificCharacterSet_2)
+OFTEST(dcmdata_convertStringToUTF8)
 {
     DcmSpecificCharacterSet converter;
     if (converter.isConversionAvailable())
@@ -123,7 +123,7 @@ OFTEST(dcmdata_specificCharacterSet_2)
 }
 
 
-OFTEST(dcmdata_specificCharacterSet_3)
+OFTEST(dcmdata_convertMultiByteStringToUTF8)
 {
     DcmSpecificCharacterSet converter;
     if (converter.isConversionAvailable())
@@ -188,7 +188,7 @@ OFTEST(dcmdata_specificCharacterSet_3)
 }
 
 
-OFTEST(dcmdata_specificCharacterSet_4)
+OFTEST(dcmdata_convertStringToLatin1AndASCII)
 {
     DcmSpecificCharacterSet converter;
     if (converter.isConversionAvailable())
@@ -235,7 +235,7 @@ OFTEST(dcmdata_specificCharacterSet_4)
 }
 
 
-OFTEST(dcmdata_specificCharacterSet_5)
+OFTEST(dcmdata_containsNonASCIICharacters)
 {
     // check for non-ASCII characters (does not require a conversion library)
     OFCHECK(!DcmSpecificCharacterSet::containsNonASCIICharacters("", ""));
@@ -280,7 +280,7 @@ static void checkCharacterSet(const OFString &charset,
 }
 
 
-OFTEST(dcmdata_specificCharacterSet_6)
+OFTEST(dcmdata_isValidCharacterSet)
 {
     // valid character sets without code extensions
     checkCharacterSet("", OFTrue);
@@ -338,7 +338,7 @@ OFTEST(dcmdata_specificCharacterSet_6)
 }
 
 
-OFTEST(dcmdata_specificCharacterSet_7)
+OFTEST(dcmdata_isSupportedCharacterSet)
 {
     const char *const terms[] =
     {
@@ -380,7 +380,7 @@ static void compareCharacterSets(const OFString &charset1,
 }
 
 
-OFTEST(dcmdata_specificCharacterSet_8)
+OFTEST(dcmdata_isSameCharacterSet)
 {
     // identical values
     compareCharacterSets("", "", OFTrue);

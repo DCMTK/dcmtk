@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1997-2025, OFFIS e.V.
+ *  Copyright (C) 1997-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -282,17 +282,17 @@ static void identitytest(OFString a, OFString b)
   OFCHECK_EQUAL(y, (a + b));
 }
 
-OFTEST(ofstd_OFString_identity_1)
+OFTEST(ofstd_OFString_identity_sameString)
 {
   identitytest(X, X);
 }
 
-OFTEST(ofstd_OFString_identity_2)
+OFTEST(ofstd_OFString_identity_differentStrings)
 {
   identitytest(X, Y);
 }
 
-OFTEST(ofstd_OFString_identity_3)
+OFTEST(ofstd_OFString_identity_concatenatedStrings)
 {
   identitytest(X+Y+N+X+Y+N, "A string that will be used in identitytest but is otherwise just another useless string.");
 }

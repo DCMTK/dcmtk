@@ -35,7 +35,7 @@
     }
 
 
-OFTEST(ofstd_OFCharacterEncoding_1)
+OFTEST(ofstd_OFCharacterEncoding_selectEncoding)
 {
     // the returned string should never be empty
     OFCHECK(!OFCharacterEncoding::getLibraryVersionString().empty());
@@ -92,7 +92,7 @@ OFTEST(ofstd_OFCharacterEncoding_1)
 }
 
 
-OFTEST(ofstd_OFCharacterEncoding_2)
+OFTEST(ofstd_OFCharacterEncoding_convertString)
 {
     if (OFCharacterEncoding::isLibraryAvailable())
     {
@@ -118,7 +118,7 @@ OFTEST(ofstd_OFCharacterEncoding_2)
 }
 
 
-OFTEST(ofstd_OFCharacterEncoding_3)
+OFTEST(ofstd_OFCharacterEncoding_convertLongString)
 {
     if (OFCharacterEncoding::isLibraryAvailable())
     {
@@ -137,7 +137,7 @@ OFTEST(ofstd_OFCharacterEncoding_3)
 }
 
 
-OFTEST(ofstd_OFCharacterEncoding_4)
+OFTEST(ofstd_OFCharacterEncoding_conversionFlags)
 {
     if (OFCharacterEncoding::isLibraryAvailable())
     {
@@ -171,7 +171,7 @@ OFTEST(ofstd_OFCharacterEncoding_4)
 }
 
 
-OFTEST(ofstd_OFCharacterEncoding_5)
+OFTEST(ofstd_OFCharacterEncoding_conversionFlagsReverseOrder)
 {
     if (OFCharacterEncoding::isLibraryAvailable())
     {
@@ -204,7 +204,7 @@ OFTEST(ofstd_OFCharacterEncoding_5)
 }
 
 
-OFTEST(ofstd_OFCharacterEncoding_6)
+OFTEST(ofstd_OFCharacterEncoding_countCharactersInUTF8String)
 {
     // counting characters does not require an underlying library
     size_t count = 999;
@@ -227,7 +227,7 @@ OFTEST(ofstd_OFCharacterEncoding_6)
 }
 
 
-OFTEST(ofstd_OFCharacterEncoding_7)
+OFTEST(ofstd_OFCharacterEncoding_wideCharStringUTF8)
 {
 #ifdef _WIN32
     OFString resultStr;
@@ -263,7 +263,7 @@ OFTEST(ofstd_OFCharacterEncoding_7)
 }
 
 
-OFTEST(ofstd_OFCharacterEncoding_8)
+OFTEST(ofstd_OFCharacterEncoding_wideCharStringLatin1)
 {
 #ifdef _WIN32
     OFString resultStr;
@@ -284,7 +284,7 @@ OFTEST(ofstd_OFCharacterEncoding_8)
 }
 
 
-OFTEST(ofstd_OFCharacterEncoding_9)
+OFTEST(ofstd_OFCharacterEncoding_isValidUTF8String)
 {
     // valid UTF-8 strings, including the limits for each number of bytes
     OFCHECK(OFCharacterEncoding::isValidUTF8String(""));

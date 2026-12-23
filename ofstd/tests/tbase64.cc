@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2002-2011, OFFIS e.V.
+ *  Copyright (C) 2002-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -63,7 +63,7 @@ static void testBase64(const unsigned char* bin_data, size_t bin_len,
     delete[] buffer;
 }
 
-OFTEST(ofstd_base64_1)
+OFTEST(ofstd_base64_shortData)
 {
     const size_t bin_len = 10;
     const unsigned char bin_data[bin_len] = {10, 5, 88, 99, 255, 250, 150, 128, 0, 254};
@@ -72,7 +72,7 @@ OFTEST(ofstd_base64_1)
     testBase64(bin_data, bin_len, bin_data_b64, bin_data_b64);
 }
 
-OFTEST(ofstd_base64_2)
+OFTEST(ofstd_base64_withLineBreaks)
 {
     const size_t bin_len = 511;
     size_t i;
@@ -109,7 +109,7 @@ OFTEST(ofstd_base64_2)
     delete[] buffer;
 }
 
-OFTEST(ofstd_base64_3)
+OFTEST(ofstd_base64_decodeInvalidCharacters)
 {
     const OFString txt_data1 = ".AB_Cab$$c123-";
     const OFString txt_data2 = "ABC\nabc\n123";

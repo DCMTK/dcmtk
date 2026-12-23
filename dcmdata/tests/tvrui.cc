@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2011-2022, OFFIS e.V.
+ *  Copyright (C) 2011-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -27,7 +27,7 @@
 #include "dcmtk/dcmdata/dcdeftag.h"
 
 
-OFTEST(dcmdata_uniqueIdentifier_1)
+OFTEST(dcmdata_uniqueIdentifier_paddingWithNullByte)
 {
   /* test UI value with 0-byte padding */
   OFString value;
@@ -60,7 +60,7 @@ OFTEST(dcmdata_uniqueIdentifier_1)
 }
 
 
-OFTEST(dcmdata_uniqueIdentifier_2)
+OFTEST(dcmdata_uniqueIdentifier_paddingWithSpace)
 {
   /* test UI value with space character padding */
   OFString value;

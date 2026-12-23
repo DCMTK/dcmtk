@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2011-2013, OFFIS e.V.
+ *  Copyright (C) 2011-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -31,7 +31,7 @@
  *  Note: \366 is the a "o umlaut" encoded in ISO 8859-1 (Latin-1)
  */
 
-OFTEST(ofstd_markup_1)
+OFTEST(ofstd_markup_XML_LFandCR)
 {
     OFString resultStr;
     // XML: source source string contains both LF and CR
@@ -48,7 +48,7 @@ OFTEST(ofstd_markup_1)
     OFCHECK_EQUAL(resultStr, markupStr2);
 }
 
-OFTEST(ofstd_markup_2)
+OFTEST(ofstd_markup_XML_CRLF)
 {
     OFString resultStr;
     // XML: source source string contains CR+LF
@@ -62,7 +62,7 @@ OFTEST(ofstd_markup_2)
     OFCHECK_EQUAL(resultStr, markupStr2);
 }
 
-OFTEST(ofstd_markup_3)
+OFTEST(ofstd_markup_HTML_LFCR)
 {
     OFString resultStr;
     // HTML: source source string contains LF+CR
@@ -76,7 +76,7 @@ OFTEST(ofstd_markup_3)
     OFCHECK_EQUAL(resultStr, markupStr2);
 }
 
-OFTEST(ofstd_markup_4)
+OFTEST(ofstd_markup_XHTML_CRLF)
 {
     OFString resultStr;
     // XHTML: source source string contains CR+LF
@@ -90,7 +90,7 @@ OFTEST(ofstd_markup_4)
     OFCHECK_EQUAL(resultStr, markupStr2);
 }
 
-OFTEST(ofstd_markup_5)
+OFTEST(ofstd_markup_HTML32_nullByte)
 {
     OFString resultStr;
     const size_t sourceLen = 79;
@@ -111,7 +111,7 @@ OFTEST(ofstd_markup_5)
     OFCHECK_EQUAL(resultStr, markupStr3);
 }
 
-OFTEST(ofstd_markup_6)
+OFTEST(ofstd_markup_XML_nullByte)
 {
     OFString resultStr;
     const size_t sourceLen = 34;

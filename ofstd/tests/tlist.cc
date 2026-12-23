@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1997-2022, OFFIS e.V.
+ *  Copyright (C) 1997-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -97,7 +97,7 @@ OFTEST(ofstd_OFList_splice)
   CHECK(l1, array3);
 }
 
-OFTEST(ofstd_OFList_1)
+OFTEST(ofstd_OFList_insertAndRemove)
 {
     OFList<int> l;
     int exp1[] = { 5, 2, 1, 3, 4 };
@@ -178,7 +178,7 @@ OFTEST(ofstd_OFList_1)
     CHECK(l1, exp6);
 }
 
-OFTEST(ofstd_OFList_2)
+OFTEST(ofstd_OFList_iterate)
 {
   int exp1[] = { 28, 27, 5, 17, 44, 6, 9, 40, 15, 26, 49, 35, 15, 48,
                  13, 27, 25, 25, 9, 6 };

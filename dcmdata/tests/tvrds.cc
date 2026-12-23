@@ -28,7 +28,7 @@
 #include "dcmtk/dcmdata/dcitem.h"
 
 
-OFTEST(dcmdata_decimalString_1)
+OFTEST(dcmdata_decimalString_getFloat64Vector)
 {
     DcmDecimalString decStr(DCM_ContourData);
     OFVector<Float64> doubleVals;
@@ -43,7 +43,7 @@ OFTEST(dcmdata_decimalString_1)
     OFCHECK_EQUAL(doubleVals[5], OFstatic_cast(Float64, 0.666));
 }
 
-OFTEST(dcmdata_decimalString_2)
+OFTEST(dcmdata_decimalString_putStringWithNullByte)
 {
     DcmDecimalString decStr(DCM_ContourData);
     OFVector<Float64> doubleVals;
@@ -59,7 +59,7 @@ OFTEST(dcmdata_decimalString_2)
     OFCHECK_EQUAL(doubleVals[5], OFstatic_cast(Float64, 0.666));
 }
 
-OFTEST(dcmdata_decimalString_3)
+OFTEST(dcmdata_decimalString_putOFStringArrayWithNullByte)
 {
     DcmDecimalString decStr(DCM_ContourData);
     OFVector<Float64> doubleVals;
@@ -75,7 +75,7 @@ OFTEST(dcmdata_decimalString_3)
     OFCHECK_EQUAL(doubleVals[5], OFstatic_cast(Float64, 0.666));
 }
 
-OFTEST(dcmdata_decimalString_4)
+OFTEST(dcmdata_decimalString_emptyAndInvalidValues)
 {
     DcmDecimalString decStr(DCM_ContourData);
     OFVector<Float64> doubleVals;

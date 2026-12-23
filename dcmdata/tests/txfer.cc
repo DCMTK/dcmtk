@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2024, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2024-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -27,7 +27,7 @@
 #include "dcmtk/dcmdata/dcuid.h"
 
 
-OFTEST(dcmdata_xferLookup_1)
+OFTEST(dcmdata_xferLookup_byEnum)
 {
     /* look up the enum */
     DcmXfer xfer(EXS_LittleEndianExplicit);
@@ -46,7 +46,7 @@ OFTEST(dcmdata_xferLookup_1)
 }
 
 
-OFTEST(dcmdata_xferLookup_2)
+OFTEST(dcmdata_xferLookup_byName)
 {
     /* look up the name */
     DcmXfer xfer("JPIP HTJ2K Referenced Deflate");
@@ -65,7 +65,7 @@ OFTEST(dcmdata_xferLookup_2)
 }
 
 
-OFTEST(dcmdata_xferLookup_3)
+OFTEST(dcmdata_xferLookup_byUID)
 {
     /* look up the UID */
     DcmXfer xfer(UID_FragmentableMPEG2MainProfileHighLevelTransferSyntax);
@@ -85,7 +85,7 @@ OFTEST(dcmdata_xferLookup_3)
 }
 
 
-OFTEST(dcmdata_xferLookup_4)
+OFTEST(dcmdata_xferLookup_invalidName)
 {
     /* look up unsuccessful */
     DcmXfer xfer("some invalid name");

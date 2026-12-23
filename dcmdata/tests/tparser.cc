@@ -101,7 +101,7 @@ OFTEST(dcmdata_parser_missingDelimitationItems)
     }
 }
 
-OFTEST(dcmdata_parser_missingSequenceDelimitationItem_1)
+OFTEST(dcmdata_parser_missingSequenceDelimitationItemAtEnd)
 {
     const Uint8 data[] = {
         TAG_AND_LENGTH(DCM_PixelData, 'O', 'B', UNDEFINED_LENGTH),
@@ -129,7 +129,7 @@ OFTEST(dcmdata_parser_missingSequenceDelimitationItem_1)
     }
 }
 
-OFTEST(dcmdata_parser_missingSequenceDelimitationItem_2)
+OFTEST(dcmdata_parser_missingSequenceDelimitationItemBeforeFurtherData)
 {
     const Uint8 data[] = {
         TAG_AND_LENGTH(DCM_IconImageSequence, 'S', 'Q', UNDEFINED_LENGTH),

@@ -121,7 +121,7 @@ static MdfCondition makeCond(const char* path, const char* op, const char* val =
 static OFCondition createTestFile(OFString& tmpFile)
 {
     // Ensure auto-correction is enabled (e.g. padding removal on read-back).
-    // Other tests (e.g. dcmdata_uniqueIdentifier_1) may disable this globally.
+    // Other tests (e.g. dcmdata_uniqueIdentifier_paddingWithNullByte) may disable this globally.
     dcmEnableAutomaticInputDataCorrection.set(OFTrue);
     OFCondition cond = OFTempFile::createFile(tmpFile, NULL, O_RDWR,
         "" /*dir*/, "tcond_" /*prefix*/, ".dcm" /*postfix*/);
