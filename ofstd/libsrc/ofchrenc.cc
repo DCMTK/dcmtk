@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2011-2024, OFFIS e.V.
+ *  Copyright (C) 2011-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -425,6 +425,52 @@ size_t OFCharacterEncoding::countCharactersInUTF8String(const OFString &utf8Stri
             count++;
     }
     return count;
+}
+
+
+OFBool OFCharacterEncoding::isValidUTF8String(const OFString &value)
+{
+    OFBool result = OFTrue;
+    const size_t length = value.length();
+    size_t i = 0;
+    while ((i < length) && result)
+    {
+        const unsigned char c = OFstatic_cast(unsigned char, value.at(i++));
+        // determine number of continuation bytes and valid range of the first one
+        // (excludes overlong encodings, surrogates and code points above U+10FFFF)
+        size_t count = 0;
+        unsigned char first = 0x80;
+        unsigned char last = 0xbf;
+        if ((c >= 0xc2) && (c <= 0xdf))
+            count = 1;
+        else if ((c >= 0xe0) && (c <= 0xef))
+        {
+            count = 2;
+            if (c == 0xe0)
+                first = 0xa0;
+            else if (c == 0xed)
+                last = 0x9f;
+        }
+        else if ((c >= 0xf0) && (c <= 0xf4))
+        {
+            count = 3;
+            if (c == 0xf0)
+                first = 0x90;
+            else if (c == 0xf4)
+                last = 0x8f;
+        }
+        else if (c >= 0x80)
+            result = OFFalse;
+        // check continuation bytes (only the first one might have a limited range)
+        for (; (count > 0) && result; --count)
+        {
+            const unsigned char next = (i < length) ? OFstatic_cast(unsigned char, value.at(i++)) : 0;
+            result = (next >= first) && (next <= last);
+            first = 0x80;
+            last = 0xbf;
+        }
+    }
+    return result;
 }
 
 OFBool OFCharacterEncoding::hasDefaultEncoding()

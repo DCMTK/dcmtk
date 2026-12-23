@@ -283,3 +283,38 @@ OFTEST(ofstd_OFCharacterEncoding_8)
     OFCHECK_EQUAL(resultStr, "J\366rg");
 #endif
 }
+
+
+OFTEST(ofstd_OFCharacterEncoding_9)
+{
+    // valid UTF-8 strings, including the limits for each number of bytes
+    OFCHECK(OFCharacterEncoding::isValidUTF8String(""));
+    OFCHECK(OFCharacterEncoding::isValidUTF8String("Simple Text"));
+    OFCHECK(OFCharacterEncoding::isValidUTF8String(OFString(" \0 ", 3)));
+    OFCHECK(OFCharacterEncoding::isValidUTF8String("J\303\266rg"));
+    OFCHECK(OFCharacterEncoding::isValidUTF8String("\302\200\337\277"));
+    OFCHECK(OFCharacterEncoding::isValidUTF8String("\340\240\200\355\237\277\356\200\200\357\277\277"));
+    OFCHECK(OFCharacterEncoding::isValidUTF8String("\360\220\200\200\364\217\277\277"));
+    // other encoding (ISO 8859-1)
+    OFCHECK(!OFCharacterEncoding::isValidUTF8String("J\366rg"));
+    OFCHECK(!OFCharacterEncoding::isValidUTF8String("Andr\351"));
+    // unexpected or missing continuation bytes
+    OFCHECK(!OFCharacterEncoding::isValidUTF8String("\200"));
+    OFCHECK(!OFCharacterEncoding::isValidUTF8String("\303"));
+    OFCHECK(!OFCharacterEncoding::isValidUTF8String("\342\202"));
+    OFCHECK(!OFCharacterEncoding::isValidUTF8String("\342\202 "));
+    OFCHECK(!OFCharacterEncoding::isValidUTF8String("\360\237\230"));
+    OFCHECK(!OFCharacterEncoding::isValidUTF8String("\303\266\266"));
+    // overlong encodings
+    OFCHECK(!OFCharacterEncoding::isValidUTF8String("\300\200"));
+    OFCHECK(!OFCharacterEncoding::isValidUTF8String("\301\277"));
+    OFCHECK(!OFCharacterEncoding::isValidUTF8String("\340\237\277"));
+    OFCHECK(!OFCharacterEncoding::isValidUTF8String("\360\217\277\277"));
+    // surrogates (U+D800 to U+DFFF)
+    OFCHECK(!OFCharacterEncoding::isValidUTF8String("\355\240\200"));
+    OFCHECK(!OFCharacterEncoding::isValidUTF8String("\355\277\277"));
+    // code points above U+10FFFF and invalid bytes
+    OFCHECK(!OFCharacterEncoding::isValidUTF8String("\364\220\200\200"));
+    OFCHECK(!OFCharacterEncoding::isValidUTF8String("\365\200\200\200"));
+    OFCHECK(!OFCharacterEncoding::isValidUTF8String("\377"));
+}

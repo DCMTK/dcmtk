@@ -38,6 +38,7 @@ OFTEST_REGISTER(ofstd_OFCharacterEncoding_5);
 OFTEST_REGISTER(ofstd_OFCharacterEncoding_6);
 OFTEST_REGISTER(ofstd_OFCharacterEncoding_7);
 OFTEST_REGISTER(ofstd_OFCharacterEncoding_8);
+OFTEST_REGISTER(ofstd_OFCharacterEncoding_9);
 OFTEST_REGISTER(ofstd_OFDate);
 OFTEST_REGISTER(ofstd_OFDate_getDayOfWeek);
 OFTEST_REGISTER(ofstd_OFDate_getDayOfYear);

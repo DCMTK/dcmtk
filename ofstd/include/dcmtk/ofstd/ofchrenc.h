@@ -409,6 +409,13 @@ public:
      */
     static size_t countCharactersInUTF8String(const OFString &utf8String);
 
+    /** check whether the given string is encoded in UTF-8 according to the Unicode
+     *  standard.  No underlying character encoding library is required.
+     *  @param  value  character string to be checked
+     *  @return OFTrue if the string is empty or a valid UTF-8 string, OFFalse otherwise
+     */
+    static OFBool isValidUTF8String(const OFString &value);
+
   private:
 
     class Implementation;
