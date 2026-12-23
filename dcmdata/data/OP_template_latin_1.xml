@@ -31,7 +31,7 @@
        internally supported by the XML parser.
        =================================================================== -->
 
-  <element tag="00008,0005" vr="CS" vm="1" name="SpecificCharacterSet">ISO_IR 100</element>
+  <element tag="0008,0005" vr="CS" vm="1" name="SpecificCharacterSet">ISO_IR 100</element>
 
   <!-- ===================================================================
        The following attributes are Type 1 and MUST be populated to

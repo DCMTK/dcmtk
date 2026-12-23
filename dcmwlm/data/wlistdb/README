@@ -7,11 +7,11 @@ wlmscpfs application.
 
 Each subdirectory within this directory represents
 an Application Entity (AE) title for wlmscpfs.
-e.g. requestsing an association with the AE title
+e.g. requesting an association with the AE title
 of OFFIS would allow wlmscpfs to search the worklist
 entities contained in the OFFIS sub-directory.
 
-You can create a subdirectory for you own company
+You can create a subdirectory for your own company
 and copy the example worklist entities found in
 the OFFIS subdirectory into your own subdirectory.
 
@@ -27,7 +27,7 @@ database.  A file "lockfile" must exist within each worklist
 database directory.  The lockfile can be empty.
 
 If no processes are accessing the worklist database then 
-new worklist entities can be added by creating a dicom files
+new worklist entities can be added by creating dicom files
 containing worklist attributes and worklist entities
 can be removed by deleting worklist files.  
 

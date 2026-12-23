@@ -47,6 +47,7 @@ The following files provide further documentation:
 \li \ref file_dcm2xml_dtd
 
 The following sample files are also available:
+\li \ref file_dumppat
 \li \ref file_sc_dump
 \li \ref file_vlp_dump
 \li \ref file_op_template_xml
@@ -112,6 +113,13 @@ if (status.good())
 /*!
     \page file_dcm2xml_dtd dcm2xml.dtd file
     \include dcm2xml.dtd
+*/
+
+/*!
+    \page file_dumppat dumppat.txt file
+    This is an example of a command file for \ref dcmdump "dcmdump", which prints
+    the main patient attributes.
+    \verbinclude dumppat.txt
 */
 
 /*!

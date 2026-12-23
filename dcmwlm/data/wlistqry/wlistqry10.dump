@@ -5,7 +5,6 @@
 (0040,0100) SQ                                          # ScheduledProcedureStepSequence
   (fffe,e000) na                                          # Item
     (0008,0060) CS []                                       # Modality
-    (0040,0011) SH []                                       # ScheduledProcedureStepLocation
     (0040,0008) SQ                                          # ScheduledProtocolCodeSequence
       (fffe,e000) na                                          # Item
         (0008,0100) SH                                          # CodeValue
@@ -13,6 +12,7 @@
         (0008,0104) LO                                          # CodeMeaning
       (fffe,e00d) na (ItemDelimitationItem for re-encoding)   # ItemDelimitationItem
     (fffe,e0dd) na (SequenceDelimitationItem for re-encod.) # SequenceDelimitationItem
+    (0040,0011) SH []                                       # ScheduledProcedureStepLocation
   (fffe,e00d) na (ItemDelimitationItem for re-encoding)   # ItemDelimitationItem
 (fffe,e0dd) na (SequenceDelimitationItem for re-encod.) # SequenceDelimitationItem
 (0040,1001) SH []                                       # RequestedProcedureID
