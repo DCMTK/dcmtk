@@ -26,6 +26,7 @@
 #include "dcmtk/config/osconfig.h"
 
 #include "dcmtk/ofstd/ofcond.h"
+#include "dcmtk/ofstd/ofdeprec.h"
 #include "dcmtk/ofstd/ofstring.h"
 #include "dcmtk/ofstd/ofmem.h"
 
@@ -79,42 +80,6 @@ public:
          */
         TransliterateIllegalSequences = 4
     };
-
-    /** determine whether the underlying implementations defines a default
-     *  encoding.
-     *  Most implementations define a default encoding, i.e. one can pass an
-     *  empty string as the toEncoding and/or fromEncoding argument(s) of
-     *  selectEncoding() to select the current locale's encoding.
-     *  However, some iconv implementations inside the C standard library do
-     *  not understand this.
-     *  @warning Using getLocaleEncoding() instead of an empty string argument
-     *    in this case typically won't work, since the implementations that
-     *    don't define a default encoding typically also don't support
-     *    determining the current locale's encoding.
-     *  @return OFTrue if a default encoding is defined and empty strings
-     *    are valid arguments to selectEncoding(), OFFalse otherwise.
-     */
-    static OFBool hasDefaultEncoding();
-
-    /** get the character encoding of the currently set global locale.
-     *  @remarks Calling this function might be rather exhaustive depending on
-     *    employed character set conversion library.  Caching the result might
-     *    therefore be recommended.
-     *  @note The result may be an empty string, if the name of the current
-     *    encoding cannot be determined.
-     *  @return the current locale's character encoding
-     */
-    static OFString getLocaleEncoding();
-
-    /** determine whether the underlying implementation supports the given
-     *  conversion flags.
-     *  @param flags the flags to query, a combination of
-     *    OFCharacterEncoding::ConversionFlags constants, e.g.
-     *    TransliterateIllegalSequences | DiscardIllegalSequences.
-     *  @return OFTrue if the given flags are supported, OFFalse if not
-     *    or support is unknown.
-     */
-    static OFBool supportsConversionFlags(const unsigned flags);
 
     /** constructor.
      *  Will create an OFCharacterEncoding instance that does not refer to an
@@ -392,6 +357,39 @@ public:
      */
     static OFBool isLibraryAvailable();
 
+    /** determine whether the underlying implementations defines a default
+     *  encoding.
+     *  Most implementations define a default encoding, i.e. one can pass an
+     *  empty string as the toEncoding and/or fromEncoding argument(s) of
+     *  selectEncoding() to select the current locale's encoding.
+     *  However, some iconv implementations inside the C standard library do
+     *  not understand this.
+     *  @warning Using getLocaleEncoding() instead of an empty string argument
+     *    in this case typically won't work, since the implementations that
+     *    don't define a default encoding typically also don't support
+     *    determining the current locale's encoding.
+     *  @return OFTrue if a default encoding is defined and empty strings
+     *    are valid arguments to selectEncoding(), OFFalse otherwise.
+     */
+    static OFBool hasDefaultEncoding();
+
+    /** determine whether the underlying implementation supports the given
+     *  conversion flags.
+     *  @param flags the flags to query, a combination of
+     *    OFCharacterEncoding::ConversionFlags constants, e.g.
+     *    TransliterateIllegalSequences | DiscardIllegalSequences.
+     *  @return OFTrue if the given flags are supported, OFFalse if not
+     *    or support is unknown.
+     */
+    static OFBool supportsConversionFlags(const unsigned flags);
+
+    /** check whether the given string is encoded in UTF-8 according to the Unicode
+     *  standard.  No underlying character encoding library is required.
+     *  @param  value  character string to be checked
+     *  @return OFTrue if the string is empty or a valid UTF-8 string, OFFalse otherwise
+     */
+    static OFBool isValidUTF8String(const OFString &value);
+
     /** get version information of the underlying character encoding library.
      *  Typical output format: "LIBICONV, Version 1.14".  If character encoding
      *  is not available the output is:
@@ -400,21 +398,38 @@ public:
      */
     static OFString getLibraryVersionString();
 
+    /** get the character encoding of the currently set global locale.
+     *  @remarks Calling this function might be rather exhaustive depending on
+     *    employed character set conversion library.  Caching the result might
+     *    therefore be recommended.
+     *  @note The result may be an empty string, if the name of the current
+     *    encoding cannot be determined.
+     *  @return the current locale's character encoding
+     */
+    static OFString getLocaleEncoding();
+
+    /** count characters (i.e.\ so-called "code points") in given UTF-8 string.
+     *  An error is returned if the string is not encoded in UTF-8 according to the
+     *  Unicode standard, see isValidUTF8String().  ASCII strings (7-bit) are also
+     *  supported, although OFString::length() is much faster.
+     *  @param  utf8String  character string with UTF-8 encoding
+     *  @param  count       reference to variable where the number of characters
+     *                      (code points) is stored (0 in case of error)
+     *  @return status, EC_Normal if successful, EC_InvalidCharacterEncoding if the
+     *    given string is not a valid UTF-8 string
+     */
+    static OFCondition countCharactersInUTF8String(const OFString &utf8String,
+                                                   size_t &count);
+
     /** count characters in given UTF-8 string and return the resulting number
-     *  of so-called "code points".  Please note that invalid UTF-8 encodings
-     *  are not handled properly.  ASCII strings (7-bit) are also supported,
-     *  although OFString::length() is probably much faster.
-     *  @param  utf8String  valid character string with UTF-8 encoding
+     *  of so-called "code points".  If the given string is not a valid UTF-8 string,
+     *  0 is returned.
+     *  @deprecated Please use the variant of this method that returns a status.
+     *  @param  utf8String  character string with UTF-8 encoding
      *  @return number of characters (code points) in given UTF-8 string
      */
+    OFdeprecated_msg("use countCharactersInUTF8String(const OFString&, size_t&) instead")
     static size_t countCharactersInUTF8String(const OFString &utf8String);
-
-    /** check whether the given string is encoded in UTF-8 according to the Unicode
-     *  standard.  No underlying character encoding library is required.
-     *  @param  value  character string to be checked
-     *  @return OFTrue if the string is empty or a valid UTF-8 string, OFFalse otherwise
-     */
-    static OFBool isValidUTF8String(const OFString &value);
 
   private:
 

@@ -206,25 +206,24 @@ OFTEST(ofstd_OFCharacterEncoding_5)
 
 OFTEST(ofstd_OFCharacterEncoding_6)
 {
-    if (OFCharacterEncoding::isLibraryAvailable())
-    {
-        OFCharacterEncoding charEnc;
-        OFString resultStr1, resultStr2;
-        OFCHECK(charEnc.selectEncoding("ISO-8859-1", "UTF-8").good());
-        OFCHECK(charEnc.convertString("J\366rg", resultStr1).good());
-        // count number of bytes and number of characters
-        OFCHECK_EQUAL(resultStr1.length(), 5);
-        OFCHECK_EQUAL(charEnc.countCharactersInUTF8String(resultStr1), 4);
-        OFCHECK_EQUAL(charEnc.countCharactersInUTF8String("Joerg"), 5);
-        OFCHECK(charEnc.convertString("J\351r\364me", resultStr2).good());
-        // count number of bytes and number of characters
-        OFCHECK_EQUAL(resultStr2.length(), 8);
-        OFCHECK_EQUAL(charEnc.countCharactersInUTF8String(resultStr2), 6);
-        OFCHECK_EQUAL(charEnc.countCharactersInUTF8String("Jerome"), 6);
-        // final test: empty string
-        OFCHECK_EQUAL(charEnc.countCharactersInUTF8String(""), 0);
-    } else
-        OFTEST_LOG_SKIPPED("character set conversion");
+    // counting characters does not require an underlying library
+    size_t count = 999;
+    OFCHECK(OFCharacterEncoding::countCharactersInUTF8String("", count).good());
+    OFCHECK_EQUAL(count, 0);
+    OFCHECK(OFCharacterEncoding::countCharactersInUTF8String("Joerg", count).good());
+    OFCHECK_EQUAL(count, 5);
+    OFCHECK(OFCharacterEncoding::countCharactersInUTF8String("J\303\266rg", count).good());
+    OFCHECK_EQUAL(count, 4);
+    OFCHECK(OFCharacterEncoding::countCharactersInUTF8String("J\303\251r\303\264me", count).good());
+    OFCHECK_EQUAL(count, 6);
+    // characters with 1 to 4 bytes
+    OFCHECK(OFCharacterEncoding::countCharactersInUTF8String("A\303\274\345\261\261\360\240\200\213", count).good());
+    OFCHECK_EQUAL(count, 4);
+    // incomplete character and other encoding (ISO 8859-1)
+    OFCHECK(OFCharacterEncoding::countCharactersInUTF8String("A\345\261", count) == EC_InvalidCharacterEncoding);
+    OFCHECK_EQUAL(count, 0);
+    OFCHECK(OFCharacterEncoding::countCharactersInUTF8String("J\366rg", count) == EC_InvalidCharacterEncoding);
+    OFCHECK_EQUAL(count, 0);
 }
 
 

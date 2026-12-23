@@ -404,75 +404,6 @@ OFBool OFCharacterEncoding::isLibraryAvailable()
 }
 
 
-OFString OFCharacterEncoding::getLibraryVersionString()
-{
-#ifdef DCMTK_ENABLE_CHARSET_CONVERSION
-    return Implementation::getVersionString();
-#else
-    return "<no character encoding library available>";
-#endif
-}
-
-
-size_t OFCharacterEncoding::countCharactersInUTF8String(const OFString &utf8String)
-{
-    const size_t length = utf8String.length();
-    size_t count = 0;
-    // iterate over all bytes and count start of UTF-8 characters
-    for (size_t i = 0; i < length; i++)
-    {
-        if ((utf8String.at(i) & 0xc0) != 0x80)
-            count++;
-    }
-    return count;
-}
-
-
-OFBool OFCharacterEncoding::isValidUTF8String(const OFString &value)
-{
-    OFBool result = OFTrue;
-    const size_t length = value.length();
-    size_t i = 0;
-    while ((i < length) && result)
-    {
-        const unsigned char c = OFstatic_cast(unsigned char, value.at(i++));
-        // determine number of continuation bytes and valid range of the first one
-        // (excludes overlong encodings, surrogates and code points above U+10FFFF)
-        size_t count = 0;
-        unsigned char first = 0x80;
-        unsigned char last = 0xbf;
-        if ((c >= 0xc2) && (c <= 0xdf))
-            count = 1;
-        else if ((c >= 0xe0) && (c <= 0xef))
-        {
-            count = 2;
-            if (c == 0xe0)
-                first = 0xa0;
-            else if (c == 0xed)
-                last = 0x9f;
-        }
-        else if ((c >= 0xf0) && (c <= 0xf4))
-        {
-            count = 3;
-            if (c == 0xf0)
-                first = 0x90;
-            else if (c == 0xf4)
-                last = 0x8f;
-        }
-        else if (c >= 0x80)
-            result = OFFalse;
-        // check continuation bytes (only the first one might have a limited range)
-        for (; (count > 0) && result; --count)
-        {
-            const unsigned char next = (i < length) ? OFstatic_cast(unsigned char, value.at(i++)) : 0;
-            result = (next >= first) && (next <= last);
-            first = 0x80;
-            last = 0xbf;
-        }
-    }
-    return result;
-}
-
 OFBool OFCharacterEncoding::hasDefaultEncoding()
 {
 #if defined(DCMTK_ENABLE_CHARSET_CONVERSION) &&\
@@ -483,15 +414,6 @@ OFBool OFCharacterEncoding::hasDefaultEncoding()
     return OFTrue;
 #else
     return OFFalse;
-#endif
-}
-
-OFString OFCharacterEncoding::getLocaleEncoding()
-{
-#ifdef DCMTK_ENABLE_CHARSET_CONVERSION
-    return Implementation::getLocaleEncoding();
-#else
-    return OFString();
 #endif
 }
 
@@ -507,6 +429,93 @@ OFBool OFCharacterEncoding::supportsConversionFlags(const unsigned /* flags */)
     return OFFalse;
 }
 #endif
+
+
+OFBool OFCharacterEncoding::isValidUTF8String(const OFString &value)
+{
+    // the number of characters is not needed
+    size_t count = 0;
+    return countCharactersInUTF8String(value, count).good();
+}
+
+
+OFString OFCharacterEncoding::getLibraryVersionString()
+{
+#ifdef DCMTK_ENABLE_CHARSET_CONVERSION
+    return Implementation::getVersionString();
+#else
+    return "<no character encoding library available>";
+#endif
+}
+
+
+OFString OFCharacterEncoding::getLocaleEncoding()
+{
+#ifdef DCMTK_ENABLE_CHARSET_CONVERSION
+    return Implementation::getLocaleEncoding();
+#else
+    return OFString();
+#endif
+}
+
+
+OFCondition OFCharacterEncoding::countCharactersInUTF8String(const OFString &utf8String,
+                                                             size_t &count)
+{
+    OFBool result = OFTrue;
+    const size_t length = utf8String.length();
+    size_t i = 0;
+    size_t numChars = 0;
+    while ((i < length) && result)
+    {
+        const unsigned char c = OFstatic_cast(unsigned char, utf8String.at(i++));
+        // determine number of continuation bytes and valid range of the first one
+        // (excludes overlong encodings, surrogates and code points above U+10FFFF)
+        size_t numBytes = 0;
+        unsigned char first = 0x80;
+        unsigned char last = 0xbf;
+        if ((c >= 0xc2) && (c <= 0xdf))
+            numBytes = 1;
+        else if ((c >= 0xe0) && (c <= 0xef))
+        {
+            numBytes = 2;
+            if (c == 0xe0)
+                first = 0xa0;
+            else if (c == 0xed)
+                last = 0x9f;
+        }
+        else if ((c >= 0xf0) && (c <= 0xf4))
+        {
+            numBytes = 3;
+            if (c == 0xf0)
+                first = 0x90;
+            else if (c == 0xf4)
+                last = 0x8f;
+        }
+        else if (c >= 0x80)
+            result = OFFalse;
+        // check continuation bytes (only the first one might have a limited range)
+        for (; (numBytes > 0) && result; --numBytes)
+        {
+            const unsigned char next = (i < length) ? OFstatic_cast(unsigned char, utf8String.at(i++)) : 0;
+            result = (next >= first) && (next <= last);
+            first = 0x80;
+            last = 0xbf;
+        }
+        ++numChars;
+    }
+    count = result ? numChars : 0;
+    return result ? EC_Normal : EC_InvalidCharacterEncoding;
+}
+
+
+size_t OFCharacterEncoding::countCharactersInUTF8String(const OFString &utf8String)
+{
+    // just call the new method
+    size_t count = 0;
+    countCharactersInUTF8String(utf8String, count);
+    return count;
+}
 
 
 OFCharacterEncoding::OFCharacterEncoding()
@@ -552,6 +561,7 @@ OFBool OFCharacterEncoding::operator==(const OFCharacterEncoding& rhs) const
 {
     return TheImplementation == rhs.TheImplementation;
 }
+
 
 OFBool OFCharacterEncoding::operator!=(const OFCharacterEncoding& rhs) const
 {

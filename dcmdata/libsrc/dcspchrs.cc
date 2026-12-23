@@ -192,6 +192,132 @@ static OFBool checkDefinedTerms(const OFString &charset,
 }
 
 
+// count characters in the given string that uses "GB18030" or "GBK", fails if the encoding is invalid
+static OFBool countCharactersInChineseString(const OFString &value,
+                                             const OFBool isGB18030,
+                                             size_t &count)
+{
+    OFBool result = OFTrue;
+    const size_t length = value.length();
+    size_t i = 0;
+    while ((i < length) && result)
+    {
+        size_t numBytes = 1;
+        const unsigned char c0 = OFstatic_cast(unsigned char, value.at(i));
+        if (c0 > 127)
+        {
+            // the second byte determines whether 2 or 4 bytes are used
+            const unsigned char c1 = (i + 1 < length) ? OFstatic_cast(unsigned char, value.at(i + 1)) : 0;
+            result = (c0 != 0x80) && (c0 != 0xff);
+            if (isGB18030 && (c1 >= 0x30) && (c1 <= 0x39))
+            {
+                numBytes = 4;
+                const unsigned char c2 = (i + 2 < length) ? OFstatic_cast(unsigned char, value.at(i + 2)) : 0;
+                const unsigned char c3 = (i + 3 < length) ? OFstatic_cast(unsigned char, value.at(i + 3)) : 0;
+                result = result && (c2 > 0x80) && (c2 != 0xff) && (c3 >= 0x30) && (c3 <= 0x39);
+            } else {
+                numBytes = 2;
+                result = result && (c1 >= 0x40) && (c1 != 0x7f) && (c1 != 0xff);
+            }
+        }
+        i += numBytes;
+        ++count;
+    }
+    return result;
+}
+
+
+// determine the length of the given escape sequence and the number of bytes per character for the code
+// area that is affected (G0 or G1), returns 0 if the escape sequence is invalid or incomplete
+static size_t checkEscapeSequence(const OFString &value,
+                                  const size_t pos,
+                                  size_t &bytesG0,
+                                  size_t &bytesG1)
+{
+    size_t result = 0;
+    // the escape character is not checked
+    const OFString sequence = value.substr(pos + 1, 3);
+    const OFString prefix = sequence.substr(0, 2);
+    if ((prefix == "(B") || (prefix == "(J"))             // ASCII and JIS X0201 (Romaji)
+    {
+        bytesG0 = 1;
+        result = 3;
+    }
+    else if (prefix == "$B")                              // JIS X0208 (Kanji)
+    {
+        bytesG0 = 2;
+        result = 3;
+    }
+    else if (sequence == "$(D")                           // JIS X0212 (Supplementary Kanji set)
+    {
+        bytesG0 = 2;
+        result = 4;
+    }
+    else if ((sequence == "$)C") || (sequence == "$)A"))  // KS X1001 (Korean) and GB 2312 (Chinese)
+    {
+        bytesG1 = 2;
+        result = 4;
+    }
+    else if ((prefix == ")I") ||                          // JIS X0201 (Katakana) and other single-byte sets
+        ((prefix.length() == 2) && (prefix.at(0) == '-') && (OFString("ABCDFGHLMTb").find(prefix.at(1)) != OFString_npos)))
+    {
+        bytesG1 = 1;
+        result = 3;
+    }
+    return result;
+}
+
+
+// count characters in the given string that uses code extensions, fails if the encoding is invalid
+static OFBool countCharactersWithCodeExtensions(const OFString &value,
+                                                const OFBool isDefaultASCII,
+                                                const OFString &delimiters,
+                                                size_t &count)
+{
+    OFBool result = OFTrue;
+    // number of bytes per character for the two code areas (0 = not used)
+    const size_t defaultG1 = isDefaultASCII ? 0 : 1;
+    size_t bytesG0 = 1;
+    size_t bytesG1 = defaultG1;
+    const size_t length = value.length();
+    size_t i = 0;
+    while ((i < length) && result)
+    {
+        const unsigned char c0 = OFstatic_cast(unsigned char, value.at(i));
+        if (c0 == '\033')
+        {
+            // escape sequences are not counted
+            const size_t escLength = checkEscapeSequence(value, i, bytesG0, bytesG1);
+            result = (escLength > 0);
+            i += escLength;
+        } else {
+            size_t numBytes = 1;
+            if (c0 > 127)
+                numBytes = bytesG1;
+            else if ((c0 > 32) && (c0 < 127))
+                numBytes = bytesG0;
+            // these characters cause a switch back to the default (see DICOM PS 3.5)
+            if ((c0 == '\t') || (c0 == '\n') || (c0 == '\f') || (c0 == '\r') ||
+                ((numBytes == 1) && (delimiters.find(value.at(i)) != OFString_npos)))
+            {
+                bytesG1 = defaultG1;
+            }
+            if (numBytes == 2)
+            {
+                // both bytes have to be from the same code area
+                const unsigned char c1 = (i + 1 < length) ? OFstatic_cast(unsigned char, value.at(i + 1)) : 0;
+                result = ((c0 & 0x80) == (c1 & 0x80)) && ((c0 & 0x7f) > 32) && ((c0 & 0x7f) < 127) && ((c1 & 0x7f) > 32) && ((c1 & 0x7f) < 127);
+            }
+            else if (numBytes == 0)
+                result = OFFalse;
+            i += numBytes;
+            ++count;
+        }
+    }
+    return result;
+}
+
+
 
 /*------------------*
  *  implementation  *
@@ -671,15 +797,16 @@ OFCondition DcmSpecificCharacterSet::convertString(const char *fromString,
         // convert string with code extensions according to ISO 2022
         status = convertStringWithCodeExtensions(fromString, fromLength, toString, delimiters, hasEscapeChar);
     }
-    if (status.good())
+    if (status.good() && DCM_dcmdataLogger.isEnabledFor(OFLogger::TRACE_LOG_LEVEL))
     {
         // finally, output some debug information
-        if (getDestinationEncoding() == "UTF-8")
+        size_t count = 0;
+        if ((getDestinationEncoding() == "UTF-8") && OFCharacterEncoding::countCharactersInUTF8String(toString, count).good())
         {
-            // output code points only in case of UTF-8 output
+            // output code points only in case of (valid) UTF-8 output
             DCMDATA_TRACE("Converted result in " << getDestinationEncoding() << " is '"
                 << convertToLengthLimitedOctalString(toString.c_str(), toString.length()) << "' ("
-                << countCharactersInUTF8String(toString) << " code points)");
+                << count << " code points)");
         } else {
             DCMDATA_TRACE("Converted result in " << getDestinationEncoding() << " is '"
                 << convertToLengthLimitedOctalString(toString.c_str(), toString.length()) << "'");
@@ -1074,13 +1201,6 @@ OFBool DcmSpecificCharacterSet::isConversionAvailable()
 }
 
 
-size_t DcmSpecificCharacterSet::countCharactersInUTF8String(const OFString &utf8String)
-{
-    // just call the appropriate function from the underlying class
-    return OFCharacterEncoding::countCharactersInUTF8String(utf8String);
-}
-
-
 OFBool DcmSpecificCharacterSet::isValidCharacterSet(const OFString &charset)
 {
     // just check the defined terms and their combination (duplicates are not allowed)
@@ -1150,6 +1270,64 @@ OFBool DcmSpecificCharacterSet::isNonASCIIConformMultiByteSingleValueCharacterSe
 {
     // just call the new method
     return usesASCIIBytesInMultiByteCharacters(charset);
+}
+
+
+OFCondition DcmSpecificCharacterSet::countCharactersInString(const OFString &value,
+                                                             const OFString &charset,
+                                                             size_t &count,
+                                                             const OFString &delimiters)
+{
+    OFCondition status = EC_Normal;
+    OFBool isValid = OFTrue;
+    const OFString normCharset = normalizeCharacterSet(charset);
+    const OFBool hasCodeExtensions = (normCharset.find('\\') != OFString_npos);
+    count = 0;
+    if (!containsNonASCIICharacters(value, normCharset))
+        count = value.length();
+    else if (normCharset.empty())
+    {
+        // non-ASCII characters used, but no character set specified
+        status = EC_InvalidCharacter;
+    }
+    else if (!hasCodeExtensions && (value.find('\033') != OFString_npos))
+    {
+        // escape sequences are only allowed with code extensions
+        isValid = OFFalse;
+    }
+    else if (normCharset == "ISO_IR 192")
+        status = OFCharacterEncoding::countCharactersInUTF8String(value, count);
+    else if (usesASCIIBytesInMultiByteCharacters(normCharset))
+        isValid = countCharactersInChineseString(value, normCharset == "GB18030", count);
+    else if (!hasCodeExtensions && (findDefinedTerm(normCharset, CharacterSetTerms, NumberOfCharacterSetTerms) < NumberOfCharacterSetTerms))
+    {
+        // all other character sets use a single byte per character
+        count = value.length();
+    }
+    else if (hasCodeExtensions && checkDefinedTerms(normCharset, OFTrue /*allowDuplicates*/))
+        isValid = countCharactersWithCodeExtensions(value, normCharset.compare(0, 14, "ISO 2022 IR 6\\") == 0, delimiters, count);
+    else
+    {
+        OFOStringStream stream;
+        stream << "Cannot count characters: SpecificCharacterSet (0008,0005) value '"
+            << normCharset << "' not supported" << OFStringStream_ends;
+        OFSTRINGSTREAM_GETOFSTRING(stream, message)
+        status = makeOFCondition(OFM_dcmdata, EC_CODE_CannotSelectCharacterSet, OF_error, message.c_str());
+    }
+    if (!isValid)
+        status = EC_InvalidCharacterEncoding;
+    if (status.bad())
+        count = 0;
+    return status;
+}
+
+
+size_t DcmSpecificCharacterSet::countCharactersInUTF8String(const OFString &utf8String)
+{
+    // just call the appropriate function from the underlying class
+    size_t count = 0;
+    OFCharacterEncoding::countCharactersInUTF8String(utf8String, count);
+    return count;
 }
 
 

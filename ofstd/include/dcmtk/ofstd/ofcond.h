@@ -116,6 +116,8 @@ extern DCMTK_OFSTD_EXPORT const OFConditionConst EC_MemoryExhausted;
 extern DCMTK_OFSTD_EXPORT const OFConditionConst EC_NoEncodingLibrary;
 /// condition constant: error, no character encoding selected
 extern DCMTK_OFSTD_EXPORT const OFConditionConst EC_NoEncodingSelected;
+/// condition constant: error, invalid character encoding (e.g. in a UTF-8 string)
+extern DCMTK_OFSTD_EXPORT const OFConditionConst EC_InvalidCharacterEncoding;
 
 /// condition constant: error, could not create temporary file
 extern DCMTK_OFSTD_EXPORT const OFConditionConst EC_CouldNotCreateTemporaryFile;

@@ -222,15 +222,6 @@ class DCMTK_DCMDATA_EXPORT DcmSpecificCharacterSet
      */
     static OFBool isConversionAvailable();
 
-    /** count characters in given UTF-8 string and return the resulting number
-     *  of so-called "code points".  Please note that invalid UTF-8 encodings
-     *  are not handled properly.  ASCII strings (7-bit) are also supported,
-     *  although OFString::length() is probably much faster.
-     *  @param  utf8String  valid character string with UTF-8 encoding
-     *  @return number of characters (code points) in given UTF-8 string
-     */
-    static size_t countCharactersInUTF8String(const OFString &utf8String);
-
     /** check whether the given specific character set is valid according to the
      *  DICOM standard.  This means that there is either a single defined term
      *  without code extensions (e.g. "ISO_IR 100") or that there are multiple
@@ -315,6 +306,48 @@ class DCMTK_DCMDATA_EXPORT DcmSpecificCharacterSet
      */
     OFdeprecated_msg("use usesASCIIBytesInMultiByteCharacters() instead")
     static OFBool isNonASCIIConformMultiByteSingleValueCharacterSet(const OFString &charset);
+
+    /** count characters in given string, which uses the given specific character
+     *  set.  This is needed e.g. for checking the maximum length of a value, which
+     *  is specified in characters and not in bytes for most of the VRs that are
+     *  affected by the character set.  Escape sequences, which are used for code
+     *  extension techniques, are not counted (see DICOM PS 3.5 Section 6.2).
+     *  The string is not converted to another character set.  Therefore, this
+     *  method does not require an underlying character encoding library.
+     *  @note For multi-byte characters, it is only checked whether the sequence of
+     *    bytes is valid, but not whether the character is defined.  It is also not
+     *    checked whether the character sets that are referred to by the escape
+     *    sequences have been declared.
+     *  @param  value       character string to be checked.  In case of multiple
+     *                      values, the backslash is counted as a character.
+     *  @param  charset     specific character set value(s) used for this string,
+     *                      multiple values are separated by a backslash.  An empty
+     *                      string means that no value is specified (i.e. ASCII).
+     *  @param  count       reference to variable where the number of characters is
+     *                      stored (0 in case of error)
+     *  @param  delimiters  optional string of characters that are regarded as
+     *                      delimiters, i.e. when found the character set is
+     *                      switched back to the default.  CR, LF, FF and HT are
+     *                      always regarded as delimiters (see DICOM PS 3.5).
+     *  @return status, EC_Normal if successful, EC_InvalidCharacter if there are
+     *    non-ASCII characters but no character set is specified,
+     *    EC_InvalidCharacterEncoding if there is an invalid sequence of bytes,
+     *    or another error code (e.g. if the character set is unknown)
+     */
+    static OFCondition countCharactersInString(const OFString &value,
+                                               const OFString &charset,
+                                               size_t &count,
+                                               const OFString &delimiters = "");
+
+    /** count characters in given UTF-8 string and return the resulting number
+     *  of so-called "code points".  If the given string is not a valid UTF-8 string,
+     *  0 is returned.
+     *  @deprecated Please use countCharactersInString() with "ISO_IR 192" instead.
+     *  @param  utf8String  character string with UTF-8 encoding
+     *  @return number of characters (code points) in given UTF-8 string
+     */
+    OFdeprecated_msg("use countCharactersInString() instead")
+    static size_t countCharactersInUTF8String(const OFString &utf8String);
 
     /** compare two strings that might use different specific character sets.
      *  If possible, both strings are converted to UTF-8 before they are compared,

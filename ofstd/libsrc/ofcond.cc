@@ -48,6 +48,7 @@ makeOFConditionConst(EC_IPCMessageQueueEmpty,          0, 21, OF_error,   "IPC m
 makeOFConditionConst(EC_IPCEmptyMessage,               0, 22, OF_error,   "IPC empty message");
 
 makeOFConditionConst(EC_InvalidFlags,                  0, 23, OF_error,   "Invalid flags");
+makeOFConditionConst(EC_InvalidCharacterEncoding,      0, 24, OF_error,   "Invalid character encoding");
 
 
 // NOTE:

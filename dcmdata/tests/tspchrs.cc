@@ -24,6 +24,7 @@
 
 #include "dcmtk/ofstd/oftest.h"
 #include "dcmtk/dcmdata/dcspchrs.h"
+#include "dcmtk/dcmdata/dcerror.h"
 #include "dcmtk/dcmdata/dctypes.h"
 
 
@@ -479,4 +480,75 @@ OFTEST(dcmdata_compareStrings)
     canConvert = DcmSpecificCharacterSet::isSupportedCharacterSet("\\ISO 2022 IR 87");
     compareStrings(kanji, "\\ISO 2022 IR 87", kanji2, "\\ISO 2022 IR 87", canConvert, canConvert);
     compareStrings(kanji, "\\ISO 2022 IR 87", "\345\261\261\347\224\260", "ISO_IR 192", canConvert, canConvert);
+}
+
+
+static void countCharacters(const OFString &value,
+                            const OFString &charset,
+                            const OFCondition &expectedStatus,
+                            const size_t expectedCount,
+                            const OFString &delimiters = "")
+{
+    size_t count = 999;
+    const OFCondition status = DcmSpecificCharacterSet::countCharactersInString(value, charset, count, delimiters);
+    if ((status != expectedStatus) || (count != expectedCount))
+    {
+        OFCHECK_FAIL("Number of characters in '" << value << "' (" << charset << ") should be " << expectedCount << " (" << expectedStatus.text()
+            << ") but is " << count << " (" << status.text() << ")");
+    }
+}
+
+
+OFTEST(dcmdata_countCharactersInString)
+{
+    // ASCII characters only (the character set does not matter)
+    countCharacters("", "", EC_Normal, 0);
+    countCharacters("ABC", "", EC_Normal, 3);
+    countCharacters("ABC", "ISO_IR 6", EC_Normal, 3);
+    countCharacters("ABC", "ISO_IR 999", EC_Normal, 3);
+    countCharacters("ABC\\DEF\r\n", "\\ISO 2022 IR 87", EC_Normal, 9);
+    // single-byte character sets
+    countCharacters("M\374ller", " ISO_IR 100 ", EC_Normal, 6);
+    countCharacters("\324\317\300\336^\300\333\263", "ISO_IR 13", EC_Normal, 8);
+    countCharacters("M\033-A\374ller", "ISO_IR 100", EC_InvalidCharacterEncoding, 0);
+    // UTF-8 with 1 to 4 bytes per character
+    countCharacters("M\303\274ller", "ISO_IR 192", EC_Normal, 6);
+    countCharacters("A\303\274\345\261\261\360\240\200\213", "ISO_IR 192", EC_Normal, 4);
+    countCharacters("M\374ller", "ISO_IR 192", EC_InvalidCharacterEncoding, 0);
+    // Chinese with 1, 2 and 4 bytes per character (the second byte might look like ASCII)
+    countCharacters("Wang^XiaoDong=\315\365^\320\241\266\253=", "GB18030", EC_Normal, 19);
+    countCharacters("Wang^XiaoDong=\315\365^\320\241\266\253=", "GBK", EC_Normal, 19);
+    countCharacters("\201\134A", "GBK", EC_Normal, 2);
+    countCharacters("A\2010\2010B", "GB18030", EC_Normal, 3);
+    countCharacters("A\2010\2010B", "GBK", EC_InvalidCharacterEncoding, 0);
+    countCharacters("A\2010\201", "GB18030", EC_InvalidCharacterEncoding, 0);
+    countCharacters("A\315", "GB18030", EC_InvalidCharacterEncoding, 0);
+    // Japanese with code extensions (examples from DICOM PS 3.5 Annex H)
+    countCharacters("Yamada^Tarou=\033$B;3ED\033(B^\033$BB@O:\033(B=\033$B$d$^$@\033(B^\033$B$?$m$&\033(B", "\\ISO 2022 IR 87", EC_Normal, 26);
+    countCharacters("\324\317\300\336^\300\333\263=\033$B;3ED\033(J^\033$BB@O:\033(J=\033$B$d$^$@\033(J^\033$B$?$m$&\033(J", "ISO 2022 IR 13\\ISO 2022 IR 87", EC_Normal, 22);
+    countCharacters("\033$(D\"0\033(B\033$B;3\033(B", "\\ISO 2022 IR 87\\ISO 2022 IR 159", EC_Normal, 2);
+    // Korean with code extensions (example from DICOM PS 3.5 Annex I)
+    countCharacters("Hong^Gildong=\033$)C\373\363^\033$)C\321\316\324\327=\033$)C\310\253^\033$)C\261\346\265\277", "\\ISO 2022 IR 149", EC_Normal, 22);
+    countCharacters("\033$)C\310\253 A\r\n\033$)C\261\346", "\\ISO 2022 IR 149", EC_Normal, 6);
+    countCharacters("\033$)C\310\253 A\r\n\261\346", "\\ISO 2022 IR 149", EC_InvalidCharacterEncoding, 0);
+    // other character sets with code extensions
+    countCharacters("\033$)A\265\332A\322\273", "\\ISO 2022 IR 58", EC_Normal, 3);
+    countCharacters("M\374ller \033-F\304\351\357", "ISO 2022 IR 100\\ISO 2022 IR 126", EC_Normal, 10);
+    // delimiters cause a switch back to the default character set
+    countCharacters("\033$)C\310\253^\374\344", "ISO 2022 IR 100\\ISO 2022 IR 149", EC_Normal, 4, "\\^=");
+    countCharacters("\033$)C\310\253^\261\346", "\\ISO 2022 IR 149", EC_InvalidCharacterEncoding, 0, "\\^=");
+    countCharacters("\033$B;^\033(B^A", "\\ISO 2022 IR 87", EC_Normal, 3, "\\^=");
+    // invalid use of code extensions
+    countCharacters("M\374ller", "\\ISO 2022 IR 100", EC_InvalidCharacterEncoding, 0);
+    countCharacters("\033$B;3E", "\\ISO 2022 IR 87", EC_InvalidCharacterEncoding, 0);
+    countCharacters("\033$B;\304", "\\ISO 2022 IR 87", EC_InvalidCharacterEncoding, 0);
+    countCharacters("ABC\033$", "\\ISO 2022 IR 87", EC_InvalidCharacterEncoding, 0);
+    countCharacters("ABC\033", "\\ISO 2022 IR 87", EC_InvalidCharacterEncoding, 0);
+    countCharacters("ABC\033XY", "\\ISO 2022 IR 87", EC_InvalidCharacterEncoding, 0);
+    // missing or unknown character set
+    countCharacters("M\374ller", "", EC_InvalidCharacter, 0);
+    size_t count = 999;
+    OFCHECK(DcmSpecificCharacterSet::countCharactersInString("M\374ller", "ISO_IR 999", count).bad());
+    OFCHECK(DcmSpecificCharacterSet::countCharactersInString("M\374ller", "ISO_IR 100\\ISO 2022 IR 87", count).bad());
+    OFCHECK_EQUAL(count, 0);
 }
