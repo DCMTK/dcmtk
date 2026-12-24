@@ -205,8 +205,8 @@ OFTEST(dcmseg_load_without_value_checks)
         if (!seg)
             return;
 
-        OFCHECK_EQUAL(warnings.count("PatientBirthDate"), flags.m_checkValuesOnRead ? 1 : 0);
-        OFCHECK_EQUAL(warnings.count("CodeValue"), flags.m_checkValuesOnRead ? 1 : 0);
+        OFCHECK_EQUAL(warnings.count("PatientBirthDate"), flags.m_checkValuesOnRead ? 1u : 0u);
+        OFCHECK_EQUAL(warnings.count("CodeValue"), flags.m_checkValuesOnRead ? 1u : 0u);
         OFCHECK_EQUAL(warnings.count("FrameLabel"), flags.m_checkValuesOnRead ? NUM_FRAMES : 0);
 
         OFString value;

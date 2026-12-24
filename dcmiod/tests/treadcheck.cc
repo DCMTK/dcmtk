@@ -168,8 +168,8 @@ OFTEST(dcmiod_read_check_modules)
         OFCHECK(code.getCodeValue(value, -1).good());
         OFCHECK_EQUAL(value, "123\\456");
 
-        OFCHECK_EQUAL(warnings.count("PatientBirthDate"), check ? 1 : 0);
-        OFCHECK_EQUAL(warnings.count("CodeValue"), check ? 1 : 0);
+        OFCHECK_EQUAL(warnings.count("PatientBirthDate"), check ? 1u : 0u);
+        OFCHECK_EQUAL(warnings.count("CodeValue"), check ? 1u : 0u);
         OFCHECK(warnings.count("StudyInstanceUID (0020,000d) absent") > 0);
         OFCHECK(warnings.count("#items != 1") > 0);
 

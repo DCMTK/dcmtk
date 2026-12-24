@@ -519,9 +519,9 @@ OFTEST(dcmdata_countCharactersInString)
     countCharacters("Wang^XiaoDong=\315\365^\320\241\266\253=", "GB18030", EC_Normal, 19);
     countCharacters("Wang^XiaoDong=\315\365^\320\241\266\253=", "GBK", EC_Normal, 19);
     countCharacters("\201\134A", "GBK", EC_Normal, 2);
-    countCharacters("A\2010\2010B", "GB18030", EC_Normal, 3);
-    countCharacters("A\2010\2010B", "GBK", EC_InvalidCharacterEncoding, 0);
-    countCharacters("A\2010\201", "GB18030", EC_InvalidCharacterEncoding, 0);
+    countCharacters("A\201\060\201\060B", "GB18030", EC_Normal, 3);
+    countCharacters("A\201\060\201\060B", "GBK", EC_InvalidCharacterEncoding, 0);
+    countCharacters("A\201\060\201", "GB18030", EC_InvalidCharacterEncoding, 0);
     countCharacters("A\315", "GB18030", EC_InvalidCharacterEncoding, 0);
     // Japanese with code extensions (examples from DICOM PS 3.5 Annex H)
     countCharacters("Yamada^Tarou=\033$B;3ED\033(B^\033$BB@O:\033(B=\033$B$d$^$@\033(B^\033$B$?$m$&\033(B", "\\ISO 2022 IR 87", EC_Normal, 26);
