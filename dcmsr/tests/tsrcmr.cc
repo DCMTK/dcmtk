@@ -1321,6 +1321,133 @@ OFTEST(dcmsr_KeyObjectSelectionDocumentIOD_transferTemplateContent)
 }
 
 
+OFTEST(dcmsr_KeyObjectSelectionDocumentIOD_checkPatientOfObjects)
+{
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    DSRKeyObjectSelectionDocumentIOD kos;
+    DcmDataset object1, object2, object3;
+    createCompositeObject(object1, UID_CTImageStorage, "1.2.3.4.5.6.7.11", "1.2.3.4.5.6.7.101", "1.2.3.4.5.6.7.100");
+    createCompositeObject(object2, UID_CTImageStorage, "1.2.3.4.5.6.7.12", "1.2.3.4.5.6.7.101", "1.2.3.4.5.6.7.100");
+    createCompositeObject(object3, UID_CTImageStorage, "1.2.3.4.5.6.7.13", "1.2.3.4.5.6.7.101", "1.2.3.4.5.6.7.100");
+    OFCHECK(object1.putAndInsertString(DCM_PatientID, "4711").good());
+    OFCHECK(object2.putAndInsertString(DCM_PatientID, "4711").good());
+    OFCHECK(object3.putAndInsertString(DCM_PatientID, "4711").good());
+    OFCHECK(object2.putAndInsertString(DCM_IssuerOfPatientID, "Hospital A").good());
+    OFCHECK(object3.putAndInsertString(DCM_IssuerOfPatientID, "Hospital B").good());
+    /* an object with a Patient ID is rejected if the patient is unknown in the document */
+    OFCHECK(kos.createNewDocument(CMR_CID7010::OfInterest).good());
+    OFCHECK(kos.addObjectReference(object1) == SR_EC_CannotCheckPatientIdentity);
+    OFCHECK_EQUAL(kos.getCurrentRequestedProcedureEvidence().getNumberOfInstances(), 0);
+    /* the first issuer is remembered if there is none in the document */
+    OFCHECK(kos.readStudyData(object1).good());
+    OFCHECK(kos.addObjectReference(object1).good());
+    OFCHECK(kos.addObjectReference(object2).good());
+    OFCHECK(kos.addObjectReference(object3) == SR_EC_DifferentPatient);
+    OFCHECK(kos.addObjectReference(object1) == CMR_EC_DuplicateObjectReference);
+    OFCHECK_EQUAL(kos.getCurrentRequestedProcedureEvidence().getNumberOfInstances(), 2);
+    /* this does not affect a new document, and neither does an object that is rejected */
+    OFCHECK(kos.createNewDocument(CMR_CID7010::OfInterest).good());
+    OFCHECK(kos.readStudyData(object1).good());
+    OFCHECK(object2.putAndInsertString(DCM_PatientID, "4712").good());
+    OFCHECK(kos.addObjectReference(object2) == SR_EC_DifferentPatient);
+    OFCHECK(kos.addObjectReference(object3).good());
+}
+
+
+// count all objects that are rejected by the consistency checks
+// (the marked parts of the source code are used in the documentation, see cmr.dox)
+//! [counting checker]
+class CountingConsistencyChecker
+  : public DSRConsistencyChecker
+{
+
+  public:
+
+    /* the variable has to exist as long as the checker is used */
+    CountingConsistencyChecker(size_t &count)
+      : Count(count)
+    {
+    }
+
+    /* perform the default checks and count the errors */
+    virtual OFCondition checkConsistency(const DSRDocument &document,
+                                         DcmItem &dataset)
+    {
+        const OFCondition result = DSRConsistencyChecker::checkConsistency(document, dataset);
+        if (result.bad())
+            ++Count;
+        return result;
+    }
+
+  private:
+
+    size_t &Count;
+};
+//! [counting checker]
+
+
+OFTEST(dcmsr_KeyObjectSelectionDocumentIOD_setConsistencyChecker)
+{
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    DSRKeyObjectSelectionDocumentIOD kos;
+    DcmDataset object;
+    createCompositeObject(object, UID_CTImageStorage, "1.2.3.4.5.6.7.11", "1.2.3.4.5.6.7.101", "1.2.3.4.5.6.7.100");
+    OFCHECK(object.putAndInsertString(DCM_PatientID, "4711").good());
+    OFCHECK(kos.createNewDocument(CMR_CID7010::OfInterest).good());
+    OFCHECK(kos.readStudyData(object).good());
+    OFCHECK(kos.addObjectReference(object).good());
+    /* an object of a different patient is rejected, i.e. nothing is added */
+    createCompositeObject(object, UID_CTImageStorage, "1.2.3.4.5.6.7.12", "1.2.3.4.5.6.7.101", "1.2.3.4.5.6.7.100");
+    OFCHECK(object.putAndInsertString(DCM_PatientID, "4712").good());
+    const size_t numNodes = kos.getTemplateContent().countNodes();
+    OFCHECK(kos.addObjectReference(object) == SR_EC_DifferentPatient);
+    OFCHECK_EQUAL(kos.getTemplateContent().countNodes(), numNodes);
+    OFCHECK_EQUAL(kos.getCurrentRequestedProcedureEvidence().getNumberOfInstances(), 1);
+    /* the same object is accepted if the checks are disabled */
+    kos.disableConsistencyChecker();
+    OFCHECK(kos.addObjectReference(object).good());
+    OFCHECK_EQUAL(kos.getTemplateContent().countNodes(), numNodes + 1);
+    OFCHECK_EQUAL(kos.getCurrentRequestedProcedureEvidence().getNumberOfInstances(), 2);
+    /* the checker is still used after creating a new document */
+    //! [use counting checker]
+    size_t count = 0;
+    DSRUniqueConsistencyChecker checker(new CountingConsistencyChecker(count));
+    /* the pointer is moved, i.e. it is empty afterwards */
+    kos.setConsistencyChecker(OFmove(checker));
+    //! [use counting checker]
+    OFCHECK(kos.createNewDocument(CMR_CID7010::OfInterest).good());
+    OFCHECK(kos.setPatientID("4712").good());
+    OFCHECK(kos.addObjectReference(object).good());
+    OFCHECK_EQUAL(count, 0);
+    OFCHECK(kos.setPatientID("4711").good());
+    OFCHECK(kos.addObjectReference(object) == SR_EC_DifferentPatient);
+    OFCHECK_EQUAL(count, 1);
+    /* the default checker also rejects the object, but does not count it */
+    kos.restoreDefaultConsistencyChecker();
+    OFCHECK(kos.addObjectReference(object) == SR_EC_DifferentPatient);
+    OFCHECK_EQUAL(count, 1);
+    /* an empty pointer also disables the checks */
+    kos.setConsistencyChecker(DSRUniqueConsistencyChecker());
+    OFCHECK(kos.addObjectReference(object).good());
+    OFCHECK_EQUAL(count, 1);
+    /* only accept objects of a single study */
+    //! [use single study checker]
+    kos.setConsistencyChecker(DSRUniqueConsistencyChecker(new DSRSingleStudyConsistencyChecker()));
+    //! [use single study checker]
+    OFCHECK(kos.createNewDocument(CMR_CID7010::OfInterest).good());
+    OFCHECK(kos.readStudyData(object).good());
+    OFCHECK(kos.addObjectReference(object).good());
+    createCompositeObject(object, UID_CTImageStorage, "1.2.3.4.5.6.7.13", "1.2.3.4.5.6.7.201", "1.2.3.4.5.6.7.200");
+    OFCHECK(object.putAndInsertString(DCM_PatientID, "4712").good());
+    OFCHECK(kos.addObjectReference(object) == SR_EC_DifferentStudy);
+    OFCHECK_EQUAL(kos.getCurrentRequestedProcedureEvidence().getNumberOfInstances(), 1);
+}
+
+
 OFTEST(dcmsr_CMR_SRNumericMeasurementValue)
 {
     CMR_SRNumericMeasurementValue numValue;

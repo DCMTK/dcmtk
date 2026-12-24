@@ -16,6 +16,7 @@
 #include "dcmtk/config/osconfig.h"   /* make sure OS specific configuration is included first */
 
 #include "dcmtk/dcmsr/dsrbiod.h"
+#include "dcmtk/dcmsr/dsrconck.h"
 
 #include "dcmtk/dcmsr/cmr/define.h"
 #include "dcmtk/dcmsr/cmr/ioddef.h"
@@ -67,6 +68,17 @@
  *  which do not know the Study and Series Instance UID of the referenced objects.
  *  write() checks the evidence and fails if it is incomplete or inconsistent (see
  *  checkEvidence()).
+ *
+ *  <b>Consistency checks:</b>
+ *  All referenced objects have to belong to the patient of the document.  This is checked
+ *  by addObjectReference(), so the patient and study data has to be set before, either
+ *  with readStudyData() or with the respective setXXX() methods.  Otherwise, an object
+ *  with a Patient ID is rejected.  Also, a warning is reported if other patient or study
+ *  attributes are different.  These checks can be replaced or disabled (see
+ *  setConsistencyChecker() and disableConsistencyChecker()).
+ *  The referenced objects may belong to different studies.  However, in this case, the
+ *  Identical Documents Sequence has to be filled (see getIdenticalDocuments()), since the
+ *  document has to be duplicated for each of these studies.  Otherwise, write() fails.
  *
  *  Example (most error handling code has been omitted for better readability, also
  *  see this \ref dcmsr_example_kos "example" in the documentation of the
@@ -231,8 +243,10 @@ class DCMTK_CMR_EXPORT DSRKeyObjectSelectionDocumentIOD
      *  The reference is added to the template content (TID 2010 - Row 8, 9 or 10,
      *  see TID2010_KeyObjectSelection::addObjectReference()) and, with the Study,
      *  Series, SOP Class and SOP Instance UID from the given dataset, to the Current
-     *  Requested Procedure Evidence Sequence.  Nothing is added if one of the steps
-     *  fails, e.g. if the object is already referenced in a different series (see
+     *  Requested Procedure Evidence Sequence.  Before that, the consistency of the
+     *  dataset and this document is checked (see setConsistencyChecker()).  Nothing is
+     *  added if one of the steps fails, e.g. if the object belongs to a different patient
+     *  or if it is already referenced in a different series (see
      *  DSRSOPInstanceReferenceList::addItem() for details).  If an identical reference
      *  already exists in the template content, CMR_EC_DuplicateObjectReference is
      *  returned, which is regarded as successful (i.e. OFCondition::good() returns true).
@@ -245,6 +259,39 @@ class DCMTK_CMR_EXPORT DSRKeyObjectSelectionDocumentIOD
     virtual OFCondition addObjectReference(DcmItem &dataset,
                                            const TID2010_KeyObjectSelection::ReferencedObjectType objectType = TID2010_KeyObjectSelection::autoDetect,
                                            const OFBool check = OFTrue);
+
+    /** set the checker that is used by addObjectReference().
+     *  By default, an instance of DSRConsistencyChecker is used.  It can be replaced by
+     *  an instance of a derived class, e.g. DSRSingleStudyConsistencyChecker if only
+     *  objects of a single study should be accepted, or a user-defined class if the
+     *  patient should be identified by other attributes.  This setting is not changed by
+     *  clear(), i.e. it is sufficient to call this method once.  It should be called
+     *  before the first object is added, since a new checker does not know the objects
+     *  that have already been added (see DSRConsistencyChecker::registerObject()).
+     *
+     *  This class takes over the ownership of the checker, i.e. the caller cannot access
+     *  it afterwards.  In order to get any results from the checker, e.g. the number of
+     *  rejected objects, a reference to a variable of the caller can be passed to the
+     *  constructor of the derived class (see this \ref dcmsr_example_counting_checker
+     *  "example").  This variable has to exist as long as the checker is used.  OFmove()
+     *  is needed if the pointer is stored in a variable (as in this example), but not if
+     *  it is created directly in the method call.
+     ** @param  checker  unique pointer to the checker to be used.  An empty pointer has
+     *                   the same effect as disableConsistencyChecker().
+     */
+    void setConsistencyChecker(DSRUniqueConsistencyChecker checker);
+
+    /** restore the default checker, i.e.\ an instance of DSRConsistencyChecker.
+     *  This replaces a checker that has been set with setConsistencyChecker(), and also
+     *  enables the checks again after calling disableConsistencyChecker().
+     */
+    void restoreDefaultConsistencyChecker();
+
+    /** disable the checker, i.e.\ addObjectReference() does not check the consistency.
+     *  This setting is not changed by clear().  The checks can be enabled again with
+     *  restoreDefaultConsistencyChecker() or setConsistencyChecker().
+     */
+    void disableConsistencyChecker();
 
     /** get access to the template content (TID 2010).
      *  This allows for using all methods of the template class, e.g. for setting the
@@ -314,6 +361,8 @@ class DCMTK_CMR_EXPORT DSRKeyObjectSelectionDocumentIOD
     TID2010_KeyObjectSelection TemplateContent;
     /// status of the template content
     ContentStatus TemplateContentStatus;
+    /// checker used when adding an object reference (might be empty)
+    DSRUniqueConsistencyChecker ConsistencyChecker;
 
  // --- declaration of copy constructor and assignment operator ---
 

@@ -122,9 +122,9 @@ else
 \endcode
 
 \anchor dcmsr_example_kos
-The final example uses the dedicated class for the Key Object Selection Document
-IOD, which also adds the referenced objects to the Current Requested Procedure
-Evidence and checks the evidence before writing the document:
+The following example uses class \b DSRKeyObjectSelectionDocumentIOD, which also
+adds the referenced objects to the Current Requested Procedure Evidence and
+checks the evidence before writing the document:
 
 \code
 OFVector<OFFilename> filenames;   /* images from the same patient and study */
@@ -153,5 +153,34 @@ if (status.good())
 if (status.bad())
   cerr << "Error: cannot create Key Object Selection Document (" << status.text() << ")" << endl;
 \endcode
+
+\subsection dcmsr_cmr_examples_consistency Consistency Checks
+
+Before an object is added to a Key Object Selection Document with class
+\b DSRKeyObjectSelectionDocumentIOD, class \b DSRConsistencyChecker checks
+whether both are consistent (e.g. whether they belong to the same patient).
+These checks can be replaced by using another class.  The following examples
+are taken from the unit tests in \c dcmsr/tests (files \c tsrconck.cc and
+\c tsrcmr.cc).
+
+The first example uses class \b DSRSingleStudyConsistencyChecker, which also
+rejects objects of a different study:
+
+\snippet{trimleft} tsrcmr.cc use single study checker
+
+The checks can also be customized by deriving a class.  The second example
+compares the name and birth date of the patient instead of the Patient ID:
+
+\snippet tsrconck.cc name and birth date checker
+
+\anchor dcmsr_example_counting_checker
+The third example counts all objects that are rejected:
+
+\snippet tsrcmr.cc counting checker
+
+The document takes over the ownership of the checker, so the result is stored in
+a variable of the caller:
+
+\snippet{trimleft} tsrcmr.cc use counting checker
 
 */

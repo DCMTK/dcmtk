@@ -1019,6 +1019,7 @@ OFCondition DSRDocument::readPatientData(DcmItem &dataset,
                                          const size_t flags)
 {
     /* copy all attributes from below and convert them if needed (the dataset is not changed) */
+    /* NB: this list should be in sync with DSRConsistencyChecker::checkPatientData() */
     static const OFVector<DcmTagKey> tagKeys = { DCM_PatientName, DCM_PatientID, DCM_IssuerOfPatientID, DCM_PatientBirthDate, DCM_PatientSex };
     DcmDataset attributes;
     OFCondition result = copyAndConvertAttributes(dataset, tagKeys, flags, attributes);
@@ -1034,6 +1035,7 @@ OFCondition DSRDocument::readStudyData(DcmItem &dataset,
                                        const size_t flags)
 {
     /* copy all attributes from below (including patient data) and convert them if needed */
+    /* NB: this list should be in sync with DSRConsistencyChecker::checkStudyData() */
     static const OFVector<DcmTagKey> tagKeys =
     {
         DCM_StudyInstanceUID,  DCM_StudyDate,        DCM_StudyTime,        DCM_ReferringPhysicianName,

@@ -12,6 +12,7 @@ DCMTK_ADD_LIBRARY(dcmsr
   dsrcomcc.cc
   dsrcomtn.cc
   dsrcomvl.cc
+  dsrconck.cc
   dsrcontn.cc
   dsrcsidl.cc
   dsrctpl.cc

@@ -270,6 +270,15 @@ extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_IncompatibleCharacterSet;
 /// error: the character set is invalid or does not match the encoding of the values
 extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_InvalidCharacterSet;
 
+/// error: the dataset does not belong to the patient of the document
+extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_DifferentPatient;
+
+/// error: cannot check whether the dataset belongs to the patient of the document
+extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_CannotCheckPatientIdentity;
+
+/// error: the dataset does not belong to the study of the document
+extern DCMTK_DCMSR_EXPORT const OFConditionConst SR_EC_DifferentStudy;
+
 ///@}
 
 

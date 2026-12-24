@@ -21,7 +21,8 @@
 DSRKeyObjectSelectionDocumentIOD::DSRKeyObjectSelectionDocumentIOD()
   : DSRBaseIOD(DT_KeyObjectSelectionDocument),
     TemplateContent(),
-    TemplateContentStatus(empty)
+    TemplateContentStatus(empty),
+    ConsistencyChecker(new DSRConsistencyChecker())
 {
 }
 
@@ -36,6 +37,9 @@ void DSRKeyObjectSelectionDocumentIOD::clear()
     DSRDocument::clear();
     TemplateContent.clear();
     TemplateContentStatus = empty;
+    /* forget the values of all objects that have been added */
+    if (ConsistencyChecker)
+        ConsistencyChecker->clear();
 }
 
 
@@ -91,7 +95,7 @@ OFCondition DSRKeyObjectSelectionDocumentIOD::read(DcmItem &dataset,
     if ((documentType != DT_invalid) && (documentType != DT_KeyObjectSelectionDocument))
     {
         DCMSR_CMR_ERROR("Cannot read " << documentTypeToReadableName(documentType) << ", Key Object Selection Document expected");
-        DSRDocument::clear();
+        clear();
         result = SR_IOD_EC_WrongDocumentType;
     } else {
         /* unknown SOP Class UIDs are reported by the base class */
@@ -187,8 +191,13 @@ OFCondition DSRKeyObjectSelectionDocumentIOD::addObjectReference(DcmItem &datase
     getStringValueFromDataset(dataset, DCM_SOPClassUID, sopClassUID);
     getStringValueFromDataset(dataset, DCM_SOPInstanceUID, sopInstanceUID);
     DSRSOPInstanceReferenceList &evidence = getCurrentRequestedProcedureEvidence();
+    OFCondition result = EC_Normal;
+    /* check whether the object belongs to the patient of this document (among other things) */
+    if (ConsistencyChecker)
+        result = ConsistencyChecker->checkConsistency(*this, dataset);
     /* add the object to the evidence (with Study and Series Instance UID) */
-    OFCondition result = evidence.addItem(dataset, check);
+    if (result.good())
+        result = evidence.addItem(dataset, check);
     /* remember whether the object was already listed in the evidence (e.g. referenced twice) */
     const OFBool listedInEvidence = (result == SR_EC_SOPInstanceAlreadyReferenced);
     if (result.good())
@@ -200,6 +209,9 @@ OFCondition DSRKeyObjectSelectionDocumentIOD::addObjectReference(DcmItem &datase
             /* the template content is not modified if an identical reference already exists */
             if (result != CMR_EC_DuplicateObjectReference)
                 TemplateContentStatus = modified;
+            /* remember values that are needed for checking further objects */
+            if (ConsistencyChecker)
+                ConsistencyChecker->registerObject(dataset);
         }
         else if (!listedInEvidence)
         {
@@ -208,6 +220,24 @@ OFCondition DSRKeyObjectSelectionDocumentIOD::addObjectReference(DcmItem &datase
         }
     }
     return result;
+}
+
+
+void DSRKeyObjectSelectionDocumentIOD::setConsistencyChecker(DSRUniqueConsistencyChecker checker)
+{
+    ConsistencyChecker = OFmove(checker);
+}
+
+
+void DSRKeyObjectSelectionDocumentIOD::restoreDefaultConsistencyChecker()
+{
+    ConsistencyChecker.reset(new DSRConsistencyChecker());
+}
+
+
+void DSRKeyObjectSelectionDocumentIOD::disableConsistencyChecker()
+{
+    ConsistencyChecker.reset();
 }
 
 

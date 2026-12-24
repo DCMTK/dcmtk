@@ -334,6 +334,9 @@ makeOFConditionConst(SR_EC_SeriesInDifferentStudy,              OFM_dcmsr, 46, O
 makeOFConditionConst(SR_EC_MissingCharacterSet,                 OFM_dcmsr, 47, OF_error, "Non-ASCII characters used but Specific Character Set missing");
 makeOFConditionConst(SR_EC_IncompatibleCharacterSet,            OFM_dcmsr, 48, OF_error, "Specific Character Set incompatible with the one of the document");
 makeOFConditionConst(SR_EC_InvalidCharacterSet,                 OFM_dcmsr, 49, OF_error, "Specific Character Set invalid or not matching the encoding of the values");
+makeOFConditionConst(SR_EC_DifferentPatient,                    OFM_dcmsr, 50, OF_error, "Dataset belongs to a different patient");
+makeOFConditionConst(SR_EC_CannotCheckPatientIdentity,          OFM_dcmsr, 51, OF_error, "Cannot check patient identity");
+makeOFConditionConst(SR_EC_DifferentStudy,                      OFM_dcmsr, 52, OF_error, "Dataset belongs to a different study");
 
 // NOTE:
 // error codes 500 and above are reserved for the SR IOD classes (see "cmr/ioddef.h"),
