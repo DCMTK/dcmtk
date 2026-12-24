@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2016, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Header file for class CID244e_Laterality
@@ -24,6 +24,8 @@
 
 /** DCMR Context Group with enhanced functionality:
  *  CID 244 - Laterality.
+ *  In addition to the base class, the enumerated values for Image Laterality (0020,0062)
+ *  can be mapped to the codes of this context group (see mapImageLaterality()).
  */
 class DCMTK_CMR_EXPORT CID244e_Laterality
   : public CID244_Laterality

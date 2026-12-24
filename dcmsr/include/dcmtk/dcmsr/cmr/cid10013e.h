@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2016, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Header file for class CID10013e_CTAcquisitionType
@@ -24,6 +24,8 @@
 
 /** DCMR Context Group with enhanced functionality:
  *  CID 10013 - CT Acquisition Type.
+ *  In addition to the base class, the defined terms for Acquisition Type (0018,9302) can
+ *  be mapped to the codes of this context group (see mapAcquisitionType()).
  */
 class DCMTK_CMR_EXPORT CID10013e_CTAcquisitionType
   : public CID10013_CTAcquisitionType

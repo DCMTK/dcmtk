@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Source file for class CID10013e_CTAcquisitionType
@@ -39,7 +39,7 @@ OFCondition CID10013e_CTAcquisitionType::selectValue(const OFString &selectedVal
                                                      const OFBool enhancedEncodingMode)
 {
     DSRCodedEntryValue codedEntry;
-    /* map enumerated value to coded entry */
+    /* map defined term to coded entry */
     OFCondition result = mapAcquisitionType(selectedValue, codedEntry, enhancedEncodingMode);
     if (result.good())
     {

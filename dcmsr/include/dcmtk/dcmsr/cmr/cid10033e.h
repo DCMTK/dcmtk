@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2016, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Header file for class CID10033e_CTReconstructionAlgorithm
@@ -24,6 +24,9 @@
 
 /** DCMR Context Group with enhanced functionality:
  *  CID 10033 - CT Reconstruction Algorithm.
+ *  In addition to the base class, the defined terms for Reconstruction Algorithm
+ *  (0018,9315) can be mapped to the codes of this context group (see
+ *  mapReconstructionAlgorithm()).
  */
 class DCMTK_CMR_EXPORT CID10033e_CTReconstructionAlgorithm
   : public CID10033_CTReconstructionAlgorithm

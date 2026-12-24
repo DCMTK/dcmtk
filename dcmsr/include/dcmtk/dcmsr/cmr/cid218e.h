@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2022, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2022-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Header file for class CID218e_QuantitativeImageFeature
@@ -25,6 +25,9 @@
 
 /** DCMR Context Group with enhanced functionality:
  *  CID 218 - Quantitative Image Feature.
+ *  In addition to the base class, a coded entry can also be selected by its type from
+ *  CID 7469 - Generic Intensity and Size Measurement, which is included in this context
+ *  group.  This is supported for reasons of backward compatibility.
  */
 class DCMTK_CMR_EXPORT CID218e_QuantitativeImageFeature
   : public CID218_QuantitativeImageFeature

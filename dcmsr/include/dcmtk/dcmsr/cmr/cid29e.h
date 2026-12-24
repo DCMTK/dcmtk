@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2016, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Header file for class CID29e_AcquisitionModality
@@ -24,6 +24,9 @@
 
 /** DCMR Context Group with enhanced functionality:
  *  CID 29 - Acquisition Modality.
+ *  In addition to the base class, the defined terms for Modality (0008,0060) can be
+ *  mapped to the codes of this context group (see mapModality()).  Only acquisition
+ *  modalities are supported, i.e. not all defined terms (such as "SR" or "SEG").
  */
 class DCMTK_CMR_EXPORT CID29e_AcquisitionModality
   : public CID29_AcquisitionModality

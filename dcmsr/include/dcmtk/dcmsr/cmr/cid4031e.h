@@ -24,8 +24,9 @@
 
 /** DCMR Context Group with enhanced functionality:
  *  CID 4031 - Common Anatomic Region.
- *  The mapping of the defined terms for Body Part Examined (0018,0015) to codes is based
- *  on DICOM PS 3.16-2026e, Table L-1.
+ *  In addition to the base class, the defined terms for Body Part Examined (0018,0015)
+ *  can be mapped to the codes of this context group (see mapBodyPartExamined()).  The
+ *  mapping is based on DICOM PS 3.16-2026e, Table L-1.
  */
 class DCMTK_CMR_EXPORT CID4031e_CommonAnatomicRegion
   : public CID4031_CommonAnatomicRegion
