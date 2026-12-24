@@ -2012,8 +2012,28 @@ double OFStandard::atof(const char *s, OFBool *success)
     STD_NAMESPACE locale mylocale("C");
     iss.imbue(mylocale);
 
+#ifdef __QNXNTO__
+    // Read at higher precision before rounding to double.
+    long double wide = 0;
+    if (iss >> wide)
+    {
+        const double limit = OFnumeric_limits<double>::max();
+        const long double midpoint = limit + STD_NAMESPACE ldexp(1.0L,
+            OFnumeric_limits<double>::max_exponent - OFnumeric_limits<double>::digits - 1);
+        const long double magnitude = STD_NAMESPACE fabs(wide);
+        if (magnitude < midpoint)
+        {
+            if (magnitude <= limit)
+                d = OFstatic_cast(double, wide);
+            else
+                d = wide < 0 ? -limit : limit;
+            if (success) *success = OFTrue;
+        }
+    }
+#else
     // convert string to double and set success flag
     if ((iss >> d) && success) *success = OFTrue;
+#endif
 
 #else /* ENABLE_IOSTREAM_BASED_ATOF_IMPLEMENTATION */
 
