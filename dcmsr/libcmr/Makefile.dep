@@ -2341,9 +2341,9 @@ iodkos.o: iodkos.cc ../../config/include/dcmtk/config/osconfig.h \
  ../../dcmdata/include/dcmtk/dcmdata/dcvrsh.h \
  ../../dcmdata/include/dcmtk/dcmdata/dcvrtm.h \
  ../../dcmdata/include/dcmtk/dcmdata/dcvrui.h \
- ../include/dcmtk/dcmsr/cmr/define.h ../include/dcmtk/dcmsr/cmr/ioddef.h \
- ../include/dcmtk/dcmsr/cmr/tid2010.h ../include/dcmtk/dcmsr/dsrstpl.h \
- ../include/dcmtk/dcmsr/cmr/tid1002.h \
+ ../include/dcmtk/dcmsr/dsrconck.h ../include/dcmtk/dcmsr/cmr/define.h \
+ ../include/dcmtk/dcmsr/cmr/ioddef.h ../include/dcmtk/dcmsr/cmr/tid2010.h \
+ ../include/dcmtk/dcmsr/dsrstpl.h ../include/dcmtk/dcmsr/cmr/tid1002.h \
  ../include/dcmtk/dcmsr/cmr/tid1003.h \
  ../include/dcmtk/dcmsr/cmr/cid7452.h ../include/dcmtk/dcmsr/dsrctxgr.h \
  ../include/dcmtk/dcmsr/cmr/cid7453.h \
