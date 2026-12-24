@@ -25,6 +25,7 @@
 #include "dcmtk/dcmdata/dcdict.h"
 #include "dcmtk/ofstd/oftest.h"
 #include "dcmtk/dcmiod/iodcommn.h"
+#include "dcmtk/dcmiod/modgeneralimage.h"
 #include "dcmtk/dcmiod/modpatient.h"
 
 
@@ -204,4 +205,32 @@ OFTEST(dcmiod_module_check_value_on_write)
     patient.setValueCheckOnWrite(OFFalse);
     OFCHECK(patient.write(destination).good());
     OFCHECK(destination.tagExists(DCM_PatientBirthDate));
+}
+
+
+OFTEST(dcmiod_component_check_multi_valued_attributes)
+{
+    DcmIODCommon iod;
+    DcmItem destination;
+    if (!setupTest(iod))
+    {
+        return;
+    }
+
+    // ----------------------------------------------------------
+    // Performing Physician's Name (0008,1050) has VM 1-n, so two names must be accepted
+    // by the setter and by the write() check.
+    OFCHECK(iod.getSeries().setModality("CT").good());
+    OFCHECK(iod.getSeries().setPerformingPhysicianName("Doe^John\\Roe^Jane").good());
+    iod.setValueCheckOnWrite(OFTrue);
+    OFCHECK(iod.write(destination).good());
+
+    // ----------------------------------------------------------
+    // Lossy Image Compression Ratio (0028,2112) has VM 1-n, one value per lossy
+    // compression step.
+    IODGeneralImageModule image;
+    destination.clear();
+    OFCHECK(image.setLossyImageCompressionRatio("10\\5").good());
+    image.setValueCheckOnWrite(OFTrue);
+    OFCHECK(image.write(destination).good());
 }

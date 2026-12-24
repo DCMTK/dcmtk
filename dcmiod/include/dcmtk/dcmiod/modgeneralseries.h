@@ -236,8 +236,8 @@ public:
     virtual OFCondition setSeriesTime(const OFString& value, const OFBool checkValue = OFTrue);
 
     /** Set Performing Physician Name
-     *  @param  value Value to be set (single value only) or "" for no value
-     *  @param  checkValue Check 'value' for conformance with VR (PN) and VM (1)
+     *  @param  value Value to be set or "" for no value
+     *  @param  checkValue Check 'value' for conformance with VR (PN) and VM (1-n)
      *          if enabled
      *  @return EC_Normal if successful, an error code otherwise
      */

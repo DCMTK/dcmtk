@@ -88,3 +88,20 @@ OFTEST(dcmiod_frame_copy)
     DcmIODTypes::Frame<Uint16> emptyCopy(empty);
     OFCHECK_EQUAL(emptyCopy.getLengthInBytes(), 0);
 }
+
+OFTEST(dcmiod_imagepixel_aspect_ratio)
+{
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    IODImagePixelModule<Uint8> pixel;
+    Uint16 value = 0;
+    OFCHECK(pixel.setPixelAspectRatio("4", "3").good());
+    OFCHECK(pixel.getPixelAspectRatio(value, 0).good());
+    OFCHECK_EQUAL(value, 4);
+    OFCHECK(pixel.getPixelAspectRatio(value, 1).good());
+    OFCHECK_EQUAL(value, 3);
+
+    // Negative values are valid IS but cannot be returned as Uint16
+    OFCHECK(pixel.setPixelAspectRatio("-1", "1").good());
+    OFCHECK(pixel.getPixelAspectRatio(value, 0) == EC_InvalidValue);
+}
