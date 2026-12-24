@@ -1275,6 +1275,10 @@ disabled with the CMake option "DCMTK_WITH_GRAPHVIZ" (default: "ON"), which is
 turned off automatically if "dot" is not found, or with the configure option
 "--without-graphviz" (Autoconf).
 
+The links to the error codes (e.g. "EC_Normal") in the HTML documentation are
+created with the tool "sed".  When using CMake, these links are omitted if "sed"
+is not found in the "PATH", which is usually the case on Windows.
+
 The API of most modules is well documented.  The exceptions are dcmnet (mainly
 its older C-style API), dcmqrdb (based on the former "imagectn" application) and
 oflog (mainly the code taken from log4cplus), which are only partly documented.
@@ -1339,4 +1343,4 @@ Have fun.
 M. Eichelberg, J. Riesmeier, M. Onken, T. Xu, H. Roesen
 DCMTK Development Team, Oldenburg, Germany.
 
-Last revised: 2026-12-22.
+Last revised: 2026-12-24.

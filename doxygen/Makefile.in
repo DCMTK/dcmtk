@@ -24,13 +24,15 @@ all: html man
 
 # The additional style sheet with a banner is only used for development versions:
 # DOXYGEN_DEV_VERSION_BANNER is a prefix of the corresponding line in htmldocs.cfg,
-# i.e. empty to enable the line and "#" to comment it out.
+# i.e. empty to enable the line and "#" to comment it out.  The same applies to
+# DOXYGEN_AUTOLINK_FILTER, which is always empty since "sed" is available here.
 html:
 	if [ "$(PACKAGE_DATE)" = "DEV" ] ; then dev_banner="" ; else dev_banner="#" ; fi ;\
 	sed -e "s/@DCMTK_VERSION@/$(DCMTK_VERSION)/" -e "s/@DOXYGEN_DATA_DIR@/./" \
 	    -e "s/@DOXYGEN_INPUT_DIR@/../" -e "s/@DOXYGEN_TAGFILE@/$(TAGFILE_NAME)/" \
 	    -e "s/@DOXYGEN_HAVE_DOT@/$(DOXYGEN_HAVE_DOT)/" -e "s|@DOXYGEN_DOT_PATH@|$(DOXYGEN_DOT_PATH)|" \
-	    -e "s/@DOXYGEN_DEV_VERSION_BANNER@/$$dev_banner/" htmldocs.cfg > htmldocs.tmp
+	    -e "s/@DOXYGEN_DEV_VERSION_BANNER@/$$dev_banner/" \
+	    -e "s/@DOXYGEN_AUTOLINK_FILTER@//" htmldocs.cfg > htmldocs.tmp
 	./moddeps.sh .. `cat $(configdir)/modules`
 	$(DOXYGEN) htmldocs.tmp
 
