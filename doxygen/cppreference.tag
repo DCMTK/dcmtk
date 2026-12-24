@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
 <!--
   Doxygen tag file for linking classes of the C++ Standard Library that are
-  used in the DCMTK API to the corresponding pages on cppreference.com.
+  used in the DCMTK API to the corresponding pages on cppreference.com. This
+  also applies to DCMTK's aliases that are defined as a macro, e.g. OFString.
+
+  OFMap is missing intentionally: Because of a bug in Doxygen 1.9.8 (fixed in
+  version 1.11), adding it would lead to wrong links at unrelated places.
 -->
 <tagfile>
   <compound kind="namespace">
@@ -122,5 +126,25 @@
   <compound kind="class">
     <name>std::wstring</name>
     <filename>cpp/string/basic_string</filename>
+  </compound>
+  <compound kind="class">
+    <name>OFList</name>
+    <filename>cpp/container/list</filename>
+  </compound>
+  <compound kind="class">
+    <name>OFPair</name>
+    <filename>cpp/utility/pair</filename>
+  </compound>
+  <compound kind="class">
+    <name>OFStack</name>
+    <filename>cpp/container/stack</filename>
+  </compound>
+  <compound kind="class">
+    <name>OFString</name>
+    <filename>cpp/string/basic_string</filename>
+  </compound>
+  <compound kind="class">
+    <name>OFVector</name>
+    <filename>cpp/container/vector</filename>
   </compound>
 </tagfile>
