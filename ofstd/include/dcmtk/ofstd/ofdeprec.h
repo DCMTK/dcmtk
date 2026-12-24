@@ -26,7 +26,7 @@
 
 /*! @file ofdeprec.h
  *  @brief macros for marking functions as deprecated
- *  @details #include "dcmtk/ofstd/ofdeprec.h"
+ *  @details \#include "dcmtk/ofstd/ofdeprec.h"
  */
 
 /*! @brief A macro for marking a function as deprecated.

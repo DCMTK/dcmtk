@@ -98,7 +98,7 @@ OFin_place_tag OFin_place(OFintegral_constant<size_t,I>&) { return OFin_place();
  *  @ingroup Utilities
  *  @brief Tools for constructing objects in place, e.g.\ certain OFvariant alternatives.
  *  @details
- *  <b><em style="color:#7f0000">#include</em> <span class="keyword">"dcmtk/ofstd/ofutil.h"</span></b><br><br>
+ *  <b><em style="color:#7f0000">\#include</em> <span class="keyword">"dcmtk/ofstd/ofutil.h"</span></b><br><br>
  *  <table class="memberdecls">
  *    <tr class="heading">
  *      <td colspan="2"><div><h2 class="groupheader">Type Definitions</h2></div></td>

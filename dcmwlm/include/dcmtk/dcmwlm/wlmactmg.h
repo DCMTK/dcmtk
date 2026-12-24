@@ -96,9 +96,9 @@ class DCMTK_DCMWLM_EXPORT WlmActivityManager
     /// Several placeholders can be used by(denoted by #) :
     ///   \#a: calling application entity title of the peer SCU
     ///   \#c: called application entity title (AE title of worklist SCP application)
-    ///   \#i process id of the worklist SCP application process handling the request
+    ///   \#i: process id of the worklist SCP application process handling the request
     ///   \#p: patient ID if present, otherwise empty string
-    ///   \ #t: timestamp in the format YYYYMMDDhhmmssffffff
+    ///   \#t: timestamp in the format YYYYMMDDhhmmssffffff
     OFString opt_requestFileFormat;
 
     /// Denotes whether a stop of the application was requested.

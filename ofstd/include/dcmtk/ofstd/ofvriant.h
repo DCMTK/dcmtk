@@ -395,7 +395,7 @@ ReturnType OFvisit( FN&& fn, const OFvariant<Alternatives...>& v )
 #else // DOXYGEN
 
 /** A class template that represents a type-safe union.
- *  <b><em>#include</em> "dcmtk/ofstd/ofvriant.h"</b> for using this class<br>
+ *  <b><em>\#include</em> "dcmtk/ofstd/ofvriant.h"</b> for using this class<br>
  *  @headerfile ofvriant.h "dcmtk/ofstd/ofvriant.h"
  *  @tparam Alternatives a set of types that may be stored in this variant. All types must be (possibly
  *    cv-qualified) object types.
