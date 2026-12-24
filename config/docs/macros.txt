@@ -301,9 +301,6 @@ DOXYGEN
     functionality instead of documenting every detail.
     This macro is defined when creating the documentation with Doxygen and
     should NEVER be defined when compiling DCMTK with a C/C++ compiler.
-    NOTE: Doxygen is still unable to expand some macros correctly (e.g.
-          HAVE_WINDOWS_H).  Using this macro at the appropriate locations could
-          be a solution for this problem.
 
 DCM_DICT_DEFAULT
   Affected: dcmdata

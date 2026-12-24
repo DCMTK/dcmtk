@@ -53,7 +53,7 @@ DCMTK_DCMDATA_EXPORT void prepareCmdLineArgs(int& argc, char** argv, const char*
  *  MT level: Thread unsafe!
  *  This is a Windows-specific version supporting the wide character encoding (UTF-16).
  *  @remark this method is only available if DCMTK is compiled on Windows
- *  Operating Systems (defining _WIN32)
+ *  Operating Systems (defining HAVE_WINDOWS_H)
  *  @param argc the argc parameter of main() is passed in this parameter (not used)
  *  @param argv the argv parameter of main() is passed in this parameter (not used)
  *  @param progname program name (not used)
