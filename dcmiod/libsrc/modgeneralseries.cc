@@ -87,7 +87,7 @@ void IODGeneralSeriesModule::resetRules()
         s_defaultRules->addRule(new IODRule(DCM_Laterality, "1", "2C", getName(), DcmIODTypes::IE_SERIES), OFTrue);
         s_defaultRules->addRule(new IODRule(DCM_SeriesDate, "1", "3", getName(), DcmIODTypes::IE_SERIES), OFTrue);
         s_defaultRules->addRule(new IODRule(DCM_SeriesTime, "1", "3", getName(), DcmIODTypes::IE_SERIES), OFTrue);
-        s_defaultRules->addRule(new IODRule(DCM_PerformingPhysicianName, "1", "3", getName(), DcmIODTypes::IE_SERIES), OFTrue);
+        s_defaultRules->addRule(new IODRule(DCM_PerformingPhysicianName, "1-n", "3", getName(), DcmIODTypes::IE_SERIES), OFTrue);
         s_defaultRules->addRule(new IODRule(DCM_ProtocolName, "1", "3", getName(), DcmIODTypes::IE_SERIES), OFTrue);
         s_defaultRules->addRule(new IODRule(DCM_SeriesDescription, "1", "3", getName(), DcmIODTypes::IE_SERIES), OFTrue);
         s_defaultRules->addRule(new IODRule(DCM_OperatorsName, "1-n", "3", getName(), DcmIODTypes::IE_SERIES), OFTrue);
@@ -290,7 +290,7 @@ OFCondition IODGeneralSeriesModule::setSeriesTime(const OFString& value, const O
 
 OFCondition IODGeneralSeriesModule::setPerformingPhysicianName(const OFString& value, const OFBool checkValue)
 {
-    OFCondition result = (checkValue) ? DcmPersonName::checkStringValue(value, "1") : EC_Normal;
+    OFCondition result = (checkValue) ? DcmPersonName::checkStringValue(value, "1-n") : EC_Normal;
     if (result.good())
         result = m_Item->putAndInsertOFStringArray(DCM_PerformingPhysicianName, value);
     return result;

@@ -287,8 +287,8 @@ public:
     virtual OFCondition setLossyImageCompression(const OFString& value, const OFBool checkValue = OFTrue);
 
     /** Set Lossy Image Compression Ratio
-     *  @param  value Value to be set (single value only).
-     *  @param  checkValue Check 'value' for conformance with VR (DS) and VM (1) if enabled
+     *  @param  value Value to be set
+     *  @param  checkValue Check 'value' for conformance with VR (DS) and VM (1-n) if enabled
      *  @return EC_Normal if successful, an error code otherwise
      */
     virtual OFCondition setLossyImageCompressionRatio(const OFString& value, const OFBool checkValue = OFTrue);
