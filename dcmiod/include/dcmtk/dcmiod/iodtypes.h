@@ -28,6 +28,12 @@
 #include "dcmtk/ofstd/ofcond.h"
 #include "dcmtk/dcmdata/dcerror.h"
 
+// include this file in doxygen documentation
+
+/** @file iodtypes.h
+ *  @brief type definitions and constants for the dcmiod module
+ */
+
 // ----------------------------------------------------------------------------
 // Define the loggers for this module
 // ----------------------------------------------------------------------------
@@ -45,19 +51,33 @@ extern DCMTK_DCMIOD_EXPORT OFLogger DCM_dcmiodLogger;
 // Error constants
 // ----------------------------------------------------------------------------
 
+/// Wrong SOP Class
 extern DCMTK_DCMIOD_EXPORT const OFConditionConst IOD_EC_WrongSOPClass;
+/// Missing Attribute(s)
 extern DCMTK_DCMIOD_EXPORT const OFConditionConst IOD_EC_MissingAttribute;
+/// Missing Sequence Data
 extern DCMTK_DCMIOD_EXPORT const OFConditionConst IOD_EC_MissingSequenceData;
+/// Invalid dimension information
 extern DCMTK_DCMIOD_EXPORT const OFConditionConst IOD_EC_InvalidDimensions;
+/// Cannot insert frame
 extern DCMTK_DCMIOD_EXPORT const OFConditionConst IOD_EC_CannotInsertFrame;
+/// Invalid Pixel Data
 extern DCMTK_DCMIOD_EXPORT const OFConditionConst IOD_EC_InvalidPixelData;
+/// Invalid Object
 extern DCMTK_DCMIOD_EXPORT const OFConditionConst IOD_EC_InvalidObject;
+/// Cannot decompress
 extern DCMTK_DCMIOD_EXPORT const OFConditionConst IOD_EC_CannotDecompress;
+/// No such IOD rule
 extern DCMTK_DCMIOD_EXPORT const OFConditionConst IOD_EC_NoSuchRule;
+/// Invalid value for 'Laterality' (only 'L' or 'R' permitted)
 extern DCMTK_DCMIOD_EXPORT const OFConditionConst IOD_EC_InvalidLaterality;
+/// Value not allowed for element
 extern DCMTK_DCMIOD_EXPORT const OFConditionConst IOD_EC_InvalidElementValue;
+/// One or more invalid SOP references
 extern DCMTK_DCMIOD_EXPORT const OFConditionConst IOD_EC_InvalidReference;
+/// One or more SOP references have been omitted
 extern DCMTK_DCMIOD_EXPORT const OFConditionConst IOD_EC_ReferencesOmitted;
+/// Invalid Color Palette LUT
 extern DCMTK_DCMIOD_EXPORT const OFConditionConst IOD_EC_InvalidColorPalette;
 
 /** Class that wraps some constant definitions in the context of IODs
