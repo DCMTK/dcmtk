@@ -619,7 +619,7 @@ public:
      * @remark It is not possible to delete the original representation with this method
      * @param repType the representation Type
      * @param repParam the representation Parameter
-     * @return EC_NORMAL on success, the error otherwise
+     * @return EC_Normal on success, the error otherwise
      */
     OFCondition removeRepresentation(
         const E_TransferSyntax repType,

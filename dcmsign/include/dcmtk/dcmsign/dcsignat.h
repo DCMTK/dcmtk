@@ -137,7 +137,7 @@ public:
 
   /** verifies the current signature.
    *  Current signature must be selected with selectSignature().
-   *  @return SI_EC_Normal if signature is complete and valid, an error code
+   *  @return EC_Normal if signature is complete and valid, an error code
    *    describing the type of verification failure otherwise.
    */
   OFCondition verifyCurrent();

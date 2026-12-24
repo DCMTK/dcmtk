@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1997-2011, OFFIS e.V.
+ *  Copyright (C) 1997-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -62,7 +62,7 @@ public:
    *  @param uncompressedFrameBufferSize size of buffer, in words???
    *     Buffer must be large enough to contain a complete frame.
    *  @param isSigned OFTrue, if uncompressed pixel data is signed, OFFalse otherwise
-   *  @return EC_Normal if successful, EC_Suspend if more data is needed, an error code otherwise.
+   *  @return EC_Normal if successful, EJ_Suspension if more data is needed, an error code otherwise.
    */
   virtual OFCondition decode(
     Uint8 *compressedFrameBuffer,

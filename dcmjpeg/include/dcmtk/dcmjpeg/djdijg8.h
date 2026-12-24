@@ -64,7 +64,7 @@ public:
    *  @param uncompressedFrameBufferSize size of buffer, in bytes (!)
    *     Buffer must be large enough to contain a complete frame.
    *  @param isSigned OFTrue, if uncompressed pixel data is signed, OFFalse otherwise
-   *  @return EC_Normal if successful, EC_Suspend if more data is needed, an error code otherwise.
+   *  @return EC_Normal if successful, EJ_Suspension if more data is needed, an error code otherwise.
    */
   virtual OFCondition decode(
     Uint8 *compressedFrameBuffer,

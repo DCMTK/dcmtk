@@ -53,7 +53,7 @@ public:
   /** loads a certificate from a file and adds it to the pool of trusted certificates.
    *  @param fileName path to the certificate file
    *  @param fileType file format: X509_FILETYPE_PEM or X509_FILETYPE_ASN1
-   *  @return SI_EC_Normal if successful, an error code otherwise
+   *  @return EC_Normal if successful, an error code otherwise
    */
   virtual OFCondition addTrustedCertificateFile(const char *fileName, int fileType);
 
@@ -63,7 +63,7 @@ public:
    *  additional scrutiny (e.g. check of the purpose extension, if present).
    *  @param fileName path to the certificate file
    *  @param fileType file format: X509_FILETYPE_PEM or X509_FILETYPE_ASN1
-   *  @return SI_EC_Normal if successful, an error code otherwise
+   *  @return EC_Normal if successful, an error code otherwise
    */
   virtual OFCondition addUntrustedCertificateFile(const char *fileName, int fileType);
 
@@ -71,7 +71,7 @@ public:
    *  to the pool of trusted certificates.
    *  @param pathName path to the directory containing certificate files
    *  @param fileType file format: X509_FILETYPE_PEM or X509_FILETYPE_ASN1
-   *  @return SI_EC_Normal if successful, an error code otherwise
+   *  @return EC_Normal if successful, an error code otherwise
    */
   virtual OFCondition addTrustedCertificateDir(const char *pathName, int fileType);
 
@@ -79,7 +79,7 @@ public:
    *  adds it to the pool of trusted certificates and CRLs.
    *  @param fileName path to the CRL file
    *  @param fileType file format: X509_FILETYPE_PEM or X509_FILETYPE_ASN1
-   *  @return SI_EC_Normal if successful, an error code otherwise
+   *  @return EC_Normal if successful, an error code otherwise
    */
   virtual OFCondition addCertificateRevocationList(const char *fileName, int fileType);
 
@@ -87,7 +87,7 @@ public:
    *  and certificate revocation lists. Returns a status flag and stores
    *  a detailed error description that can be retrieved with lastError().
    *  @param certificate the certificate to verify
-   *  @return SI_EC_Normal if successful, an error code otherwise.
+   *  @return EC_Normal if successful, an error code otherwise.
    *     If the certificate could not be verified, returns SI_EC_VerificationFailed_NoTrust.
    */
   virtual OFCondition verifyCertificate(SiCertificate& certificate);

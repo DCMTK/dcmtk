@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2019, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -55,7 +55,7 @@ public:
    *    Required for creation of PKCS#1 RSA signature padding.
    *  @param outputSignature pointer to array of at least getSize() which must be allocated by caller.
    *  @param outputSignatureSize returns the number of bytes written to outputSignature.
-   *  @return SI_EC_Normal if successful, errorcode otherwise.
+   *  @return EC_Normal if successful, an error code otherwise.
    */
   virtual OFCondition sign(
     const unsigned char *inputHash, 
@@ -72,7 +72,7 @@ public:
    *  @param inputSignature array of bytes containing signature to be verified
    *  @param inputSignatureSize length of signature array in bytes
    *  @param verified returns whether the signature was successfully verified
-   *  @return SI_EC_Normal if successful, errorcode otherwise.
+   *  @return EC_Normal if successful, an error code otherwise.
    */
   virtual OFCondition verify(
     const unsigned char *inputHash, 

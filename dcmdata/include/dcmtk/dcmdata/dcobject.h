@@ -563,7 +563,7 @@ class DCMTK_DCMDATA_EXPORT DcmObject
     /** write object in XML format to a stream
      *  @param out output stream to which the XML document is written
      *  @param flags optional flag used to customize the output (see DCMTypes::XF_xxx)
-     *  @return status, always returns EC_Illegal Call
+     *  @return status, always returns EC_IllegalCall
      */
     virtual OFCondition writeXML(STD_NAMESPACE ostream &out,
                                  const size_t flags = 0);
@@ -571,7 +571,7 @@ class DCMTK_DCMDATA_EXPORT DcmObject
     /** write object in JSON format to a stream
      *  @param out output stream to which the JSON document is written
      *  @param format used to format and customize the output
-     *  @return status, always returns EC_Illegal Call
+     *  @return status, always returns EC_IllegalCall
      */
     virtual OFCondition writeJson(STD_NAMESPACE ostream &out,
                                   DcmJsonFormat &format);
