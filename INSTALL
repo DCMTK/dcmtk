@@ -928,8 +928,10 @@ configure options are:
 Step 2:
     make all
 
-Step 2 will build the libraries and executables.  If you run into problems see
-section D.2 "Solving configuration and compilation problems".
+Step 2 will build the libraries and executables.  In order to speed up the
+build, several files can be compiled in parallel, e.g. by calling "make -j8 all"
+(adjust as needed).  If you run into problems see section D.2 "Solving
+configuration and compilation problems".
 
 Step 3:
     make install
