@@ -313,6 +313,22 @@ OFTEST(ofstd_testPaths_getDirNameAndFilename)
     OFCHECK_EQUAL(result, "filename");
     OFStandard::getFilenameFromPath(result, "filename", OFFalse /*assumeFilename*/);
     OFCHECK_EQUAL(result, "");
+
+    // Check that an object without a filename is accepted
+    OFFilename name("filename");
+    OFCHECK(OFStandard::getDirNameFromPath(name, OFFilename()).isEmpty());
+    OFCHECK(OFStandard::getDirNameFromPath(name, OFFilename(), OFFalse /*assumeDirName*/).isEmpty());
+    OFCHECK(OFStandard::getFilenameFromPath(name, OFFilename()).isEmpty());
+    OFCHECK(OFStandard::getFilenameFromPath(name, OFFilename(), OFFalse /*assumeFilename*/).isEmpty());
+}
+
+OFTEST(ofstd_OFStandard_createDirectory)
+{
+    // an empty directory name is reported as an error
+    OFCHECK(OFStandard::createDirectory("", "").bad());
+    OFCHECK(OFStandard::createDirectory(OFFilename(), OFFilename()).bad());
+    // a directory that already exists is not
+    OFCHECK(OFStandard::createDirectory(".", "").good());
 }
 
 OFTEST(ofstd_testPaths_wideChars)

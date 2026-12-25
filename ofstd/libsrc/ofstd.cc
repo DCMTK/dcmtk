@@ -602,11 +602,11 @@ OFFilename &OFStandard::getDirNameFromPath(OFFilename &result,
     /* otherwise, use the conventional 8-bit characters version */
     {
         const char *strValue = pathName.getCharPointer();
-        const char *strPos = strrchr(strValue, PATH_SEPARATOR);
+        const char *strPos = (strValue == NULL) ? NULL : strrchr(strValue, PATH_SEPARATOR);
 
 #ifdef _WIN32
         // Windows accepts both backslash and forward slash as path separators.
-        const char *strPos2 = strrchr(strValue, '/');
+        const char *strPos2 = (strValue == NULL) ? NULL : strrchr(strValue, '/');
 
         // if strPos2 points to a character closer to the end of the string, use this instead of strPos
         if ((strPos == NULL) || ((strPos2 != NULL) && (strPos2 > strPos))) strPos = strPos2;
@@ -674,11 +674,11 @@ OFFilename &OFStandard::getFilenameFromPath(OFFilename &result,
     /* otherwise, use the conventional 8-bit characters version */
     {
         const char *strValue = pathName.getCharPointer();
-        const char *strPos = strrchr(strValue, PATH_SEPARATOR);
+        const char *strPos = (strValue == NULL) ? NULL : strrchr(strValue, PATH_SEPARATOR);
 
 #ifdef _WIN32
         // Windows accepts both backslash and forward slash as path separators.
-        const char *strPos2 = strrchr(strValue, '/');
+        const char *strPos2 = (strValue == NULL) ? NULL : strrchr(strValue, '/');
 
         // if strPos2 points to a character closer to the end of the string, use this instead of strPos
         if ((strPos == NULL) || ((strPos2 != NULL) && (strPos2 > strPos))) strPos = strPos2;
@@ -1270,14 +1270,17 @@ OFCondition OFStandard::createDirectory(const OFFilename &dirName,
                                         const OFFilename &rootDir)
 {
     OFCondition status = EC_Normal;
-    /* first, check whether the directory already exists */
-    if (!dirExists(dirName))
+    /* check for valid directory name (avoid NULL or empty string) */
+    if (dirName.isEmpty())
+        status = makeOFCondition(0, EC_CODE_CannotCreateDirectory, OF_error, "Cannot create directory: No directory name given");
+    /* then, check whether the directory already exists */
+    else if (!dirExists(dirName))
     {
 #if defined(WIDE_CHAR_FILE_IO_FUNCTIONS) && defined(_WIN32)
         /* check whether to use the wide-char version of the API function */
         if (dirName.usesWideChars() || rootDir.usesWideChars())
         {
-            /* then, check whether the given prefix can be skipped */
+            /* if not, check whether the given prefix can be skipped */
             size_t pos = 0;
             /* make sure that wide-char versions exist */
             OFFilename tmpDirName, tmpRootDir;
@@ -1356,7 +1359,7 @@ OFCondition OFStandard::createDirectory(const OFFilename &dirName,
 #endif
         /* otherwise, use the conventional 8-bit characters version */
         {
-            /* then, check whether the given prefix can be skipped */
+            /* if not, check whether the given prefix can be skipped */
             size_t pos = 0;
             const char *dirValue = dirName.getCharPointer();
             const char *rootValue = rootDir.getCharPointer();

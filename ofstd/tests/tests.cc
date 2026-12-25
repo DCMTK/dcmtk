@@ -64,6 +64,7 @@ OFTEST_REGISTER(ofstd_OFOrderedSet);
 OFTEST_REGISTER(ofstd_OFStack);
 OFTEST_REGISTER(ofstd_OFStandard_isReadWriteable);
 OFTEST_REGISTER(ofstd_OFStandard_getFileSize);
+OFTEST_REGISTER(ofstd_OFStandard_createDirectory);
 OFTEST_REGISTER(ofstd_OFStandard_appendFilenameExtension);
 OFTEST_REGISTER(ofstd_OFStandard_removeRootDirFromPathname);
 OFTEST_REGISTER(ofstd_OFStandard_sanitizeAETitle);
