@@ -442,6 +442,12 @@ OFTEST(ofstd_OFFilename)
   OFCHECK(copy.isEmpty());
   OFCHECK_EQUAL(OFString(empty.getCharPointer()), "other.dcm");
 
+  // the new filename may be (a part of) the currently stored one
+  filename.set(filename.getCharPointer());
+  OFCHECK_EQUAL(OFString(filename.getCharPointer()), "file.dcm");
+  empty.set(empty.getCharPointer() + 6);
+  OFCHECK_EQUAL(OFString(empty.getCharPointer()), "dcm");
+
   // output to a stream (nothing is printed if there is no filename)
   OFOStringStream stream;
   stream << "[" << filename << "][" << OFFilename() << "]";
@@ -470,5 +476,13 @@ OFTEST(ofstd_OFFilename)
   OFCHECK(wideCopy.usesWideChars());
   OFCHECK(wcscmp(wideCopy.getWideCharPointer(), L"\u00e4.dcm") == 0);
   OFCHECK(OFFilename(L"-").isStandardStream());
+
+  // add the other representation to the currently stored filename
+  wideName.set(wideName.getCharPointer(), OFTrue /*convert*/);
+  OFCHECK(wcscmp(wideName.getWideCharPointer(), L"file.dcm") == 0);
+  wideName.set(wideName.getWideCharPointer());
+  OFCHECK_EQUAL(OFString(wideName.getCharPointer()), "file.dcm");
+#else
+  OFTEST_LOG_PARTIALLY_SKIPPED("wide character");
 #endif
 }

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2011-2024, OFFIS e.V.
+ *  Copyright (C) 2011-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -162,10 +162,11 @@ OFBool OFFilename::isEmpty() const
 void OFFilename::set(const char *filename,
                      const OFBool convert)
 {
-    clear();
+    /* use a temporary object since 'filename' might point to the currently stored string */
+    OFFilename newName;
     if (filename != NULL)
     {
-        filename_ = strdup(filename);
+        newName.filename_ = strdup(filename);
 #if (defined(WIDE_CHAR_FILE_IO_FUNCTIONS) || defined(WIDE_CHAR_MAIN_FUNCTION)) && defined(_WIN32)
 #ifdef HAVE_WINDOWS_H
         if (convert)
@@ -175,7 +176,7 @@ void OFFilename::set(const char *filename,
             /* convert UTF-8 representation to wide character encoding */
             OFCharacterEncoding::convertToWideCharString(filename, strlen(filename),
                 tmpString, strLen, OFCharacterEncoding::CPC_UTF8);
-            wfilename_ = _wcsdup(tmpString);
+            newName.wfilename_ = _wcsdup(tmpString);
             delete[] tmpString;
         }
 #endif
@@ -183,6 +184,7 @@ void OFFilename::set(const char *filename,
         /* avoid compiler warning on unused variable */
         (void)convert;
     }
+    swap(newName);
 }
 
 
@@ -204,10 +206,11 @@ void OFFilename::set(const OFpath &path,
 void OFFilename::set(const wchar_t *filename,
                      const OFBool convert)
 {
-    clear();
+    /* use a temporary object since 'filename' might point to the currently stored string */
+    OFFilename newName;
     if (filename != NULL)
     {
-        wfilename_ = _wcsdup(filename);
+        newName.wfilename_ = _wcsdup(filename);
 #ifdef HAVE_WINDOWS_H
         if (convert)
         {
@@ -215,12 +218,13 @@ void OFFilename::set(const wchar_t *filename,
             /* convert wide character encoding to UTF-8 representation */
             OFCharacterEncoding::convertFromWideCharString(filename, wcslen(filename),
                 tmpString, OFCharacterEncoding::CPC_UTF8);
-            filename_ = strdup(tmpString.c_str());
+            newName.filename_ = strdup(tmpString.c_str());
         }
 #endif
         /* avoid compiler warning on unused variable */
         (void)convert;
     }
+    swap(newName);
 }
 #endif
 

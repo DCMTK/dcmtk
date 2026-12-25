@@ -824,38 +824,40 @@ OFFilename &OFStandard::combineDirAndFilename(OFFilename &result,
         }
 #endif
         /* we only get here, if we don't have an absolute directory in "fileName" */
-        /* now normalize the directory name */
-        normalizeDirName(result, dirName, allowEmptyDirName);
+        /* now normalize the directory name (do not modify 'result' yet, could be the same */
+        /* object as 'fileName') */
+        OFFilename normalizedDirName;
+        normalizeDirName(normalizedDirName, dirName, allowEmptyDirName);
         /* do some extra checks on a special case */
-        if (!result.isEmpty() && !result.usesWideChars())
+        if (!normalizedDirName.isEmpty() && !normalizedDirName.usesWideChars())
         {
             /* make sure that wide-char version exists */
-            OFFilename tmpDirName(result);
-            result.set(tmpDirName.getCharPointer(), OFTrue /*convert*/);
+            normalizedDirName.set(normalizedDirName.getCharPointer(), OFTrue /*convert*/);
         }
         /* check file name (ignore empty string and ".") */
         if ((strLength > 1) || ((strLength == 1) && (strValue[0] != L'.')))
         {
-            if (result.isEmpty())
+            if (normalizedDirName.isEmpty())
                 result.set(strValue, OFTrue /*convert*/);
             else {
-                const wchar_t *resValue = result.getWideCharPointer();
-                const size_t resLength = wcslen(resValue); /* should never be 0 */
-                wchar_t *tmpString = new wchar_t[strLength + resLength + 1 + 1];
-                wcscpy(tmpString, resValue);
+                const wchar_t *dirValue = normalizedDirName.getWideCharPointer();
+                const size_t dirLength = wcslen(dirValue); /* should never be 0 */
+                wchar_t *tmpString = new wchar_t[strLength + dirLength + 1 + 1];
+                wcscpy(tmpString, dirValue);
                 /* add path separator (if required) ... */
                 // Windows accepts both backslash and forward slash as path separators.
-                if ((resValue[resLength - 1] != L'\\' /* WIDE_PATH_SEPARATOR */) && (resValue[resLength - 1] != L'/'))
+                if ((dirValue[dirLength - 1] != L'\\' /* WIDE_PATH_SEPARATOR */) && (dirValue[dirLength - 1] != L'/'))
                 {
-                    tmpString[resLength] = L'\\' /* WIDE_PATH_SEPARATOR */;
-                    tmpString[resLength + 1] = L'\0';
+                    tmpString[dirLength] = L'\\' /* WIDE_PATH_SEPARATOR */;
+                    tmpString[dirLength + 1] = L'\0';
                 }
                 /* ...and file name */
                 wcscat(tmpString, strValue);
                 result.set(tmpString, OFTrue /*convert*/);
                 delete[] tmpString;
             }
-        }
+        } else
+            result.swap(normalizedDirName);
     } else
 #endif
     /* otherwise, use the conventional 8-bit characters version */
@@ -890,36 +892,39 @@ OFFilename &OFStandard::combineDirAndFilename(OFFilename &result,
         }
 #endif
         /* we only get here, if we don't have an absolute directory in "fileName" */
-        /* now normalize the directory name */
-        normalizeDirName(result, dirName, allowEmptyDirName);
+        /* now normalize the directory name (do not modify 'result' yet, could be the same */
+        /* object as 'fileName') */
+        OFFilename normalizedDirName;
+        normalizeDirName(normalizedDirName, dirName, allowEmptyDirName);
         /* check file name (ignore empty string and ".") */
         if ((strLength > 1) || ((strLength == 1) && (strValue[0] != '.')))
         {
-            if (result.isEmpty())
+            if (normalizedDirName.isEmpty())
                 result.set(strValue);
             else {
-                const char *resValue = result.getCharPointer();
-                const size_t resLength = strlen(resValue); /* should never be 0 */
-                const size_t buflen = strLength + resLength + 1 + 1;
+                const char *dirValue = normalizedDirName.getCharPointer();
+                const size_t dirLength = strlen(dirValue); /* should never be 0 */
+                const size_t buflen = strLength + dirLength + 1 + 1;
                 char *tmpString = new char[buflen];
-                OFStandard::strlcpy(tmpString, resValue, buflen);
+                OFStandard::strlcpy(tmpString, dirValue, buflen);
                 /* add path separator (if required) ... */
 #ifdef _WIN32
                 // Windows accepts both backslash and forward slash as path separators.
-                if ((resValue[resLength - 1] != PATH_SEPARATOR) && (resValue[resLength - 1] != '/'))
+                if ((dirValue[dirLength - 1] != PATH_SEPARATOR) && (dirValue[dirLength - 1] != '/'))
 #else
-                if (resValue[resLength - 1] != PATH_SEPARATOR)
+                if (dirValue[dirLength - 1] != PATH_SEPARATOR)
 #endif
                 {
-                    tmpString[resLength] = PATH_SEPARATOR;
-                    tmpString[resLength + 1] = '\0';
+                    tmpString[dirLength] = PATH_SEPARATOR;
+                    tmpString[dirLength + 1] = '\0';
                 }
                 /* ...and file name */
                 OFStandard::strlcat(tmpString, strValue, buflen);
                 result.set(tmpString);
                 delete[] tmpString;
             }
-        }
+        } else
+            result.swap(normalizedDirName);
     }
     return result;
 }

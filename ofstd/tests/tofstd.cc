@@ -459,6 +459,48 @@ OFTEST(ofstd_OFStandard_removeRootDirFromPathname)
     OFCHECK(OFStandard::removeRootDirFromPathname(result, nullPtr, nullPtr).good());
 }
 
+OFTEST(ofstd_testPaths_sameObject)
+{
+    // the result may be stored in the same object as one of the input parameters
+    OFString expected = "dirname";
+    expected += PATH_SEPARATOR;
+    expected += "filename";
+
+    OFFilename name("filename");
+    OFStandard::combineDirAndFilename(name, "dirname", name);
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(name), expected);
+    OFStandard::combineDirAndFilename(name, "dirname", PATH_SEPARATOR + expected);
+    OFStandard::combineDirAndFilename(name, "other", name);
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(name), PATH_SEPARATOR + expected);
+    name.set("dirname");
+    OFStandard::combineDirAndFilename(name, name, "filename");
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(name), expected);
+    OFStandard::combineDirAndFilename(name, "", name, OFTrue /*allowEmptyDirName*/);
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(name), expected);
+    OFCHECK(OFStandard::removeRootDirFromPathname(name, "", name).good());
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(name), expected);
+    OFStandard::appendFilenameExtension(name, name, ".ext");
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(name), expected + ".ext");
+    OFStandard::getFilenameFromPath(name, name);
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(name), "filename.ext");
+    name.set(expected);
+    OFStandard::getDirNameFromPath(name, name);
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(name), "dirname");
+    OFStandard::normalizeDirName(name, name);
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(name), "dirname");
+
+#if defined(WIDE_CHAR_FILE_IO_FUNCTIONS) && defined(_WIN32)
+    name.set(L"filename");
+    OFStandard::combineDirAndFilename(name, L"dirname", name);
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(name), expected);
+    OFCHECK(OFStandard::removeRootDirFromPathname(name, L"", name).good());
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(name), expected);
+    OFCHECK(name.usesWideChars());
+#else
+    OFTEST_LOG_PARTIALLY_SKIPPED("wide character file I/O");
+#endif
+}
+
 OFTEST(ofstd_OFStandard_sanitizeAETitle)
 {
     // Pure-ASCII alphanumeric is preserved.
