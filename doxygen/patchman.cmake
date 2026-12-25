@@ -19,6 +19,9 @@ foreach(MANPAGE ${MANPAGES})
     # Newer Doxygen versions also add trailing whitespace to some lines.
     string(REGEX REPLACE "[ \t]+(\r?\n)" "\\1" CONTENT "${CONTENT}")
     string(REGEX REPLACE "[ \t]+$" "" CONTENT "${CONTENT}")
+    # Remove spaces at the beginning of a line after a line break (".br"), which
+    # would be shown as an additional indentation.
+    string(REGEX REPLACE "(\n[.]br\r?\n) +" "\\1" CONTENT "${CONTENT}")
     file(WRITE "${MANPAGE}" "${CONTENT}")
   endif()
 endforeach()
