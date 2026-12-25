@@ -27,7 +27,7 @@
 
 #include "dcmtk/dcmnet/dicom.h"
 #include "dcmtk/dcmnet/dimse.h"
-#include "dcmtk/ofstd/offname.h"
+#include "dcmtk/ofstd/offncrea.h"
 
 struct StudyDescRecord;
 struct DB_Private_Handle;

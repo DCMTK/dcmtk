@@ -24,7 +24,7 @@
 
 #include "dcmtk/config/osconfig.h"  /* make sure OS specific configuration is included first */
 
-#include "dcmtk/ofstd/offname.h"    /* for OFFilenameCreator */
+#include "dcmtk/ofstd/offncrea.h"   /* for OFFilenameCreator */
 #include "dcmtk/dcmnet/scp.h"       /* for base class DcmSCP */
 
 

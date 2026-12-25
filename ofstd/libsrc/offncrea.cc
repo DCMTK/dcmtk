@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1997-2025, OFFIS e.V.
+ *  Copyright (C) 1997-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -21,7 +21,7 @@
  */
 
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
-#include "dcmtk/ofstd/offname.h"
+#include "dcmtk/ofstd/offncrea.h"
 #include "dcmtk/ofstd/ofcast.h"
 #include "dcmtk/ofstd/ofstd.h"        /* for OFString::myrand_r */
 #include "dcmtk/ofstd/ofstdinc.h"
@@ -117,8 +117,9 @@ void OFFilenameCreator::addLongToString(unsigned long l, OFString &s)
     m = l & 0x0FL;
     l >>= 4;
     if (m > 9)
-        chr_array[idx--] = OFstatic_cast(char, 'a'+(m-10));
-        else chr_array[idx--] = OFstatic_cast(char, '0'+m);
+      chr_array[idx--] = OFstatic_cast(char, 'a'+(m-10));
+    else
+      chr_array[idx--] = OFstatic_cast(char, '0'+m);
   }
   s += chr_array;
   return;

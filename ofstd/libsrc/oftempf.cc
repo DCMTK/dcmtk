@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2011-2021, OFFIS e.V.
+ *  Copyright (C) 2011-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -22,7 +22,7 @@
 #include "dcmtk/config/osconfig.h"
 
 #include "dcmtk/ofstd/oftempf.h"
-#include "dcmtk/ofstd/offname.h"
+#include "dcmtk/ofstd/offncrea.h"
 #include "dcmtk/ofstd/ofstd.h"
 #include "dcmtk/ofstd/ofstdinc.h"
 #include <ctime>

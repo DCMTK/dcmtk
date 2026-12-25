@@ -17,7 +17,7 @@ oficonvdir = $(top_srcdir)/../oficonv
 LOCALINCLUDES = -I$(oficonvdir)/include
 LOCALDEFS =
 
-objs = ofcmdln.o ofconapp.o offname.o ofconsol.o ofthread.o \
+objs = ofcmdln.o ofconapp.o offncrea.o ofconsol.o ofthread.o \
 	ofcond.o ofstd.o ofcrc32.o ofdate.o oftime.o ofdatime.o oftimer.o \
 	ofconfig.o ofchrenc.o oftempf.o ofxml.o ofuuid.o ofuuidgn.o offile.o \
 	offilsys.o ofmath.o ofsockad.o ofrand.o ofstrutl.o ofipc.o \

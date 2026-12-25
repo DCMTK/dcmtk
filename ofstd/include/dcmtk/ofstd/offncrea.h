@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1997-2018, OFFIS e.V.
+ *  Copyright (C) 1997-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -20,8 +20,8 @@
  *
  */
 
-#ifndef OFFNAME_H
-#define OFFNAME_H
+#ifndef OFFNCREA_H
+#define OFFNCREA_H
 
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 #include "dcmtk/ofstd/oftypes.h"
@@ -65,11 +65,11 @@ private:
   /// date/time of creation of this object
   unsigned long creation_time;
 
-   /** appends the lower 32 bit of the given number to the given string.
-    *  Always appends exactly 8 digits (padded with leading zeros).
-    *  @param l number to be appended to string
-    *  @param s string to be added to
-    */
+  /** appends the lower 32 bit of the given number to the given string.
+   *  Always appends exactly 8 digits (padded with leading zeros).
+   *  @param l number to be appended to string
+   *  @param s string to be added to
+   */
   static void addLongToString(unsigned long l, OFString& s);
 };
 
