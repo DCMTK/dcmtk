@@ -1360,13 +1360,18 @@ OFCondition OFStandard::createDirectory(const OFFilename &dirName,
                     /* and create the directory component (if not already existing) */
                     if (_wmkdir(subDir) == -1)
                     {
-                        char errBuf[256];
-                        OFString message("Cannot create directory: ");
-                        message.append(strerror(errno, errBuf, sizeof(errBuf)));
-                        status = makeOFCondition(0, EC_CODE_CannotCreateDirectory, OF_error, message.c_str());
-                        /* free memory and exit the loop */
-                        delete[] subDir;
-                        break;
+                        /* store error code since it might be changed by the next function call */
+                        const OFerror_code errorCode = getLastSystemErrorCode();
+                        /* the directory could have been created by another process or thread in the meantime */
+                        if (!dirExists(subDir))
+                        {
+                            OFString message("Cannot create directory: ");
+                            message.append(errorCode.message());
+                            status = makeOFCondition(0, EC_CODE_CannotCreateDirectory, OF_error, message.c_str());
+                            /* free memory and exit the loop */
+                            delete[] subDir;
+                            break;
+                        }
                     }
                 }
                 delete[] subDir;
@@ -1440,13 +1445,18 @@ OFCondition OFStandard::createDirectory(const OFFilename &dirName,
                     if (mkdir(subDir, S_IRWXU | S_IRWXG | S_IRWXO) == -1)
 #endif
                     {
-                        char errBuf[256];
-                        OFString message("Cannot create directory: ");
-                        message.append(strerror(errno, errBuf, sizeof(errBuf)));
-                        status = makeOFCondition(0, EC_CODE_CannotCreateDirectory, OF_error, message.c_str());
-                        /* free memory and exit the loop */
-                        delete[] subDir;
-                        break;
+                        /* store error code since it might be changed by the next function call */
+                        const OFerror_code errorCode = getLastSystemErrorCode();
+                        /* the directory could have been created by another process or thread in the meantime */
+                        if (!dirExists(subDir))
+                        {
+                            OFString message("Cannot create directory: ");
+                            message.append(errorCode.message());
+                            status = makeOFCondition(0, EC_CODE_CannotCreateDirectory, OF_error, message.c_str());
+                            /* free memory and exit the loop */
+                            delete[] subDir;
+                            break;
+                        }
                     }
                 }
                 delete[] subDir;
