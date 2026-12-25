@@ -169,6 +169,7 @@ struct DCMTK_DCMDATA_EXPORT DCMTypes
   public:
 
     /** @name print() flags.
+     *  @anchor DCMTypes_PF_xxx
      *  These flags can be combined and passed to the print() methods.
      */
     ///@{
@@ -193,6 +194,7 @@ struct DCMTK_DCMDATA_EXPORT DCMTypes
     ///@}
 
     /** @name writeXML() flags.
+     *  @anchor DCMTypes_XF_xxx
      *  These flags can be combined and passed to the writeXML() methods.
      */
     ///@{
@@ -227,6 +229,7 @@ struct DCMTK_DCMDATA_EXPORT DCMTypes
     ///@}
 
     /** @name convertCharacterSet() flags.
+     *  @anchor DCMTypes_CF_xxx
      *  These flags can be combined and passed to the convertCharacterSet() methods.
      */
     ///@{

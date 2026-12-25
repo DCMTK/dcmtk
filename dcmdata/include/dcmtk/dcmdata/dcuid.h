@@ -170,6 +170,7 @@ struct DcmUIDProperties {
 };
 
 /** @name UID categories.
+ *  @anchor UID_CAT_xxx
  *  These categories are mainly based on the definitions in DICOM PS3.3 and PS3.4.
  *  A UID can belong to none, one or more categories.  Currently, only Storage SOP
  *  Classes are assigned to categories.
@@ -215,6 +216,7 @@ struct DcmUIDProperties {
 //@}
 
 /** @name UID property flags.
+ *  @anchor UID_PROP_xxx
  *  These flags describe further properties of a UID, mainly with regard to its
  *  handling in DCMTK.  A UID can have none, one or more of these flags.
  */

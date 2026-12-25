@@ -1279,9 +1279,10 @@ disabled with the CMake option "DCMTK_WITH_GRAPHVIZ" (default: "ON"), which is
 turned off automatically if "dot" is not found, or with the configure option
 "--without-graphviz" (Autoconf).
 
-The links to the error codes (e.g. "EC_Normal") in the HTML documentation are
-created with the tool "sed".  When using CMake, these links are omitted if "sed"
-is not found in the "PATH", which is usually the case on Windows.
+The links to the error codes (e.g. "EC_Normal") and to the groups of flags (e.g.
+"DSRTypes::RF_xxx") in the HTML documentation are created with the tool "sed".
+When using CMake, these links are omitted if "sed" is not found in the "PATH",
+which is usually the case on Windows.
 
 The API of most modules is well documented.  The exceptions are dcmnet (mainly
 its older C-style API), dcmqrdb (based on the former "imagectn" application) and

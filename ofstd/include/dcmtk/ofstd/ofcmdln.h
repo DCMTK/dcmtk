@@ -276,7 +276,7 @@ class DCMTK_OFSTD_EXPORT OFCommandLine
      *  @param  valueCount  number of additional values
      *  @param  valueDescr  description of optional values
      *  @param  optDescr    description of command line option (use '\\n' for line break)
-     *  @param  flags       optional flags (see AF_xxx below)
+     *  @param  flags       optional flags (see OFCommandLine::AF_xxx)
      *
      ** @return OFTrue if successfully added
      */
@@ -293,7 +293,7 @@ class DCMTK_OFSTD_EXPORT OFCommandLine
      ** @param  longOpt   long option name
      *  @param  shortOpt  short option name
      *  @param  optDescr  description of command line option (use '\\n' for line break)
-     *  @param  flags     optional flags (see AF_xxx below)
+     *  @param  flags     optional flags (see OFCommandLine::AF_xxx)
      *
      ** @return OFTrue if successfully added
      */
@@ -309,7 +309,7 @@ class DCMTK_OFSTD_EXPORT OFCommandLine
      *  @param  valueCount  number of additional values
      *  @param  valueDescr  description of optional values
      *  @param  optDescr    description of command line option (use '\\n' for line break)
-     *  @param  flags       optional flags (see AF_xxx below)
+     *  @param  flags       optional flags (see OFCommandLine::AF_xxx)
      *
      ** @return OFTrue if successfully added
      */
@@ -324,7 +324,7 @@ class DCMTK_OFSTD_EXPORT OFCommandLine
      *
      ** @param  longOpt   long option name
      *  @param  optDescr  description of command line option (use '\\n' for line break)
-     *  @param  flags     optional flags (see AF_xxx below)
+     *  @param  flags     optional flags (see OFCommandLine::AF_xxx)
      *
      ** @return OFTrue if successfully added
      */
@@ -898,7 +898,8 @@ class DCMTK_OFSTD_EXPORT OFCommandLine
      *
      ** @param  argCount  number of command line arguments stored in argValue
      *  @param  argValue  array where the command line arguments are stored
-     *  @param  flags     optional flags affecting the parse process (see PF_xxx below)
+     *  @param  flags     optional flags affecting the parse process
+     *                    (see OFCommandLine::PF_xxx)
      *  @param  startPos  index of first argument which should be parsed (starting from 0,
      *                    default: 1)
      *
@@ -925,7 +926,8 @@ class DCMTK_OFSTD_EXPORT OFCommandLine
      *
      ** @param  argCount  number of command line arguments stored in argValue
      *  @param  argValue  array where the command line arguments are stored
-     *  @param  flags     optional flags affecting the parse process (see PF_xxx below)
+     *  @param  flags     optional flags affecting the parse process
+     *                    (see OFCommandLine::PF_xxx)
      *  @param  startPos  index of first argument which should be parsed (starting from 0,
      *                    default: 1)
      *
@@ -991,7 +993,11 @@ class DCMTK_OFSTD_EXPORT OFCommandLine
                          OFString &statusStr);
 
 
- // --- flags (used for method parseLine())
+    /** @name parseLine() flags
+     *  @anchor OFCommandLine_PF_xxx
+     *  These flags can be combined and passed to the parseLine() methods.
+     */
+    ///@{
 
     /// parsing flag to expand wildcard under Windows.
     /// (not used anymore, only available for reasons of backward compatibility;
@@ -1000,7 +1006,13 @@ class DCMTK_OFSTD_EXPORT OFCommandLine
     /// disable support for command files ("@filename") containing additional arguments
     static const int PF_NoCommandFiles;
 
- // --- flags (used for method addOption())
+    ///@}
+
+    /** @name addOption() flags
+     *  @anchor OFCommandLine_AF_xxx
+     *  These flags can be combined and passed to the addOption() methods.
+     */
+    ///@{
 
     /// exclusive option that overrides any other option (e.g. "--help")
     static const int AF_Exclusive;
@@ -1009,6 +1021,8 @@ class DCMTK_OFSTD_EXPORT OFCommandLine
     /// do not output a warning message if option has never been checked.
     /// (useful if option is only checked depending on another option)
     static const int AF_NoWarning;
+
+    ///@}
 
 
  protected:

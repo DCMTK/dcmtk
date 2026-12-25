@@ -830,7 +830,11 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
 
   private:
 
-  // --- flags for the content item (node flags, NF_xxx), see member variable 'Flags' ---
+    /** @name node flags
+     *  @anchor NF_xxx
+     *  These flags are used for the member variable 'Flags' and can be combined.
+     */
+    ///@{
 
     /// content item is marked (e.g. used for digital signatures)
     static const size_t NF_marked;
@@ -841,8 +845,10 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
     /// content item is skipped while reading, i.e. removed afterwards (e.g. if invalid)
     static const size_t NF_skipped;
 
+    ///@}
+
     /** check whether the given flag is set for the content item
-     ** @param  flag  flag to be checked (see NF_xxx)
+     ** @param  flag  flag to be checked (see \ref NF_xxx)
      ** @return OFTrue if the flag is set, OFFalse otherwise
      */
     inline OFBool isFlagSet(const size_t flag) const
@@ -851,7 +857,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
     }
 
     /** set or reset the given flag for the content item
-     ** @param  flag   flag to be set or reset (see NF_xxx)
+     ** @param  flag   flag to be set or reset (see \ref NF_xxx)
      *  @param  value  set flag if OFTrue, reset it otherwise
      */
     inline void setFlag(const size_t flag,
@@ -863,7 +869,7 @@ class DCMTK_DCMSR_EXPORT DSRDocumentTreeNode
             Flags &= ~flag;
     }
 
-    /// flags for the content item (see NF_xxx).
+    /// flags for the content item (see \ref NF_xxx).
     /// The default value is 0, i.e. no flag set.
     size_t             Flags;
 

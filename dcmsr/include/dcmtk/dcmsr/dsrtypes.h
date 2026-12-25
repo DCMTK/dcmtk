@@ -299,6 +299,7 @@ class DCMTK_DCMSR_EXPORT DSRTypes
   // --- constant declarations ---
 
     /** @name read() flags
+     *  @anchor DSRTypes_RF_xxx
      *  These flags can be combined and passed to the read() methods.
      *  The "shortcut" flags can be used for common combinations.
      */
@@ -364,7 +365,8 @@ class DCMTK_DCMSR_EXPORT DSRTypes
 
 
     /** @name renderHTML() flags
-     *  These flags can be combined and passed to the renderHMTL() methods.
+     *  @anchor DSRTypes_HF_xxx
+     *  These flags can be combined and passed to the renderHTML() methods.
      *  Please note that only the "external" flags can be used from outside
      *  this library.  The "shortcut" flags can be used for common combinations.
      */
@@ -445,6 +447,7 @@ class DCMTK_DCMSR_EXPORT DSRTypes
 
 
     /** @name read/writeXML() flags
+     *  @anchor DSRTypes_XF_xxx
      *  These flags can be combined and passed to the read/writeXML() methods.
      *  The "shortcut" flags can be used for common combinations.
      */
@@ -503,6 +506,7 @@ class DCMTK_DCMSR_EXPORT DSRTypes
 
 
     /** @name print() flags
+     *  @anchor DSRTypes_PF_xxx
      *  These flags can be combined and passed to the print() methods.
      *  The "shortcut" flags can be used for common combinations.
      */
@@ -565,6 +569,7 @@ class DCMTK_DCMSR_EXPORT DSRTypes
 
 
     /** @name checkByReferenceRelationships() modes
+     *  @anchor DSRTypes_CM_xxx
      *  These modes can be combined and passed to the checkByReferenceRelationships() method.
      */
     ///@{
@@ -581,14 +586,15 @@ class DCMTK_DCMSR_EXPORT DSRTypes
 
 
     /** @name checkByReferenceRelationships() bit masks
+     *  @anchor DSRTypes_CB_xxx
      *  These bit masks are used to "filter" valid flags passed to checkByReferenceRelationships().
      */
     ///@{
 
-    /// bit mask (filter) for valid print flags (see PF_xxx)
+    /// bit mask (filter) for valid print flags (see DSRTypes::PF_xxx)
     static const size_t CB_maskPrintFlags;
 
-    /// bit mask (filter) for valid read flags (see RF_xxx)
+    /// bit mask (filter) for valid read flags (see DSRTypes::RF_xxx)
     static const size_t CB_maskReadFlags;
 
     ///@}

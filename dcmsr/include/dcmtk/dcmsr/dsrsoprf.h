@@ -47,6 +47,7 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
   public:
 
     /** @name addItem() flags
+     *  @anchor AF_xxx
      *  These flags can be combined and passed to the addItem() methods.
      *  The "shortcut" flags can be used for common combinations.
      */
@@ -176,7 +177,7 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
      *  rejected (SR_EC_SOPInstanceInDifferentSeries), as well as a series that is already
      *  referenced in a different study (SR_EC_SeriesInDifferentStudy).  In both cases,
      *  nothing is added to the list.  These duplicate references can be accepted by means
-     *  of the 'flags' (see AF_xxx).  Please note that a series that is referenced in
+     *  of the 'flags' (see \ref AF_xxx).  Please note that a series that is referenced in
      *  more than one study usually also contains SOP Instances that are referenced in
      *  more than one series, so AF_acceptDuplicates is needed to accept such a series.
      ** @param  studyUID     Study Instance UID of the entry to be added
@@ -186,7 +187,8 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
      *  @param  check        if enabled, check values for validity before adding them.
      *                       See checkSOPInstance() method for details.  Empty values are
      *                       never accepted.
-     *  @param  flags        optional flag for accepting duplicate references (see AF_xxx)
+     *  @param  flags        optional flag for accepting duplicate references
+     *                       (see \ref AF_xxx)
      ** @return status, EC_Normal if successful (SR_EC_SOPInstanceAlreadyReferenced if the
      *          SOP Instance is already contained in the list), an error code otherwise
      */
@@ -207,7 +209,8 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
      *  @param  check    if enabled, check values for validity before adding them.  See
      *                   checkSOPInstance() method for details.  An empty value is never
      *                   accepted.
-     *  @param  flags    optional flag for accepting duplicate references (see AF_xxx)
+     *  @param  flags    optional flag for accepting duplicate references
+     *                   (see \ref AF_xxx)
      ** @return status, EC_Normal if successful (SR_EC_SOPInstanceAlreadyReferenced if the
      *          SOP Instance is already contained in the list), an error code otherwise
      */
@@ -253,7 +256,7 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
 
     /** check whether the list contains duplicate references, i.e.\ a SOP Instance that is
      *  referenced in more than one series or a series that is referenced in more than one
-     *  study.  Such references are only added if explicitly accepted (see AF_xxx flags).
+     *  study.  Such references are only added if explicitly accepted (see \ref AF_xxx).
      ** @return OFTrue if the list contains duplicate references, OFFalse otherwise
      */
     OFBool hasDuplicates() const;
@@ -910,7 +913,7 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
      *  @param  seriesUID    Series Instance UID of the entry to be checked
      *  @param  sopClassUID  SOP Class UID of the entry to be checked
      *  @param  instanceUID  SOP Instance UID of the entry to be checked
-     *  @param  flags        flag for accepting duplicate references (see AF_xxx)
+     *  @param  flags        flag for accepting duplicate references (see \ref AF_xxx)
      ** @return status, EC_Normal if the item can be added, an error code otherwise
      */
     OFCondition checkDuplicateReference(const StudyStruct *study,
