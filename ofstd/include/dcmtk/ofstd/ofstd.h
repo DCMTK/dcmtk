@@ -314,8 +314,8 @@ class DCMTK_OFSTD_EXPORT OFStandard
      *      whether the resulting name points to a valid or existing directory.
      *  @param result string variable in which the resulting directory name is stored.
      *    This name may contain wide characters if support is enabled and 'pathName'
-     *    contains wide characters. In any case, the resulting string is stored with
-     *    UTF-8 encoding (8-bit) as an alternative representation.
+     *    contains wide characters. In any case, the resulting string is also available
+     *    with UTF-8 encoding (8-bit).
      *  @param pathName path name from which the directory name should be extracted.
      *    This name may contain wide characters if support is enabled. Since there are
      *    various constructors for the OFFilename class, a "char *", "OFString" or
@@ -352,8 +352,8 @@ class DCMTK_OFSTD_EXPORT OFStandard
      *      whether the resulting name points to a valid or existing file.
      *  @param result string variable in which the resulting file name is stored.
      *    This name may contain wide characters if support is enabled and 'pathName'
-     *    contains wide characters. In any case, the resulting string is stored with
-     *    UTF-8 encoding (8-bit) as an alternative representation.
+     *    contains wide characters. In any case, the resulting string is also available
+     *    with UTF-8 encoding (8-bit).
      *  @param pathName path name from which the file name should be extracted.
      *    This name may contain wide characters if support is enabled. Since there
      *    are various constructors for the OFFilename class, a "char *", "OFString"
@@ -390,8 +390,8 @@ class DCMTK_OFSTD_EXPORT OFStandard
      *  to an empty string.
      *  @param result string variable in which the resulting directory name is stored.
      *    This name may contain wide characters if support is enabled and 'dirName'
-     *    contains wide characters. In any case, the resulting string is stored with UTF-8
-     *    encoding (8-bit) as an alternative representation.
+     *    contains wide characters. In any case, the resulting string is also available
+     *    with UTF-8 encoding (8-bit).
      *  @param dirName directory name to be normalized. This name may contain wide
      *    characters if support is enabled. Since there are various constructors for the
      *    OFFilename class, a "char *", "OFString" or "wchar_t *" can also be passed
@@ -436,8 +436,8 @@ class DCMTK_OFSTD_EXPORT OFStandard
      *      the value of 'dirName' is ignored if 'fileName' starts with a path separator.
      *  @param result string variable in which the resulting path name is stored. This
      *    name may contain wide characters if support is enabled and 'dirName' or
-     *    'fileName' contains wide characters. In any case, the resulting string is stored
-     *    with UTF-8 encoding (8-bit) as an alternative representation.
+     *    'fileName' contains wide characters. In any case, the resulting string is also
+     *    available with UTF-8 encoding (8-bit).
      *  @param dirName directory name to be combined with the file name. This name may
      *    contain wide characters if support is enabled. Since there are various
      *    constructors for the OFFilename class, a "char *", "OFString" or "wchar_t *" can
@@ -461,7 +461,7 @@ class DCMTK_OFSTD_EXPORT OFStandard
      *  @param result string variable in which the resulting path name is stored.
      *    This name may contain wide characters if support is enabled and 'rootDir' or
      *    'pathName' contains wide characters. In any case, the resulting string is
-     *    stored with UTF-8 encoding (8-bit) as an alternative representation.
+     *    also available with UTF-8 encoding (8-bit).
      *  @param rootDir name of the root directory to be removed. This name may contain
      *    wide characters if support is enabled. Since there are various constructors for
      *    the OFFilename class, a "char *", "OFString" or "wchar_t *" can also be passed
@@ -482,7 +482,7 @@ class DCMTK_OFSTD_EXPORT OFStandard
      *  @param result string variable in which the resulting filename is stored.
      *    This name may contain wide characters if support is enabled and 'fileName' or
      *    'fileExtension' contains wide characters. In any case, the resulting string is
-     *    stored with UTF-8 encoding (8-bit) as an alternative representation.
+     *    also available with UTF-8 encoding (8-bit).
      *  @param fileName filename to which the extension should be appended. This name
      *    may contain wide characters if support is enabled. Since there are various
      *    constructors for the OFFilename class, a "char *", "OFString" or "wchar_t *"
@@ -529,9 +529,9 @@ class DCMTK_OFSTD_EXPORT OFStandard
      *    passed directly to this parameter.
      *  @param fileList list to which the filenames are added. These names may contain
      *    wide characters if support is enabled and 'directory', 'pattern' or 'dirPrefix'
-     *    contains wide characters. In any case, the resulting string is stored with UTF-8
-     *    encoding (8-bit) as an alternative representation. Please note that the list is
-     *    not cleared automatically before new entries are added.
+     *    contains wide characters. In any case, the resulting string is also available with
+     *    UTF-8 encoding (8-bit). Please note that the list is not cleared automatically
+     *    before new entries are added.
      *  @param pattern wildcard pattern used to match the filenames against. This pattern
      *    may also contain wide characters. If only some of the names passed to this method
      *    contain wide characters, the other ones are converted (from UTF-8).

@@ -82,12 +82,20 @@ OFFilename::OFFilename(const OFpath &path,
 }
 
 #if (defined(WIDE_CHAR_FILE_IO_FUNCTIONS) || defined(WIDE_CHAR_MAIN_FUNCTION)) && defined(_WIN32)
-OFFilename::OFFilename(const wchar_t *filename,
-                       const OFBool convert)
+OFFilename::OFFilename(const wchar_t *filename)
   : filename_(NULL),
     wfilename_(NULL)
 {
-    set(filename, convert);
+    set(filename);
+}
+
+
+OFFilename::OFFilename(const wchar_t *filename,
+                       const OFBool /*convert*/)
+  : filename_(NULL),
+    wfilename_(NULL)
+{
+    set(filename);
 }
 #endif
 
@@ -98,11 +106,16 @@ OFFilename::OFFilename(const OFFilename &arg)
   , wfilename_(NULL)
 #endif
 {
-    if (arg.filename_ != NULL)
-        filename_ = strdup(arg.filename_);
 #if (defined(WIDE_CHAR_FILE_IO_FUNCTIONS) || defined(WIDE_CHAR_MAIN_FUNCTION)) && defined(_WIN32)
+    /* the 8-bit version might be created by another thread at the same time */
+    const char *filename = arg.filename_.load(std::memory_order_acquire);
+    if (filename != NULL)
+        filename_ = strdup(filename);
     if (arg.wfilename_ != NULL)
         wfilename_ = _wcsdup(arg.wfilename_);
+#else
+    if (arg.filename_ != NULL)
+        filename_ = strdup(arg.filename_);
 #endif
 }
 
@@ -117,12 +130,8 @@ OFFilename &OFFilename::operator=(const OFFilename &arg)
 {
     if (&arg != this)
     {
-        free(filename_);
-        filename_ = (arg.filename_ != NULL) ? strdup(arg.filename_) : NULL;
-#if (defined(WIDE_CHAR_FILE_IO_FUNCTIONS) || defined(WIDE_CHAR_MAIN_FUNCTION)) && defined(_WIN32)
-        free(wfilename_);
-        wfilename_ = (arg.wfilename_ != NULL) ? _wcsdup(arg.wfilename_) : NULL;
-#endif
+        OFFilename newName(arg);
+        swap(newName);
     }
     return *this;
 }
@@ -141,22 +150,54 @@ void OFFilename::clear()
 
 void OFFilename::swap(OFFilename &arg)
 {
-    OFswap(filename_, arg.filename_);
 #if (defined(WIDE_CHAR_FILE_IO_FUNCTIONS) || defined(WIDE_CHAR_MAIN_FUNCTION)) && defined(_WIN32)
+    /* there is no swap function for atomic pointers */
+    arg.filename_ = filename_.exchange(arg.filename_);
     OFswap(wfilename_, arg.wfilename_);
+#else
+    OFswap(filename_, arg.filename_);
 #endif
 }
 
 
 OFBool OFFilename::isEmpty() const
 {
-    OFBool result = (filename_ == NULL) || (filename_[0] == '\0');
 #if (defined(WIDE_CHAR_FILE_IO_FUNCTIONS) || defined(WIDE_CHAR_MAIN_FUNCTION)) && defined(_WIN32)
+    const char *filename = filename_.load(std::memory_order_acquire);
+    OFBool result = (filename == NULL) || (filename[0] == '\0');
     if (result)
         result = (wfilename_ == NULL) || (wfilename_[0] == L'\0');
+#else
+    OFBool result = (filename_ == NULL) || (filename_[0] == '\0');
 #endif
     return result;
 }
+
+
+#if (defined(WIDE_CHAR_FILE_IO_FUNCTIONS) || defined(WIDE_CHAR_MAIN_FUNCTION)) && defined(_WIN32)
+const char *OFFilename::getCharPointer() const
+{
+    const char *result = filename_.load(std::memory_order_acquire);
+    if ((result == NULL) && (wfilename_ != NULL))
+    {
+        OFString tmpString;
+        /* convert wide character encoding to UTF-8 representation */
+        OFCharacterEncoding::convertFromWideCharString(wfilename_, wcslen(wfilename_),
+            tmpString, OFCharacterEncoding::CPC_UTF8);
+        char *newName = strdup(tmpString.c_str());
+        char *currentName = NULL;
+        /* store the result, but only if there is still no 8-bit version */
+        if (filename_.compare_exchange_strong(currentName, newName, std::memory_order_acq_rel, std::memory_order_acquire))
+            result = newName;
+        else {
+            /* another thread has converted the filename in the meantime, use its result */
+            free(newName);
+            result = currentName;
+        }
+    }
+    return result;
+}
+#endif
 
 
 void OFFilename::set(const char *filename,
@@ -203,28 +244,21 @@ void OFFilename::set(const OFpath &path,
 
 
 #if (defined(WIDE_CHAR_FILE_IO_FUNCTIONS) || defined(WIDE_CHAR_MAIN_FUNCTION)) && defined(_WIN32)
-void OFFilename::set(const wchar_t *filename,
-                     const OFBool convert)
+void OFFilename::set(const wchar_t *filename)
 {
     /* use a temporary object since 'filename' might point to the currently stored string */
     OFFilename newName;
     if (filename != NULL)
-    {
         newName.wfilename_ = _wcsdup(filename);
-#ifdef HAVE_WINDOWS_H
-        if (convert)
-        {
-            OFString tmpString;
-            /* convert wide character encoding to UTF-8 representation */
-            OFCharacterEncoding::convertFromWideCharString(filename, wcslen(filename),
-                tmpString, OFCharacterEncoding::CPC_UTF8);
-            newName.filename_ = strdup(tmpString.c_str());
-        }
-#endif
-        /* avoid compiler warning on unused variable */
-        (void)convert;
-    }
+    /* the 8-bit version is created on demand, see getCharPointer() */
     swap(newName);
+}
+
+
+void OFFilename::set(const wchar_t *filename,
+                     const OFBool /*convert*/)
+{
+    set(filename);
 }
 #endif
 

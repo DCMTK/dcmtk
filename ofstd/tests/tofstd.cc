@@ -362,7 +362,7 @@ OFTEST(ofstd_testPaths_wideChars)
     OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(OFStandard::combineDirAndFilename(result, L"dir", "")), "dir");
     OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(OFStandard::appendFilenameExtension(result, L"\u00e4", ".dcm")), "\303\244.dcm");
     OFCHECK(result.usesWideChars());
-    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(OFStandard::appendFilenameExtension(result, "\303\244", OFFilename(L".dcm", OFFalse /*convert*/))), "\303\244.dcm");
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(OFStandard::appendFilenameExtension(result, "\303\244", L".dcm")), "\303\244.dcm");
     OFCHECK(result.usesWideChars());
     OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(OFStandard::appendFilenameExtension(result, OFFilename(), L".dcm")), ".dcm");
     OFCHECK(OFStandard::removeRootDirFromPathname(result, L"c:\\root", "c:\\root\\path").good());
@@ -387,9 +387,9 @@ OFTEST(ofstd_testPaths_wideChars)
     OFCHECK_EQUAL(OFStandard::searchDirectoryRecursively(L"wide_test_dir", fileList, "*.dcm", "", OFFalse /*recurse*/), 1u);
     OFCHECK_EQUAL(OFStandard::searchDirectoryRecursively(L"wide_test_dir", fileList, "*.txt", "", OFFalse /*recurse*/), 0u);
     fileList.clear();
-    OFCHECK_EQUAL(OFStandard::searchDirectoryRecursively("wide_test_dir", fileList, OFFilename(L"\u00e4*.dcm", OFFalse /*convert*/), "", OFFalse /*recurse*/), 1u);
+    OFCHECK_EQUAL(OFStandard::searchDirectoryRecursively("wide_test_dir", fileList, L"\u00e4*.dcm", "", OFFalse /*recurse*/), 1u);
     OFCHECK(!fileList.empty() && fileList.front().usesWideChars());
-    OFCHECK(OFStandard::renameFile(OFFilename(L"wide_test_dir\\\u00e4.dcm", OFFalse /*convert*/), "wide_test_dir\\\303\266.dcm"));
+    OFCHECK(OFStandard::renameFile(L"wide_test_dir\\\u00e4.dcm", "wide_test_dir\\\303\266.dcm"));
     OFCHECK(OFStandard::fileExists(L"wide_test_dir\\\u00f6.dcm"));
     OFCHECK(OFStandard::deleteFile(L"wide_test_dir\\\u00f6.dcm"));
     // with the prefix "\\?\", the first components cannot be created, so the root directory has to be skipped
@@ -397,7 +397,7 @@ OFTEST(ofstd_testPaths_wideChars)
     OFFilename rootDir, newDir;
     OFStandard::appendFilenameExtension(rootDir, L"\\\\?\\", currentDir);
     OFStandard::combineDirAndFilename(newDir, rootDir, L"wide_test_dir\\new_dir");
-    OFCHECK(OFStandard::createDirectory(newDir.getCharPointer(), OFFilename(rootDir.getWideCharPointer(), OFFalse /*convert*/)).good());
+    OFCHECK(OFStandard::createDirectory(newDir.getCharPointer(), rootDir).good());
     OFCHECK(OFStandard::dirExists(L"wide_test_dir\\new_dir"));
     free(currentDir);
     OFCHECK_EQUAL(_wrmdir(L"wide_test_dir\\new_dir"), 0);

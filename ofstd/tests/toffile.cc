@@ -459,13 +459,20 @@ OFTEST(ofstd_OFFilename)
   OFCHECK(filename.getCharPointer() == NULL);
 
 #if (defined(WIDE_CHAR_FILE_IO_FUNCTIONS) || defined(WIDE_CHAR_MAIN_FUNCTION)) && defined(_WIN32)
-  // by default, wide characters are also converted to UTF-8, but not vice versa
+  // wide characters are converted to UTF-8 on demand, but not vice versa
   OFFilename wideName(L"\u00e4.dcm");
   OFCHECK(wideName.usesWideChars());
   OFCHECK_EQUAL(OFString(wideName.getCharPointer()), "\303\244.dcm");
-  wideName.set(L"\u00e4.dcm", OFFalse /*convert*/);
+  wideName.set(L"\u00e4.dcm");
   OFCHECK(!wideName.isEmpty());
-  OFCHECK(wideName.getCharPointer() == NULL);
+  OFFilename copyBefore(wideName);
+  const char *charPointer = wideName.getCharPointer();
+  OFFilename copyAfter(wideName);
+  OFCHECK_EQUAL(OFString(charPointer), "\303\244.dcm");
+  OFCHECK_EQUAL(OFString(copyBefore.getCharPointer()), "\303\244.dcm");
+  OFCHECK_EQUAL(OFString(copyAfter.getCharPointer()), "\303\244.dcm");
+  // the filename is only converted once
+  OFCHECK(wideName.getCharPointer() == charPointer);
   wideName.set("\303\244.dcm", OFTrue /*convert*/);
   OFCHECK(wideName.usesWideChars());
   OFCHECK(wcscmp(wideName.getWideCharPointer(), L"\u00e4.dcm") == 0);

@@ -596,7 +596,7 @@ OFFilename &OFStandard::getDirNameFromPath(OFFilename &result,
             wchar_t *tmpString = new wchar_t[strPos - strValue + 1];
             wcsncpy(tmpString, strValue, strPos - strValue);
             tmpString[strPos - strValue] = L'\0';
-            result.set(tmpString, OFTrue /*convert*/);
+            result.set(tmpString);
             delete[] tmpString;
         }
     } else
@@ -668,7 +668,7 @@ OFFilename &OFStandard::getFilenameFromPath(OFFilename &result,
         } else {
             wchar_t *tmpString = new wchar_t[wcslen(strPos)];
             wcscpy(tmpString, strPos + 1);
-            result.set(tmpString, OFTrue /*convert*/);
+            result.set(tmpString);
             delete[] tmpString;
         }
     } else
@@ -734,13 +734,13 @@ OFFilename &OFStandard::normalizeDirName(OFFilename &result,
             result.clear();
         /* avoid empty directory name (use "." instead) */
         else if (!allowEmptyDirName && (strLength == 0))
-            result.set(L".", OFTrue /*convert*/);
+            result.set(L".");
         /* copy resulting string (omit trailing backslashes) */
         else {
             wchar_t *tmpString = new wchar_t[strLength + 1];
             wcsncpy(tmpString, strValue, strLength);
             tmpString[strLength] = L'\0';
-            result.set(tmpString, OFTrue /*convert*/);
+            result.set(tmpString);
             delete[] tmpString;
         }
     } else
@@ -806,7 +806,7 @@ OFFilename &OFStandard::combineDirAndFilename(OFFilename &result,
         // Windows accepts both backslash and forward slash as path separators.
         if ((strLength > 0) && ((strValue[0] == L'\\' /* WIDE_PATH_SEPARATOR */) || (strValue[0] == L'/')))
         {
-            result.set(strValue, OFTrue /*convert*/);
+            result.set(strValue);
             return result;
         }
 #ifdef HAVE_WINDOWS_H
@@ -819,7 +819,7 @@ OFFilename &OFStandard::combineDirAndFilename(OFFilename &result,
                 // Windows accepts both backslash and forward slash as path separators.
                 if ((strValue[1] == L':') && ((strValue[2] == L'\\' /* WIDE_PATH_SEPARATOR */) || (strValue[2] == L'/')))
                 {
-                    result.set(strValue, OFTrue /*convert*/);
+                    result.set(strValue);
                     return result;
                 }
             }
@@ -840,7 +840,7 @@ OFFilename &OFStandard::combineDirAndFilename(OFFilename &result,
         if ((strLength > 1) || ((strLength == 1) && (strValue[0] != L'.')))
         {
             if (normalizedDirName.isEmpty())
-                result.set(strValue, OFTrue /*convert*/);
+                result.set(strValue);
             else {
                 const wchar_t *dirValue = normalizedDirName.getWideCharPointer();
                 const size_t dirLength = wcslen(dirValue); /* should never be 0 */
@@ -855,7 +855,7 @@ OFFilename &OFStandard::combineDirAndFilename(OFFilename &result,
                 }
                 /* ...and file name */
                 wcscat(tmpString, strValue);
-                result.set(tmpString, OFTrue /*convert*/);
+                result.set(tmpString);
                 delete[] tmpString;
             }
         } else
@@ -957,7 +957,7 @@ OFCondition OFStandard::removeRootDirFromPathname(OFFilename &result,
         /* check for empty root dir */
         else if (rootLength == 0)
         {
-            result.set(pathValue, OFTrue /*convert*/);
+            result.set(pathValue);
             status = EC_Normal;
         }
         /* check for "compatible" length */
@@ -977,9 +977,9 @@ OFCondition OFStandard::removeRootDirFromPathname(OFFilename &result,
                 wcscpy(tmpString, pathValue + rootLength);
                 /* remove leading path separator (if present) */
                 if (!allowLeadingPathSeparator && ((tmpString[0] == PATH_SEPARATOR) || (tmpString[0] == '/')))
-                    result.set(tmpString + 1, OFTrue /*convert*/);
+                    result.set(tmpString + 1);
                 else
-                    result.set(tmpString, OFTrue /*convert*/);
+                    result.set(tmpString);
                 delete[] tmpString;
                 status = EC_Normal;
             }
@@ -1066,7 +1066,7 @@ OFFilename &OFStandard::appendFilenameExtension(OFFilename &result,
         wcscpy(tmpString, (namValue == NULL) ? L"" : namValue);
         if (extValue != NULL)
             wcscat(tmpString, extValue);
-        result.set(tmpString, OFTrue /*convert*/);
+        result.set(tmpString);
         delete[] tmpString;
     } else
 #endif
@@ -1144,7 +1144,7 @@ size_t OFStandard::searchDirectoryRecursively(const OFFilename &directory,
                     do {
                         /* avoid leading "." */
                         if (wcscmp(dirName.getWideCharPointer(), L".") == 0)
-                            pathName.set(data.cFileName, OFTrue /*convert*/);
+                            pathName.set(data.cFileName);
                         else
                             combineDirAndFilename(pathName, directory, data.cFileName, OFTrue /*allowEmptyDirName*/);
                         /* ignore directories and the like */
@@ -1164,7 +1164,7 @@ size_t OFStandard::searchDirectoryRecursively(const OFFilename &directory,
                     {
                         /* avoid leading "." */
                         if (wcscmp(dirName.getWideCharPointer(), L".") == 0)
-                            pathName.set(data.cFileName, OFTrue /*convert*/);
+                            pathName.set(data.cFileName);
                         else
                             combineDirAndFilename(pathName, directory, data.cFileName, OFTrue /*allowEmptyDirName*/);
                         if (dirExists(combineDirAndFilename(tmpString, dirPrefix, pathName, OFTrue /*allowEmptyDirName*/)))

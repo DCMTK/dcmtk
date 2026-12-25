@@ -28,10 +28,14 @@
 #include "dcmtk/ofstd/ofstring.h"   /* for class OFString */
 #include "dcmtk/ofstd/ofstd.h"      /* for class OFStandard */
 #include "dcmtk/ofstd/ofdiag.h"     /* for DCMTK_DIAGNOSTIC macros */
+#include "dcmtk/ofstd/ofdeprec.h"   /* for OFdeprecated_msg */
 
 #include <cstdio>
 #include <cstdlib>
 #include <cerrno>
+#if (defined(WIDE_CHAR_FILE_IO_FUNCTIONS) || defined(WIDE_CHAR_MAIN_FUNCTION)) && defined(_WIN32)
+#include <atomic>
+#endif
 
 BEGIN_EXTERN_C
 #include <sys/stat.h>       /* needed for struct _stati64 on Win32 */
@@ -172,12 +176,25 @@ public:
    *  @remark This constructor is only available if DCMTK is compiled on Windows
    *    Operating Systems with wide chars enabled (defining _WIN32 as well as
    *    WIDE_CHAR_FILE_IO_FUNCTIONS or WIDE_CHAR_MAIN_FUNCTION).
+   *  @note The given filename is converted to UTF-8 encoding on demand, see
+   *    getCharPointer()
    *  @param filename filename to be stored (e.g. 16-bit characters)
-   *  @param convert  convert given filename to UTF-8 encoding as an
-   *    alternative representation.  Only works on Windows systems.
    */
+  OFFilename(const wchar_t *filename);
+
+  /** constructor expecting a wide character string
+   *  @remark This constructor is only available if DCMTK is compiled on Windows
+   *    Operating Systems with wide chars enabled (defining _WIN32 as well as
+   *    WIDE_CHAR_FILE_IO_FUNCTIONS or WIDE_CHAR_MAIN_FUNCTION).
+   *  @deprecated Please use OFFilename(const wchar_t*) instead.
+   *  @note The parameter 'convert' has no effect since the given filename is
+   *    converted to UTF-8 encoding on demand, see getCharPointer()
+   *  @param filename filename to be stored (e.g. 16-bit characters)
+   *  @param convert  not used
+   */
+  OFdeprecated_msg("use OFFilename(const wchar_t*) instead")
   OFFilename(const wchar_t *filename,
-             const OFBool convert = OFTrue);
+             const OFBool convert);
 #endif
 
   /** copy constructor
@@ -222,13 +239,20 @@ public:
 #endif
   }
 
-  /** get stored filename consisting of conventional characters
+  /** get stored filename consisting of conventional characters.
+   *  If only a wide character filename is stored, it is converted to UTF-8 encoding
+   *  when this method is called for the first time.  The returned pointer is valid
+   *  until the filename is changed or this object is destroyed.
    *  @return filename (might be NULL if none is stored)
    */
+#if (defined(WIDE_CHAR_FILE_IO_FUNCTIONS) || defined(WIDE_CHAR_MAIN_FUNCTION)) && defined(_WIN32)
+  const char *getCharPointer() const;
+#else
   inline const char *getCharPointer() const
   {
     return filename_;
   }
+#endif
 
 #if (defined(WIDE_CHAR_FILE_IO_FUNCTIONS) || defined(WIDE_CHAR_MAIN_FUNCTION)) && defined(_WIN32)
   /** get stored filename consisting of wide characters
@@ -293,23 +317,40 @@ public:
    *  @remark This method is only available if DCMTK is compiled on Windows
    *    Operating Systems with wide chars enabled (defining _WIN32 as well as
    *    WIDE_CHAR_FILE_IO_FUNCTIONS or WIDE_CHAR_MAIN_FUNCTION).
+   *  @note The given filename is converted to UTF-8 encoding on demand, see
+   *    getCharPointer()
    *  @param filename filename to be stored (e.g. 16-bit characters)
-   *  @param convert  convert given filename to UTF-8 encoding as an alternative
-   *    representation.  Only works on Windows systems.
    */
+  void set(const wchar_t *filename);
+
+  /** replace currently stored filename by given value
+   *  @remark This method is only available if DCMTK is compiled on Windows
+   *    Operating Systems with wide chars enabled (defining _WIN32 as well as
+   *    WIDE_CHAR_FILE_IO_FUNCTIONS or WIDE_CHAR_MAIN_FUNCTION).
+   *  @deprecated Please use set(const wchar_t*) instead.
+   *  @note The parameter 'convert' has no effect since the given filename is
+   *    converted to UTF-8 encoding on demand, see getCharPointer()
+   *  @param filename filename to be stored (e.g. 16-bit characters)
+   *  @param convert  not used
+   */
+  OFdeprecated_msg("use set(const wchar_t*) instead")
   void set(const wchar_t *filename,
-           const OFBool convert = OFTrue);
+           const OFBool convert);
 #endif
 
 private:
-  /// filename consisting of conventional characters (8-bit, e.g. UTF-8)
-  char *filename_;
 #if (defined(WIDE_CHAR_FILE_IO_FUNCTIONS) || defined(WIDE_CHAR_MAIN_FUNCTION)) && defined(_WIN32)
+  /// filename consisting of conventional characters (8-bit, e.g. UTF-8).
+  /// If NULL, it is created on demand from the wide character filename.
+  mutable std::atomic<char *> filename_;
   /// filename consisting of wide characters (e.g. 16-bit on Windows)
   /// @remark This member is only available if DCMTK is compiled on Windows
   ///   Operating Systems with wide chars enabled (defining _WIN32 as well as
   ///   WIDE_CHAR_FILE_IO_FUNCTIONS or WIDE_CHAR_MAIN_FUNCTION).
   wchar_t *wfilename_;
+#else
+  /// filename consisting of conventional characters (8-bit, e.g. UTF-8)
+  char *filename_;
 #endif
 };
 
