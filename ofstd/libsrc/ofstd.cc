@@ -411,6 +411,26 @@ OFString &OFStandard::toLower(OFString &value)
 
 // --- file system functions ---
 
+#if defined(WIDE_CHAR_FILE_IO_FUNCTIONS) && defined(_WIN32)
+
+/* get the wide character version of the given filename. If there is only an 8-bit version,
+ * it is converted (from UTF-8) and stored in 'buffer', which has to exist as long as the
+ * returned pointer is used. The result is NULL if no filename is stored at all.
+ */
+static const wchar_t *getWideCharFilename(const OFFilename &filename,
+                                          OFFilename &buffer)
+{
+    const wchar_t *result = filename.getWideCharPointer();
+    if ((result == NULL) && (filename.getCharPointer() != NULL))
+    {
+        buffer.set(filename.getCharPointer(), OFTrue /*convert*/);
+        result = buffer.getWideCharPointer();
+    }
+    return result;
+}
+
+#endif
+
 OFBool OFStandard::pathExists(const OFFilename &pathName)
 {
     OFBool result = OFFalse;
@@ -775,7 +795,9 @@ OFFilename &OFStandard::combineDirAndFilename(OFFilename &result,
     /* check whether to use the wide-char version of the API function */
     if (dirName.usesWideChars() || fileName.usesWideChars())
     {
-        const wchar_t *strValue = fileName.getWideCharPointer();
+        /* make sure that wide-char version exists */
+        OFFilename tmpFileName;
+        const wchar_t *strValue = getWideCharFilename(fileName, tmpFileName);
         size_t strLength = (strValue == NULL) ? 0 : wcslen(strValue);
         /* check whether 'fileName' contains absolute path */
         /* (this check also covers UNC syntax, e.g. "\\server\...") */
@@ -913,8 +935,10 @@ OFCondition OFStandard::removeRootDirFromPathname(OFFilename &result,
     /* check whether to use the wide-char version of the API function */
     if (rootDir.usesWideChars() || pathName.usesWideChars())
     {
-        const wchar_t *rootValue = rootDir.getWideCharPointer();
-        const wchar_t *pathValue = pathName.getWideCharPointer();
+        /* make sure that wide-char versions exist */
+        OFFilename tmpRootDir, tmpPathName;
+        const wchar_t *rootValue = getWideCharFilename(rootDir, tmpRootDir);
+        const wchar_t *pathValue = getWideCharFilename(pathName, tmpPathName);
         const size_t rootLength = (rootValue == NULL) ? 0 : wcslen(rootValue);
         const size_t pathLength = (pathValue == NULL) ? 0 : wcslen(pathValue);
         /* check for empty strings */
@@ -1007,19 +1031,17 @@ OFFilename &OFStandard::appendFilenameExtension(OFFilename &result,
 {
 #if defined(WIDE_CHAR_FILE_IO_FUNCTIONS) && defined(_WIN32)
     /* check whether to use the wide-char version of the API function */
-    if (fileName.usesWideChars())
+    if (fileName.usesWideChars() || fileExtension.usesWideChars())
     {
-        OFFilename fileExt(fileExtension);
-        /* convert file extension to wide chars (if needed) */
-        if (!fileExt.isEmpty() && !fileExt.usesWideChars())
-            fileExt.set(fileExtension.getCharPointer(), OFTrue /*convert*/);
-        const wchar_t *namValue = fileName.getWideCharPointer();
-        const wchar_t *extValue = fileExt.getWideCharPointer();
+        /* make sure that wide-char versions exist */
+        OFFilename tmpFileName, tmpFileExtension;
+        const wchar_t *namValue = getWideCharFilename(fileName, tmpFileName);
+        const wchar_t *extValue = getWideCharFilename(fileExtension, tmpFileExtension);
         size_t namLength = (namValue == NULL) ? 0 : wcslen(namValue);
         size_t extLength = (extValue == NULL) ? 0 : wcslen(extValue);
         /* create temporary buffer for destination string */
         wchar_t *tmpString = new wchar_t[namLength + extLength + 1];
-        wcscpy(tmpString, namValue);
+        wcscpy(tmpString, (namValue == NULL) ? L"" : namValue);
         if (extValue != NULL)
             wcscat(tmpString, extValue);
         result.set(tmpString, OFTrue /*convert*/);
@@ -1076,6 +1098,11 @@ size_t OFStandard::searchDirectoryRecursively(const OFFilename &directory,
     OFFilename dirName, pathName, tmpString;
     combineDirAndFilename(dirName, dirPrefix, directory);
 #ifdef HAVE_WINDOWS_H
+#if defined(WIDE_CHAR_FILE_IO_FUNCTIONS) && defined(_WIN32)
+    /* make sure that wide-char version exists if the pattern contains wide characters */
+    if (pattern.usesWideChars() && !dirName.usesWideChars())
+        dirName = OFFilename(dirName.getCharPointer(), OFTrue /*convert*/);
+#endif
     /* check whether given directory exists */
     if (dirExists(dirName))
     {
@@ -1243,12 +1270,14 @@ OFCondition OFStandard::createDirectory(const OFFilename &dirName,
     {
 #if defined(WIDE_CHAR_FILE_IO_FUNCTIONS) && defined(_WIN32)
         /* check whether to use the wide-char version of the API function */
-        if (dirName.usesWideChars())
+        if (dirName.usesWideChars() || rootDir.usesWideChars())
         {
             /* then, check whether the given prefix can be skipped */
             size_t pos = 0;
-            const wchar_t *dirValue = dirName.getWideCharPointer();
-            const wchar_t *rootValue = rootDir.getWideCharPointer();
+            /* make sure that wide-char versions exist */
+            OFFilename tmpDirName, tmpRootDir;
+            const wchar_t *dirValue = getWideCharFilename(dirName, tmpDirName);
+            const wchar_t *rootValue = getWideCharFilename(rootDir, tmpRootDir);
             size_t dirLength = (dirValue == NULL) ? 0 : wcslen(dirValue);
             size_t rootLength = (rootValue == NULL) ? 0 : wcslen(rootValue);
             /* check for absolute path containing Windows drive name, e. g. "c:\",
@@ -1280,7 +1309,7 @@ OFCondition OFStandard::createDirectory(const OFFilename &dirName,
                 if (wcsncmp(dirValue, rootValue, rootLength) == 0)
                 {
                     /* check whether root directory really exists */
-                    if (dirExists(rootDir))
+                    if (dirExists(rootValue))
                     {
                         /* start searching after the common prefix */
                         pos = rootLength;
@@ -1462,18 +1491,18 @@ OFBool OFStandard::renameFile(const OFFilename &oldFilename,
     if (!oldFilename.isEmpty() && !newFilename.isEmpty())
     {
 #if defined(WIDE_CHAR_FILE_IO_FUNCTIONS) && defined(_WIN32)
-        if (oldFilename.usesWideChars() && newFilename.usesWideChars())
-            err = _wrename(oldFilename.getWideCharPointer(), newFilename.getWideCharPointer());
-        else {
-            const char *oldName = oldFilename.getCharPointer();
-            const char *newName = newFilename.getCharPointer();
-            /* avoid passing invalid values to rename() */
+        if (oldFilename.usesWideChars() || newFilename.usesWideChars())
+        {
+            /* make sure that wide-char versions exist */
+            OFFilename tmpOldName, tmpNewName;
+            const wchar_t *oldName = getWideCharFilename(oldFilename, tmpOldName);
+            const wchar_t *newName = getWideCharFilename(newFilename, tmpNewName);
+            /* avoid passing invalid values to _wrename() */
             if ((oldName != NULL) && (newName != NULL))
-                err = rename(oldName, newName);
-        }
-#else
-        err = rename(oldFilename.getCharPointer(), newFilename.getCharPointer());
+                err = _wrename(oldName, newName);
+        } else
 #endif
+            err = rename(oldFilename.getCharPointer(), newFilename.getCharPointer());
     }
     return (err == 0);
 }

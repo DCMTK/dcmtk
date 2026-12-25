@@ -435,15 +435,16 @@ class DCMTK_OFSTD_EXPORT OFStandard
      *      the resulting path name points to a valid or existing file name. Furthermore,
      *      the value of 'dirName' is ignored if 'fileName' starts with a path separator.
      *  @param result string variable in which the resulting path name is stored. This
-     *    name may contain wide characters if support is enabled and 'dirName' as well as
-     *    'fileName' contain wide characters. In any case, the resulting string is stored
+     *    name may contain wide characters if support is enabled and 'dirName' or
+     *    'fileName' contains wide characters. In any case, the resulting string is stored
      *    with UTF-8 encoding (8-bit) as an alternative representation.
      *  @param dirName directory name to be combined with the file name. This name may
      *    contain wide characters if support is enabled. Since there are various
      *    constructors for the OFFilename class, a "char *", "OFString" or "wchar_t *" can
      *    also be passed directly to this parameter.
-     *  @param fileName file name to be combined with the directory name. Should contain
-     *    wide characters if and only if 'dirName' contains wide characters.
+     *  @param fileName file name to be combined with the directory name. This name may
+     *    also contain wide characters. If only one of the two names contains wide
+     *    characters, the other one is converted (from UTF-8).
      *  @param allowEmptyDirName flag indicating whether an empty directory name is allowed
      *  @return reference to the resulting path name (same as 'result')
      */
@@ -456,15 +457,16 @@ class DCMTK_OFSTD_EXPORT OFStandard
      *  In case 'pathName' starts with 'rootDir', the common prefix is removed.
      *  Otherwise, an empty string is returned (or a cleared OFFilename in case of error).
      *  @param result string variable in which the resulting path name is stored.
-     *    This name may contain wide characters if support is enabled and 'rootDir' as
-     *    well as 'pathName' contain wide characters. In any case, the resulting string
-     *    is stored with UTF-8 encoding (8-bit) as an alternative representation.
+     *    This name may contain wide characters if support is enabled and 'rootDir' or
+     *    'pathName' contains wide characters. In any case, the resulting string is
+     *    stored with UTF-8 encoding (8-bit) as an alternative representation.
      *  @param rootDir name of the root directory to be removed. This name may contain
      *    wide characters if support is enabled. Since there are various constructors for
      *    the OFFilename class, a "char *", "OFString" or "wchar_t *" can also be passed
      *    directly to this parameter.
      *  @param pathName path name from which the root directory (prefix) is removed.
-     *    Should contain wide characters if and only if 'rootDir' contains wide characters.
+     *    This name may also contain wide characters. If only one of the two names
+     *    contains wide characters, the other one is converted (from UTF-8).
      *  @param allowLeadingPathSeparator flag indicating whether a leading path separator
      *    is allowed for the resulting path name (automatically removed otherwise)
      *  @return status, EC_Normal if successful, an error code otherwise
@@ -476,15 +478,16 @@ class DCMTK_OFSTD_EXPORT OFStandard
 
     /** append a filename extension to the given filename
      *  @param result string variable in which the resulting filename is stored.
-     *    This name may contain wide characters if support is enabled and 'fileName'
-     *    contains wide characters. In any case, the resulting string is stored with
-     *    UTF-8 encoding (8-bit) as an alternative representation.
+     *    This name may contain wide characters if support is enabled and 'fileName' or
+     *    'fileExtension' contains wide characters. In any case, the resulting string is
+     *    stored with UTF-8 encoding (8-bit) as an alternative representation.
      *  @param fileName filename to which the extension should be appended. This name
      *    may contain wide characters if support is enabled. Since there are various
      *    constructors for the OFFilename class, a "char *", "OFString" or "wchar_t *"
      *    can also be passed directly to this parameter.
-     *  @param fileExtension filename extension to be appended (e.g. ".bak"). It is
-     *    converted to wide characters if 'fileName' contains wide characters.
+     *  @param fileExtension filename extension to be appended (e.g. ".bak"). This
+     *    name may also contain wide characters. If only one of the two names contains
+     *    wide characters, the other one is converted (from UTF-8).
      *  @return reference to the resulting path name (same as 'result')
      */
     static OFFilename &appendFilenameExtension(OFFilename &result,
@@ -517,16 +520,17 @@ class DCMTK_OFSTD_EXPORT OFStandard
      *    for the OFFilename class, a "char *", "OFString" or "wchar_t *" can also be
      *    passed directly to this parameter.
      *  @param fileList list to which the filenames are added. These names may contain
-     *    wide characters if support is enabled and 'directory' contains wide characters.
-     *    In any case, the resulting string is stored with UTF-8 encoding (8-bit) as an
-     *    alternative representation. Please note that the list is not not cleared
-     *    automatically before new entries are added.
-     *  @param pattern wildcard pattern used to match the filenames against. Should
-     *    contain wide characters if and only if 'directory' contains wide characters.
+     *    wide characters if support is enabled and 'directory', 'pattern' or 'dirPrefix'
+     *    contains wide characters. In any case, the resulting string is stored with UTF-8
+     *    encoding (8-bit) as an alternative representation. Please note that the list is
+     *    not cleared automatically before new entries are added.
+     *  @param pattern wildcard pattern used to match the filenames against. This pattern
+     *    may also contain wide characters. If only some of the names passed to this method
+     *    contain wide characters, the other ones are converted (from UTF-8).
      *    An empty pattern matches all files. In order to work under Unix the system
      *    function fnmatch() is required.
-     *  @param dirPrefix prefix added to the directory name. Should contain wide
-     *    characters if and only if 'directory' contains wide characters.
+     *  @param dirPrefix prefix added to the directory name. This name may also contain
+     *    wide characters (see 'pattern').
      *    This prefix will, however, not be part of the filenames added to the list.
      *  @param recurse flag indicating whether to search recursively (default) or not
      *  @return number of new files added to the list
@@ -545,7 +549,8 @@ class DCMTK_OFSTD_EXPORT OFStandard
      *    directly to this parameter.
      *  @param rootDir optional name of a root directory (prefix of 'dirName') that already
      *    exists and that can, therefore, be skipped during the creation of sub-directories.
-     *    Should contain wide characters if and only if 'dirName' contains wide characters.
+     *    This name may also contain wide characters. If only one of the two names
+     *    contains wide characters, the other one is converted (from UTF-8).
      *  @return status, EC_Normal if successful (directory created or already exists), an
      *    error code otherwise
      */
@@ -583,7 +588,8 @@ class DCMTK_OFSTD_EXPORT OFStandard
      *    constructors for the OFFilename class, a "char *", "OFString" or "wchar_t *" can also
      *    be passed directly to this parameter.
      *  @param newFilename new name of the file (including directory), i.e. after renaming.
-     *    Should contain wide characters if and only if 'oldFilename' contains wide characters.
+     *    This filename may also contain wide characters. If only one of the two filenames
+     *    contains wide characters, the other one is converted (from UTF-8).
      *  @return OFTrue if changing the name was successful, OFFalse otherwise. On most systems,
      *    the 'errno' variable is also set to a system-specific error code in case of failure.
      */

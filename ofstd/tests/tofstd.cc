@@ -317,7 +317,6 @@ OFTEST(ofstd_testPaths_getDirNameAndFilename)
 
 OFTEST(ofstd_testPaths_wideChars)
 {
-    // there is nothing to be tested if the support for wide characters is not enabled
 #if defined(WIDE_CHAR_FILE_IO_FUNCTIONS) && defined(_WIN32)
     OFFilename result;
 
@@ -328,6 +327,54 @@ OFTEST(ofstd_testPaths_wideChars)
     OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(OFStandard::combineDirAndFilename(result, L"dir", L"c:\\file")), "c:\\file");
     OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(OFStandard::combineDirAndFilename(result, L"dir", L"/file")), "/file");
     OFCHECK(result.usesWideChars());
+
+    // if only one of the names uses wide characters, the other one is converted
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(OFStandard::combineDirAndFilename(result, L"dir", "\303\244.dcm")), "dir\\\303\244.dcm");
+    OFCHECK(result.usesWideChars());
+    OFCHECK(wcscmp(result.getWideCharPointer(), L"dir\\\u00e4.dcm") == 0);
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(OFStandard::combineDirAndFilename(result, "dir", L"file")), "dir\\file");
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(OFStandard::combineDirAndFilename(result, L"dir", "c:\\file")), "c:\\file");
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(OFStandard::combineDirAndFilename(result, L"dir", "")), "dir");
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(OFStandard::appendFilenameExtension(result, L"\u00e4", ".dcm")), "\303\244.dcm");
+    OFCHECK(result.usesWideChars());
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(OFStandard::appendFilenameExtension(result, "\303\244", OFFilename(L".dcm", OFFalse /*convert*/))), "\303\244.dcm");
+    OFCHECK(result.usesWideChars());
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(OFStandard::appendFilenameExtension(result, OFFilename(), L".dcm")), ".dcm");
+    OFCHECK(OFStandard::removeRootDirFromPathname(result, L"c:\\root", "c:\\root\\path").good());
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(result), "\\path");
+    OFCHECK(OFStandard::removeRootDirFromPathname(result, "c:\\root", L"c:\\root\\path", OFFalse /*allowLeadingPathSeparator*/).good());
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(result), "path");
+    OFCHECK(OFStandard::removeRootDirFromPathname(result, L"c:\\root", "c:\\other").bad());
+
+    // also check the functions that access the file system
+    OFFile file;
+    OFList<OFFilename> fileList;
+    OFCHECK(OFStandard::createDirectory(L"wide_test_dir", "").good());
+    OFCHECK(OFStandard::createDirectory(L"wide_test_dir\\sub_dir", "wide_test_dir").good());
+    OFCHECK(OFStandard::dirExists("wide_test_dir\\sub_dir"));
+    OFCHECK(file.fopen(OFFilename(L"wide_test_dir\\\u00e4.dcm"), "wb"));
+    file.fclose();
+    OFCHECK_EQUAL(OFStandard::searchDirectoryRecursively(L"wide_test_dir", fileList, "*.dcm", "", OFFalse /*recurse*/), 1u);
+    OFCHECK_EQUAL(OFStandard::searchDirectoryRecursively(L"wide_test_dir", fileList, "*.txt", "", OFFalse /*recurse*/), 0u);
+    fileList.clear();
+    OFCHECK_EQUAL(OFStandard::searchDirectoryRecursively("wide_test_dir", fileList, OFFilename(L"\u00e4*.dcm", OFFalse /*convert*/), "", OFFalse /*recurse*/), 1u);
+    OFCHECK(!fileList.empty() && fileList.front().usesWideChars());
+    OFCHECK(OFStandard::renameFile(OFFilename(L"wide_test_dir\\\u00e4.dcm", OFFalse /*convert*/), "wide_test_dir\\\303\266.dcm"));
+    OFCHECK(OFStandard::fileExists(L"wide_test_dir\\\u00f6.dcm"));
+    OFCHECK(OFStandard::deleteFile(L"wide_test_dir\\\u00f6.dcm"));
+    // with the prefix "\\?\", the first components cannot be created, so the root directory has to be skipped
+    wchar_t *currentDir = _wgetcwd(NULL, 0);
+    OFFilename rootDir, newDir;
+    OFStandard::appendFilenameExtension(rootDir, L"\\\\?\\", currentDir);
+    OFStandard::combineDirAndFilename(newDir, rootDir, L"wide_test_dir\\new_dir");
+    OFCHECK(OFStandard::createDirectory(newDir.getCharPointer(), OFFilename(rootDir.getWideCharPointer(), OFFalse /*convert*/)).good());
+    OFCHECK(OFStandard::dirExists(L"wide_test_dir\\new_dir"));
+    free(currentDir);
+    OFCHECK_EQUAL(_wrmdir(L"wide_test_dir\\new_dir"), 0);
+    OFCHECK_EQUAL(_wrmdir(L"wide_test_dir\\sub_dir"), 0);
+    OFCHECK_EQUAL(_wrmdir(L"wide_test_dir"), 0);
+#else
+    OFTEST_LOG_SKIPPED("wide character file I/O");
 #endif
 }
 
