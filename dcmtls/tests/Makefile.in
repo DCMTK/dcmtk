@@ -24,7 +24,8 @@ LIBDIRS = -L$(top_srcdir)/libsrc -L$(dcmnetdir)/libsrc -L$(dcmdatadir)/libsrc \
 	-L$(oflogdir)/libsrc -L$(ofstddir)/libsrc -L$(oficonvdir)/libsrc
 LOCALLIBS = -ldcmtls -ldcmnet -ldcmdata -loflog -lofstd -loficonv \
 	$(OPENSSLLIBS) $(ZLIBLIBS) $(TCPWRAPPERLIBS) $(CHARCONVLIBS) $(MATHLIBS)
-LOCALTRASH = privkey.pem pubselfsignedcert.pem
+LOCALTRASH = scp_privkey.pem scp_pubselfsignedcert.pem \
+	scp_pool_privkey.pem scp_pool_pubselfsignedcert.pem
 
 objs = tests.o tscuscptls.o
 progs = tests
