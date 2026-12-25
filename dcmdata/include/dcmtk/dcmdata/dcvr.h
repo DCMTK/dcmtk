@@ -227,7 +227,8 @@ enum DcmEVR
     /// SS or US depending on context
     EVR_xs,
 
-    /// US, SS or OW depending on context, used for LUT Data (thus the name)
+    /// US, SS or OW depending on context, used for LUT Data (thus the name).
+    /// SS was removed for LUT Data (0028,3006) with DICOM 2009 (see CP-950).
     EVR_lt,
 
     /// na="not applicable", for data which has no VR

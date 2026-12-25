@@ -32,6 +32,10 @@ output width of the LUT can also be specified in the range allowed by the
 DICOM standard.  The interpolation of the input range is done by a polynomial
 curve fitting algorithm.
 
+Please note that LUT Data with a VR of SS (see option \e --data-ss) does not
+conform to the current DICOM standard, since this VR was removed with DICOM
+2009 (see CP-950).
+
 In addition to the DICOM output file the LUT data can also be exported to a
 tabbed text file which allows the easy visualization of the curves with a
 common spread sheet application (e.g. Microsoft Excel).
