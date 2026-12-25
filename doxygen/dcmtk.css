@@ -43,6 +43,17 @@ div.contents p tt, div.contents li tt {
   border-radius: 3px;
 }
 
+/* larger spacing between the items of numbered lists, and also below a command
+   (code) at the beginning of an item (e.g. in the examples of a manpage) */
+div.contents ol > li + li {
+  margin-top: 8px;
+}
+
+div.contents ol > li > code:first-child {
+  display: inline-block;
+  margin-bottom: 3px;
+}
+
 /* larger inner and outer spacing of code fragments (left border aligned
    with the running text) */
 div.fragment {
