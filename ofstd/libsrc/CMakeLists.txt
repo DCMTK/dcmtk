@@ -11,6 +11,7 @@ DCMTK_ADD_LIBRARY(ofstd
   ofdatime.cc
   offile.cc
   offilsys.cc
+  offname.cc
   offncrea.cc
   ofipc.cc
   ofjsmn.cc
