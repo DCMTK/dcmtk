@@ -123,6 +123,7 @@ OFTEST_REGISTER(ofstd_markup_HTML32_nullByte);
 OFTEST_REGISTER(ofstd_markup_XML_nullByte);
 OFTEST_REGISTER(ofstd_testPaths_normalizeAndCombine);
 OFTEST_REGISTER(ofstd_testPaths_getDirNameAndFilename);
+OFTEST_REGISTER(ofstd_testPaths_wideChars);
 OFTEST_REGISTER(ofstd_thread);
 #ifndef _XMLWIDECHAR
 OFTEST_REGISTER(ofstd_xmlParser);

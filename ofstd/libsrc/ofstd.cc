@@ -793,7 +793,7 @@ OFFilename &OFStandard::combineDirAndFilename(OFFilename &result,
             if (((c >= L'A') && (c <= L'Z')) || ((c >= L'a') && (c <= L'z')))
             {
                 // Windows accepts both backslash and forward slash as path separators.
-                if ((strValue[1] == L':') && ((strValue[2] == L'\\' /* WIDE_PATH_SEPARATOR */))||(strValue[2] == L'/'))
+                if ((strValue[1] == L':') && ((strValue[2] == L'\\' /* WIDE_PATH_SEPARATOR */) || (strValue[2] == L'/')))
                 {
                     result.set(strValue, OFTrue /*convert*/);
                     return result;

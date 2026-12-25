@@ -315,6 +315,22 @@ OFTEST(ofstd_testPaths_getDirNameAndFilename)
     OFCHECK_EQUAL(result, "");
 }
 
+OFTEST(ofstd_testPaths_wideChars)
+{
+    // there is nothing to be tested if the support for wide characters is not enabled
+#if defined(WIDE_CHAR_FILE_IO_FUNCTIONS) && defined(_WIN32)
+    OFFilename result;
+
+    // a path separator as the third character does not make an absolute path
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(OFStandard::combineDirAndFilename(result, L"dir", L"ab/file")), "dir\\ab/file");
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(OFStandard::combineDirAndFilename(result, L"dir", L"ab\\file")), "dir\\ab\\file");
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(OFStandard::combineDirAndFilename(result, L"dir", L"c:/file")), "c:/file");
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(OFStandard::combineDirAndFilename(result, L"dir", L"c:\\file")), "c:\\file");
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(OFStandard::combineDirAndFilename(result, L"dir", L"/file")), "/file");
+    OFCHECK(result.usesWideChars());
+#endif
+}
+
 OFTEST(ofstd_OFStandard_isReadWriteable)
 {
     // TODO FIXME
