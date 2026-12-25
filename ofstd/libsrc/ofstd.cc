@@ -961,8 +961,13 @@ OFCondition OFStandard::removeRootDirFromPathname(OFFilename &result,
         /* check for "compatible" length */
         else if (rootLength <= pathLength)
         {
-            /* check for same prefix */
-            if (wcsncmp(rootValue, pathValue, rootLength) == 0)
+            /* check for same prefix, which has to end at a path separator or at the end of the path name */
+            /* (Windows accepts both backslash and forward slash as path separators) */
+            const wchar_t lastChar = rootValue[rootLength - 1];
+            const wchar_t nextChar = pathValue[rootLength];
+            if ((wcsncmp(rootValue, pathValue, rootLength) == 0) &&
+                ((lastChar == L'\\' /* WIDE_PATH_SEPARATOR */) || (lastChar == L'/') ||
+                 (nextChar == L'\\' /* WIDE_PATH_SEPARATOR */) || (nextChar == L'/') || (nextChar == L'\0')))
             {
                 /* create temporary buffer for destination string */
                 wchar_t *tmpString = new wchar_t[pathLength - rootLength + 1];
@@ -1000,8 +1005,18 @@ OFCondition OFStandard::removeRootDirFromPathname(OFFilename &result,
         /* check for "compatible" length */
         else if (rootLength <= pathLength)
         {
-            /* check for same prefix */
-            if (strncmp(rootValue, pathValue, rootLength) == 0)
+            /* check for same prefix, which has to end at a path separator or at the end of the path name */
+            const char lastChar = rootValue[rootLength - 1];
+            const char nextChar = pathValue[rootLength];
+#ifdef _WIN32
+            /* Windows accepts both backslash and forward slash as path separators */
+            if ((strncmp(rootValue, pathValue, rootLength) == 0) &&
+                ((lastChar == PATH_SEPARATOR) || (lastChar == '/') ||
+                 (nextChar == PATH_SEPARATOR) || (nextChar == '/') || (nextChar == '\0')))
+#else
+            if ((strncmp(rootValue, pathValue, rootLength) == 0) &&
+                ((lastChar == PATH_SEPARATOR) || (nextChar == PATH_SEPARATOR) || (nextChar == '\0')))
+#endif
             {
                 /* create temporary buffer for destination string */
                 size_t buflen = pathLength - rootLength + 1;

@@ -456,6 +456,8 @@ class DCMTK_OFSTD_EXPORT OFStandard
     /** remove root directory prefix from given path name.
      *  In case 'pathName' starts with 'rootDir', the common prefix is removed.
      *  Otherwise, an empty string is returned (or a cleared OFFilename in case of error).
+     *  The prefix has to consist of complete directory names, i.e. "/root" is not
+     *  regarded as a prefix of "/rootdir/file".
      *  @param result string variable in which the resulting path name is stored.
      *    This name may contain wide characters if support is enabled and 'rootDir' or
      *    'pathName' contains wide characters. In any case, the resulting string is

@@ -365,6 +365,11 @@ OFTEST(ofstd_testPaths_wideChars)
     OFCHECK(OFStandard::removeRootDirFromPathname(result, "c:\\root", L"c:\\root\\path", OFFalse /*allowLeadingPathSeparator*/).good());
     OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(result), "path");
     OFCHECK(OFStandard::removeRootDirFromPathname(result, L"c:\\root", "c:\\other").bad());
+    OFCHECK(OFStandard::removeRootDirFromPathname(result, L"c:\\root", L"c:\\rootdir\\path").bad());
+    OFCHECK(OFStandard::removeRootDirFromPathname(result, L"c:\\", L"c:\\path").good());
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(result), "path");
+    OFCHECK(OFStandard::removeRootDirFromPathname(result, L"c:\\root", L"c:\\root/path").good());
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(result), "/path");
 
     // also check the functions that access the file system
     OFFile file;
@@ -466,6 +471,18 @@ OFTEST(ofstd_OFStandard_removeRootDirFromPathname)
 
     OFCHECK(OFStandard::removeRootDirFromPathname(result, "/root", "/no_root/path").bad());
     OFCHECK(result.isEmpty());
+    // the prefix has to consist of complete directory names
+    OFCHECK(OFStandard::removeRootDirFromPathname(result, "/root", "/rootdir/path").bad());
+    OFCHECK(result.isEmpty());
+    OFCHECK(OFStandard::removeRootDirFromPathname(result, "/root", "/root").good());
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(result), "");
+    testPath = "root";
+    testPath += PATH_SEPARATOR;
+    OFCHECK(OFStandard::removeRootDirFromPathname(result, testPath, testPath + "path").good());
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(result), "path");
+    testPath = PATH_SEPARATOR;
+    OFCHECK(OFStandard::removeRootDirFromPathname(result, testPath, testPath + "path").good());
+    OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(result), "path");
     OFCHECK(OFStandard::removeRootDirFromPathname(result, "", "/root/path").good());
     OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(result), "/root/path");
     OFCHECK(OFStandard::removeRootDirFromPathname(result, "/root", "").bad());
