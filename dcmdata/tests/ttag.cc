@@ -23,6 +23,8 @@
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 
 #include "dcmtk/ofstd/oftest.h"
+#include "dcmtk/dcmdata/dcdatset.h"
+#include "dcmtk/dcmdata/dcelem.h"
 #include "dcmtk/dcmdata/dctag.h"
 #include "dcmtk/dcmdata/dctagnam.h"
 #include "dcmtk/dcmdata/dcdeftag.h"
@@ -136,6 +138,42 @@ OFTEST(dcmdata_findTagFromName)
   OFCHECK_EQUAL(tag, DcmTagKey(0x0029, 0x1010));
   OFCHECK(DcmTag::findTagFromName("10010,0020", tag).bad());
   OFCHECK(DcmTag::findTagFromName("0010,10020", tag).bad());
+}
+
+
+OFTEST(dcmdata_hasDictionaryVR)
+{
+  /* check that the data dictionary is loaded (required by this test) */
+  DCMDATA_REQUIRE_DICTIONARY();
+  /* public tag with a single VR */
+  OFCHECK(DcmTag(DCM_PatientID).hasDictionaryVR());
+  OFCHECK(DcmTag(DCM_PatientID, EVR_LO).hasDictionaryVR());
+  OFCHECK(!DcmTag(DCM_PatientID, EVR_SH).hasDictionaryVR());
+  OFCHECK(!DcmTag(DCM_PatientID, EVR_UN).hasDictionaryVR());
+  /* public tags with multiple VRs */
+  OFCHECK(DcmTag(DCM_SmallestImagePixelValue, EVR_US).hasDictionaryVR());
+  OFCHECK(DcmTag(DCM_SmallestImagePixelValue, EVR_SS).hasDictionaryVR());
+  OFCHECK(!DcmTag(DCM_SmallestImagePixelValue, EVR_UL).hasDictionaryVR());
+  OFCHECK(DcmTag(DCM_LUTData, EVR_US).hasDictionaryVR());
+  OFCHECK(DcmTag(DCM_LUTData, EVR_OW).hasDictionaryVR());
+  OFCHECK(!DcmTag(DCM_LUTData, EVR_OB).hasDictionaryVR());
+  OFCHECK(DcmTag(DCM_PixelData, EVR_OB).hasDictionaryVR());
+  OFCHECK(DcmTag(DCM_PixelData, EVR_OW).hasDictionaryVR());
+  OFCHECK(!DcmTag(DCM_PixelData, EVR_UN).hasDictionaryVR());
+  /* unknown private tag */
+  OFCHECK(!DcmTag(0x0011, 0x1000, "Private Creator").hasDictionaryVR());
+  OFCHECK(!DcmTag(DcmTagKey(0x0011, 0x1000), EVR_LO).hasDictionaryVR());
+  /* elements from a dataset, the VR of the element is checked */
+  DcmDataset dataset;
+  DcmElement *element = NULL;
+  OFCHECK(dataset.putAndInsertString(DCM_PatientID, "4711").good());
+  OFCHECK(dataset.findAndGetElement(DCM_PatientID, element).good());
+  if (element != NULL)
+    OFCHECK(element->getTag().hasDictionaryVR());
+  OFCHECK(dataset.putAndInsertString(DcmTag(DCM_PatientID, EVR_SH), "4711").good());
+  OFCHECK(dataset.findAndGetElement(DCM_PatientID, element).good());
+  if (element != NULL)
+    OFCHECK(!element->getTag().hasDictionaryVR());
 }
 
 

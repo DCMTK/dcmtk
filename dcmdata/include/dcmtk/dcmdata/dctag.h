@@ -227,6 +227,15 @@ public:
      */
     OFBool isUnknownVR() const;
 
+    /** check whether the VR of this object is the one defined in the data dictionary,
+     *  under consideration of the private creator identifier (if defined).
+     *  If multiple VRs are defined for an attribute (e.g. US or SS), each of them is
+     *  accepted.  This is useful for checking the VR of an element from a dataset.
+     *  @return OFTrue if the VR is the same as in the data dictionary, OFFalse otherwise
+     *    (also if there is no such entry, e.g. for unknown private attributes)
+     */
+    OFBool hasDictionaryVR() const;
+
     /// returns current status flag
     OFCondition error() const
     {

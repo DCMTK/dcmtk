@@ -246,6 +246,17 @@ OFBool DcmTag::isUnknownVR() const
 }
 
 
+OFBool DcmTag::hasDictionaryVR() const
+{
+    const DcmDataDictionary& globalDataDict = dcmDataDict.rdlock();
+    const DcmDictEntry *dictRef = globalDataDict.findEntry(*this, privateCreator);
+    /* there are entries with multiple VRs, so the VR does not have to be identical */
+    const OFBool result = (dictRef != NULL) && vr.isEquivalent(dictRef->getVR());
+    dcmDataDict.rdunlock();
+    return result;
+}
+
+
 OFCondition DcmTag::findTagFromName(const char *name, DcmTag &value)
 {
     OFCondition result = EC_IllegalParameter;

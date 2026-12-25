@@ -5850,7 +5850,7 @@ void DicomDirInterface::copyElement(DcmItem *dataset,
                 {
                     DcmTag tag(key);
                     /* check for correct VR in the dataset */
-                    if (delem->getVR() != tag.getEVR())
+                    if (!delem->getTag().hasDictionaryVR())
                     {
                         /* create warning message */
                         DCMDATA_WARN("file " << sourceFilename << ": possibly wrong VR: "
@@ -5904,7 +5904,7 @@ void DicomDirInterface::copyElementType1CFromDatasetOrSequenceItem(DcmItem *data
                 {
                     DcmTag tag(elementKey);
                     /* check for correct VR in the dataset */
-                    if (delem->getVR() != tag.getEVR())
+                    if (!delem->getTag().hasDictionaryVR())
                     {
                         /* create warning message */
                         DCMDATA_WARN("file " << sourceFilename << ": possibly wrong VR: "
