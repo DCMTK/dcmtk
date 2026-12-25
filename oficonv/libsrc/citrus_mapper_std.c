@@ -384,8 +384,11 @@ _citrus_mapper_std_mapper_init(struct _citrus_mapper_area * ma ,
         if (_citrus_bcs_strcasecmp(type, types[id].t_name) == 0)
             break;
 
-    if (id == NUM_OF_TYPES)
+    if (id == NUM_OF_TYPES) {
+        /* DCMTK specific: Citrus iconv does not set an error code here */
+        ret = EFTYPE;
         goto err3;
+    }
 
     /* init the per-type structure */
     ret = (*types[id].t_init)(ms);
