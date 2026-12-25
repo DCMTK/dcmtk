@@ -36,10 +36,15 @@ BEGIN_EXTERN_C
 #ifdef HAVE_NETDB_H
 #include <netdb.h>
 #endif
+#include <sys/stat.h>        /* for chmod() */
+#ifdef HAVE_UNISTD_H
+#include <unistd.h>          /* for rmdir() */
+#endif
 END_EXTERN_C
 
 #ifdef HAVE_WINDOWS_H
 #include <winsock2.h>
+#include <direct.h>          /* for _rmdir() */
 #endif
 
 #define OFFILENAME_TO_OFSTRING(filename) \
@@ -414,6 +419,79 @@ OFTEST(ofstd_OFStandard_isReadWriteable)
 #endif
     OFCHECK_EQUAL(OFStandard::isReadable("does_not_exist"), OFFalse);
     OFCHECK_EQUAL(OFStandard::isWriteable("does_not_exist"), OFFalse);
+}
+
+OFTEST(ofstd_OFStandard_dirExists)
+{
+    OFTempFile temp;
+    OFCHECK(temp.getStatus().good());
+    OFCHECK(OFStandard::dirExists("."));
+    OFCHECK(!OFStandard::dirExists(temp.getFilename()));
+    OFCHECK(!OFStandard::dirExists("does_not_exist"));
+    OFCHECK(!OFStandard::dirExists(""));
+
+#ifdef HAVE_WINDOWS_H
+    OFTEST_LOG_PARTIALLY_SKIPPED_BECAUSE("read permission of directories cannot be removed on Windows");
+#else
+    // a directory without read permission also exists, and sub-directories can be created
+    // (this check always succeeds for the superuser)
+    const OFString dirName("unreadable_test_dir");
+    const OFString subDirName = dirName + PATH_SEPARATOR + "sub_dir";
+    OFCHECK(OFStandard::createDirectory(dirName, "").good());
+    OFCHECK_EQUAL(chmod(dirName.c_str(), S_IWUSR | S_IXUSR), 0);
+    OFCHECK(OFStandard::dirExists(dirName));
+    OFCHECK(!OFStandard::fileExists(dirName));
+    OFCHECK(OFStandard::createDirectory(subDirName, "").good());
+    OFCHECK(OFStandard::dirExists(subDirName));
+    OFCHECK_EQUAL(rmdir(subDirName.c_str()), 0);
+    OFCHECK_EQUAL(rmdir(dirName.c_str()), 0);
+#endif
+}
+
+OFTEST(ofstd_OFStandard_searchDirectoryRecursively)
+{
+    const OFString dirName("search_test_dir");
+    const OFString subDirName = dirName + PATH_SEPARATOR + "sub_dir";
+    const OFString filename = subDirName + PATH_SEPARATOR + "file.dcm";
+    OFList<OFFilename> fileList;
+    OFFile file;
+    OFCHECK(OFStandard::createDirectory(subDirName, "").good());
+    OFCHECK(file.fopen(filename, "wb"));
+    file.fclose();
+
+    OFCHECK_EQUAL(OFStandard::searchDirectoryRecursively(dirName, fileList, "", ""), 1u);
+    OFCHECK(!fileList.empty() && (OFFILENAME_TO_OFSTRING(fileList.front()) == filename));
+    fileList.clear();
+    OFCHECK_EQUAL(OFStandard::searchDirectoryRecursively(dirName, fileList, "", "", OFFalse /*recurse*/), 0u);
+    OFCHECK_EQUAL(OFStandard::searchDirectoryRecursively("does_not_exist", fileList, "", ""), 0u);
+
+#ifdef HAVE_WINDOWS_H
+    OFTEST_LOG_PARTIALLY_SKIPPED_BECAUSE("read permission of directories cannot be removed on Windows");
+#else
+    // a directory that cannot be opened is added to the list (instead of the files in it)
+    OFCHECK_EQUAL(chmod(subDirName.c_str(), S_IWUSR | S_IXUSR), 0);
+    if (OFStandard::isReadable(subDirName))
+        OFTEST_LOG_PARTIALLY_SKIPPED_BECAUSE("read permission is not required for the superuser");
+    else
+    {
+        OFCHECK_EQUAL(OFStandard::searchDirectoryRecursively(dirName, fileList, "", ""), 1u);
+        OFCHECK(!fileList.empty() && (OFFILENAME_TO_OFSTRING(fileList.front()) == subDirName));
+        fileList.clear();
+        OFCHECK_EQUAL(OFStandard::searchDirectoryRecursively(subDirName, fileList, "", ""), 1u);
+        OFCHECK(!fileList.empty() && (OFFILENAME_TO_OFSTRING(fileList.front()) == subDirName));
+        fileList.clear();
+        OFCHECK_EQUAL(OFStandard::searchDirectoryRecursively(dirName, fileList, "", "", OFFalse /*recurse*/), 0u);
+    }
+#endif
+
+    OFCHECK(OFStandard::deleteFile(filename));
+#ifdef HAVE_WINDOWS_H
+    OFCHECK_EQUAL(_rmdir(subDirName.c_str()), 0);
+    OFCHECK_EQUAL(_rmdir(dirName.c_str()), 0);
+#else
+    OFCHECK_EQUAL(rmdir(subDirName.c_str()), 0);
+    OFCHECK_EQUAL(rmdir(dirName.c_str()), 0);
+#endif
 }
 
 OFTEST(ofstd_OFStandard_getFileSize)

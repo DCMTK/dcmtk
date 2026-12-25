@@ -496,7 +496,10 @@ class DCMTK_OFSTD_EXPORT OFStandard
                                                const OFFilename &fileName,
                                                const OFFilename &fileExtension);
 
-    /** scan a given directory (recursively) and add all filenames found to a list
+    /** scan a given directory (recursively) and add all filenames found to a list.
+     *  If a directory exists but cannot be opened on a Unix system (e.g. because of missing
+     *  read permission), its name is added to the list, so that this is noticed when trying
+     *  to read the "file".
      *  @note This method is provided for reasons of backward compatibility. Internally,
      *    the following method (OFFilename version) is used.
      *  @param directory name of the directory to be scanned
@@ -516,7 +519,10 @@ class DCMTK_OFSTD_EXPORT OFStandard
                                              const OFString &dirPrefix = "",
                                              const OFBool recurse = OFTrue);
 
-    /** scan a given directory (recursively) and add all filenames found to a list
+    /** scan a given directory (recursively) and add all filenames found to a list.
+     *  If a directory exists but cannot be opened on a Unix system (e.g. because of missing
+     *  read permission), its name is added to the list, so that this is noticed when trying
+     *  to read the "file".
      *  @param directory name of the directory to be scanned. This name may contain
      *    wide characters if support is enabled. Since there are various constructors
      *    for the OFFilename class, a "char *", "OFString" or "wchar_t *" can also be

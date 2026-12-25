@@ -502,13 +502,15 @@ OFBool OFStandard::dirExists(const OFFilename &dirName)
             result = ((fileAttr & FILE_ATTRIBUTE_DIRECTORY) != 0);
         }
 #else /* HAVE_WINDOWS_H */
-        /* try to open the given directory */
-        DIR *dirPtr = opendir(dirName.getCharPointer());
-        if (dirPtr != NULL)
-        {
-            result = OFTrue;
-            closedir(dirPtr);
-        }
+        /* check file type (is a directory?), opendir() would also require read permission */
+#ifdef EXPLICIT_LFS_64
+        struct stat64 fileStat;
+        if (stat64(dirName.getCharPointer(), &fileStat) == 0)
+#else
+        struct stat fileStat;
+        if (stat(dirName.getCharPointer(), &fileStat) == 0)
+#endif
+            result = S_ISDIR(fileStat.st_mode);
 #endif /* HAVE_WINDOWS_H */
     }
     return result;
@@ -1274,6 +1276,12 @@ size_t OFStandard::searchDirectoryRecursively(const OFFilename &directory,
             }
         }
         closedir(dirPtr);
+    }
+    else if (!directory.isEmpty() && dirExists(dirName))
+    {
+        /* directory cannot be opened (e.g. no read permission), so add its name to the list */
+        /* in order to make sure that this is noticed when trying to read the "file" */
+        fileList.push_back(directory);
     }
 #endif /* HAVE_WINDOWS_H */
     /* return number of added files */

@@ -63,6 +63,8 @@ OFTEST_REGISTER(ofstd_OFMap);
 OFTEST_REGISTER(ofstd_OFOrderedSet);
 OFTEST_REGISTER(ofstd_OFStack);
 OFTEST_REGISTER(ofstd_OFStandard_isReadWriteable);
+OFTEST_REGISTER(ofstd_OFStandard_dirExists);
+OFTEST_REGISTER(ofstd_OFStandard_searchDirectoryRecursively);
 OFTEST_REGISTER(ofstd_OFStandard_getFileSize);
 OFTEST_REGISTER(ofstd_OFStandard_createDirectory);
 OFTEST_REGISTER(ofstd_OFStandard_appendFilenameExtension);
