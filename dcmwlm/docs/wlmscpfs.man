@@ -367,7 +367,7 @@ contained in a C-FIND response which is returned by this application is always
 determined by the returned character set option which was specified when this
 application was started.
 
-The options --enable-file-reject and --disable-file-reject can be used to
+The options \e --enable-file-reject and \e --disable-file-reject can be used to
 enable or disable a file rejection mechanism which makes sure only complete
 worklist files will be used during the matching process.  A worklist file is
 considered to be complete if it contains all necessary type 1 information

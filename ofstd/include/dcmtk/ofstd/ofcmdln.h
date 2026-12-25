@@ -259,8 +259,8 @@ class DCMTK_OFSTD_EXPORT OFCommandLine
 
     /** generates all exclusive options in "general" group (top-level).
      *  The following options belong to this group:
-     *  - --help (-h): prints the help text and exits
-     *  - --version: prints version information and exit
+     *  - "--help" (-h): prints the help text and exits
+     *  - "--version": prints version information and exit
      *
      *  @param  longCols   minimum width of the long option column
      *  @param  shortCols  minimum width of the short option column

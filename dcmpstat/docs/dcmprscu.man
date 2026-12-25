@@ -107,13 +107,13 @@ dcmfile-in   stored print file(s) to be spooled ("-" for stdin)
          dump all DIMSE messages
 \endverbatim
 
-\subsection dcmprscu_spooler_options spooler options (only with --spool)
+\subsection dcmprscu_spooler_options spooler options (only with \--spool)
 \verbatim
        --sleep  [d]elay: integer (default: 1)
          sleep d seconds between spooler checks
 \endverbatim
 
-\subsection dcmprscu_film_session_options basic film session options (not with --spool):
+\subsection dcmprscu_film_session_options basic film session options (not with \--spool):
 \verbatim
        --copies  [v]alue: integer (1..100, default: 1)
          set number of copies to v

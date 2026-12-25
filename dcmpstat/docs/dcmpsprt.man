@@ -140,7 +140,7 @@ dcmfile-in  DICOM image file(s) to be printed ("-" for stdin)
          set reflected ambient light to v (in cd/m^2)
 \endverbatim
 
-\subsection dcmpsprt_film_options basic film session options (only with --spool)
+\subsection dcmpsprt_film_options basic film session options (only with \--spool)
 \verbatim
        --copies  [v]alue: integer (1..100, default: 1)
          set number of copies to v

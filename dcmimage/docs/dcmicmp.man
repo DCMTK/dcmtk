@@ -251,7 +251,7 @@ is as close as possible to the reference. For images with more than
 8 bits/sample it may be important to known which VOI LUT transformation
 will be applied by the user when viewing the image, because this may
 affect the perceived image quality. Therefore, absolute Window parameters
-can also be given with the --set-window option, which will then be
+can also be given with the \e --set-window option, which will then be
 applied to both images.
 
 \subsection dcmicmp_notes_diagnostics suitability of images for diagnostic purposes

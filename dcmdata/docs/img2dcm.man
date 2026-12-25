@@ -478,29 +478,29 @@ during conversion, which output SOP Class is suitable for a given source image.
 
 Here are some examples that show how the \b img2dcm application can be used.
 
--# img2dcm image.jpg out.dcm<br>
+-# `img2dcm image.jpg out.dcm`<br>
    Read JPEG file "image.jpg", convert to the old Secondary Capture SOP Class
    and save the result to DICOM file "out.dcm".  This is the easiest way of
    using \b img2dcm.  Any type 1 and type 2 attributes required for writing
    valid objects of this SOP Class are inserted automatically.
 
--# img2dcm -i BMP image.bmp out.dcm<br>
+-# `img2dcm -i BMP image.bmp out.dcm`<br>
    Same as above but tells \b img2dcm to read a BMP file instead of JPEG.
 
--# img2dcm image.jpg out.dcm -vlp -k "PatientName=Bond^James"<br>
+-# `img2dcm image.jpg out.dcm -vlp -k "PatientName=Bond^James"`<br>
    Same as first example, but writes Visible Light Photographic Image object
    to "out.dcm" and sets PatientName to "Bond^James" which otherwise would be
    left empty.
 
--# img2dcm image.jpg out.dcm --series-from template.dcm -k
-   "PatientName=Bond^James"<br>
+-# `img2dcm image.jpg out.dcm --series-from template.dcm -k
+   "PatientName=Bond^James"`<br>
    Same as 1), but imports patient/study/series information from DICOM file
    "template.dcm".  Please note that attribute PatientName will contain
    "Bond^James" at the end, any value from "template.dcm" will be overwritten.
    That is, because the \e -k option is applied at the very end of the
    conversion pipeline (see above).
 
--# img2dcm image.jpg out.dcm --no-checks<br>
+-# `img2dcm image.jpg out.dcm --no-checks`<br>
    Same as 1), but does not perform any attribute checking and no type 1 and
    type 2 attribute insertion! So in this case, an invalid DICOM object would
    be generated.  This can be interesting if the output file is not meant to be
@@ -508,19 +508,19 @@ Here are some examples that show how the \b img2dcm application can be used.
    using \b dcmodify.  Only use option \e --no-checks if you know what you are
    doing!
 
--# img2dcm image.jpg out.dcm --no-type1-invent<br>
+-# `img2dcm image.jpg out.dcm --no-type1-invent`<br>
    Same as 1), but does not insert missing type 1 attributes and/or their
    values.  Type 2 attributes will be inserted.  Note that in this case it must
    be assured that all type 1 attributes are provided by other means, i.e. by
    adding them with the \e --key option.  Otherwise, \b img2dcm will report an
    error and will stop converting.
 
--# img2dcm image.jpg out.dcm --keep-appn --insist-on-jfif<br>
+-# `img2dcm image.jpg out.dcm --keep-appn --insist-on-jfif`<br>
    Same as 1), but takes over APPn information like EXIF into the DICOM
    object's resulting JPEG stream.  Further, \e --insist-on-jfif will force
    \b img2dcm to abort if no JFIF information is existent in the source file.
 
--# img2dcm image1.jpg image2.jpg out.dcm --new-sc<br>
+-# `img2dcm image1.jpg image2.jpg out.dcm --new-sc`<br>
    Read the JPEG files "image1.jpg" and "image2.jpg", convert to a multiframe
    image of the appropriate Multi-frame Secondary Capture SOP Class, and save
    the result to DICOM file "out.dcm".

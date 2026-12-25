@@ -85,19 +85,19 @@ public:
      */
     virtual OFCondition isRootCertificate(const char *fileName);
 
-    /** checks if the command line option --list-ciphers was given.
+    /** checks if the command line option "--list-ciphers" was given.
      *  In this case the list of supported TLS ciphersuites should be
      *  printed to stdout and the application should terminate.
      *  @param cmd the command line that was used
-     *  @return true if --list-ciphers option was found, false otherwise.
+     *  @return true if "--list-ciphers" option was found, false otherwise.
      */
     static OFBool listOfCiphersRequested(OFCommandLine& cmd);
 
-    /** checks if the command line option --list-profiles was given.
+    /** checks if the command line option "--list-profiles" was given.
      *  In this case the list of supported TLS profiles should be
      *  printed to stdout and the application should terminate.
      *  @param cmd the command line that was used
-     *  @return true if --list-profiles option was found, false otherwise.
+     *  @return true if "--list-profiles" option was found, false otherwise.
      */
     static OFBool listOfProfilesRequested(OFCommandLine& cmd);
 

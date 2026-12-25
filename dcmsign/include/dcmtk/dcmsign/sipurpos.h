@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2019, OFFIS e.V.
+ *  Copyright (C) 2019-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -145,7 +145,7 @@ public:
     static E_SignaturePurposeType lookup(size_t num);
 
     /** print a list of all signature purpose codes supported by this helper class.
-     *  This is used by dcmsign --list-purposes.
+     *  This is used by dcmsign "--list-purposes".
      *  @param out output stream to print to
      */
     static void printSignatureCodes(STD_NAMESPACE ostream& out);

@@ -194,7 +194,7 @@ protected:
   OFCondition incrementInstanceNumber(DcmDataset *targetDset);
 
   /** Generates and inserts missing UIDs, ie UIDs not taken over
-   *  from --dataset-from --study from and --series-from options
+   *  from "--dataset-from", "--study-from" and "--series-from" options
    *  @param dset - [in] The dataset to write the UIDs to
    *  @return EC_Normal, if successful, error otherwise
    */

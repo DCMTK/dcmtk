@@ -147,7 +147,7 @@ signature format:
           only be used to verify signatures in the old format.
 \endverbatim
 
-\subsection dcmsign_signature_verification_options signature verification options (only with --verify)
+\subsection dcmsign_signature_verification_options signature verification options (only with \--verify)
 \verbatim
 signature verification:
 
@@ -202,7 +202,7 @@ certification authority:
 
 \endverbatim
 
-\subsection dcmsign_signature_creation_options signature creation options (only with --sign or --sign-item)
+\subsection dcmsign_signature_creation_options signature creation options (only with \--sign or \--sign-item)
 \verbatim
 private key password:
 
@@ -279,7 +279,7 @@ tag selection:
 
 \endverbatim
 
-\subsection dcmsign_timestamp_creation_options timestamp creation options (only with --sign or --sign-item)
+\subsection dcmsign_timestamp_creation_options timestamp creation options (only with \--sign or \--sign-item)
 \verbatim
 timestamp creation:
 
