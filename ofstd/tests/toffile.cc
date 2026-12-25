@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2002-2021, OFFIS e.V.
+ *  Copyright (C) 2002-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -16,12 +16,13 @@
  *  Author:  Marco Eichelberg
  *
  *  Purpose: test program for the non-trivial fseek and ftell implementations
- *           in class OFFile
+ *           in class OFFile, and for class OFFilename
  *
  */
 
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 #include "dcmtk/ofstd/offile.h"
+#include "dcmtk/ofstd/offilsys.h"
 #include "dcmtk/ofstd/ofstream.h"
 #include "dcmtk/ofstd/ofconsol.h"
 #include "dcmtk/ofstd/ofstd.h"
@@ -394,4 +395,80 @@ OFTEST_FLAGS(ofstd_OFFile, EF_Slow)
     OFCHECK_FAIL("Error: fseek() tests unsuccessful. LFS test failed.");
     return;
   }
+}
+
+OFTEST(ofstd_OFFilename)
+{
+  const char *nullPtr = NULL;
+
+  // an object without a filename
+  OFFilename empty;
+  OFCHECK(empty.isEmpty());
+  OFCHECK(!empty.usesWideChars());
+  OFCHECK(!empty.isStandardStream());
+  OFCHECK(empty.getCharPointer() == NULL);
+  OFCHECK(OFFilename(nullPtr).getCharPointer() == NULL);
+
+  // an empty string is not the same as no filename, but also regarded as empty
+  OFCHECK(OFFilename("").isEmpty());
+  OFCHECK(OFFilename("").getCharPointer() != NULL);
+
+  // the various constructors
+  OFFilename filename("file.dcm");
+  OFCHECK(!filename.isEmpty());
+  OFCHECK(!filename.usesWideChars());
+  OFCHECK(!filename.isStandardStream());
+  OFCHECK_EQUAL(OFString(filename.getCharPointer()), "file.dcm");
+  OFCHECK_EQUAL(OFString(OFFilename(OFString("string.dcm")).getCharPointer()), "string.dcm");
+  OFCHECK_EQUAL(OFString(OFFilename(OFpath("path.dcm")).getCharPointer()), "path.dcm");
+
+  // the name "-" is used for the standard input and output stream
+  OFCHECK(OFFilename("-").isStandardStream());
+  OFCHECK(!OFFilename("-file").isStandardStream());
+
+  // copies are independent of the original object
+  OFFilename copy(filename);
+  OFFilename assigned;
+  assigned = filename;
+  filename.set("other.dcm");
+  OFCHECK_EQUAL(OFString(filename.getCharPointer()), "other.dcm");
+  OFCHECK_EQUAL(OFString(copy.getCharPointer()), "file.dcm");
+  OFCHECK_EQUAL(OFString(assigned.getCharPointer()), "file.dcm");
+
+  swap(filename, copy);
+  OFCHECK_EQUAL(OFString(filename.getCharPointer()), "file.dcm");
+  OFCHECK_EQUAL(OFString(copy.getCharPointer()), "other.dcm");
+  swap(copy, empty);
+  OFCHECK(copy.isEmpty());
+  OFCHECK_EQUAL(OFString(empty.getCharPointer()), "other.dcm");
+
+  // output to a stream (nothing is printed if there is no filename)
+  OFOStringStream stream;
+  stream << "[" << filename << "][" << OFFilename() << "]";
+  OFSTRINGSTREAM_GETOFSTRING(stream, output)
+  OFCHECK_EQUAL(output, "[file.dcm][]");
+
+  filename.clear();
+  OFCHECK(filename.isEmpty());
+  OFCHECK(filename.getCharPointer() == NULL);
+
+#if (defined(WIDE_CHAR_FILE_IO_FUNCTIONS) || defined(WIDE_CHAR_MAIN_FUNCTION)) && defined(_WIN32)
+  // by default, wide characters are also converted to UTF-8, but not vice versa
+  OFFilename wideName(L"\u00e4.dcm");
+  OFCHECK(wideName.usesWideChars());
+  OFCHECK_EQUAL(OFString(wideName.getCharPointer()), "\303\244.dcm");
+  wideName.set(L"\u00e4.dcm", OFFalse /*convert*/);
+  OFCHECK(!wideName.isEmpty());
+  OFCHECK(wideName.getCharPointer() == NULL);
+  wideName.set("\303\244.dcm", OFTrue /*convert*/);
+  OFCHECK(wideName.usesWideChars());
+  OFCHECK(wcscmp(wideName.getWideCharPointer(), L"\u00e4.dcm") == 0);
+
+  OFFilename wideCopy(wideName);
+  wideName.set("file.dcm");
+  OFCHECK(!wideName.usesWideChars());
+  OFCHECK(wideCopy.usesWideChars());
+  OFCHECK(wcscmp(wideCopy.getWideCharPointer(), L"\u00e4.dcm") == 0);
+  OFCHECK(OFFilename(L"-").isStandardStream());
+#endif
 }

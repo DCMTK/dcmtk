@@ -274,7 +274,7 @@ public:
   /** replace currently stored filename by given value
    *  @param filename filename to be stored (8-bit characters, e.g. UTF-8)
    *  @param convert  convert given filename to wide character encoding as an
-   *    alternative representation).  Only works on Windows systems.
+   *    alternative representation.  Only works on Windows systems.
    */
   void set(const OFString &filename,
            const OFBool convert = OFFalse);
@@ -283,7 +283,7 @@ public:
    *  @param path    OFpath instance storing a filename in native format
    *    (currently, identical to an 8-bit character string)
    *  @param convert convert given filename to wide character encoding as an
-   *    alternative representation).  Only works on Windows systems.
+   *    alternative representation.  Only works on Windows systems.
    */
   void set(const OFpath &path,
            const OFBool convert = OFFalse);

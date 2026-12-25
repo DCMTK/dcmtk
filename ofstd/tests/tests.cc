@@ -70,6 +70,7 @@ OFTEST_REGISTER(ofstd_OFStandard_sanitizeAETitle);
 OFTEST_REGISTER(ofstd_OFStandard_sanitizeFilename);
 OFTEST_REGISTER(ofstd_OFStandard_stringToNumber);
 OFTEST_REGISTER(ofstd_OFFile);
+OFTEST_REGISTER(ofstd_OFFilename);
 OFTEST_REGISTER(ofstd_OFString_compare);
 OFTEST_REGISTER(ofstd_OFString_concatenate);
 OFTEST_REGISTER(ofstd_OFString_constructor);
