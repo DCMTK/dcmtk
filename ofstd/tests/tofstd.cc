@@ -329,6 +329,10 @@ OFTEST(ofstd_OFStandard_createDirectory)
     OFCHECK(OFStandard::createDirectory(OFFilename(), OFFilename()).bad());
     // a directory that already exists is not
     OFCHECK(OFStandard::createDirectory(".", "").good());
+    // a directory cannot be created below a file
+    OFTempFile temp;
+    OFCHECK(temp.getStatus().good());
+    OFCHECK(OFStandard::createDirectory(OFString(temp.getFilename()) + PATH_SEPARATOR + "dirname", "").bad());
 }
 
 OFTEST(ofstd_testPaths_wideChars)

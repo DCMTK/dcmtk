@@ -1349,7 +1349,8 @@ OFCondition OFStandard::createDirectory(const OFFilename &dirName,
                         OFString message("Cannot create directory: ");
                         message.append(strerror(errno, errBuf, sizeof(errBuf)));
                         status = makeOFCondition(0, EC_CODE_CannotCreateDirectory, OF_error, message.c_str());
-                        /* exit the loop */
+                        /* free memory and exit the loop */
+                        delete[] subDir;
                         break;
                     }
                 }
@@ -1428,7 +1429,8 @@ OFCondition OFStandard::createDirectory(const OFFilename &dirName,
                         OFString message("Cannot create directory: ");
                         message.append(strerror(errno, errBuf, sizeof(errBuf)));
                         status = makeOFCondition(0, EC_CODE_CannotCreateDirectory, OF_error, message.c_str());
-                        /* exit the loop */
+                        /* free memory and exit the loop */
+                        delete[] subDir;
                         break;
                     }
                 }
