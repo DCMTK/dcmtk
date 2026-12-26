@@ -89,7 +89,8 @@ tchecks.o: tchecks.cc ../../config/include/dcmtk/config/osconfig.h \
  ../include/dcmtk/dcmiod/modgeneralstudy.h \
  ../include/dcmtk/dcmiod/modpatient.h \
  ../include/dcmtk/dcmiod/modpatientstudy.h \
- ../include/dcmtk/dcmiod/modsopcommon.h
+ ../include/dcmtk/dcmiod/modsopcommon.h \
+ ../include/dcmtk/dcmiod/modgeneralimage.h
 tcielabutil.o: tcielabutil.cc \
  ../../config/include/dcmtk/config/osconfig.h \
  ../include/dcmtk/dcmiod/cielabutil.h ../include/dcmtk/dcmiod/ioddef.h \
@@ -594,6 +595,7 @@ tmacro.o: tmacro.cc ../../config/include/dcmtk/config/osconfig.h \
  ../../dcmdata/include/dcmtk/dcmdata/dctest.h \
  ../../dcmdata/include/dcmtk/dcmdata/dcdict.h \
  ../../dcmdata/include/dcmtk/dcmdata/dchashdi.h \
+ ../include/dcmtk/dcmiod/iodcontentitemmacro.h \
  ../include/dcmtk/dcmiod/iodmacro.h \
  ../../dcmdata/include/dcmtk/dcmdata/dcvrlo.h \
  ../../dcmdata/include/dcmtk/dcmdata/dcchrstr.h \
