@@ -24,6 +24,7 @@
 
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 #include "dcmtk/ofstd/ofcond.h"
+#include "dcmtk/ofstd/ofdeprec.h"     /* for OFdeprecated_msg */
 #include "dcmtk/dcmdata/dctagkey.h"
 #include "dcmtk/dcmdata/dcvr.h"
 
@@ -223,8 +224,19 @@ public:
      */
     OFBool isSignable() const;
 
-    /** returns true if the VR used for writing is "UN"
+    /** check whether the VR that is used for writing is unknown, i.e.\ "UN".
+     *  @note This is not necessarily the stored VR. E.g. if the generation of "UN" is
+     *    disabled (see dcmEnableUnknownVRGeneration), "OB" is used for writing instead
+     *    and this method returns OFFalse.
+     *  @return OFTrue if the VR used for writing is unknown, OFFalse otherwise
      */
+    OFBool usesUnknownVR() const;
+
+    /** check whether the VR that is used for writing is unknown, i.e.\ "UN".
+     *  @deprecated Please use usesUnknownVR() instead.
+     *  @return OFTrue if the VR used for writing is unknown, OFFalse otherwise
+     */
+    OFdeprecated_msg("use usesUnknownVR() instead")
     OFBool isUnknownVR() const;
 
     /** check whether the VR of this object is the one defined in the data dictionary,

@@ -223,12 +223,12 @@ OFBool DcmTag::isSignable() const
 {
     OFBool result = isSignableTag();
     if (result)
-        result = !isUnknownVR();
+        result = !usesUnknownVR();
     return result;
 }
 
 
-OFBool DcmTag::isUnknownVR() const
+OFBool DcmTag::usesUnknownVR() const
 {
     OFBool result = OFFalse;
     switch (vr.getValidEVR()) // this is the VR we're going to write in explicit VR
@@ -243,6 +243,12 @@ OFBool DcmTag::isUnknownVR() const
             break;
     }
     return result;
+}
+
+
+OFBool DcmTag::isUnknownVR() const
+{
+    return usesUnknownVR();
 }
 
 

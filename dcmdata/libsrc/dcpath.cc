@@ -542,7 +542,7 @@ OFCondition DcmPathProcessor::putElementValue(DcmElement* elem, const OFString& 
     msg += " (VR ";
     msg += tag.getVR().getValidVRName();
     // the value of an attribute that is not in the dictionary is not a plain string
-    if (tag.isUnknownVR())
+    if (tag.usesUnknownVR())
         msg += ", value must be given as hexadecimal bytes, e.g. 0a\\ff";
     msg += "): ";
     msg += result.text();
