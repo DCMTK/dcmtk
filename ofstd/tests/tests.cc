@@ -67,6 +67,7 @@ OFTEST_REGISTER(ofstd_OFStandard_dirExists);
 OFTEST_REGISTER(ofstd_OFStandard_searchDirectoryRecursively);
 OFTEST_REGISTER(ofstd_OFStandard_getFileSize);
 OFTEST_REGISTER(ofstd_OFStandard_createDirectory);
+OFTEST_REGISTER(ofstd_OFStandard_deleteDirectory);
 OFTEST_REGISTER(ofstd_OFStandard_appendFilenameExtension);
 OFTEST_REGISTER(ofstd_OFStandard_removeRootDirFromPathname);
 OFTEST_REGISTER(ofstd_OFStandard_sanitizeAETitle);

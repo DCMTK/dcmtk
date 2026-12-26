@@ -37,14 +37,10 @@ BEGIN_EXTERN_C
 #include <netdb.h>
 #endif
 #include <sys/stat.h>        /* for chmod() */
-#ifdef HAVE_UNISTD_H
-#include <unistd.h>          /* for rmdir() */
-#endif
 END_EXTERN_C
 
 #ifdef HAVE_WINDOWS_H
 #include <winsock2.h>
-#include <direct.h>          /* for _rmdir() */
 #endif
 
 #define OFFILENAME_TO_OFSTRING(filename) \
@@ -340,6 +336,29 @@ OFTEST(ofstd_OFStandard_createDirectory)
     OFCHECK(OFStandard::createDirectory(OFString(temp.getFilename()) + PATH_SEPARATOR + "dirname", "").bad());
 }
 
+OFTEST(ofstd_OFStandard_deleteDirectory)
+{
+    const OFString dirName("delete_test_dir");
+    const OFString subDirName = dirName + PATH_SEPARATOR + "sub_dir";
+    OFCHECK(OFStandard::createDirectory(subDirName, "").good());
+    // a directory that is not empty cannot be deleted
+    OFCHECK(!OFStandard::deleteDirectory(dirName));
+    OFCHECK(OFStandard::dirExists(subDirName));
+    OFCHECK(OFStandard::deleteDirectory(subDirName));
+    OFCHECK(!OFStandard::dirExists(subDirName));
+    OFCHECK(OFStandard::deleteDirectory(dirName));
+    OFCHECK(!OFStandard::dirExists(dirName));
+    // the directory does not exist anymore
+    OFCHECK(!OFStandard::deleteDirectory(dirName));
+    OFCHECK(!OFStandard::deleteDirectory(""));
+    OFCHECK(!OFStandard::deleteDirectory(OFFilename()));
+    // a file is not deleted
+    OFTempFile temp;
+    OFCHECK(temp.getStatus().good());
+    OFCHECK(!OFStandard::deleteDirectory(temp.getFilename()));
+    OFCHECK(OFStandard::fileExists(temp.getFilename()));
+}
+
 OFTEST(ofstd_testPaths_wideChars)
 {
 #if defined(WIDE_CHAR_FILE_IO_FUNCTIONS) && defined(_WIN32)
@@ -400,9 +419,9 @@ OFTEST(ofstd_testPaths_wideChars)
     OFCHECK(OFStandard::createDirectory(newDir.getCharPointer(), rootDir).good());
     OFCHECK(OFStandard::dirExists(L"wide_test_dir\\new_dir"));
     free(currentDir);
-    OFCHECK_EQUAL(_wrmdir(L"wide_test_dir\\new_dir"), 0);
-    OFCHECK_EQUAL(_wrmdir(L"wide_test_dir\\sub_dir"), 0);
-    OFCHECK_EQUAL(_wrmdir(L"wide_test_dir"), 0);
+    OFCHECK(OFStandard::deleteDirectory(L"wide_test_dir\\new_dir"));
+    OFCHECK(OFStandard::deleteDirectory(L"wide_test_dir\\sub_dir"));
+    OFCHECK(OFStandard::deleteDirectory(L"wide_test_dir"));
 #else
     OFTEST_LOG_SKIPPED("wide character file I/O");
 #endif
@@ -443,8 +462,8 @@ OFTEST(ofstd_OFStandard_dirExists)
     OFCHECK(!OFStandard::fileExists(dirName));
     OFCHECK(OFStandard::createDirectory(subDirName, "").good());
     OFCHECK(OFStandard::dirExists(subDirName));
-    OFCHECK_EQUAL(rmdir(subDirName.c_str()), 0);
-    OFCHECK_EQUAL(rmdir(dirName.c_str()), 0);
+    OFCHECK(OFStandard::deleteDirectory(subDirName));
+    OFCHECK(OFStandard::deleteDirectory(dirName));
 #endif
 }
 
@@ -485,13 +504,8 @@ OFTEST(ofstd_OFStandard_searchDirectoryRecursively)
 #endif
 
     OFCHECK(OFStandard::deleteFile(filename));
-#ifdef HAVE_WINDOWS_H
-    OFCHECK_EQUAL(_rmdir(subDirName.c_str()), 0);
-    OFCHECK_EQUAL(_rmdir(dirName.c_str()), 0);
-#else
-    OFCHECK_EQUAL(rmdir(subDirName.c_str()), 0);
-    OFCHECK_EQUAL(rmdir(dirName.c_str()), 0);
-#endif
+    OFCHECK(OFStandard::deleteDirectory(subDirName));
+    OFCHECK(OFStandard::deleteDirectory(dirName));
 }
 
 OFTEST(ofstd_OFStandard_getFileSize)

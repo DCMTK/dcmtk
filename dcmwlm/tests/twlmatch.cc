@@ -40,28 +40,10 @@
 #include "dcmtk/ofstd/oftempf.h"
 #include "dcmtk/ofstd/oftest.h"
 
-#ifdef _WIN32
-#include <direct.h>
-#endif
-#ifdef HAVE_UNISTD_H
-BEGIN_EXTERN_C
-#include <unistd.h>
-END_EXTERN_C
-#endif
-
 // AE title used as the worklist sub-directory; must be a valid filesystem AE title.
 #define VET_AETITLE "VETWL"
 
 // ----- Small filesystem helpers -------------------------------------------
-
-static void removeDir(const OFString& path)
-{
-#ifdef _WIN32
-    _rmdir(path.c_str());
-#else
-    rmdir(path.c_str());
-#endif
-}
 
 // Create an empty file (used for the worklist lock file).
 static OFBool touchFile(const OFString& path)
@@ -324,6 +306,6 @@ OFTEST(dcmwlm_vetmed_matching)
     // ----- Clean up the temporary worklist database. -----
     OFStandard::deleteFile(wlFile);
     OFStandard::deleteFile(lockFile);
-    removeDir(aeDir);
-    removeDir(rootDir);
+    OFStandard::deleteDirectory(aeDir);
+    OFStandard::deleteDirectory(rootDir);
 }

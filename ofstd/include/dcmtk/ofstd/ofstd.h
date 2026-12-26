@@ -565,6 +565,18 @@ class DCMTK_OFSTD_EXPORT OFStandard
     static OFCondition createDirectory(const OFFilename &dirName,
                                        const OFFilename &rootDir);
 
+    /** delete given directory from filesystem. This is only possible if the directory is
+     *  empty, i.e. neither files nor sub-directories are deleted automatically.
+     *  @param dirName name of the directory to delete. This name may contain wide
+     *    characters if support is enabled. Since there are various constructors for the
+     *    OFFilename class, a "char *", "OFString" or "wchar_t *" can also be passed
+     *    directly to this parameter.
+     *  @return OFTrue if deleting the directory was successful, OFFalse otherwise. On most
+     *    systems, the 'errno' variable is also set to a system-specific error code in case
+     *    of failure.
+     */
+    static OFBool deleteDirectory(const OFFilename &dirName);
+
     /** copy an existing file to a new file
      *  @param sourceFilename name of the existing file (including directory) to be copied.
      *    This filename may contain wide characters if support enabled. Since there are various

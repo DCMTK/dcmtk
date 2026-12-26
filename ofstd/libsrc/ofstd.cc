@@ -156,7 +156,7 @@ END_EXTERN_C
 #define WIN32_LEAN_AND_MEAN
 #include <winsock2.h>
 #include <windows.h>     /* for GetFileAttributes() */
-#include <direct.h>      /* for _mkdir() */
+#include <direct.h>      /* for _mkdir() and _rmdir() */
 #include <lm.h>          /* for NetWkstaUserGetInfo */
 #include <ws2tcpip.h>    /* for struct sockaddr_in6 */
 #ifndef R_OK /* Windows defines access() but not the constants */
@@ -1472,6 +1472,28 @@ OFCondition OFStandard::createDirectory(const OFFilename &dirName,
         }
     }
     return status;
+}
+
+
+OFBool OFStandard::deleteDirectory(const OFFilename &dirName)
+{
+    int err = -1;
+    /* avoid NULL or empty string passed to rmdir() */
+    if (!dirName.isEmpty())
+    {
+#if defined(WIDE_CHAR_FILE_IO_FUNCTIONS) && defined(_WIN32)
+        /* check whether to use the wide-char version of the API function */
+        if (dirName.usesWideChars())
+            err = _wrmdir(dirName.getWideCharPointer());
+        else
+#endif
+#ifdef HAVE_WINDOWS_H
+            err = _rmdir(dirName.getCharPointer());
+#else
+            err = rmdir(dirName.getCharPointer());
+#endif
+    }
+    return (err == 0);
 }
 
 
