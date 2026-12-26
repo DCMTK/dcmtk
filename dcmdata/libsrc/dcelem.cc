@@ -466,6 +466,12 @@ OFCondition DcmElement::getOFStringArray(OFString &value,
 }
 
 
+OFBool DcmElement::usesHexFormatForStringOutput() const
+{
+    return OFFalse;
+}
+
+
 OFCondition DcmElement::getUint8Array(Uint8 * & /*val*/)
 {
     errorFlag = EC_IllegalCall;

@@ -625,6 +625,12 @@ OFCondition DcmOtherByteOtherWord::getOFStringArray(OFString &stringVal,
 }
 
 
+OFBool DcmOtherByteOtherWord::usesHexFormatForStringOutput() const
+{
+    return OFTrue;
+}
+
+
 // ********************************
 
 

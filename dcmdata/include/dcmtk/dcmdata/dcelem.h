@@ -359,7 +359,8 @@ class DCMTK_DCMDATA_EXPORT DcmElement
      *  otherwise an error is returned.
      *  @param str value returned in this parameter upon success
      *  @param pos position in multi-valued attribute
-     *  @param normalize true if string is to be normalized (e.g. trailing space characters to be trimmed)
+     *  @param normalize true if string is to be normalized (e.g. trailing space characters
+     *    to be trimmed)
      *  @return EC_Normal upon success, an error code otherwise
      */
     virtual OFCondition getOFString(OFString &str,
@@ -377,6 +378,14 @@ class DCMTK_DCMDATA_EXPORT DcmElement
      */
     virtual OFCondition getOFStringArray(OFString &value,
                                          OFBool normalize = OFTrue);
+
+    /** check whether getOFString() and getOFStringArray() output the element value in
+     *  hexadecimal format.  This applies to a sequence of bytes or words (e.g. in case
+     *  of OB, OW and UN), but not to character strings and numbers (including OD, OF,
+     *  OL and OV).
+     *  @return OFTrue if the hexadecimal format is used, OFFalse otherwise
+     */
+    virtual OFBool usesHexFormatForStringOutput() const;
 
     /** get a pointer to the element value of the current element as type string.
      *  Requires element to be of corresponding VR, otherwise an error is returned.

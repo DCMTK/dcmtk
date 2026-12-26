@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2025, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -259,6 +259,12 @@ class DCMTK_DCMDATA_EXPORT DcmOtherByteOtherWord
      */
     virtual OFCondition getOFStringArray(OFString &stringVal,
                                          OFBool normalize = OFTrue);
+
+    /** check whether getOFString() and getOFStringArray() output the element value in
+     *  hexadecimal format
+     *  @return always returns OFTrue
+     */
+    virtual OFBool usesHexFormatForStringOutput() const;
 
     /** set element value to given 8 bit data.
      *  This method is only applicable to non-OW data, e.g. OB.
