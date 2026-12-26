@@ -3143,7 +3143,7 @@ OFCondition DcmItem::findAndGetSequence(const DcmTagKey &seqTagKey,
                     status = EC_MemoryExhausted;
             }
         } else
-            status = EC_InvalidVR;
+            status = EC_UnexpectedVR;
     }
     if (status.bad())
     {
@@ -3198,7 +3198,7 @@ OFCondition DcmItem::findAndGetSequenceItem(const DcmTagKey &seqTagKey,
                 } else
                     status = EC_IllegalParameter;
             } else
-                status = EC_InvalidVR;
+                status = EC_UnexpectedVR;
         } else
             status = EC_CorruptedData;
     }
@@ -3234,7 +3234,7 @@ OFCondition DcmItem::findOrCreateSequenceItem(const DcmTag &seqTag,
             if ((delem->ident() == EVR_SQ) || (delem->ident() == EVR_pixelSQ))
                 sequence = OFstatic_cast(DcmSequenceOfItems *, delem);
             else
-                status = EC_InvalidVR;
+                status = EC_UnexpectedVR;
         } else
             status = EC_CorruptedData;
     } else {
@@ -3378,7 +3378,7 @@ OFCondition DcmItem::findAndDeleteSequenceItem(const DcmTagKey &seqTagKey,
                 else
                     status = EC_IllegalParameter;
             } else
-                status = EC_InvalidVR;
+                status = EC_UnexpectedVR;
         } else
             status = EC_CorruptedData;
     }
@@ -4523,7 +4523,7 @@ OFCondition DcmItem::insertSequenceItem(const DcmTag &seqTag,
                 if ((delem->ident() == EVR_SQ) || (delem->ident() == EVR_pixelSQ))
                     sequence = OFstatic_cast(DcmSequenceOfItems *, delem);
                 else
-                    status = EC_InvalidVR;
+                    status = EC_UnexpectedVR;
             } else
                 status = EC_CorruptedData;
         } else {

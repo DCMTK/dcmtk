@@ -100,7 +100,7 @@ const unsigned short OFM_dcmsr_cmr = 210;   ///< submodule dcmsr/cmr
 extern DCMTK_DCMDATA_EXPORT const OFConditionConst EC_InvalidTag;
 /// Tag not found
 extern DCMTK_DCMDATA_EXPORT const OFConditionConst EC_TagNotFound;
-/// Invalid VR
+/// Invalid VR, i.e. the given VR itself is invalid or unknown (also see EC_UnexpectedVR)
 extern DCMTK_DCMDATA_EXPORT const OFConditionConst EC_InvalidVR;
 /// Invalid stream
 extern DCMTK_DCMDATA_EXPORT const OFConditionConst EC_InvalidStream;
@@ -160,7 +160,7 @@ extern DCMTK_DCMDATA_EXPORT const OFConditionConst EC_ItemDelimitationItemMissin
 extern DCMTK_DCMDATA_EXPORT const OFConditionConst EC_PrematureSequDelimitationItem;
 /// Invalid DICOMDIR, e.g. corrupted data structures
 extern DCMTK_DCMDATA_EXPORT const OFConditionConst EC_InvalidDICOMDIR;
-/// Unknown VR, e.g. tag not found in data dictionary
+/// Unknown VR, e.g. tag not found in data dictionary (also see EC_InvalidVR)
 extern DCMTK_DCMDATA_EXPORT const OFConditionConst EC_UnknownVR;
 /// Invalid value, e.g. element value has been provided that does not match the VR
 extern DCMTK_DCMDATA_EXPORT const OFConditionConst EC_InvalidValue;
@@ -220,6 +220,8 @@ extern DCMTK_DCMDATA_EXPORT const OFConditionConst EC_NestingDepthLimitExceeded;
 extern DCMTK_DCMDATA_EXPORT const OFConditionConst EC_PathConditionNotMet;
 /// Maximum element value length exceeded (memory exhaustion protection)
 extern DCMTK_DCMDATA_EXPORT const OFConditionConst EC_ElementLengthLimitExceeded;
+/// Unexpected VR, i.e. the element does not have the required or a supported VR
+extern DCMTK_DCMDATA_EXPORT const OFConditionConst EC_UnexpectedVR;
 
 ///@}
 

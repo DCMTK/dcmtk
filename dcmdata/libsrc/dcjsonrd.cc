@@ -372,7 +372,7 @@ OFCondition DcmJSONReader::storeInlineBinaryValue(
     else
     {
         DCMDATA_ERROR("invalid VR Type for inline value");
-        return EC_InvalidVR;
+        return EC_UnexpectedVR;
     }
 
     if (result.bad())
@@ -453,7 +453,7 @@ OFCondition DcmJSONReader::storeBulkValue(
     else
     {
         DCMDATA_ERROR("invalid VR Type for bulk data");
-        return EC_InvalidVR;
+        return EC_UnexpectedVR;
     }
 
     if (result.bad())

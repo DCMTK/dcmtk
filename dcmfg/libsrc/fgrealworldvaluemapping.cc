@@ -519,7 +519,7 @@ OFCondition FGRealWorldValueMapping::RWVMItem::getUSorSS(DcmItem& item,
         else
         {
             DCMFG_ERROR("Illegal VR " << DcmVR(evr).getVRName() << " for tag " << DcmTag(key).getTagName());
-            result = EC_InvalidVR;
+            result = EC_UnexpectedVR;
         }
     }
     return result;

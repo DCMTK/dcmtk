@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1997-2024, OFFIS e.V.
+ *  Copyright (C) 1997-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -224,7 +224,7 @@ OFCondition DcmCodec::updateImageType(DcmItem *dataset)
         } else {
           /* cannot overwrite value with wrong VR (should never happen) */
           DCMDATA_ERROR("DcmCodec: Internal ERROR: Cannot update element ImageType " << DCM_ImageType << " with wrong VR");
-          return EC_InvalidVR;
+          return EC_UnexpectedVR;
         }
       }
     }

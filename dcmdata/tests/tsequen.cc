@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2019-2025, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2019-2026, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -108,4 +108,30 @@ OFTEST(dcmdata_findAndGetSequenceItem)
     /* now, it should work */
     OFCHECK(dataset.findAndGetSequenceItem(DCM_OtherPatientIDsSequence, item, 1).good());
     OFCHECK(dataset.findAndGetSequenceItem(DCM_PixelData, item, 1).good());
+}
+
+
+OFTEST(dcmdata_accessSequenceWithUnexpectedVR)
+{
+    DcmDataset dataset;
+    DcmSequenceOfItems *sequence = NULL;
+    DcmItem *item = NULL;
+    /* add an element that is not a sequence */
+    OFCHECK(dataset.putAndInsertString(DCM_PatientID, "4711").good());
+    /* and try to access it as if it were a sequence */
+    OFCHECK(dataset.findAndGetSequence(DCM_PatientID, sequence) == EC_UnexpectedVR);
+    OFCHECK(sequence == NULL);
+    OFCHECK(dataset.findAndGetSequenceItem(DCM_PatientID, item) == EC_UnexpectedVR);
+    OFCHECK(item == NULL);
+    OFCHECK(dataset.findOrCreateSequenceItem(DCM_PatientID, item) == EC_UnexpectedVR);
+    OFCHECK(item == NULL);
+    OFCHECK(dataset.findAndDeleteSequenceItem(DCM_PatientID, 0) == EC_UnexpectedVR);
+    /* the new item is not inserted, so it has to be deleted */
+    DcmItem *newItem = new DcmItem();
+    OFCHECK(dataset.insertSequenceItem(DCM_PatientID, newItem) == EC_UnexpectedVR);
+    delete newItem;
+    /* the element is still unchanged */
+    OFString value;
+    OFCHECK(dataset.findAndGetOFString(DCM_PatientID, value).good());
+    OFCHECK_EQUAL(value, "4711");
 }

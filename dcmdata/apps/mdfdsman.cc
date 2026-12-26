@@ -689,7 +689,7 @@ OFCondition MdfDatasetManager::checkCondition(const MdfCondition& condition)
         if (vr.isForInternalUseOnly())
         {
             OFLOG_ERROR(mdfdsmanLogger, "Unexpected VR for condition check.");
-            return EC_InvalidVR;
+            return EC_UnexpectedVR;
         }
         // make sure that check does not address element value that is out of bounds
         int compareResult = 0;
@@ -729,7 +729,7 @@ OFCondition MdfDatasetManager::checkCondition(const MdfCondition& condition)
         // give up otherwise
         else { // no specifications defined. no compare possible
             OFLOG_ERROR(mdfdsmanLogger, "Not a String and not a Number, no Compares possible: " << vr.getVRName());
-            return EC_InvalidVR;
+            return EC_UnexpectedVR;
         }
         // bail out if comparison itself failed (e.g. invalid value for VR)
         if (err.bad())

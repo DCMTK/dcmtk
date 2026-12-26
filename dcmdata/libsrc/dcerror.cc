@@ -94,6 +94,7 @@ makeOFConditionConst(EC_CommandLineFailed,               OFM_dcmdata, 68, OF_err
 makeOFConditionConst(EC_NestingDepthLimitExceeded,       OFM_dcmdata, 69, OF_error, "Maximum sequence nesting depth exceeded"    );
 makeOFConditionConst(EC_PathConditionNotMet,             OFM_dcmdata, 70, OF_error, "Path condition not met"                     );
 makeOFConditionConst(EC_ElementLengthLimitExceeded,      OFM_dcmdata, 71, OF_error, "Maximum element value length exceeded"      );
+makeOFConditionConst(EC_UnexpectedVR,                    OFM_dcmdata, 72, OF_error, "Unexpected VR"                              );
 
 
 const unsigned short EC_CODE_CannotSelectCharacterSet     = 35;

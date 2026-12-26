@@ -139,7 +139,7 @@ OFCondition IODICCProfileModule::getICCProfile(const Uint8*& value, Uint32& numB
         }
         else
         {
-            result = EC_InvalidVR;
+            result = EC_UnexpectedVR;
         }
     }
     delete elem; // clean up, we copied the value already
