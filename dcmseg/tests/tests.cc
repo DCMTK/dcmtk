@@ -42,6 +42,7 @@ OFTEST_REGISTER(dcmseg_get_frame_range);
 OFTEST_REGISTER(dcmseg_overlap_groups);
 OFTEST_REGISTER(dcmseg_overlap_all_sizes);
 OFTEST_REGISTER(dcmseg_overlap_fractional);
+OFTEST_REGISTER(dcmseg_overlap_invalid_segment_number);
 OFTEST_REGISTER(dcmseg_overlap_oblique);
 OFTEST_REGISTER(dcmseg_load_without_value_checks);
 OFTEST_REGISTER(dcmseg_read_fg_without_value_checks);

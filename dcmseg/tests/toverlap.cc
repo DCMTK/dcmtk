@@ -25,6 +25,7 @@
 #include "dcmtk/dcmfg/fgpixmsr.h"
 #include "dcmtk/dcmfg/fgplanor.h"
 #include "dcmtk/dcmfg/fgplanpo.h"
+#include "dcmtk/dcmfg/fgseg.h"
 #include "dcmtk/dcmseg/overlaputil.h"
 #include "dcmtk/dcmseg/segdoc.h"
 #include "dcmtk/dcmseg/segment.h"
@@ -268,6 +269,70 @@ OFTEST(dcmseg_overlap_fractional)
                 OFCHECK_EQUAL(OFstatic_cast(int, matrix[i][j]), expected[i][j]);
             }
         }
+    }
+}
+
+// Check that frames are assigned to their segments, and that Referenced Segment
+// Numbers that are too large or missing are rejected. In this case, calling the
+// same method again must fail, too, i.e. it must not return incomplete results
+// of the first call. After correcting the number, all methods must succeed.
+OFTEST(dcmseg_overlap_invalid_segment_number)
+{
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    const char* axial[] = { "1.0", "0.0", "0.0", "0.0", "1.0", "0.0" };
+    OFunique_ptr<DcmSegmentation> seg(createSeg(2, 4, 2, axial));
+    if (!seg)
+        return;
+    Uint8 pixels[8] = { 1, 0, 0, 0, 0, 0, 0, 0 };
+    addFrame(seg.get(), 1, pixels, "0.0", "0.0", "0.0");
+    addFrame(seg.get(), 2, pixels, "0.0", "0.0", "1.0");
+    addFrame(seg.get(), 1, pixels, "0.0", "0.0", "2.0");
+    FGSegmentation* segFG
+        = OFstatic_cast(FGSegmentation*, seg->getFunctionalGroups().get(1, DcmFGTypes::EFG_SEGMENTATION));
+    OFCHECK(segFG != NULL);
+    if (!segFG)
+        return;
+
+    OverlapUtil util;
+    util.setSegmentationObject(seg.get());
+    OFVector<Uint32> frames;
+    OverlapUtil::SegmentsByPosition segments;
+    OverlapUtil::OverlapMatrix matrix;
+    // There are only two segments. The value 0 means that the number is missing.
+    const Uint16 invalid[] = { 3, 65535, 0 };
+    for (size_t i = 0; i < 3; ++i)
+    {
+        if (invalid[i] != 0)
+            OFCHECK(segFG->setReferencedSegmentNumber(invalid[i]).good());
+        else
+            segFG->clearData();
+        util.clear();
+        for (int call = 0; call < 2; ++call)
+        {
+            OFCHECK(util.getFramesForSegment(1, frames).bad());
+            OFCHECK(util.getSegmentsByPosition(segments).bad());
+            OFCHECK(util.getOverlapMatrix(matrix).bad());
+        }
+
+        OFCHECK(segFG->setReferencedSegmentNumber(2).good());
+        OFCHECK(util.getFramesForSegment(1, frames).good());
+        OFCHECK_EQUAL(frames.size(), 2);
+        if (frames.size() == 2)
+        {
+            OFCHECK_EQUAL(frames[0], 0);
+            OFCHECK_EQUAL(frames[1], 2);
+        }
+        OFCHECK(util.getFramesForSegment(2, frames).good());
+        OFCHECK_EQUAL(frames.size(), 1);
+        if (frames.size() == 1)
+            OFCHECK_EQUAL(frames[0], 1);
+        OFCHECK(util.getFramesForSegment(3, frames).bad());
+        OFCHECK(util.getSegmentsByPosition(segments).good());
+        OFCHECK_EQUAL(segments.size(), 3);
+        OFCHECK(util.getOverlapMatrix(matrix).good());
+        OFCHECK_EQUAL(matrix.size(), 2);
     }
 }
 

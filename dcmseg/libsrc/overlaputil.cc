@@ -110,10 +110,10 @@ OFCondition OverlapUtil::getFramesForSegment(const Uint32 segmentNumber, OFVecto
             return EC_IllegalParameter;
         }
         Uint32 numFrames = static_cast<Uint32>(m_seg->getNumberOfFrames());
-        m_framesForSegment.clear();
-        m_framesForSegment.resize(m_seg->getNumberOfSegments());
-        // Get Segmentation FG for each frame and remember the segment number for each frame
-        // in the vector m_segmentsForFrame
+        const size_t numSegments = m_seg->getNumberOfSegments();
+        // Get Segmentation FG for each frame and remember the frame number for its segment.
+        // The result is only stored in m_framesForSegment if there was no error.
+        OFVector<OFVector<Uint32> > framesForSegment(numSegments);
         for (Uint32 f = 0; f < numFrames; f++)
         {
             FGBase* group         = NULL;
@@ -124,14 +124,21 @@ OFCondition OverlapUtil::getFramesForSegment(const Uint32 segmentNumber, OFVecto
             {
                 Uint16 segNum    = 0;
                 OFCondition cond = segFG->getReferencedSegmentNumber(segNum);
-                if (cond.good() && segNum > 0)
+                if (cond.good() && segNum > 0 && (segNum <= numSegments))
                 {
-                    m_framesForSegment[segNum - 1].push_back(f); // physical frame number for segment
+                    framesForSegment[segNum - 1].push_back(f); // physical frame number for segment
                 }
                 else if (segNum == 0)
                 {
                     DCMSEG_WARN("getFramesForSegment(): Referenced Segment Number is 0 (not permitted) for frame #"
                                 << f << ", ignoring");
+                    return EC_InvalidValue;
+                }
+                else if (segNum > numSegments)
+                {
+                    DCMSEG_ERROR("getFramesForSegment(): Found Referenced Segment Number "
+                                 << segNum << " for frame #" << f << " but only " << numSegments
+                                 << " segments are present, cannot add segment");
                     return EC_InvalidValue;
                 }
                 else
@@ -143,6 +150,7 @@ OFCondition OverlapUtil::getFramesForSegment(const Uint32 segmentNumber, OFVecto
                 }
             }
         }
+        m_framesForSegment.swap(framesForSegment);
     }
     frames = m_framesForSegment[segmentNumber - 1];
     return EC_Normal;
@@ -345,8 +353,14 @@ OFCondition OverlapUtil::getSegmentsByPosition(SegmentsByPosition& result)
         }
         if (cond.bad())
         {
+            // Do not keep incomplete results, otherwise the next call would return them
+            m_segmentsByPosition.clear();
             break;
         }
+    }
+    if (cond.good())
+    {
+        result = m_segmentsByPosition;
     }
     // print segments per logical frame  if debug log level is enabled
     if (cond.good() && DCM_dcmsegLogger.isEnabledFor(OFLogger::DEBUG_LOG_LEVEL))
