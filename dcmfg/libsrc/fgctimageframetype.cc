@@ -79,7 +79,7 @@ OFCondition FGCTImageFrameType::read(DcmItem& item)
     if (result.bad())
         return result;
 
-    DcmIODUtil::getAndCheckElementFromDataset(*seqItem, m_FrameType, "4", "1", "CTImageFrameTypeMacro");
+    DcmIODUtil::getAndCheckElementFromDataset(*seqItem, m_FrameType, "4-5", "1", "CTImageFrameTypeMacro");
     DcmIODUtil::getAndCheckElementFromDataset(*seqItem, m_PixelPresentation, "1", "1", "CTImageFrameTypeMacro");
     DcmIODUtil::getAndCheckElementFromDataset(*seqItem, m_VolumetricProperties, "1", "1", "CTImageFrameTypeMacro");
     DcmIODUtil::getAndCheckElementFromDataset(
@@ -96,7 +96,7 @@ OFCondition FGCTImageFrameType::write(DcmItem& item)
         return result;
 
     // --- write frame content macro attributes ---
-    DcmIODUtil::copyElementToDataset(result, *seqItem, m_FrameType, "4", "1", "CTImageFrameTypeMacro");
+    DcmIODUtil::copyElementToDataset(result, *seqItem, m_FrameType, "4-5", "1", "CTImageFrameTypeMacro");
     DcmIODUtil::copyElementToDataset(result, *seqItem, m_PixelPresentation, "1", "1", "CTImageFrameTypeMacro");
     DcmIODUtil::copyElementToDataset(result, *seqItem, m_VolumetricProperties, "1", "1", "CTImageFrameTypeMacro");
     DcmIODUtil::copyElementToDataset(
@@ -175,7 +175,7 @@ OFCondition FGCTImageFrameType::getVolumeBasedCalculationTechnique(OFString& val
 
 OFCondition FGCTImageFrameType::setFrameType(const OFString& value, const OFBool checkValue)
 {
-    OFCondition result = (checkValue) ? DcmCodeString::checkStringValue(value, "4") : EC_Normal;
+    OFCondition result = (checkValue) ? DcmCodeString::checkStringValue(value, "4-5") : EC_Normal;
     if (result.good())
         result = m_FrameType.putOFStringArray(value);
     return result;

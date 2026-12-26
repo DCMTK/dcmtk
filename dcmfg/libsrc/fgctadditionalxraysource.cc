@@ -306,7 +306,7 @@ OFCondition FGCTAdditionalXRaySource::FGCTAdditionalXRaySourceItem::setDataColle
 OFCondition FGCTAdditionalXRaySource::FGCTAdditionalXRaySourceItem::setFocalSpots(const OFString& value,
                                                                                   const OFBool checkValue)
 {
-    OFCondition result = (checkValue) ? DcmDecimalString::checkStringValue(value, "1") : EC_Normal;
+    OFCondition result = (checkValue) ? DcmDecimalString::checkStringValue(value, "1-n") : EC_Normal;
     if (result.good())
         result = m_FocalSpots.putString(value.c_str());
     return result;
@@ -330,7 +330,7 @@ OFCondition FGCTAdditionalXRaySource::FGCTAdditionalXRaySourceItem::setFilterTyp
 OFCondition FGCTAdditionalXRaySource::FGCTAdditionalXRaySourceItem::setFilterMaterial(const OFString& value,
                                                                                       const OFBool checkValue)
 {
-    OFCondition result = (checkValue) ? DcmCodeString::checkStringValue(value, "1") : EC_Normal;
+    OFCondition result = (checkValue) ? DcmCodeString::checkStringValue(value, "1-n") : EC_Normal;
     if (result.good())
         result = m_FilterMaterial.putString(value.c_str());
     return result;

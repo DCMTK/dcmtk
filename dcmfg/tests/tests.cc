@@ -63,5 +63,9 @@ OFTEST_REGISTER(dcmfg_fginterface_convert_shared_to_perframe);
 OFTEST_REGISTER(dcmfg_fginterface_write_1based_frames);
 OFTEST_REGISTER(dcmfg_fginterface_write_parallel_gaps);
 OFTEST_REGISTER(dcmfg_fginterface_pixel_value_transformation);
+OFTEST_REGISTER(dcmfg_ct_image_frame_type_five_values);
+OFTEST_REGISTER(dcmfg_ct_xray_details);
+OFTEST_REGISTER(dcmfg_ct_additional_xray_source);
+OFTEST_REGISTER(dcmfg_irradiation_event_identification_multiple);
 
 OFTEST_MAIN("dcmfg")

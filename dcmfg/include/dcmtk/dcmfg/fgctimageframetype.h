@@ -182,9 +182,10 @@ public:
     // --- set() functionality ---
 
     /** Set Frame Type
-     *  @param  value Value that should be set
-     *  @param  checkValue Check 'value'. Not evaluated (here for consistency
-     *          with other setter functions).
+     *  @param  value Value that should be set. Consists of four values, or five
+     *          values for multi-energy CT acquisitions.
+     *  @param  checkValue Check 'value' for conformance with VR (CS) and VM (4-5)
+     *          if enabled
      *  @return EC_Normal, if value was set, error otherwise
      */
     virtual OFCondition setFrameType(const OFString& value, const OFBool checkValue = OFTrue);
@@ -240,7 +241,7 @@ public:
 private:
     /* Content of CT Image Frame Type Macro */
 
-    /// Frame Type (CS, VM 4, Required type 1)
+    /// Frame Type (CS, VM 4-5, Required type 1)
     DcmCodeString m_FrameType;
 
     /// Pixel Presentation (CS, 1, 1)

@@ -254,7 +254,8 @@ public:
 
         /** Set FocalSpots
          *  Used nominal size of the focal spot in mm.
-         *  @param  value Value to be set (single value only) or "" for no value
+         *  @param  value Value to be set (multiple values are separated by backslash)
+         *          or "" for no value
          *  @param  checkValue Check 'value' for conformance with VR (DS) and VM (1-n) if enabled
          *  @return EC_Normal if successful, an error code otherwise
          */
@@ -278,7 +279,8 @@ public:
 
         /** Set FilterMaterial
          *  The X-Ray absorbing material used in the filter.
-         *  @param  value Value to be set (single value only) or "" for no value
+         *  @param  value Value to be set (multiple values are separated by backslash)
+         *          or "" for no value
          *  @param  checkValue Check 'value' for conformance with VR (CS) and VM (1-n) if enabled
          *  @return EC_Normal if successful, an error code otherwise
          */

@@ -109,3 +109,28 @@ OFTEST(dcmfg_ct_image_frame_type)
     OFCHECK(clone->compare(fg) == 0);
     delete clone;
 }
+
+// Check that Frame Type can be set, written and read with five values as required for
+// multi-energy CT acquisitions, while three or six values are still rejected.
+OFTEST(dcmfg_ct_image_frame_type_five_values)
+{
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    FGCTImageFrameType fg;
+    OFCHECK(fg.setFrameType("ORIGINAL\\PRIMARY\\VOLUME").bad());
+    OFCHECK(fg.setFrameType("ORIGINAL\\PRIMARY\\VOLUME\\NONE\\VMI\\VMI").bad());
+    OFCHECK(fg.setFrameType("ORIGINAL\\PRIMARY\\VOLUME\\NONE\\VMI").good());
+    OFCHECK(fg.setPixelPresentation(FGCTImageFrameType::E_PixelPres_Monochrome).good());
+    OFCHECK(fg.setVolumetricProperties(FGCTImageFrameType::E_VolProp_Volume).good());
+    OFCHECK(fg.setVolumeBasedCalculationTechnique(FGCTImageFrameType::DT_VolBasedCalcTechnique_VolumeRender).good());
+
+    // Write functional group, and read it again
+    DcmItem dest_item;
+    OFCHECK(fg.write(dest_item).good());
+    FGCTImageFrameType fg_for_read;
+    OFCHECK(fg_for_read.read(dest_item).good());
+    OFString val;
+    OFCHECK(fg_for_read.getFrameType(val, -1 /* all components */).good());
+    OFCHECK_EQUAL(val, "ORIGINAL\\PRIMARY\\VOLUME\\NONE\\VMI");
+}

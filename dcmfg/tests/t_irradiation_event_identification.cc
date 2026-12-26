@@ -89,3 +89,23 @@ OFTEST(dcmfg_irradiation_event_identification)
     OFCHECK(clone->compare(fg) == 0);
     delete clone;
 }
+
+// Check that more than one Irradiation Event UID can be set, written and read since the
+// attribute has a VM of 1-n.
+OFTEST(dcmfg_irradiation_event_identification_multiple)
+{
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    FGIrradiationEventIdentification fg;
+    OFCHECK(fg.setIrradiationEventUID("1.2.3.4\\1.2.3.5").good());
+
+    // Write functional group, and read it again
+    DcmItem dest_item;
+    OFCHECK(fg.write(dest_item).good());
+    FGIrradiationEventIdentification fg_for_read;
+    OFCHECK(fg_for_read.read(dest_item).good());
+    OFString val;
+    OFCHECK(fg_for_read.getIrradiationEventUID(val, -1 /* all components */).good());
+    OFCHECK_EQUAL(val, "1.2.3.4\\1.2.3.5");
+}

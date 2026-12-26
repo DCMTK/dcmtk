@@ -33,6 +33,7 @@
 #include "dcmtk/dcmdata/dcsequen.h"
 #include "dcmtk/dcmdata/dcuid.h"
 #include "dcmtk/dcmdata/dcvrda.h"
+#include "dcmtk/dcmdata/dcvrds.h"
 #include "dcmtk/dcmdata/dcvrtm.h"
 #include "dcmtk/ofstd/ofstd.h"
 #include "dcmtk/ofstd/ofstring.h"
@@ -445,14 +446,36 @@ OFCondition DcmIODUtil::getFloat64ValueFromElement(const DcmElement& delem, Floa
 
 OFCondition DcmIODUtil::getFloat64ValuesFromElement(const DcmElement& delem, OFVector<Float64>& result)
 {
-    Float64* floats  = NULL;
-    OFCondition cond = OFconst_cast(DcmElement&, delem).getFloat64Array(floats);
-    if (cond.good())
+    // cast away constness of delem; value modification can happen (eg. to remove padding)
+    DcmElement& elem = OFconst_cast(DcmElement&, delem);
+    OFCondition cond;
+    // getFloat64Array() is only available for elements that store Float64 values,
+    // so DS and FL need their own access method
+    if (elem.ident() == EVR_DS)
     {
-        size_t vm = OFconst_cast(DcmElement&, delem).getNumberOfValues();
-        for (size_t n = 0; n < vm; n++)
+        OFVector<Float64> values;
+        cond = OFstatic_cast(DcmDecimalString&, elem).getFloat64Vector(values);
+        if (cond.good())
         {
-            result.push_back(floats[n]);
+            result.insert(result.end(), values.begin(), values.end());
+        }
+    }
+    else if (elem.ident() == EVR_FL)
+    {
+        Float32* floats = NULL;
+        cond            = elem.getFloat32Array(floats);
+        if (cond.good())
+        {
+            result.insert(result.end(), floats, floats + elem.getNumberOfValues());
+        }
+    }
+    else
+    {
+        Float64* floats = NULL;
+        cond            = elem.getFloat64Array(floats);
+        if (cond.good())
+        {
+            result.insert(result.end(), floats, floats + elem.getNumberOfValues());
         }
     }
     return cond;
@@ -505,17 +528,18 @@ OFCondition DcmIODUtil::setFloat64ValuesOnElement(DcmElement& delem,
     }
     const unsigned long vmCount          = OFstatic_cast(unsigned long, values.size());
     OFVector<Float64>::const_iterator it = values.begin();
-    for (unsigned long count = 0; count < vmCount; count++)
+    if (check && (vmCount > 0))
+        result = DcmElement::checkVM(vmCount, vm);
+    // Remove old values first, since there might be more of them than new ones
+    if (result.good())
+        result = delem.clear();
+    for (unsigned long count = 0; result.good() && (count < vmCount); count++)
     {
         result = delem.putFloat64((*it), count);
         if (result.bad())
         {
             DCMIOD_WARN(delem.getTag() << ": Setting value "
                                        << " #" << count << " to \" " << *it << "\" not possible");
-        }
-        else if (check)
-        {
-            result = DcmElement::checkVM(vmCount, vm);
         }
         it++;
     }
@@ -540,17 +564,18 @@ OFCondition DcmIODUtil::setFloat32ValuesOnElement(DcmElement& delem,
     }
     const unsigned long vmCount          = OFstatic_cast(unsigned long, values.size());
     OFVector<Float32>::const_iterator it = values.begin();
-    for (unsigned long count = 0; count < vmCount; count++)
+    if (check && (vmCount > 0))
+        result = DcmElement::checkVM(vmCount, vm);
+    // Remove old values first, since there might be more of them than new ones
+    if (result.good())
+        result = delem.clear();
+    for (unsigned long count = 0; result.good() && (count < vmCount); count++)
     {
         result = delem.putFloat32((*it), count);
         if (result.bad())
         {
             DCMIOD_WARN(delem.getTag() << ": Setting value "
                                        << " #" << count << " to \" " << *it << "\" not possible");
-        }
-        else if (check)
-        {
-            result = DcmElement::checkVM(vmCount, vm);
         }
         it++;
     }
@@ -570,17 +595,18 @@ OFCondition DcmIODUtil::setUint16ValuesOnElement(DcmElement& delem,
     }
     const unsigned long vmCount         = OFstatic_cast(unsigned long, values.size());
     OFVector<Uint16>::const_iterator it = values.begin();
-    for (unsigned long count = 0; count < vmCount; count++)
+    if (check && (vmCount > 0))
+        result = DcmElement::checkVM(vmCount, vm);
+    // Remove old values first, since there might be more of them than new ones
+    if (result.good())
+        result = delem.clear();
+    for (unsigned long count = 0; result.good() && (count < vmCount); count++)
     {
         result = delem.putUint16((*it), count);
         if (result.bad())
         {
             DCMIOD_WARN(delem.getTag() << ": Setting value "
                                        << " #" << count << " to \" " << *it << "\" not possible");
-        }
-        else if (check)
-        {
-            result = DcmElement::checkVM(vmCount, vm);
         }
         it++;
     }

@@ -91,15 +91,15 @@ OFCondition FGPlaneOrientationVolume::setImageOrientationVolume(const Float64& r
 {
     OFCondition result = m_ImageOrientationVolume.putFloat64(rowX, 0);
     if (result.good())
-        m_ImageOrientationVolume.putFloat64(rowY, 1);
+        result = m_ImageOrientationVolume.putFloat64(rowY, 1);
     if (result.good())
-        m_ImageOrientationVolume.putFloat64(rowZ, 2);
+        result = m_ImageOrientationVolume.putFloat64(rowZ, 2);
     if (result.good())
-        m_ImageOrientationVolume.putFloat64(colX, 3);
+        result = m_ImageOrientationVolume.putFloat64(colX, 3);
     if (result.good())
-        m_ImageOrientationVolume.putFloat64(colY, 4);
+        result = m_ImageOrientationVolume.putFloat64(colY, 4);
     if (result.good())
-        m_ImageOrientationVolume.putFloat64(colZ, 5);
+        result = m_ImageOrientationVolume.putFloat64(colZ, 5);
     return result;
 }
 

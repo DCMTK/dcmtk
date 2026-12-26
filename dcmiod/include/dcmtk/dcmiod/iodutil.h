@@ -282,14 +282,15 @@ public:
      */
     static OFCondition getFloat64ValueFromElement(const DcmElement& delem, Float64& result, const unsigned long pos);
 
-    /** Get Float64 values from element
+    /** Get Float64 values from element. The element must have a VR of DS, FL or FD.
      *  @param  delem The element to get the value from
      *  @param  result Reference to variable in which the result should be stored.
      *  @return EC_Normal if successful, an error code otherwise
      */
     static OFCondition getFloat64ValuesFromElement(const DcmElement& delem, OFVector<Float64>& result);
 
-    /** Set a DcmElement's content from Float64 vector
+    /** Set a DcmElement's content from Float64 vector. Existing values are replaced;
+     *  they are kept if the check of the value multiplicity fails.
      *  @param  delem DICOM element to be filled
      *  @param  values Vector use as a source for the values
      *  @param  vm Value multiplicity (according to the data dictionary) to be
@@ -312,7 +313,8 @@ public:
      */
     static OFCondition getFloat32ValueFromElement(const DcmElement& delem, Float32& result, const unsigned long pos);
 
-    /** Set a DcmElement's content from Float32 vector
+    /** Set a DcmElement's content from Float32 vector. Existing values are replaced;
+     *  they are kept if the check of the value multiplicity fails.
      *  @param  delem DICOM element to be filled
      *  @param  values Vector use as a source for the values
      *  @param  vm Value multiplicity (according to the data dictionary) to be
@@ -327,7 +329,8 @@ public:
                                                  const OFString& vm,
                                                  const OFBool check);
 
-    /** Set a DcmElement's content from Uint16 vector
+    /** Set a DcmElement's content from Uint16 vector. Existing values are replaced;
+     *  they are kept if the check of the value multiplicity fails.
      *  @param  delem DICOM element to be filled
      *  @param  values Vector use as a source for the values
      *  @param  vm Value multiplicity (according to the data dictionary) to be

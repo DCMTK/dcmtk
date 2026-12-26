@@ -258,7 +258,7 @@ OFCondition FGCTXRayDetails::FGCTXRayDetailsItem::getFilterType(OFString& value,
 
 OFCondition FGCTXRayDetails::FGCTXRayDetailsItem::getFilterMaterial(OFString& value, const long pos)
 {
-    return DcmIODUtil::getStringValueFromElement(m_FilterType, value, pos);
+    return DcmIODUtil::getStringValueFromElement(m_FilterMaterial, value, pos);
 }
 
 OFCondition FGCTXRayDetails::FGCTXRayDetailsItem::getCalciumScoringMassFactorPatient(OFString& value, const long pos)
@@ -337,7 +337,7 @@ OFCondition FGCTXRayDetails::FGCTXRayDetailsItem::setCalciumScoringMassFactorPat
 OFCondition FGCTXRayDetails::FGCTXRayDetailsItem::setCalciumScoringMassFactorDevice(const OFVector<Float32>& values,
                                                                                     const bool checkValues)
 {
-    return DcmIODUtil::setFloat32ValuesOnElement(m_CalciumScoringMassFactorDevice, values, "1-n", checkValues);
+    return DcmIODUtil::setFloat32ValuesOnElement(m_CalciumScoringMassFactorDevice, values, "3", checkValues);
 }
 
 OFCondition FGCTXRayDetails::FGCTXRayDetailsItem::setEnergyWeightingFactor(const Float32 value, const bool /* checkValue */)

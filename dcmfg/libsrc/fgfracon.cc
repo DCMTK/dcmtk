@@ -231,8 +231,7 @@ OFCondition FGFrameContent::getFrameLabel(OFString& value, const signed long pos
 OFCondition FGFrameContent::setFrameAcquisitionNumber(const Uint16& value, const OFBool checkValue)
 {
     (void)checkValue;
-    m_FrameAcquisitonNumber.putUint16(value);
-    return EC_Normal;
+    return m_FrameAcquisitonNumber.putUint16(value);
 }
 
 OFCondition FGFrameContent::setFrameReferenceDateTime(const OFString& value, const OFBool checkValue)

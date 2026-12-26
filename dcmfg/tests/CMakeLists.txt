@@ -8,6 +8,7 @@ DCMTK_ADD_TEST_EXECUTABLE(dcmfg_tests
   t_ct_image_frame_type.cc
   t_ct_position.cc
   t_ct_table_dynamics.cc
+  t_ct_xray_details.cc
   t_deriv_image.cc
   t_fg_base.cc
   t_frame_content.cc

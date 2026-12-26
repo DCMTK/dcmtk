@@ -113,7 +113,8 @@ public:
     // --- set() functionality ---
 
     /** Set Irradiation Event UID
-     *  @param  value Value that should be set
+     *  @param  value Value that should be set (multiple values are separated by
+     *          backslash)
      *  @param  checkValue If OFTrue, basic checks are performed whether the value is
      *          valid for this attribute
      *  @return EC_Normal, if value was set, error otherwise
@@ -123,7 +124,7 @@ public:
 private:
     /* Content of Irradiation Event Identification FG */
 
-    /// Irradiation Event UID (UI, VM 1, Required type 1)
+    /// Irradiation Event UID (UI, VM 1-n, Required type 1)
     DcmUniqueIdentifier m_IrraditionEventUID;
 };
 

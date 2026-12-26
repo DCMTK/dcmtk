@@ -32,6 +32,7 @@ test_objs = t_concatenation_creator.o \
 	t_ct_image_frame_type.o \
 	t_ct_position.o \
 	t_ct_table_dynamics.o \
+	t_ct_xray_details.o \
 	t_deriv_image.o \
 	t_fg_base.o \
 	t_fginterface.o \

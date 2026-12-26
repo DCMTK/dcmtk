@@ -65,7 +65,7 @@ OFCondition FGIrradiationEventIdentification::read(DcmItem& item)
         return result;
 
     DcmIODUtil::getAndCheckElementFromDataset(
-        *seqItem, m_IrraditionEventUID, "1", "", "IrradiationEventIdentificationMacro");
+        *seqItem, m_IrraditionEventUID, "1-n", "", "IrradiationEventIdentificationMacro");
 
     return EC_Normal;
 }
@@ -80,7 +80,7 @@ OFCondition FGIrradiationEventIdentification::write(DcmItem& item)
 
     // --- write Irradiation Event Identification Sequence attributes ---
     DcmIODUtil::copyElementToDataset(
-        result, *seqItem, m_IrraditionEventUID, "1", "1", "IrradiationEventIdentificationMacro");
+        result, *seqItem, m_IrraditionEventUID, "1-n", "1", "IrradiationEventIdentificationMacro");
     return result;
 }
 
@@ -110,7 +110,7 @@ OFCondition FGIrradiationEventIdentification::getIrradiationEventUID(OFString& v
 
 OFCondition FGIrradiationEventIdentification::setIrradiationEventUID(const OFString& value, const OFBool checkValue)
 {
-    OFCondition result = (checkValue) ? DcmUniqueIdentifier::checkStringValue(value, "1") : EC_Normal;
+    OFCondition result = (checkValue) ? DcmUniqueIdentifier::checkStringValue(value, "1-n") : EC_Normal;
     if (result.good())
         result = m_IrraditionEventUID.putOFStringArray(value);
     return result;
