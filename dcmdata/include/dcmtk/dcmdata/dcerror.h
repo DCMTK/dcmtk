@@ -144,11 +144,11 @@ extern DCMTK_DCMDATA_EXPORT const OFConditionConst EC_ElemLengthLargerThanItem;
 extern DCMTK_DCMDATA_EXPORT const OFConditionConst EC_FileMetaInfoHeaderMissing;
 /// Item or sequence content larger than explicit 32-bit length field permits
 extern DCMTK_DCMDATA_EXPORT const OFConditionConst EC_SeqOrItemContentOverflow;
-/// Value Representation (VR) violated
+/// Value Representation (VR) violated (also see EC_InvalidValue)
 extern DCMTK_DCMDATA_EXPORT const OFConditionConst EC_ValueRepresentationViolated;
 /// Value Multiplicity (VM) violated
 extern DCMTK_DCMDATA_EXPORT const OFConditionConst EC_ValueMultiplicityViolated;
-/// Maximum VR length violated
+/// Maximum VR length violated (also see EC_ElementLengthLimitExceeded)
 extern DCMTK_DCMDATA_EXPORT const OFConditionConst EC_MaximumLengthViolated;
 /// Element length is larger than 16-bit length field permits
 extern DCMTK_DCMDATA_EXPORT const OFConditionConst EC_ElemLengthExceeds16BitField;
