@@ -696,6 +696,9 @@ class DCMTK_DCMDATA_EXPORT DcmItem
      *  occurs.
      *  @note Applicable to the following VRs: AE, AS, AT, CS, DA, DS, DT, FL, FD, IS, LO, LT, OB, OD,
      *    OF, OL, OV, OW, PN, SH, SL, SS, ST, SV, TM, UC, UI, UL, UR, US, UT, UV.
+     *  @note If the VR of the element is unknown, i.e. UN or (for implicit VR) not found
+     *    in the data dictionary, only a single byte is returned in hexadecimal format,
+     *    e.g. "34" for the value "4711". Use DcmTag::hasDictionaryVR() to check this.
      *  @param tagKey DICOM tag specifying the attribute to be searched for
      *  @param value variable in which the element value is stored
      *  @param pos index of the value in case of multi-valued elements (0..vm-1)
@@ -715,6 +718,9 @@ class DCMTK_DCMDATA_EXPORT DcmItem
      *  The result variable 'value' is automatically set to an empty string if an error occurs.
      *  @note Applicable to the following VRs: AE, AS, AT, CS, DA, DS, DT, FL, FD, IS, LO, LT, OB, OD,
      *    OF, OL, OV, OW, PN, SH, SL, SS, ST, SV, TM, UC, UI, UL, UR, US, UT, UV.
+     *  @note If the VR of the element is unknown, i.e. UN or (for implicit VR) not found
+     *    in the data dictionary, all bytes are returned in hexadecimal format, e.g.
+     *    "34\37\31\31" for the value "4711". Use DcmTag::hasDictionaryVR() to check this.
      *  @param tagKey DICOM tag specifying the attribute to be searched for
      *  @param value variable in which the element value is stored
      *  @param searchIntoSub flag indicating whether to search into sequences or not
