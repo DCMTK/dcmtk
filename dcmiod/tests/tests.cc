@@ -61,4 +61,6 @@ OFTEST_REGISTER(dcmiod_palette_color_lut_module_segmented);
 OFTEST_REGISTER(dcmiod_palette_color_lut_module_extra_checks);
 OFTEST_REGISTER(dcmiod_component_check_multi_valued_attributes);
 OFTEST_REGISTER(dcmiod_imagepixel_aspect_ratio);
+OFTEST_REGISTER(dcmiod_image_sop_instance_reference_macro_compare);
+OFTEST_REGISTER(dcmiod_content_item_macro_reference);
 OFTEST_MAIN("dcmiod")

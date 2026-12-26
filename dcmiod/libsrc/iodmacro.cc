@@ -923,7 +923,7 @@ int ImageSOPInstanceReferenceMacro::compare(const IODComponent& rhs) const
         return -1;
     int result = ReferencedFrameNumber.compare(macro->ReferencedFrameNumber);
     if (result == 0)
-        ReferencedSegmentNumber.compare(macro->ReferencedSegmentNumber);
+        result = ReferencedSegmentNumber.compare(macro->ReferencedSegmentNumber);
     if (result == 0)
         return SOPInstanceReferenceMacro::compare(rhs);
     return result;

@@ -69,7 +69,7 @@ ContentItemMacro::ReferencedSOPSequenceItem::ReferencedSOPSequenceItem(IODCompon
 
 ContentItemMacro::ReferencedSOPSequenceItem::ReferencedSOPSequenceItem(const ReferencedSOPSequenceItem& rhs)
     : IODComponent(rhs)
-    , m_SOPInstanceReferenceMacro()
+    , m_SOPInstanceReferenceMacro(rhs.m_SOPInstanceReferenceMacro)
 {
 }
 
@@ -128,14 +128,15 @@ OFCondition ContentItemMacro::ReferencedSOPSequenceItem::read(DcmItem& source, c
         clearData();
 
     IODComponent::read(source, OFFalse /* data already cleared */);
+    m_SOPInstanceReferenceMacro.read(source, clearOldData);
     return EC_Normal;
 }
 
 OFCondition ContentItemMacro::ReferencedSOPSequenceItem::write(DcmItem& destination)
 {
-    OFCondition result = EC_Normal;
-
-    result = IODComponent::write(destination);
+    OFCondition result = IODComponent::write(destination);
+    if (result.good())
+        result = m_SOPInstanceReferenceMacro.write(destination);
 
     return result;
 }

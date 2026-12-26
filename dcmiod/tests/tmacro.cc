@@ -24,6 +24,7 @@
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcuid.h"
 #include "dcmtk/dcmdata/dctest.h" /* for DCMDATA_REQUIRE_DICTIONARY() */
+#include "dcmtk/dcmiod/iodcontentitemmacro.h"
 #include "dcmtk/dcmiod/iodmacro.h"
 
 
@@ -187,4 +188,92 @@ OFTEST(dcmiod_mandatory_view_and_slice_progression_direction_macro)
     // Reading again must replace, not append, the modifier codes
     OFCHECK(macro2.read(item).good());
     OFCHECK(macro2.getViewModifierCode().size() == 1);
+}
+
+
+// Check that references are only considered equal if all of their attributes are equal.
+// A difference in Referenced Segment Number was ignored.
+OFTEST(dcmiod_image_sop_instance_reference_macro_compare)
+{
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    const OFVector<Uint16> one(1, 1);
+    const OFVector<Uint16> two(1, 2);
+    ImageSOPInstanceReferenceMacro macro;
+    OFCHECK(macro.setReferencedSOPClassUID(UID_SegmentationStorage).good());
+    OFCHECK(macro.setReferencedSOPInstanceUID("1.2.3").good());
+    OFCHECK(macro.setReferencedFrameNumber(one).good());
+    OFCHECK(macro.setReferencedSegmentNumber(one).good());
+
+    ImageSOPInstanceReferenceMacro other(macro);
+    OFCHECK_EQUAL(macro.compare(other), 0);
+    OFCHECK(other.setReferencedSegmentNumber(two).good());
+    OFCHECK(macro.compare(other) != 0);
+    OFCHECK(other.setReferencedSegmentNumber(one).good());
+    OFCHECK(other.setReferencedFrameNumber(two).good());
+    OFCHECK(macro.compare(other) != 0);
+    OFCHECK(other.setReferencedFrameNumber(one).good());
+    OFCHECK(other.setReferencedSOPInstanceUID("1.2.4").good());
+    OFCHECK(macro.compare(other) != 0);
+    OFCHECK(other.setReferencedSOPInstanceUID("1.2.3").good());
+    OFCHECK_EQUAL(macro.compare(other), 0);
+}
+
+
+// Check the values of a content item that refers to an image as set by the test below
+static void check_content_item_reference(ContentItemMacro& macro)
+{
+    ContentItemMacro::ReferencedSOPSequenceItem* item = macro.getReferencedSOPSequence();
+    OFCHECK(item != NULL);
+    if (item)
+    {
+        OFString str;
+        Uint16 segment = 0;
+        OFCHECK(item->getSOPInstanceReferenceMacro().getReferencedSOPClassUID(str).good());
+        OFCHECK_EQUAL(str, UID_SegmentationStorage);
+        OFCHECK(item->getSOPInstanceReferenceMacro().getReferencedSOPInstanceUID(str).good());
+        OFCHECK_EQUAL(str, "1.2.3");
+        OFCHECK(item->getReferencedSegmentNumber(segment).good());
+        OFCHECK_EQUAL(segment, 4);
+    }
+}
+
+
+// Check that the Referenced SOP Class and Instance UID of a content item are preserved
+// when copying, writing and reading it, and that they are considered by a comparison.
+// The UIDs were lost in all of these cases.
+OFTEST(dcmiod_content_item_macro_reference)
+{
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    ContentItemMacro macro;
+    OFCHECK(macro.setValueType(ContentItemMacro::VT_IMAGE).good());
+    macro.getEntireConceptNameCodeSequence().push_back(new CodeSequenceMacro("1", "99TEST", "Some image"));
+    ContentItemMacro::ReferencedSOPSequenceItem* item = new ContentItemMacro::ReferencedSOPSequenceItem();
+    macro.getEntireReferencedSOPSequence().push_back(item);
+    OFCHECK(item->getSOPInstanceReferenceMacro().setReferencedSOPClassUID(UID_SegmentationStorage).good());
+    OFCHECK(item->getSOPInstanceReferenceMacro().setReferencedSOPInstanceUID("1.2.3").good());
+    OFCHECK(item->setReferencedSegmentNumber(4).good());
+
+    ContentItemMacro copy(macro);
+    check_content_item_reference(copy);
+    OFCHECK_EQUAL(macro.compare(copy), 0);
+
+    DcmItem dest;
+    OFCHECK(macro.write(dest).good());
+    ContentItemMacro macroForRead;
+    OFCHECK(macroForRead.read(dest).good());
+    check_content_item_reference(macroForRead);
+    OFCHECK_EQUAL(macro.compare(macroForRead), 0);
+
+    // The copy must be independent of the original
+    if (copy.getReferencedSOPSequence())
+    {
+        SOPInstanceReferenceMacro& ref = copy.getReferencedSOPSequence()->getSOPInstanceReferenceMacro();
+        OFCHECK(ref.setReferencedSOPInstanceUID("1.2.4").good());
+    }
+    OFCHECK(macro.compare(copy) != 0);
+    check_content_item_reference(macro);
 }
