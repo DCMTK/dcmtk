@@ -66,6 +66,12 @@ pre.fragment {
   margin: 10px 8px 12px 0px;
 }
 
+/* spacing around the text of the footer (left border aligned with the project
+   name in the title area), since the body of the page has no margin */
+div.footer {
+  margin: 0px 7px 7px 7px;
+}
+
 /* graph of module dependencies left-aligned like the text and the tables */
 div.moddeps_graph div.dotgraph {
   text-align: left;
