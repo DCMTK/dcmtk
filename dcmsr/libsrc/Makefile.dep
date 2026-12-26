@@ -5363,6 +5363,8 @@ dsrtypes.o: dsrtypes.cc ../../config/include/dcmtk/config/osconfig.h \
  ../include/dcmtk/dcmsr/dsrprdcc.h ../include/dcmtk/dcmsr/dsrpficc.h \
  ../include/dcmtk/dcmsr/dsrplicc.h ../include/dcmtk/dcmsr/dsrrsdcc.h \
  ../include/dcmtk/dcmsr/dsrwancc.h \
+ ../../dcmdata/include/dcmtk/dcmdata/dcdict.h \
+ ../../dcmdata/include/dcmtk/dcmdata/dchashdi.h \
  ../../dcmdata/include/dcmtk/dcmdata/dctagnam.h \
  ../../dcmdata/include/dcmtk/dcmdata/dcuid.h \
  ../../dcmdata/include/dcmtk/dcmdata/dcvrda.h \
