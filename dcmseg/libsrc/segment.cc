@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2025, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -205,7 +205,7 @@ void DcmSegment::initIODRules()
 {
     m_Rules->addRule(new IODRule(DCM_SegmentNumber, "1", "1", "SegmentationImageModule", DcmIODTypes::IE_IMAGE),
                     OFTrue);
-    m_Rules->addRule(new IODRule(DCM_SegmentAlgorithmName, "1", "1C", "SegmentationImageModule", DcmIODTypes::IE_IMAGE),
+    m_Rules->addRule(new IODRule(DCM_SegmentAlgorithmName, "1-n", "1C", "SegmentationImageModule", DcmIODTypes::IE_IMAGE),
                     OFTrue);
     m_Rules->addRule(
         new IODRule(DCM_RecommendedDisplayGrayscaleValue, "1", "3", "SegmentationImageModule", DcmIODTypes::IE_IMAGE),
@@ -362,7 +362,7 @@ OFCondition DcmSegment::setSegmentAlgorithm(const DcmSegTypes::E_SegmentAlgoType
         }
         if (!algoName.empty())
         {
-            result = (checkValue) ? DcmLongString::checkStringValue(algoName, "1") : EC_Normal;
+            result = (checkValue) ? DcmLongString::checkStringValue(algoName, "1-n") : EC_Normal;
             if (result.good())
             {
                 result = m_SegmentAlgorithmName.putOFStringArray(algoName);

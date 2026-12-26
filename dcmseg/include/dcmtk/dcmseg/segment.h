@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2025, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -66,7 +66,8 @@ public:
      *  @param  segmentedPropertyType The segmented property type. Baseline CID
      *          7151 "Segmentation Property Types"
      *  @param  algoType The algorithm type used for segmenting this segment
-     *  @param  algoName Algorithm name (required if algoType is not MANUAL)
+     *  @param  algoName Algorithm name (required if algoType is not MANUAL).
+     *          Multiple names are separated by backslash.
      *  @return EC_Normal if creation was successful, error otherwise
      */
     static OFCondition create(DcmSegment*& segment,
@@ -226,7 +227,7 @@ public:
     /** Set Segment Algorithm
      *  @param  algoType Algorithm type used to find segment
      *  @param  algoName Name of the algorithm used (required if algorithm type
-     *          is not MANUAL
+     *          is not MANUAL). Multiple names are separated by backslash.
      *  @param  checkValue If OFTrue, input is checked for validity
      *  @return EC_Normal if setting was successful, error otherwise
      */
@@ -321,7 +322,7 @@ private:
     /// Segment Description Macro
     SegmentDescriptionMacro m_SegmentDescription;
 
-    /// Segment Algorithm Name: (LO, 1, 1C)
+    /// Segment Algorithm Name: (LO, 1-n, 1C)
     DcmLongString m_SegmentAlgorithmName;
 
     /// Segmentation Algorithm Identification (SQ, 1, 3).

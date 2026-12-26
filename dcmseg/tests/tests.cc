@@ -73,4 +73,5 @@ OFTEST_REGISTER(dcmseg_labelmap_bg_signed_ppv);
 OFTEST_REGISTER(dcmseg_labelmap_bg_move_keeps_nonbackground_segment);
 OFTEST_REGISTER(dcmseg_labelmap_bg_redesignate_refreshes_codes);
 OFTEST_REGISTER(dcmseg_labelmap_segment_replace);
+OFTEST_REGISTER(dcmseg_segments_multiple_algorithm_names);
 OFTEST_MAIN("dcmseg")

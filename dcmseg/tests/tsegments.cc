@@ -377,3 +377,43 @@ OFTEST(dcmseg_segments_compat_caching)
 
     delete seg;
 }
+
+// Check that a segment can have more than one Segment Algorithm Name since the attribute
+// has a VM of 1-n. Creating such a segment was rejected, and a segment that was read from
+// a dataset with two names could not be written again.
+OFTEST(dcmseg_segments_multiple_algorithm_names)
+{
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    OFunique_ptr<DcmSegmentation> seg(makeBinarySeg());
+    OFCHECK(seg.get() != NULL);
+    if (!seg) return;
+
+    // Create segment with two names, and add it since writing requires a segment number
+    CodeSequenceMacro category("85756007", "SCT", "Tissue");
+    CodeSequenceMacro propType("51114001", "SCT", "Artery");
+    DcmSegment* first = NULL;
+    Uint16 segNum     = 0;
+    OFCHECK(DcmSegment::create(first, "First", category, propType, DcmSegTypes::SAT_AUTOMATIC, "ALGO_A\\ALGO_B").good());
+    if (first == NULL) return;
+    OFCHECK(seg->addSegment(first, segNum).good());
+    DcmItem item;
+    OFCHECK(first->write(item).good());
+
+    // Read the result into another segment, check both names, and write it again
+    DcmSegment* second = makeSegment("Second");
+    OFCHECK(second != NULL);
+    if (second == NULL) return;
+    OFCHECK(seg->addSegment(second, segNum).good());
+    OFCHECK(second->read(item).good());
+    OFString name;
+    OFCHECK(second->getSegmentAlgorithmName(name, 0).good());
+    OFCHECK_EQUAL(name, "ALGO_A");
+    OFCHECK(second->getSegmentAlgorithmName(name, 1).good());
+    OFCHECK_EQUAL(name, "ALGO_B");
+    DcmItem item2;
+    OFCHECK(second->write(item2).good());
+    OFCHECK(item2.findAndGetOFStringArray(DCM_SegmentAlgorithmName, name).good());
+    OFCHECK_EQUAL(name, "ALGO_A\\ALGO_B");
+}
