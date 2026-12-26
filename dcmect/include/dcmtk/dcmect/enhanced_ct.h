@@ -604,6 +604,13 @@ public:
 
     // ---------------- Setters() --------------------
 
+    /** Set Image Type
+     *  @param  value Value that should be set. Consists of four values, or five
+     *          values if Multi-Energy CT Acquisition is "YES".
+     *  @param  check If OFTrue, basic checks are performed whether the value is
+     *          valid for this attribute
+     *  @return EC_Normal, if value was set, error otherwise
+     */
     virtual OFCondition setImageType(const OFString& value, const OFBool check = OFTrue);
 
     virtual OFCondition setAcquisitionNumber(const OFString& value, const OFBool check = OFTrue);
@@ -763,7 +770,7 @@ private:
 
     /* Image level information */
 
-    /// Image Type: (CS, VM 4, Type 1)
+    /// Image Type: (CS, VM 4-5, Type 1)
     DcmCodeString m_ImageType;
 
     /// Instance Number: (IS, VM 1, Type 1)
@@ -805,10 +812,10 @@ private:
     /// Lossy Image Compression: (CS, VM 1, Type 1C)
     DcmCodeString m_LossyImageCompression;
 
-    /// Lossy Image Compression Ratio: (DS, VM 1, Type 1C)
+    /// Lossy Image Compression Ratio: (DS, VM 1-n, Type 1C)
     DcmDecimalString m_LossyImageCompressionRatio;
 
-    /// Lossy Image Compression Method: (CS, VM 1, Type 1C)
+    /// Lossy Image Compression Method: (CS, VM 1-n, Type 1C)
     DcmCodeString m_LossyImageCompressionMethod;
 
     /// Presentation LUT Shape: (CS, VM 1, Type 1)

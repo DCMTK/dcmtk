@@ -816,107 +816,107 @@ IODCommonInstanceReferenceModule& EctEnhancedCT::getIODCommonInstanceReferenceMo
 
 OFCondition EctEnhancedCT::getImageType(OFString& value, const long pos)
 {
-    return DcmIODUtil::getStringValueFromItem(DCM_ImageType, *getData(), value, pos);
+    return DcmIODUtil::getStringValueFromElement(m_ImageType, value, pos);
 }
 
 OFCondition EctEnhancedCT::getAcquisitionNumber(Sint32& value, const unsigned long pos)
 {
-    return getData()->findAndGetSint32(DCM_AcquisitionNumber, value, pos);
+    return m_AcquisitionNumber.getSint32(value, pos);
 }
 
 OFCondition EctEnhancedCT::getAcquisitionNumber(OFString& value, const long pos)
 {
-    return DcmIODUtil::getStringValueFromItem(DCM_AcquisitionNumber, *getData(), value, pos);
+    return DcmIODUtil::getStringValueFromElement(m_AcquisitionNumber, value, pos);
 }
 
 OFCondition EctEnhancedCT::getAcquisitionDateTime(OFString& value, const long pos)
 {
-    return DcmIODUtil::getStringValueFromItem(DCM_AcquisitionDateTime, *getData(), value, pos);
+    return DcmIODUtil::getStringValueFromElement(m_AcquisitionDateTime, value, pos);
 }
 
 OFCondition EctEnhancedCT::getAcquisitionDuration(Float64& value, const unsigned long pos)
 {
-    return getData()->findAndGetFloat64(DCM_AcquisitionDuration, value, pos);
+    return m_AcquisitionDuration.getFloat64(value, pos);
 }
 
 OFCondition EctEnhancedCT::getAcquisitionDuration(OFString& value, const long pos)
 {
-    return DcmIODUtil::getStringValueFromItem(DCM_AcquisitionDuration, *getData(), value, pos);
+    return DcmIODUtil::getStringValueFromElement(m_AcquisitionDuration, value, pos);
 }
 
 OFCondition EctEnhancedCT::getContentQualification(OFString& value, const long pos)
 {
-    return DcmIODUtil::getStringValueFromItem(DCM_ContentQualification, *getData(), value, pos);
+    return DcmIODUtil::getStringValueFromElement(m_ContentQualification, value, pos);
 }
 
 OFCondition EctEnhancedCT::getImageComments(OFString& value, const long pos)
 {
-    return DcmIODUtil::getStringValueFromItem(DCM_ImageComments, *getData(), value, pos);
+    return DcmIODUtil::getStringValueFromElement(m_ImageComments, value, pos);
 }
 
 OFCondition EctEnhancedCT::getBurnedInAnnotation(OFString& value, const long pos)
 {
-    return DcmIODUtil::getStringValueFromItem(DCM_BurnedInAnnotation, *getData(), value, pos);
+    return DcmIODUtil::getStringValueFromElement(m_BurnedInAnnotation, value, pos);
 }
 
 OFCondition EctEnhancedCT::getRecognizableVisualFeatures(OFString& value, const long pos)
 {
-    return DcmIODUtil::getStringValueFromItem(DCM_RecognizableVisualFeatures, *getData(), value, pos);
+    return DcmIODUtil::getStringValueFromElement(m_RecognizableVisualFeatures, value, pos);
 }
 
 OFCondition EctEnhancedCT::getLossyImageCompression(OFString& value, const long pos)
 {
-    return DcmIODUtil::getStringValueFromItem(DCM_LossyImageCompression, *getData(), value, pos);
+    return DcmIODUtil::getStringValueFromElement(m_LossyImageCompression, value, pos);
 }
 
 OFCondition EctEnhancedCT::getLossyImageCompressionRatio(Float64& value, const unsigned long pos)
 {
-    return getData()->findAndGetFloat64(DCM_LossyImageCompressionRatio, value, pos);
+    return m_LossyImageCompressionRatio.getFloat64(value, pos);
 }
 
 OFCondition EctEnhancedCT::getLossyImageCompressionRatio(OFString& value, const long pos)
 {
-    return DcmIODUtil::getStringValueFromItem(DCM_LossyImageCompressionRatio, *getData(), value, pos);
+    return DcmIODUtil::getStringValueFromElement(m_LossyImageCompressionRatio, value, pos);
 }
 
 OFCondition EctEnhancedCT::getLossyImageCompressionMethod(OFString& value, const long pos)
 {
-    return DcmIODUtil::getStringValueFromItem(DCM_LossyImageCompressionMethod, *getData(), value, pos);
+    return DcmIODUtil::getStringValueFromElement(m_LossyImageCompressionMethod, value, pos);
 }
 
 OFCondition EctEnhancedCT::getPresentationLUTShape(OFString& value, const long pos)
 {
-    return DcmIODUtil::getStringValueFromItem(DCM_PresentationLUTShape, *getData(), value, pos);
+    return DcmIODUtil::getStringValueFromElement(m_PresentationLUTShape, value, pos);
 }
 
 OFCondition EctEnhancedCT::getMultiEnergyCTAcquisition(OFString& value, const long pos)
 {
-    return DcmIODUtil::getStringValueFromItem(DCM_MultienergyCTAcquisition, *getData(), value, pos);
+    return DcmIODUtil::getStringValueFromElement(m_MultiEnergyCTAcquisition, value, pos);
 }
 
 OFCondition EctEnhancedCT::getPixelPresentation(OFString& value, const long pos)
 {
-    return DcmIODUtil::getStringValueFromItem(DCM_PixelPresentation, *getData(), value, pos);
+    return DcmIODUtil::getStringValueFromElement(m_PixelPresentation, value, pos);
 }
 
 OFCondition EctEnhancedCT::getVolumetricProperties(OFString& value, const long pos)
 {
-    return DcmIODUtil::getStringValueFromItem(DCM_VolumetricProperties, *getData(), value, pos);
+    return DcmIODUtil::getStringValueFromElement(m_VolumetricProperties, value, pos);
 }
 
 OFCondition EctEnhancedCT::getVolumeBasedCalculationTechnique(OFString& value, const long pos)
 {
-    return DcmIODUtil::getStringValueFromItem(DCM_VolumeBasedCalculationTechnique, *getData(), value, pos);
+    return DcmIODUtil::getStringValueFromElement(m_VolumeBasedCalculationTechnique, value, pos);
 }
 
 OFCondition EctEnhancedCT::getIsocenterPosition(OFString& value, const long pos)
 {
-    return DcmIODUtil::getStringValueFromItem(DCM_IsocenterPosition, *getData(), value, pos);
+    return DcmIODUtil::getStringValueFromElement(m_IsoCenterPosition, value, pos);
 }
 
 OFCondition EctEnhancedCT::getIsocenterPosition(OFVector<Float64>& values)
 {
-    return DcmIODUtil::getFloat64ValuesFromItem(DCM_IsocenterPosition, *getData(), values);
+    return DcmIODUtil::getFloat64ValuesFromElement(m_IsoCenterPosition, values);
 }
 
 OFCondition EctEnhancedCT::getColumns(Uint16& cols)
@@ -933,7 +933,7 @@ OFCondition EctEnhancedCT::getRows(Uint16& rows)
 
 OFCondition EctEnhancedCT::setImageType(const OFString& value, const OFBool check)
 {
-    OFCondition result = (check) ? DcmCodeString::checkStringValue(value, "4") : EC_Normal;
+    OFCondition result = (check) ? DcmCodeString::checkStringValue(value, "4-5") : EC_Normal;
     if (result.good())
         result = m_ImageType.putOFStringArray(value);
     return result;
@@ -1002,7 +1002,7 @@ OFCondition EctEnhancedCT::setLossyImageCompression(const OFBool isLossy,
     if (result.good())
         result = (check) ? DcmDecimalString::checkStringValue(ratios, "1-n") : EC_Normal;
     if (result.good())
-        result = m_LossyImageCompression.putOFStringArray(ratios);
+        result = m_LossyImageCompressionRatio.putOFStringArray(ratios);
 
     if (result.good())
         result = (check) ? DcmCodeString::checkStringValue(methods, "1-n") : EC_Normal;
@@ -1135,7 +1135,7 @@ OFCondition EctEnhancedCT::writeGeneric(DcmItem& dataset)
 
     if (result.good())
         result = DcmIODUtil::copyElementToDataset(
-            result, dataset, m_ImageType, "4" /* vm */, "1" /*requirement type*/, "EnhancedCTImageModule");
+            result, dataset, m_ImageType, "4-5" /* vm */, "1" /*requirement type*/, "EnhancedCTImageModule");
     if (result.good())
         result = DcmIODUtil::copyElementToDataset(
             result, dataset, m_MultiEnergyCTAcquisition, "1", "3", "EnhancedCTImageModule");
@@ -1216,7 +1216,7 @@ OFCondition EctEnhancedCT::readGeneric(DcmItem& dataset)
     m_FGInterface.read(dataset);
 
     // Enhanced CT Image Module
-    DcmIODUtil::getAndCheckElementFromDataset(dataset, m_ImageType, "4", "1C", "EnhancedCTImageModule");
+    DcmIODUtil::getAndCheckElementFromDataset(dataset, m_ImageType, "4-5", "1C", "EnhancedCTImageModule");
     DcmIODUtil::getAndCheckElementFromDataset(dataset, m_MultiEnergyCTAcquisition, "1", "3", "EnhancedCTImageModule");
     DcmIODUtil::getAndCheckElementFromDataset(dataset, m_PixelPresentation, "1", "1", "EnhancedCTImageModule");
     DcmIODUtil::getAndCheckElementFromDataset(dataset, m_VolumetricProperties, "1", "1", "EnhancedCTImageModule");
@@ -1226,6 +1226,7 @@ OFCondition EctEnhancedCT::readGeneric(DcmItem& dataset)
     DcmIODUtil::getAndCheckElementFromDataset(dataset, m_AcquisitionDateTime, "1", "1C", "EnhancedCTImageModule");
     DcmIODUtil::getAndCheckElementFromDataset(dataset, m_AcquisitionDuration, "1", "1C", "EnhancedCTImageModule");
     DcmIODUtil::getAndCheckElementFromDataset(dataset, m_ContentQualification, "1", "1C", "EnhancedCTImageModule");
+    DcmIODUtil::getAndCheckElementFromDataset(dataset, m_ImageComments, "1", "3", "EnhancedCTImageModule");
     DcmIODUtil::getAndCheckElementFromDataset(dataset, m_BurnedInAnnotation, "1", "1C", "EnhancedCTImageModule");
     DcmIODUtil::getAndCheckElementFromDataset(dataset, m_RecognizableVisualFeatures, "1", "3", "EnhancedCTImageModule");
     DcmIODUtil::getAndCheckElementFromDataset(dataset, m_LossyImageCompression, "1", "1", "EnhancedCTImageModule");

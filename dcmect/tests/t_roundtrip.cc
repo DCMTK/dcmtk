@@ -84,6 +84,7 @@ static void checkCreatedObject(const OFString& ds_dump);
 static void writeAndCheckConcatenation(EctEnhancedCT* ct, OFList<OFFilename>& concats);
 static void checkConcatenationInstance(size_t numInstance, EctEnhancedCT* srcInstance, DcmDataset* concatInstance);
 static void loadAndCheckConcatenation(const OFList<OFFilename>& concats);
+static void checkImageModuleAttributes(EctEnhancedCT& ct);
 
 OFTEST(dcmect_roundtrip)
 {
@@ -140,6 +141,116 @@ OFTEST(dcmect_roundtrip)
     {
         OFStandard::deleteFile(*it);
         it++;
+    }
+}
+
+// Set attributes of the Enhanced CT Image Module for a multi-energy acquisition with two
+// lossy compression steps, and check that the getters return the same values, both
+// directly and after writing and loading the object. The getters always failed, the
+// compression ratios overwrote Lossy Image Compression, Image Type was limited to four
+// values, and Image Comments was lost when loading an object.
+OFTEST(dcmect_image_module_attributes)
+{
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    OFunique_ptr<EctEnhancedCT> ct(create());
+    if (!ct)
+        return;
+    setGenericValues(ct.get());
+    addSharedFGs(ct.get());
+    addFrames(ct.get());
+    addDimensions(ct.get());
+
+    // Image Type consists of four or five values
+    OFCHECK(ct->setImageType("ORIGINAL\\PRIMARY\\VOLUME").bad());
+    OFCHECK(ct->setImageType("ORIGINAL\\PRIMARY\\VOLUME\\MAXIMUM\\VMI").good());
+    OFCHECK(ct->setMultiEnergyCTAcquisition("YES").good());
+    OFCHECK(ct->setAcquisitionNumber("7").good());
+    OFCHECK(ct->setImageComments("Some comment").good());
+    OFCHECK(ct->setRecognizableVisualFeatures(EctTypes::E_RecoVisFeatures_No).good());
+    OFCHECK(ct->setLossyImageCompression(OFTrue, "10\\5.5", "ISO_10918_1\\ISO_15444_1").good());
+    OFCHECK(ct->setISOCenterPosition(OFString("1.5\\2.5\\3.5")).good());
+    checkImageModuleAttributes(*ct);
+
+    // Write object, and check attributes related to lossy compression
+    DcmDataset ds;
+    OFString value;
+    OFCHECK(ct->writeDataset(ds).good());
+    OFCHECK(ds.findAndGetOFStringArray(DCM_LossyImageCompression, value).good());
+    OFCHECK_EQUAL(value, "01");
+    OFCHECK(ds.findAndGetOFStringArray(DCM_LossyImageCompressionRatio, value).good());
+    OFCHECK_EQUAL(value, "10\\5.5");
+    OFCHECK(ds.findAndGetOFStringArray(DCM_LossyImageCompressionMethod, value).good());
+    OFCHECK_EQUAL(value, "ISO_10918_1\\ISO_15444_1");
+
+    // Load object, check all attributes again, and make sure that it can still be written
+    EctEnhancedCT* loaded = NULL;
+    OFCHECK(EctEnhancedCT::loadDataset(ds, loaded).good());
+    ct.reset(loaded);
+    if (!ct)
+        return;
+    checkImageModuleAttributes(*ct);
+    OFCHECK(ct->getPresentationLUTShape(value, 0).good());
+    OFCHECK_EQUAL(value, "IDENTITY");
+    DcmDataset ds2;
+    OFCHECK(ct->writeDataset(ds2).good());
+    OFCHECK(ds2.findAndGetOFStringArray(DCM_ImageComments, value).good());
+    OFCHECK_EQUAL(value, "Some comment");
+}
+
+// Check getters for attributes set by the test dcmect_image_module_attributes and create()
+static void checkImageModuleAttributes(EctEnhancedCT& ct)
+{
+    OFString value;
+    OFCHECK(ct.getImageType(value, -1).good());
+    OFCHECK_EQUAL(value, "ORIGINAL\\PRIMARY\\VOLUME\\MAXIMUM\\VMI");
+    OFCHECK(ct.getMultiEnergyCTAcquisition(value, 0).good());
+    OFCHECK_EQUAL(value, "YES");
+    Sint32 number = 0;
+    OFCHECK(ct.getAcquisitionNumber(number, 0).good());
+    OFCHECK_EQUAL(number, 7);
+    OFCHECK(ct.getAcquisitionNumber(value, 0).good());
+    OFCHECK_EQUAL(value, "7");
+    OFCHECK(ct.getAcquisitionDateTime(value, 0).good());
+    OFCHECK_EQUAL(value, "20190801120000");
+    Float64 floatValue = 0;
+    OFCHECK(ct.getAcquisitionDuration(floatValue, 0).good());
+    OFCHECK_EQUAL(floatValue, 2.0);
+    OFCHECK(ct.getAcquisitionDuration(value, 0).good());
+    OFCHECK_EQUAL(value, "2");
+    OFCHECK(ct.getContentQualification(value, 0).good());
+    OFCHECK_EQUAL(value, "RESEARCH");
+    OFCHECK(ct.getImageComments(value, 0).good());
+    OFCHECK_EQUAL(value, "Some comment");
+    OFCHECK(ct.getBurnedInAnnotation(value, 0).good());
+    OFCHECK_EQUAL(value, "NO");
+    OFCHECK(ct.getRecognizableVisualFeatures(value, 0).good());
+    OFCHECK_EQUAL(value, "NO");
+    OFCHECK(ct.getLossyImageCompression(value, 0).good());
+    OFCHECK_EQUAL(value, "01");
+    OFCHECK(ct.getLossyImageCompressionRatio(floatValue, 1).good());
+    OFCHECK_EQUAL(floatValue, 5.5);
+    OFCHECK(ct.getLossyImageCompressionRatio(value, -1).good());
+    OFCHECK_EQUAL(value, "10\\5.5");
+    OFCHECK(ct.getLossyImageCompressionMethod(value, -1).good());
+    OFCHECK_EQUAL(value, "ISO_10918_1\\ISO_15444_1");
+    OFCHECK(ct.getPixelPresentation(value, 0).good());
+    OFCHECK_EQUAL(value, "MONOCHROME");
+    OFCHECK(ct.getVolumetricProperties(value, 0).good());
+    OFCHECK_EQUAL(value, "VOLUME");
+    OFCHECK(ct.getVolumeBasedCalculationTechnique(value, 0).good());
+    OFCHECK_EQUAL(value, "VOLUME_RENDER");
+    OFCHECK(ct.getIsocenterPosition(value, -1).good());
+    OFCHECK_EQUAL(value, "1.5\\2.5\\3.5");
+    OFVector<Float64> values;
+    OFCHECK(ct.getIsocenterPosition(values).good());
+    OFCHECK_EQUAL(values.size(), 3u);
+    if (values.size() == 3)
+    {
+        OFCHECK_EQUAL(values[0], 1.5);
+        OFCHECK_EQUAL(values[1], 2.5);
+        OFCHECK_EQUAL(values[2], 3.5);
     }
 }
 
