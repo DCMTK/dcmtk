@@ -83,6 +83,17 @@ OFString ContentItemMacro::ReferencedSOPSequenceItem::getName() const
     return m_ComponentName;
 }
 
+int ContentItemMacro::ReferencedSOPSequenceItem::compare(const IODComponent& rhs) const
+{
+    int result = IODComponent::compare(rhs);
+    if (result == 0)
+    {
+        const ReferencedSOPSequenceItem& myRhs = OFstatic_cast(const ReferencedSOPSequenceItem&, rhs);
+        result = m_SOPInstanceReferenceMacro.compare(myRhs.m_SOPInstanceReferenceMacro);
+    }
+    return result;
+}
+
 void ContentItemMacro::ReferencedSOPSequenceItem::resetRules()
 {
     s_refSOPSeqMutex.lock();
@@ -239,6 +250,37 @@ ContentItemMacro::~ContentItemMacro()
 OFString ContentItemMacro::getName() const
 {
     return m_ModuleName;
+}
+
+int ContentItemMacro::compare(const IODComponent& rhs) const
+{
+    const ContentItemMacro& myRhs = OFstatic_cast(const ContentItemMacro&, rhs);
+
+    // Compare all attributes except the sequences, which are stored separately. The
+    // items only contain them if the object has already been written.
+    DcmItem thisItem(*m_Item);
+    DcmItem rhsItem(*myRhs.m_Item);
+    const DcmTagKey sequences[] = { DCM_ConceptNameCodeSequence,
+                                    DCM_ConceptCodeSequence,
+                                    DCM_MeasurementUnitsCodeSequence,
+                                    DCM_ReferencedSOPSequence };
+    for (size_t n = 0; n < sizeof(sequences) / sizeof(sequences[0]); n++)
+    {
+        thisItem.findAndDeleteElement(sequences[n]);
+        rhsItem.findAndDeleteElement(sequences[n]);
+    }
+    int result = thisItem.compare(rhsItem);
+
+    // Compare sequences
+    if (result == 0)
+        result = DcmIODUtil::compareContainer(m_ConceptNameCodeSequence, myRhs.m_ConceptNameCodeSequence);
+    if (result == 0)
+        result = DcmIODUtil::compareContainer(m_ConceptCodeSequence, myRhs.m_ConceptCodeSequence);
+    if (result == 0)
+        result = DcmIODUtil::compareContainer(m_MeasurementUnitsCodeSequence, myRhs.m_MeasurementUnitsCodeSequence);
+    if (result == 0)
+        result = DcmIODUtil::compareContainer(m_ReferencedSOPSequence, myRhs.m_ReferencedSOPSequence);
+    return result;
 }
 
 void ContentItemMacro::resetRules()

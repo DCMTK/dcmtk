@@ -69,5 +69,7 @@ OFTEST_REGISTER(dcmfg_ct_additional_xray_source);
 OFTEST_REGISTER(dcmfg_irradiation_event_identification_multiple);
 OFTEST_REGISTER(dcmfg_fginterface_image_data_type);
 OFTEST_REGISTER(dcmfg_fginterface_read_parallel_sop_class);
+OFTEST_REGISTER(dcmfg_real_world_value_mapping_implicit_vr);
+OFTEST_REGISTER(dcmfg_real_world_value_mapping_compare);
 
 OFTEST_MAIN("dcmfg")

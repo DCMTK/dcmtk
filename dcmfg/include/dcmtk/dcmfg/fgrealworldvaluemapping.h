@@ -201,7 +201,9 @@ public:
      */
     virtual int compare(const IODComponent& rhs) const;
 
-    /** Read attributes from given item into this class
+    /** Read attributes from given item into this class. If the VR of Real World
+     *  Value First or Last Value Mapped is unknown (Implicit VR), Pixel
+     *  Representation is looked up in the dataset the given item belongs to.
      *  @param source  The source to read from
      *  @param clearOldData If OFTrue, old data is cleared before reading.
      *         Otherwise old data is overwritten (or amended)

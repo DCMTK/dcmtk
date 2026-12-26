@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2016-2024, Open Connections GmbH
+ *  Copyright (C) 2016-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -121,6 +121,14 @@ public:
          */
         virtual OFString getName() const;
 
+        /** Compare this item with another one, including the SOP Instance
+         *  Reference Macro
+         *  @param  rhs The right hand side of the comparison, must be of the same
+         *          type as this object
+         *  @return 0 if both objects are equal, other value otherwise
+         */
+        virtual int compare(const IODComponent& rhs) const;
+
         /** Get SOPInstanceReferenceMacro
          *  @return a reference to the included SOPInstanceReferenceMacro
          */
@@ -188,6 +196,13 @@ public:
      *  @return Name of the module ("ContentItemMacro")
      */
     virtual OFString getName() const;
+
+    /** Compare this content item with another one, including all sequences
+     *  @param  rhs The right hand side of the comparison, must be of the same
+     *          type as this object
+     *  @return 0 if both objects are equal, other value otherwise
+     */
+    virtual int compare(const IODComponent& rhs) const;
 
     /** Read attributes from given item into this class
      *  @param source  The source to read from

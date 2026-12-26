@@ -40,6 +40,33 @@ namespace
 {
     OFshared_ptr<IODRules> s_rwvmItemRules;
     OFMutex                s_rwvmItemMutex;
+
+    // If the VR of the given element is unknown (US or SS, dataset was read from
+    // Implicit VR), determine it from Pixel Representation in the main dataset
+    // that the source belongs to, and replace the element accordingly
+    void resolveUSorSS(DcmItem& item, const DcmTagKey& key, DcmItem& source)
+    {
+        DcmElement* elem = NULL;
+        Uint16 value     = 0;
+        if (item.findAndGetElement(key, elem).good() && (elem->getVR() == EVR_xs) && elem->getUint16(value).good())
+        {
+            Uint16 pixrep     = 0;
+            DcmItem* rootItem = source.getRootItem();
+            if (!rootItem || rootItem->findAndGetUint16(DCM_PixelRepresentation, pixrep).bad())
+            {
+                DCMFG_WARN("Pixel Representation is missing, assuming that " << DcmTag(key).getTagName()
+                                                                             << " is unsigned");
+            }
+            else if (pixrep == 0)
+            {
+                item.putAndInsertUint16(DcmTag(key, EVR_US), value);
+            }
+            else
+            {
+                item.putAndInsertSint16(DcmTag(key, EVR_SS), OFstatic_cast(Sint16, value));
+            }
+        }
+    }
 }
 
 const OFString FGRealWorldValueMapping::RWVMItem::m_ModuleName = "RealWorldValueMappingItemMacro";
@@ -93,19 +120,7 @@ int FGRealWorldValueMapping::compare(const FGBase& rhs) const
     if (!myRhs)
         return -1;
 
-    // Compare all items, start with VM
-    if (m_Items.size() < myRhs->m_Items.size())
-        return 1;
-    else if (m_Items.size() > myRhs->m_Items.size())
-        return -1;
-
-    for (size_t n = 0; m_Items.size(); n++)
-    {
-        result = m_Items[n]->compare(*(myRhs->m_Items[n]));
-        if (result != 0)
-            return result;
-    }
-    return result;
+    return DcmIODUtil::compareContainer(m_Items, myRhs->m_Items);
 }
 
 /// Read from Frame Content Sequence
@@ -189,30 +204,23 @@ OFString FGRealWorldValueMapping::RWVMItem::getName() const
 
 int FGRealWorldValueMapping::RWVMItem::compare(const IODComponent& rhs) const
 {
-    int result                                     = IODComponent::compare(rhs);
-    const FGRealWorldValueMapping::RWVMItem* myRhs = OFstatic_cast(const FGRealWorldValueMapping::RWVMItem*, &rhs);
-    if (!myRhs)
-        return -1;
+    const FGRealWorldValueMapping::RWVMItem& myRhs = OFstatic_cast(const FGRealWorldValueMapping::RWVMItem&, rhs);
 
-    if (result == 0)
-        result = m_MeasurementUnitsCode.compare(*myRhs);
-    if (result == 0)
-    {
-        size_t rhsSize  = myRhs->m_QuantityDefinitionSequence.size();
-        size_t thisSize = m_QuantityDefinitionSequence.size();
-        if (thisSize < rhsSize)
-            return -1;
-        else if (thisSize > rhsSize)
-            return 1;
+    // Compare all attributes except the sequences, which are stored separately. The
+    // items only contain them if the object has already been written.
+    DcmItem thisItem(*m_Item);
+    DcmItem rhsItem(*myRhs.m_Item);
+    thisItem.findAndDeleteElement(DCM_MeasurementUnitsCodeSequence);
+    thisItem.findAndDeleteElement(DCM_QuantityDefinitionSequence);
+    rhsItem.findAndDeleteElement(DCM_MeasurementUnitsCodeSequence);
+    rhsItem.findAndDeleteElement(DCM_QuantityDefinitionSequence);
+    int result = thisItem.compare(rhsItem);
 
-        OFVector<ContentItemMacro*>::const_iterator it    = m_QuantityDefinitionSequence.begin();
-        OFVector<ContentItemMacro*>::const_iterator rhsIt = myRhs->m_QuantityDefinitionSequence.begin();
-        while (it != m_QuantityDefinitionSequence.end() && (result == 0))
-        {
-            result = (*it)->compare(*(*rhsIt));
-            it++;
-        }
-    }
+    // Compare sequences
+    if (result == 0)
+        result = m_MeasurementUnitsCode.compare(myRhs.m_MeasurementUnitsCode);
+    if (result == 0)
+        result = DcmIODUtil::compareContainer(m_QuantityDefinitionSequence, myRhs.m_QuantityDefinitionSequence);
     return result;
 }
 
@@ -281,7 +289,10 @@ OFCondition FGRealWorldValueMapping::RWVMItem::read(DcmItem& source, const OFBoo
                                 DCM_QuantityDefinitionSequence,
                                 m_QuantityDefinitionSequence,
                                 m_Rules->getByTag(DCM_QuantityDefinitionSequence));
-    return IODComponent::read(source, clearOldData);
+    OFCondition result = IODComponent::read(source, clearOldData);
+    resolveUSorSS(*m_Item, DCM_RealWorldValueFirstValueMapped, source);
+    resolveUSorSS(*m_Item, DCM_RealWorldValueLastValueMapped, source);
+    return result;
 }
 
 OFCondition FGRealWorldValueMapping::RWVMItem::write(DcmItem& destination)
