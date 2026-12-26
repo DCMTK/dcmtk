@@ -59,6 +59,41 @@
 */
 
 /*!
+    \page dcmtk_examples Examples
+
+    This page lists the code examples in the documentation of the DCMTK modules
+    in alphabetical order.
+
+    \li \ref dcmdata_examples "dcmdata": load and create a DICOM file, create a
+        DICOMDIR
+    \li \ref dcmect_code_example "dcmect": create, write and read an Enhanced CT
+        object
+    \li \ref dcmimage_examples "dcmimage": render a monochrome or color image
+    \li \ref dcmimgle_examples "dcmimgle": render a monochrome image
+    \li \ref dcmjpeg_examples "dcmjpeg": compress and decompress an image with
+        JPEG
+    \li \ref dcmjpls_examples "dcmjpls": compress and decompress an image with
+        JPEG-LS
+    \li \ref dcmnet_examples "dcmnet": send a C-ECHO request
+    \li \ref dcmpmap_examples "dcmpmap": dump and create a Parametric Map object
+    \li \ref dcmpstat_examples "dcmpstat": create and apply a presentation state
+    \li \ref dcmrt_examples "dcmrt": access an RT Dose object, modify an RT Plan
+        object
+    \li \ref dcmsign_examples "dcmsign": verify and create digital signatures
+    \li \ref dcmsr_examples "dcmsr": render, create and modify a Structured
+        Report, search for content items
+    \li \ref dcmtls_examples "dcmtls": use TLS for a network connection
+    \li \ref dcmtract_examples "dcmtract": dump and create a Tractography
+        Results object
+    \li \ref dcmwlm_examples "dcmwlm": use the classes for a worklist SCP
+    \li \ref oficonv_examples "oficonv": convert between character sets
+    \li \ref oflog_examples "oflog": use and configure logging in an application
+
+    A more comprehensive example is the \ref src_mkreport "source code" of the
+    test program mkreport, which creates various Structured Reports.
+*/
+
+/*!
     \page command_line_tools Command Line Tools
 
     This page lists the documentation of all command line tools of the DCMTK in
