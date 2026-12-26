@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2025, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -41,7 +41,7 @@
  * Burned In Annotation (CS, 1, 3)
  * Recognizable Visual Features (CS, 1, 3)
  * Lossy Image Compression (CS, 1, 3)
- * Lossy Image Compression Ratio (DS, 1, 3)
+ * Lossy Image Compression Ratio (DS, 1-n, 3)
  * Lossy Image Compression Method (CS, 1-n, 3)
  * Presentation LUT Shape (CS, 1, 3)
  * Irradiation Event UID (CS, 1-n, 3)
@@ -287,8 +287,8 @@ public:
     virtual OFCondition setLossyImageCompression(const OFString& value, const OFBool checkValue = OFTrue);
 
     /** Set Lossy Image Compression Ratio
-     *  @param  value Value to be set (single value only).
-     *  @param  checkValue Check 'value' for conformance with VR (DS) and VM (1) if enabled
+     *  @param  value Value to be set
+     *  @param  checkValue Check 'value' for conformance with VR (DS) and VM (1-n) if enabled
      *  @return EC_Normal if successful, an error code otherwise
      */
     virtual OFCondition setLossyImageCompressionRatio(const OFString& value, const OFBool checkValue = OFTrue);

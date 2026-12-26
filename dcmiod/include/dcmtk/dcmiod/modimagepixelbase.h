@@ -112,8 +112,10 @@ public:
 
     /** Get Pixel Aspect Ratio
      *  @param  value Reference to variable in which the value should be stored
+     *          (0 in case of an error)
      *  @param  pos Index of the value to get (0..vm-1)
-     *  @return EC_Normal if successful, an error code otherwise
+     *  @return EC_Normal if successful, EC_InvalidValue if the stored value does not
+     *          fit into Uint16, another error code otherwise
      */
     virtual OFCondition getPixelAspectRatio(Uint16& value, const unsigned long pos = 0);
 

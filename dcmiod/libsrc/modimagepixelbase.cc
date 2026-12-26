@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2016-2024, Open Connections GmbH
+ *  Copyright (C) 2016-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -81,7 +81,16 @@ OFCondition IODImagePixelBase::getBitsAllocated(Uint16& value, const unsigned lo
 
 OFCondition IODImagePixelBase::getPixelAspectRatio(Uint16& value, const unsigned long pos)
 {
-    return m_Item->findAndGetUint16(DCM_PixelAspectRatio, value, pos);
+    // Pixel Aspect Ratio is IS, which has no Uint16 getter
+    Sint32 tmp       = 0;
+    OFCondition cond = m_Item->findAndGetSint32(DCM_PixelAspectRatio, tmp, pos);
+    if (cond.good() && ((tmp < 0) || (tmp > 65535)))
+        cond = EC_InvalidValue;
+    if (cond.good())
+        value = OFstatic_cast(Uint16, tmp);
+    else
+        value = 0;
+    return cond;
 }
 
 OFCondition IODImagePixelBase::setRows(const Uint16 value, const OFBool checkValue)
@@ -110,6 +119,6 @@ OFCondition IODImagePixelBase::setPixelAspectRatio(const OFString& verticalPixel
         // check for unsignedness, too?
     }
     if (cond.good())
-        m_Item->putAndInsertOFStringArray(DCM_PixelAspectRatio, concat);
+        cond = m_Item->putAndInsertOFStringArray(DCM_PixelAspectRatio, concat);
     return cond;
 }

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2019, Open Connections GmbH
+ *  Copyright (C) 2015-2026, Open Connections GmbH
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -35,7 +35,7 @@
  *  Laterality: (CS, 1, 2C)
  *  Series Date: (DA, 1, 3)
  *  Series Time: (TM, 1, 3)
- *  Performing Physician's Name: (PN, 1, 3)
+ *  Performing Physician's Name: (PN, 1-n, 3)
  *  Protocol Name: (LO, 1, 3)
  *  Series Description: (LO, 1, 3)
  *  Operators' Name: (PN, 1-n, 3)
@@ -236,8 +236,8 @@ public:
     virtual OFCondition setSeriesTime(const OFString& value, const OFBool checkValue = OFTrue);
 
     /** Set Performing Physician Name
-     *  @param  value Value to be set (single value only) or "" for no value
-     *  @param  checkValue Check 'value' for conformance with VR (PN) and VM (1)
+     *  @param  value Value to be set or "" for no value
+     *  @param  checkValue Check 'value' for conformance with VR (PN) and VM (1-n)
      *          if enabled
      *  @return EC_Normal if successful, an error code otherwise
      */
