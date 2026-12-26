@@ -67,5 +67,7 @@ OFTEST_REGISTER(dcmfg_ct_image_frame_type_five_values);
 OFTEST_REGISTER(dcmfg_ct_xray_details);
 OFTEST_REGISTER(dcmfg_ct_additional_xray_source);
 OFTEST_REGISTER(dcmfg_irradiation_event_identification_multiple);
+OFTEST_REGISTER(dcmfg_fginterface_image_data_type);
+OFTEST_REGISTER(dcmfg_fginterface_read_parallel_sop_class);
 
 OFTEST_MAIN("dcmfg")

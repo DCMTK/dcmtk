@@ -22,14 +22,19 @@
 #include "dcmtk/config/osconfig.h"
 
 #include "dcmtk/dcmfg/fgfracon.h"
+#include "dcmtk/dcmfg/fgimagedatatype.h"
 #include "dcmtk/dcmfg/fginterface.h"
 #include "dcmtk/dcmfg/fgpixeltransform.h"
 #include "dcmtk/dcmfg/fgplanpo.h"
 #include "dcmtk/dcmfg/fgpixmsr.h"
 #include "dcmtk/ofstd/oftest.h"
 #include "dcmtk/dcmdata/dctest.h"    /* for DCMDATA_REQUIRE_DICTIONARY() */
+#include "dcmtk/dcmdata/dcdatset.h"
 #include "dcmtk/dcmdata/dcdeftag.h"
+#include "dcmtk/dcmdata/dcistrmb.h"
+#include "dcmtk/dcmdata/dcostrmb.h"
 #include "dcmtk/dcmdata/dcsequen.h"
+#include "dcmtk/dcmdata/dcuid.h"
 
 
 
@@ -507,5 +512,141 @@ OFTEST(dcmfg_fginterface_pixel_value_transformation)
     {
         OFCHECK(copy->getFGType() == FGPixelValueTransformation::E_PixelValTrans_CT);
         OFCHECK_EQUAL(copy->compare(trans), 0);
+    }
+}
+
+
+// Encode the given dataset with the given transfer syntax, and decode it again
+static void encode_decode(DcmDataset& source, DcmDataset& dest, const E_TransferSyntax xfer)
+{
+    OFVector<Uint8> buffer(64 * 1024);
+    DcmOutputBufferStream out(&buffer[0], OFstatic_cast(offile_off_t, buffer.size()));
+    source.transferInit();
+    OFCHECK(source.write(out, xfer, EET_UndefinedLength, NULL).good());
+    source.transferEnd();
+    void* data = NULL;
+    offile_off_t length = 0;
+    out.flushBuffer(data, length);
+
+    DcmInputBufferStream in;
+    in.setBuffer(data, length);
+    in.setEos();
+    dest.transferInit();
+    OFCHECK(dest.read(in, xfer).good());
+    dest.transferEnd();
+}
+
+
+// Write the Image Data Type functional group for a number of frames and read it again,
+// for signed and unsigned pixel data, Explicit and Implicit VR, as well as one and two
+// threads. Negative values of Zero Velocity Pixel Value were written with a VR of US,
+// and all values were lost when reading a dataset with Implicit VR, where the VR
+// depends on Pixel Representation in the main dataset.
+OFTEST(dcmfg_fginterface_image_data_type)
+{
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    const Uint32 numFrames = 20;
+    const E_TransferSyntax xfers[] = { EXS_LittleEndianExplicit, EXS_LittleEndianImplicit };
+    for (Uint16 pixRep = 0; pixRep <= 1; pixRep++)
+    {
+        FGInterface fgi;
+        fgi.setCheckOnWrite(OFFalse); // skip consistency check for this unit test
+        for (Uint32 frame = 0; frame < numFrames; frame++)
+        {
+            // Set the value for the other VR first, it must not be used
+            FGImageDataType fg;
+            OFCHECK(fg.setDataType("FLOW_VELOCITY").good());
+            OFCHECK(fg.setAliasedDataType("NO").good());
+            if (pixRep == 0)
+            {
+                OFCHECK(fg.setZeroVelocityPixelValueSS(1).good());
+                OFCHECK(fg.setZeroVelocityPixelValueUS(OFstatic_cast(Uint16, 65531 - frame)).good());
+            }
+            else
+            {
+                OFCHECK(fg.setZeroVelocityPixelValueUS(1).good());
+                OFCHECK(fg.setZeroVelocityPixelValueSS(OFstatic_cast(Sint16, -5 - OFstatic_cast(int, frame))).good());
+            }
+            OFCHECK(fgi.addPerFrame(frame, fg).good());
+        }
+        DcmDataset dataset;
+        OFCHECK(dataset.putAndInsertUint16(DCM_PixelRepresentation, pixRep).good());
+        OFCHECK(fgi.write(dataset).good());
+
+        // Check VR that is used for writing
+        DcmElement* elem = NULL;
+        OFCHECK(dataset.findAndGetElement(DCM_ZeroVelocityPixelValue, elem, OFTrue /* searchIntoSub */).good());
+        if (elem)
+            OFCHECK_EQUAL(elem->getVR(), (pixRep == 0) ? EVR_US : EVR_SS);
+
+        for (size_t x = 0; x < 2; x++)
+        {
+            DcmDataset decoded;
+            encode_decode(dataset, decoded, xfers[x]);
+            for (Uint32 threads = 1; threads <= 2; threads++)
+            {
+                FGInterface fgiForRead;
+                fgiForRead.setUseThreads(threads);
+                OFCHECK(fgiForRead.read(decoded).good());
+                OFCHECK_EQUAL(fgiForRead.getNumberOfFrames(), numFrames);
+                for (Uint32 frame = 0; frame < numFrames; frame++)
+                {
+                    FGImageDataType* fg
+                        = OFstatic_cast(FGImageDataType*, fgiForRead.get(frame, DcmFGTypes::EFG_IMAGEDATATYPE));
+                    OFCHECK(fg != NULL);
+                    if (fg)
+                    {
+                        Sint32 value = 0;
+                        OFCHECK(fg->getZeroVelocityPixelValue(value).good());
+                        OFCHECK_EQUAL(value, ((pixRep == 0) ? 65531 : -5) - OFstatic_cast(Sint32, frame));
+                        // There is only a single value
+                        OFCHECK(fg->getZeroVelocityPixelValue(value, 1).bad());
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+// Check that the type of the Pixel Value Transformation functional group, which depends
+// on the SOP Class UID of the main dataset, is the same for reading with one and with
+// two threads. Reading with two threads always returned the default type for a dataset,
+// and crashed for an item that is not part of a dataset.
+OFTEST(dcmfg_fginterface_read_parallel_sop_class)
+{
+    // Check that the data dictionary is loaded (required by this test)
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    FGPixelValueTransformation trans;
+    trans.setFGType(FGPixelValueTransformation::E_PixelValTrans_CT);
+    OFCHECK(trans.setRescaleIntercept("-1024").good());
+    OFCHECK(trans.setRescaleSlope("1").good());
+    OFCHECK(trans.setRescaleType("HU").good());
+    FGInterface fgi;
+    fgi.setCheckOnWrite(OFFalse); // skip consistency check for this unit test
+    for (Uint32 frame = 0; frame < 20; frame++)
+        OFCHECK(fgi.addPerFrame(frame, trans).good());
+
+    DcmDataset dataset;
+    DcmItem item;
+    DcmItem* sources[] = { &dataset, &item };
+    for (size_t s = 0; s < 2; s++)
+    {
+        OFCHECK(sources[s]->putAndInsertString(DCM_SOPClassUID, UID_EnhancedCTImageStorage).good());
+        OFCHECK(fgi.write(*sources[s]).good());
+        for (Uint32 threads = 1; threads <= 2; threads++)
+        {
+            FGInterface fgiForRead;
+            fgiForRead.setUseThreads(threads);
+            OFCHECK(fgiForRead.read(*sources[s]).good());
+            FGPixelValueTransformation* fg = OFstatic_cast(FGPixelValueTransformation*,
+                fgiForRead.get(19, DcmFGTypes::EFG_PIXELVALUETRANSMETA));
+            OFCHECK(fg != NULL);
+            if (fg)
+                OFCHECK_EQUAL(fg->getFGType(), FGPixelValueTransformation::E_PixelValTrans_CT);
+        }
     }
 }

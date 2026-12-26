@@ -132,6 +132,8 @@ FGInterface::ThreadedFGReader::ThreadedFGReader()
     , m_errorMutex(OFnullptr)
     , m_errorOccurred(OFnullptr)
     , m_specificCharacterSet(OFnullptr)
+    , m_sopClassUID(OFnullptr)
+    , m_pixelRepresentation(OFnullptr)
     , m_checkValues(OFTrue)
 {
 }
@@ -147,6 +149,8 @@ void FGInterface::ThreadedFGReader::init(OFVector<DcmItem*>* perFrameItems,
                                          OFConditionConst* errorOccurred,
                                          FGInterface* fgInterfacePtr,
                                          const OFString* specificCharacterSet,
+                                         const OFString* sopClassUID,
+                                         const Uint16* pixelRepresentation,
                                          const OFBool checkValues)
 {
     m_perFrameItems = perFrameItems;
@@ -159,6 +163,8 @@ void FGInterface::ThreadedFGReader::init(OFVector<DcmItem*>* perFrameItems,
     m_errorOccurred = errorOccurred;
     m_fgInterfacePtr = fgInterfacePtr;
     m_specificCharacterSet = specificCharacterSet;
+    m_sopClassUID = sopClassUID;
+    m_pixelRepresentation = pixelRepresentation;
     m_checkValues = checkValues;
 }
 
@@ -183,17 +189,21 @@ void FGInterface::ThreadedFGReader::run()
     DcmIODReadCheckGuard checkGuard(m_checkValues);
 
     // The per-frame items must not refer to their real parent while being read,
-    // since looking up the Specific Character Set in the dataset is not
-    // thread-safe. Therefore, each thread provides its own parent dataset that
-    // only contains the Specific Character Set.
+    // since looking up attributes in the dataset is not thread-safe. Therefore,
+    // each thread provides its own parent that only contains the attributes
+    // that functional groups look up there. It must not be a dataset if there
+    // is none that could provide the Specific Character Set.
     DcmDataset threadDataset;
+    DcmItem threadItem;
+    DcmItem& threadParent = m_specificCharacterSet ? threadDataset : threadItem;
     DcmSequenceOfItems threadSequence(DCM_PerFrameFunctionalGroupsSequence);
-    if (m_specificCharacterSet)
-    {
-        if (!m_specificCharacterSet->empty())
-            threadDataset.putAndInsertOFStringArray(DCM_SpecificCharacterSet, *m_specificCharacterSet);
-        threadSequence.setParent(&threadDataset);
-    }
+    threadSequence.setParent(&threadParent);
+    if (m_specificCharacterSet && !m_specificCharacterSet->empty())
+        threadParent.putAndInsertOFStringArray(DCM_SpecificCharacterSet, *m_specificCharacterSet);
+    if (m_sopClassUID && !m_sopClassUID->empty())
+        threadParent.putAndInsertOFStringArray(DCM_SOPClassUID, *m_sopClassUID);
+    if (m_pixelRepresentation)
+        threadParent.putAndInsertUint16(DCM_PixelRepresentation, *m_pixelRepresentation);
 
     // Iterate over all frames and read the functional groups
     for (Uint32 idx = m_startFrame; idx < m_endFrame; ++idx)
@@ -561,6 +571,19 @@ OFCondition FGInterface::readPerFrameFGParallel(DcmSequenceOfItems& perFrameFGSe
         parentItem = parentItem->getParentItem();
     }
 
+    // Determine further attributes of the main dataset that are required for
+    // reading some of the functional groups
+    OFString sopClassUID;
+    Uint16 pixelRepresentation = 0;
+    const Uint16* pixelRepresentationPtr = OFnullptr;
+    DcmItem* rootItem = perFrameInputItems[0]->getRootItem();
+    if (rootItem != NULL)
+    {
+        rootItem->findAndGetOFString(DCM_SOPClassUID, sopClassUID);
+        if (rootItem->findAndGetUint16(DCM_PixelRepresentation, pixelRepresentation).good())
+            pixelRepresentationPtr = &pixelRepresentation;
+    }
+
     // Create a mutex for error handling
     OFConditionConst errorOccurred = EC_Normal;
     OFMutex errorMutex;
@@ -581,6 +604,7 @@ OFCondition FGInterface::readPerFrameFGParallel(DcmSequenceOfItems& perFrameFGSe
                          startFrame,
                          endFrame,
                          &errorMutex, &errorOccurred, this, charsetPtr,
+                         &sopClassUID, pixelRepresentationPtr,
                          DcmIODReadCheckGuard::checkValues());
     }
     // Start all threads

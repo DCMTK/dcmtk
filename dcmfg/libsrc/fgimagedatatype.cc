@@ -32,8 +32,8 @@ FGImageDataType::FGImageDataType()
     : FGBase(DcmFGTypes::EFG_IMAGEDATATYPE)
     , m_DataType(DCM_DataType)
     , m_AliasedDataType(DCM_AliasedDataType)
-    , m_ZeroVelocityPixelValueUS(DCM_ZeroVelocityPixelValue)
-    , m_ZeroVelocityPixelValueSS(DCM_ZeroVelocityPixelValue)
+    , m_ZeroVelocityPixelValueUS(DcmTag(DCM_ZeroVelocityPixelValue, EVR_US))
+    , m_ZeroVelocityPixelValueSS(DcmTag(DCM_ZeroVelocityPixelValue, EVR_SS))
 {
 }
 
@@ -93,9 +93,9 @@ OFCondition FGImageDataType::getZeroVelocityPixelValue(Sint32& value, const unsi
         }
     }
     else
-        return EC_TagNotFound;
+        result = EC_TagNotFound;
 
-    return EC_Normal;
+    return result;
 }
 
 // --- set() functionality ---
@@ -118,11 +118,15 @@ OFCondition FGImageDataType::setAliasedDataType(const OFString& value, const OFB
 
 OFCondition FGImageDataType::setZeroVelocityPixelValueSS(const Sint16 value)
 {
+    // Only one of the two elements is in use
+    m_ZeroVelocityPixelValueUS.clear();
     return m_ZeroVelocityPixelValueSS.putSint16(value);
 }
 
 OFCondition FGImageDataType::setZeroVelocityPixelValueUS(const Uint16 value)
 {
+    // Only one of the two elements is in use
+    m_ZeroVelocityPixelValueSS.clear();
     return m_ZeroVelocityPixelValueUS.putUint16(value);
 }
 
@@ -163,23 +167,29 @@ OFCondition FGImageDataType::read(DcmItem& item)
         {
             m_ZeroVelocityPixelValueUS.copyFrom(*elem);
         }
-        else
+        else if (!elem->isEmpty())
         {
-            Uint16 pixrep = 0;
-            if (item.findAndGetUint16(DCM_PixelRepresentation, pixrep).good())
+            // The VR is unknown if the dataset was read from Implicit VR. In this case,
+            // the value is available as unsigned, and Pixel Representation from the main
+            // dataset determines how it has to be interpreted.
+            Uint16 value      = 0;
+            Uint16 pixrep     = 0;
+            DcmItem* rootItem = item.getRootItem();
+            if (elem->getUint16(value).bad())
             {
-                if (pixrep == 0)
-                {
-                    m_ZeroVelocityPixelValueUS.putUint16(0, 0);
-                }
-                else
-                {
-                    m_ZeroVelocityPixelValueSS.putSint16(1, 1);
-                }
+                DCMFG_ERROR("Cannot read Zero Velocity Pixel Value");
+            }
+            else if (!rootItem || rootItem->findAndGetUint16(DCM_PixelRepresentation, pixrep).bad())
+            {
+                DCMFG_ERROR("Cannot read Zero Velocity Pixel Value since Pixel Representation is missing");
+            }
+            else if (pixrep == 0)
+            {
+                m_ZeroVelocityPixelValueUS.putUint16(value);
             }
             else
             {
-                DCMFG_ERROR("Cannot read Zero Velocity Pixel Value");
+                m_ZeroVelocityPixelValueSS.putSint16(OFstatic_cast(Sint16, value));
             }
         }
     }

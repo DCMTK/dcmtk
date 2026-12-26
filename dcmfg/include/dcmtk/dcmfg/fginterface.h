@@ -447,6 +447,11 @@ protected:
         /// Specific Character Set that applies to the per-frame items (might be
         /// empty), or NULL if it is unknown
         const OFString* m_specificCharacterSet;
+        /// SOP Class UID of the main dataset (might be empty), or NULL if it is
+        /// unknown
+        const OFString* m_sopClassUID;
+        /// Pixel Representation of the main dataset, or NULL if it is unknown
+        const Uint16* m_pixelRepresentation;
         /// Denotes whether attribute values are checked while reading
         OFBool m_checkValues;
 
@@ -466,6 +471,10 @@ protected:
          *        used to access its readSingleFG() method
          * @param specificCharacterSet Specific Character Set that applies to the
          *        per-frame items (might be empty), or NULL if it is unknown
+         * @param sopClassUID SOP Class UID of the main dataset (might be empty),
+         *        or NULL if it is unknown
+         * @param pixelRepresentation Pixel Representation of the main dataset,
+         *        or NULL if it is unknown
          * @param checkValues If OFTrue, attribute values are checked while reading
          */
         void init(OFVector<DcmItem*>* perFrameItems,
@@ -478,6 +487,8 @@ protected:
                   OFConditionConst* errorOccurred,
                   FGInterface* fgInterfacePtr,
                   const OFString* specificCharacterSet,
+                  const OFString* sopClassUID,
+                  const Uint16* pixelRepresentation,
                   const OFBool checkValues);
 
         /// Default constructor

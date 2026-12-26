@@ -67,7 +67,9 @@ public:
      */
     virtual OFCondition check() const;
 
-    /** Read Image Data Type Sequence (this functional group) from given item
+    /** Read Image Data Type Sequence (this functional group) from given item.
+     *  If the VR of Zero Velocity Pixel Value is unknown (Implicit VR), Pixel
+     *  Representation is looked up in the dataset the given item belongs to.
      * @param  item Item to read from
      * @return EC_Normal if reading works, error otherwise
      */
@@ -120,15 +122,16 @@ public:
     virtual OFCondition setAliasedDataType(const OFString& value, const OFBool checkValue = OFTrue);
 
     /** Set Zero Velocity Pixel Value. Only use if Zero Velocity Pixel Value is of
-     *  VR US, i.e. Pixel Representation = 0
+     *  VR US, i.e. Pixel Representation = 0. Replaces any existing value,
+     *  including one of VR SS.
      *  @param  value Value to be set
-
      *  @return EC_Normal if successful, an error code otherwise
      */
     virtual OFCondition setZeroVelocityPixelValueUS(const Uint16 value);
 
     /** Set Zero Velocity Pixel Value. Only use if Zero Velocity Pixel Value is of
-     *  VR SS, i.e. Pixel Representation = 1
+     *  VR SS, i.e. Pixel Representation = 1. Replaces any existing value,
+     *  including one of VR US.
      *  @param  value Value to be set
      *  @return EC_Normal if successful, an error code otherwise
      */
