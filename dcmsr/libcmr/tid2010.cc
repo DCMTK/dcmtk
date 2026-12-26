@@ -504,6 +504,18 @@ OFCondition TID2010_KeyObjectSelection::addObjectReference(DcmItem &dataset,
     /* get SOP Class UID and SOP Instance UID from the dataset (checked later) */
     OFCondition result = objectRef.setReference(dataset, OFFalse /*check*/);
     if (result.good())
+        result = addObjectReference(objectRef, objectType, check);
+    return result;
+}
+
+
+OFCondition TID2010_KeyObjectSelection::addObjectReference(const DSRCompositeReferenceValue &objectRef,
+                                                           const ReferencedObjectType objectType,
+                                                           const OFBool check)
+{
+    OFCondition result = EC_IllegalParameter;
+    /* make sure that the mandatory values are non-empty (checked for validity later) */
+    if (!objectRef.isEmpty())
     {
         ReferencedObjectType type = objectType;
         /* determine type of the referenced object (if needed) */

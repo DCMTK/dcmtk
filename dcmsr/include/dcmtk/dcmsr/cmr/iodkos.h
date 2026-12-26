@@ -245,11 +245,12 @@ class DCMTK_CMR_EXPORT DSRKeyObjectSelectionDocumentIOD
      *  Series, SOP Class and SOP Instance UID from the given dataset, to the Current
      *  Requested Procedure Evidence Sequence.  Before that, the consistency of the
      *  dataset and this document is checked (see setConsistencyChecker()).  Nothing is
-     *  added if one of the steps fails, e.g. if the object belongs to a different patient
-     *  or if it is already referenced in a different series (see
-     *  DSRSOPInstanceReferenceList::addItem() for details).  If an identical reference
-     *  already exists in the template content, CMR_EC_DuplicateObjectReference is
-     *  returned, which is regarded as successful (i.e. OFCondition::good() returns true).
+     *  added if one of the steps fails, e.g. if the object belongs to a different
+     *  patient, if it is already referenced in a different series or if one of its UIDs
+     *  cannot be used because of its VR (see DSRSOPInstanceReferenceList::addItem() for
+     *  details).  If an identical reference already exists in the template content,
+     *  CMR_EC_DuplicateObjectReference is returned, which is regarded as successful
+     *  (i.e. OFCondition::good() returns true).
      ** @param  dataset     reference to DICOM dataset of the object to be added
      *  @param  objectType  type of the object to be added (default: determined
      *                      automatically from the SOP Class UID)

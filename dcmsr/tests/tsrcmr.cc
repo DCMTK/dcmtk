@@ -1448,6 +1448,35 @@ OFTEST(dcmsr_KeyObjectSelectionDocumentIOD_setConsistencyChecker)
 }
 
 
+OFTEST(dcmsr_KeyObjectSelectionDocumentIOD_addObjectWithUnexpectedVR)
+{
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    DSRKeyObjectSelectionDocumentIOD kos;
+    OFCHECK(kos.createNewDocument(CMR_CID7010::OfInterest).good());
+    const size_t numNodes = kos.getTemplateContent().countNodes();
+    /* an object is rejected if any of its UIDs cannot be used because of its VR, i.e. nothing is added */
+    const DcmTagKey tagKeys[] = { DCM_StudyInstanceUID, DCM_SeriesInstanceUID, DCM_SOPClassUID, DCM_SOPInstanceUID };
+    const Uint8 bytes[] = { 0x31, 0x2e, 0x32, 0x00 };
+    for (size_t i = 0; i < sizeof(tagKeys) / sizeof(tagKeys[0]); ++i)
+    {
+        DcmDataset object;
+        createCompositeObject(object, UID_CTImageStorage, "1.2.3.4.5.6.7.11", "1.2.3.4.5.6.7.101", "1.2.3.4.5.6.7.100");
+        OFCHECK(object.putAndInsertUint8Array(DcmTag(tagKeys[i], EVR_OB), bytes, sizeof(bytes)).good());
+        OFCHECK(kos.addObjectReference(object) == SR_EC_InvalidValue);
+    }
+    OFCHECK_EQUAL(kos.getTemplateContent().countNodes(), numNodes);
+    OFCHECK_EQUAL(kos.getCurrentRequestedProcedureEvidence().getNumberOfInstances(), 0);
+    /* but a UID with another string VR is accepted */
+    DcmDataset object;
+    createCompositeObject(object, UID_CTImageStorage, "1.2.3.4.5.6.7.11", "1.2.3.4.5.6.7.101", "1.2.3.4.5.6.7.100");
+    OFCHECK(object.putAndInsertString(DcmTag(DCM_SOPInstanceUID, EVR_LO), "1.2.3.4.5.6.7.11").good());
+    OFCHECK(kos.addObjectReference(object).good());
+    OFCHECK_EQUAL(kos.getCurrentRequestedProcedureEvidence().getNumberOfInstances(), 1);
+}
+
+
 OFTEST(dcmsr_CMR_SRNumericMeasurementValue)
 {
     CMR_SRNumericMeasurementValue numValue;

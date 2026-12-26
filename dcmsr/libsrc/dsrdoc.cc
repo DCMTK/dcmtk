@@ -755,8 +755,9 @@ OFCondition DSRDocument::read(DcmItem &dataset,
 
         // --- General Study and Patient Module ---
 
-        /* the character set has already been read above (a missing one is not an error here) */
-        readStudyData(dataset, flags | RF_ignoreCharacterSet);
+        /* the character set has already been read above (a missing one is not an error here),
+         * and a single value that cannot be used should not affect all other values */
+        result = readStudyData(dataset, flags | RF_ignoreCharacterSet | RF_ignoreUnexpectedVR);
 
         if (requiresEnhancedEquipmentModule(documentType))
         {
@@ -784,16 +785,22 @@ OFCondition DSRDocument::read(DcmItem &dataset,
         }
 
         // --- SR Document Series Module / Key Object Document Series Module ---
-        if (usesKeyObjectDocumentSeriesModule(documentType))
-            readKeyObjectDocumentSeriesModule(dataset, flags);
-        else
-            readSRDocumentSeriesModule(dataset, flags);
+        if (result.good())
+        {
+            if (usesKeyObjectDocumentSeriesModule(documentType))
+                result = readKeyObjectDocumentSeriesModule(dataset, flags);
+            else
+                result = readSRDocumentSeriesModule(dataset, flags);
+        }
 
         // --- SR Document General Module / Key Object Document Module ---
-        if (usesKeyObjectDocumentModule(documentType))
-            result = readKeyObjectDocumentModule(dataset, flags);
-        else
-            result = readSRDocumentGeneralModule(dataset, documentType, flags);
+        if (result.good())
+        {
+            if (usesKeyObjectDocumentModule(documentType))
+                result = readKeyObjectDocumentModule(dataset, flags);
+            else
+                result = readSRDocumentGeneralModule(dataset, documentType, flags);
+        }
 
         /* update internal enumerated value and check Specific Character Set */
         getStringValueFromElement(SpecificCharacterSet, tmpString, -1 /* all components */);
@@ -948,9 +955,28 @@ OFCondition DSRDocument::copyAndConvertAttributes(DcmItem &dataset,
     if (newCharset == "ISO_IR 6")
         newCharset.clear();
     const OFBool sameCharset = DcmSpecificCharacterSet::isSameCharacterSet(oldCharset, newCharset);
-    for (size_t i = 0; i < tagKeys.size(); ++i)
-        dataset.findAndInsertCopyOfElement(tagKeys[i], &attributes);
-    if (!(flags & RF_ignoreCharacterSet))
+    /* copy the given attributes, those that are missing in the dataset are skipped */
+    for (size_t i = 0; (i < tagKeys.size()) && result.good(); ++i)
+    {
+        DcmElement *element = NULL;
+        if (dataset.findAndGetElement(tagKeys[i], element, OFFalse /*searchIntoSub*/, OFTrue /*createCopy*/).good())
+        {
+            result = attributes.insert(element);
+            if (result.bad())
+                delete element;
+            /* the patient and study cannot be identified if the VR is not as expected (e.g. UN) */
+            else if (!(flags & RF_ignoreUnexpectedVR) &&
+                (((tagKeys[i] == DCM_PatientID) && (element->ident() != EVR_LO)) ||
+                ((tagKeys[i] == DCM_IssuerOfPatientID) && (element->ident() != EVR_LO)) ||
+                ((tagKeys[i] == DCM_StudyInstanceUID) && (element->ident() != EVR_UI))))
+            {
+                DCMSR_ERROR(DcmTagWithName(tagKeys[i]) << " has unexpected VR " << DcmVR(element->ident()).getVRName());
+                result = EC_UnexpectedVR;
+            }
+        }
+    }
+    /* the document has not been changed so far, this is only done after all checks passed */
+    if (result.good() && !(flags & RF_ignoreCharacterSet))
     {
         /* check whether the copied values can be used with the character set of the dataset,
          * and whether any of them depends on the character set (affected element) */

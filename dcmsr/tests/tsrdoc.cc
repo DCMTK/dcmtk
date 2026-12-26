@@ -280,6 +280,97 @@ OFTEST(dcmsr_readStudyDataWithCharacterSet)
 }
 
 
+OFTEST(dcmsr_readStudyDataWithUnexpectedVR)
+{
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+    OFString value;
+    DcmDataset dataset;
+    OFCHECK(dataset.putAndInsertString(DCM_StudyInstanceUID, "1.2.3").good());
+    OFCHECK(dataset.putAndInsertString(DCM_PatientName, "Doe^John").good());
+    OFCHECK(dataset.putAndInsertString(DcmTag(DCM_PatientID, EVR_SH), "4711").good());
+    OFCHECK(dataset.putAndInsertString(DCM_PatientSex, "M").good());
+    /* the Patient ID cannot be used, so the document is not changed */
+    DSRDocument doc;
+    OFCHECK(doc.setPatientID("4711").good());
+    OFCHECK(doc.setPatientName("Smith").good());
+    OFCHECK(doc.setAccessionNumber("A1").good());
+    OFCHECK(doc.readPatientData(dataset) == EC_UnexpectedVR);
+    OFCHECK(doc.readStudyData(dataset) == EC_UnexpectedVR);
+    /* the same applies to values that are not encoded as a character string */
+    const Uint8 bytes[] = { 0x34, 0x37, 0x31, 0x31 };
+    OFCHECK(dataset.putAndInsertUint8Array(DcmTag(DCM_PatientID, EVR_OB), bytes, 4).good());
+    OFCHECK(doc.readPatientData(dataset) == EC_UnexpectedVR);
+    OFCHECK(doc.readStudyData(dataset) == EC_UnexpectedVR);
+    OFCHECK(doc.getPatientID(value).good());
+    OFCHECK_EQUAL(value, "4711");
+    OFCHECK(doc.getPatientName(value).good());
+    OFCHECK_EQUAL(value, "Smith");
+    OFCHECK(doc.getPatientSex(value).good());
+    OFCHECK(value.empty());
+    OFCHECK(doc.getAccessionNumber(value).good());
+    OFCHECK_EQUAL(value, "A1");
+    OFCHECK(doc.getStudyInstanceUID(value).good());
+    OFCHECK(value != "1.2.3");
+    /* if requested, only the Patient ID is ignored */
+    OFCHECK(doc.readStudyData(dataset, DSRTypes::RF_ignoreUnexpectedVR).good());
+    OFCHECK(doc.getPatientID(value).good());
+    OFCHECK_EQUAL(value, "4711");
+    OFCHECK(doc.getPatientName(value).good());
+    OFCHECK_EQUAL(value, "Doe^John");
+    OFCHECK(doc.getAccessionNumber(value).good());
+    OFCHECK_EQUAL(value, "A1");
+    OFCHECK(doc.getStudyInstanceUID(value).good());
+    OFCHECK_EQUAL(value, "1.2.3");
+    /* the issuer is also needed for identifying the patient */
+    OFCHECK(dataset.putAndInsertString(DCM_PatientID, "4711").good());
+    OFCHECK(DSRDocument().readStudyData(dataset).good());
+    OFCHECK(dataset.putAndInsertString(DcmTag(DCM_IssuerOfPatientID, EVR_SH), "Hospital").good());
+    OFCHECK(DSRDocument().readStudyData(dataset) == EC_UnexpectedVR);
+    OFCHECK(dataset.findAndDeleteElement(DCM_IssuerOfPatientID).good());
+    /* an unexpected VR of other attributes is not an error */
+    OFCHECK(dataset.putAndInsertString(DcmTag(DCM_PatientSex, EVR_SH), "M").good());
+    OFCHECK(DSRDocument().readStudyData(dataset).good());
+    /* the Study Instance UID is only relevant for the study data */
+    OFCHECK(dataset.putAndInsertString(DcmTag(DCM_StudyInstanceUID, EVR_LO), "1.2.3").good());
+    OFCHECK(DSRDocument().readPatientData(dataset).good());
+    OFCHECK(DSRDocument().readStudyData(dataset) == EC_UnexpectedVR);
+}
+
+
+OFTEST(dcmsr_getStringValueWithUnexpectedVR)
+{
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+    OFString value;
+    DcmDataset dataset;
+    /* a different VR is accepted if the value is a character string */
+    OFCHECK(dataset.putAndInsertString(DcmTag(DCM_SOPInstanceUID, EVR_LO), "1.2.3").good());
+    OFCHECK(DSRTypes::getStringValueFromDataset(dataset, DCM_SOPInstanceUID, value).good());
+    OFCHECK_EQUAL(value, "1.2.3");
+    OFCHECK(DSRTypes::getAndCheckStringValueFromDataset(dataset, DCM_SOPInstanceUID, value, "1", "1").good());
+    OFCHECK_EQUAL(value, "1.2.3");
+    /* but not if it would be returned in hexadecimal format */
+    const DcmEVR hexVRs[] = { EVR_OB, EVR_OW, EVR_UN, EVR_UNKNOWN, EVR_UNKNOWN2B };
+    for (size_t i = 0; i < sizeof(hexVRs) / sizeof(hexVRs[0]); ++i)
+    {
+        DcmElement *element = NULL;
+        OFCHECK(DcmItem::newDicomElementWithVR(element, DcmTag(DCM_SOPInstanceUID, hexVRs[i])).good());
+        if (element != NULL)
+        {
+            OFCHECK(element->putString("31\\2e\\32\\00").good());
+            OFCHECK(dataset.insert(element, OFTrue /*replaceOld*/).good());
+            value = "dummy";
+            OFCHECK(DSRTypes::getStringValueFromDataset(dataset, DCM_SOPInstanceUID, value) == EC_UnexpectedVR);
+            OFCHECK(value.empty());
+            value = "dummy";
+            OFCHECK(DSRTypes::getAndCheckStringValueFromDataset(dataset, DCM_SOPInstanceUID, value, "1", "1") == EC_UnexpectedVR);
+            OFCHECK(value.empty());
+        }
+    }
+}
+
+
 OFTEST(dcmsr_readStudyDataWithInvalidCharacterSet)
 {
     /* make sure data dictionary is loaded */
@@ -484,6 +575,90 @@ OFTEST(dcmsr_readDocumentWithMissingCharacterSet)
     OFCHECK(doc.read(dataset).good());
     OFCHECK(doc.getPatientName(value).good());
     OFCHECK_EQUAL(value, "Riesmeier^J\366rg");
+}
+
+
+OFTEST(dcmsr_readDocumentWithUnexpectedVR)
+{
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+    /* first, create a simple document and write it to a dataset */
+    DSRDocument doc(DSRTypes::DT_BasicTextSR);
+    DcmDataset dataset;
+    OFString value, studyUID;
+    OFCHECK(doc.getTree().addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container) > 0);
+    OFCHECK(doc.getTree().getCurrentContentItem().setConceptName(DSRCodedEntryValue("1234", "99_TEST", "Title")).good());
+    OFCHECK(doc.setPatientID("4711").good());
+    OFCHECK(doc.setPatientName("Doe^John").good());
+    OFCHECK(doc.setAccessionNumber("A1").good());
+    OFCHECK(doc.getStudyInstanceUID(studyUID).good());
+    OFCHECK(doc.write(dataset).good());
+    /* then change the VR of the Patient ID */
+    const Uint8 bytes[] = { 0x34, 0x37, 0x31, 0x31 };
+    OFCHECK(dataset.putAndInsertUint8Array(DcmTag(DCM_PatientID, EVR_OB), bytes, 4).good());
+    /* it should still be possible to read the document, and only this value is ignored */
+    OFCHECK(doc.read(dataset).good());
+    OFCHECK(doc.getPatientID(value).good());
+    OFCHECK(value.empty());
+    OFCHECK(doc.getPatientName(value).good());
+    OFCHECK_EQUAL(value, "Doe^John");
+    OFCHECK(doc.getAccessionNumber(value).good());
+    OFCHECK_EQUAL(value, "A1");
+    OFCHECK(doc.getStudyInstanceUID(value).good());
+    OFCHECK_EQUAL(value, studyUID);
+    /* the same applies to the Study Instance UID */
+    OFCHECK(dataset.putAndInsertString(DCM_PatientID, "4711").good());
+    OFCHECK(dataset.putAndInsertString(DcmTag(DCM_StudyInstanceUID, EVR_LO), studyUID.c_str()).good());
+    OFCHECK(doc.read(dataset).good());
+    OFCHECK(doc.getPatientID(value).good());
+    OFCHECK_EQUAL(value, "4711");
+    OFCHECK(doc.getAccessionNumber(value).good());
+    OFCHECK_EQUAL(value, "A1");
+    OFCHECK(doc.getStudyInstanceUID(value).good());
+    OFCHECK(value.empty());
+}
+
+
+/* a class that requires an additional attribute when reading the study data */
+class DocumentWithRequiredComments
+  : public DSRDocument
+{
+
+  public:
+
+    virtual OFCondition readStudyData(DcmItem &dataset,
+                                      const size_t flags = 0)
+    {
+        OFCondition result = SR_EC_MandatoryAttributeMissing;
+        if (dataset.tagExistsWithValue(DCM_PatientComments))
+            result = DSRDocument::readStudyData(dataset, flags);
+        return result;
+    }
+};
+
+
+OFTEST(dcmsr_readDocumentWithStudyDataError)
+{
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+    /* first, create a simple document and write it to a dataset */
+    DSRDocument doc(DSRTypes::DT_BasicTextSR);
+    DcmDataset dataset;
+    OFString value;
+    OFCHECK(doc.getTree().addContentItem(DSRTypes::RT_isRoot, DSRTypes::VT_Container) > 0);
+    OFCHECK(doc.getTree().getCurrentContentItem().setConceptName(DSRCodedEntryValue("1234", "99_TEST", "Title")).good());
+    OFCHECK(doc.setPatientName("Doe^John").good());
+    OFCHECK(doc.write(dataset).good());
+    /* an error that is returned by the derived class should not be ignored */
+    DocumentWithRequiredComments derivedDoc;
+    OFCHECK(derivedDoc.read(dataset) == SR_EC_MandatoryAttributeMissing);
+    OFCHECK(!derivedDoc.isValid());
+    /* check that the document can be read otherwise */
+    OFCHECK(dataset.putAndInsertString(DCM_PatientComments, "Some comments").good());
+    OFCHECK(derivedDoc.read(dataset).good());
+    OFCHECK(derivedDoc.isValid());
+    OFCHECK(derivedDoc.getPatientName(value).good());
+    OFCHECK_EQUAL(value, "Doe^John");
 }
 
 

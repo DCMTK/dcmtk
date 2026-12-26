@@ -356,6 +356,20 @@ class DCMTK_CMR_EXPORT TID2010_KeyObjectSelection
                                    const ReferencedObjectType objectType = autoDetect,
                                    const OFBool check = OFTrue);
 
+    /** add a reference to an image, waveform or other composite object (TID 2010 -
+     *  Row 8, 9 or 10).
+     *  This method works like the previous one, but the SOP Class UID and SOP Instance
+     *  UID are not read from a dataset.
+     ** @param  objectRef   reference to the object to be added
+     *  @param  objectType  type of the object to be added.  By default, it is
+     *                      determined from the SOP Class UID.
+     *  @param  check       if enabled, check values for validity before setting them
+     ** @return status, EC_Normal if successful, an error code otherwise
+     */
+    OFCondition addObjectReference(const DSRCompositeReferenceValue &objectRef,
+                                   const ReferencedObjectType objectType = autoDetect,
+                                   const OFBool check = OFTrue);
+
 
   protected:
 

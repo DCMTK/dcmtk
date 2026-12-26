@@ -187,9 +187,6 @@ OFCondition DSRKeyObjectSelectionDocumentIOD::addObjectReference(DcmItem &datase
                                                                  const TID2010_KeyObjectSelection::ReferencedObjectType objectType,
                                                                  const OFBool check)
 {
-    OFString sopClassUID, sopInstanceUID;
-    getStringValueFromDataset(dataset, DCM_SOPClassUID, sopClassUID);
-    getStringValueFromDataset(dataset, DCM_SOPInstanceUID, sopInstanceUID);
     DSRSOPInstanceReferenceList &evidence = getCurrentRequestedProcedureEvidence();
     OFCondition result = EC_Normal;
     /* check whether the object belongs to the patient of this document (among other things) */
@@ -203,7 +200,11 @@ OFCondition DSRKeyObjectSelectionDocumentIOD::addObjectReference(DcmItem &datase
     if (result.good())
     {
         /* add the reference to the template content (TID 2010 - Row 8, 9 or 10) */
-        result = TemplateContent.addObjectReference(dataset, objectType, check);
+        OFString sopClassUID, sopInstanceUID;
+        /* use the values from the evidence, i.e. do not read them again from the dataset */
+        evidence.getSOPClassUID(sopClassUID);
+        evidence.getSOPInstanceUID(sopInstanceUID);
+        result = TemplateContent.addObjectReference(DSRCompositeReferenceValue(sopClassUID, sopInstanceUID, OFFalse /*check*/), objectType, check);
         if (result.good())
         {
             /* the template content is not modified if an identical reference already exists */
@@ -216,7 +217,7 @@ OFCondition DSRKeyObjectSelectionDocumentIOD::addObjectReference(DcmItem &datase
         else if (!listedInEvidence)
         {
             /* undo the first step, i.e. nothing is added if one of the steps fails */
-            evidence.removeItem(sopClassUID, sopInstanceUID);
+            evidence.removeItem();
         }
     }
     return result;

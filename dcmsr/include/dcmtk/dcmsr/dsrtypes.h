@@ -353,6 +353,13 @@ class DCMTK_DCMSR_EXPORT DSRTypes
     /// This is not possible if this character set uses code extensions.  See class
     /// DcmSpecificCharacterSet for details.
     static const size_t RF_convertCharacterSet;
+
+    /// ignore identifiers of the patient and study with an unexpected VR.
+    /// By default, DSRDocument::readPatientData() and DSRDocument::readStudyData()
+    /// return an error in this case.  With this flag, the value is treated as missing,
+    /// i.e. data of different patients or studies might be mixed.  DSRDocument::read()
+    /// always uses this flag, since the previous content of the document is deleted.
+    static const size_t RF_ignoreUnexpectedVR;
     ///@}
 
 
@@ -1549,12 +1556,16 @@ class DCMTK_DCMSR_EXPORT DSRTypes
                                                       OFString &stringValue,
                                                       const OFBool convertNonASCII = OFFalse);
 
-    /** get string value from dataset
+    /** get string value from dataset.
+     *  A warning is reported if the VR of the element differs from the data dictionary.
+     *  If the value would only be available in hexadecimal format (e.g. in case of UN),
+     *  it is ignored and EC_UnexpectedVR is returned.
      ** @param  dataset      DICOM dataset from which the string should be retrieved.
      *                       (Would be "const" if the methods from "dcmdata" would also be "const".)
-     *  @param  tagKey       DICOM tag specifying the attribute from which the string should be retrieved
+     *  @param  tagKey       DICOM tag specifying the attribute from which the string should be
+     *                       retrieved
      *  @param  stringValue  reference to variable in which the result should be stored
-     *                       (This parameter is automatically cleared if the tag could not be found.)
+     *                       (This parameter is automatically cleared if an error occurs.)
      *  @param  pos          index of the value to get (0..vm-1), -1 for all components
      ** @return status, EC_Normal if successful, an error code otherwise
      */
@@ -1639,14 +1650,15 @@ class DCMTK_DCMSR_EXPORT DSRTypes
                                                      const OFBool acceptViolation = OFFalse);
 
     /** get string value from dataset and check it for correct value multiplicity and type.
+     *  Regarding the VR of the element, see getStringValueFromDataset().
      ** @param  dataset          DICOM dataset from which the element should be retrieved.  (Would be
      *                           "const" if the methods from "dcmdata" would also be "const".)
      *  @param  tagKey           DICOM tag specifying the attribute from which the string should be
      *                           retrieved
      *  @param  stringValue      reference to variable in which the result should be stored.
-     *                           (This parameter is automatically cleared if the tag could not be found.
-     *                           It is not cleared if the retrieved string is invalid, e.g. violates VR
-     *                           or VM definition.)
+     *                           (This parameter is automatically cleared if the tag could not be found
+     *                           or if the value cannot be used because of its VR.  It is not cleared if
+     *                           the retrieved string is invalid, e.g. violates VR or VM definition.)
      *  @param  vm               value multiplicity (according to the data dictionary) to be checked
      *                           for.  (See DcmElement::checkVM() for a list of valid values.)
      *                           Interpreted as cardinality (number of items) for sequence attributes.

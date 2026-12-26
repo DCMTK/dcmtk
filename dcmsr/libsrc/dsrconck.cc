@@ -38,8 +38,8 @@
  *--------------------*/
 
 // get the first value of an attribute from the dataset (an empty value is returned if missing).
-// In contrast to DSRTypes::getStringValueFromDataset(), values that are not encoded as a
-// character string are rejected, e.g. in case of UN (where only the first byte is returned).
+// In contrast to DSRTypes::getStringValueFromDataset(), any value that is not encoded as a
+// character string is rejected, and a VR that differs from the data dictionary is not reported.
 static OFBool getStringValue(const DcmTagKey &tagKey,
                              DcmItem &dataset,
                              OFString &value)

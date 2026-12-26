@@ -63,6 +63,7 @@
 #include "dcmtk/dcmsr/dsrrsdcc.h"
 #include "dcmtk/dcmsr/dsrwancc.h"
 
+#include "dcmtk/dcmdata/dcdict.h"
 #include "dcmtk/dcmdata/dctagnam.h"
 #include "dcmtk/dcmdata/dcuid.h"
 #include "dcmtk/dcmdata/dcvrda.h"
@@ -89,6 +90,7 @@ const size_t DSRTypes::RF_acceptDuplicateReferences         = 1 <<  8;
 const size_t DSRTypes::RF_ignoreCharacterSet                = 1 <<  9;
 const size_t DSRTypes::RF_acceptInvalidCharacterSet         = 1 << 10;
 const size_t DSRTypes::RF_convertCharacterSet               = 1 << 11;
+const size_t DSRTypes::RF_ignoreUnexpectedVR                = 1 << 12;
 
 /* renderHTML flags */
 const size_t DSRTypes::HF_neverExpandChildrenInline         = 1 <<  0;
@@ -1119,16 +1121,48 @@ const OFString &DSRTypes::getMarkupStringFromElement(const DcmElement &delem,
 }
 
 
+// check whether the VR of the given element allows for using its value as a character string.
+// If not, a warning is reported, and also if the VR differs from the data dictionary.
+static OFBool checkVRForStringValue(DcmElement &element,
+                                    const char *moduleName)
+{
+    OFBool result = OFTrue;
+    /* a value in hexadecimal format cannot be used (e.g. in case of UN) */
+    if (element.usesHexFormatForStringOutput())
+    {
+        DCMSR_WARN(DcmTagWithName(element.getTag()) << " has unexpected VR " << DcmVR(element.ident()).getVRName()
+            << " in " << moduleName << ", ignoring value");
+        result = OFFalse;
+    }
+    /* any other value can be used, but the VR should be correct (if known) */
+    else if (!element.getTag().hasDictionaryVR() && dcmDataDict.isDictionaryLoaded())
+    {
+        DCMSR_WARN(DcmTagWithName(element.getTag()) << " has unexpected VR " << DcmVR(element.ident()).getVRName()
+            << " in " << moduleName);
+    }
+    return result;
+}
+
+
 OFCondition DSRTypes::getStringValueFromDataset(DcmItem &dataset,
                                                 const DcmTagKey &tagKey,
                                                 OFString &stringValue,
                                                 const signed long pos)
 {
-    OFCondition result = EC_Normal;
-    if (pos < 0)
-        result = dataset.findAndGetOFStringArray(tagKey, stringValue, OFFalse /*searchIntoSub*/);
-    else
-        result = dataset.findAndGetOFString(tagKey, stringValue, OFstatic_cast(unsigned long, pos), OFFalse /*searchIntoSub*/);
+    DcmElement *element = NULL;
+    OFCondition result = dataset.findAndGetElement(tagKey, element, OFFalse /*searchIntoSub*/);
+    if (result.good())
+    {
+        if (!checkVRForStringValue(*element, "dataset"))
+            result = EC_UnexpectedVR;
+        else if (pos < 0)
+            result = element->getOFStringArray(stringValue);
+        else
+            result = element->getOFString(stringValue, OFstatic_cast(unsigned long, pos));
+    }
+    /* reset value */
+    if (result.bad())
+        stringValue.clear();
     return result;
 }
 
@@ -1228,11 +1262,19 @@ OFCondition DSRTypes::getAndCheckElementFromDataset(DcmItem &dataset,
     {
         if (stack.top()->isElement())
         {
-            /* copy object from search stack */
-            result = delem.copyFrom(*stack.top());
-            /* we need a reference to the original element in order to determine the Specific Character Set */
-            if (!checkElementValue(OFstatic_cast(DcmElement *, stack.top()), tagKey, vm, type, result, moduleName, acceptViolation))
-                result = SR_EC_InvalidValue;
+            /* make sure that the value can be copied, i.e. that the VR is as expected */
+            if (stack.top()->ident() != delem.ident())
+            {
+                DCMSR_WARN(DcmTagWithName(tagKey) << " has unexpected VR " << DcmVR(stack.top()->ident()).getVRName() << " in "
+                    << ((moduleName == NULL) ? "SR document" : moduleName) << ", ignoring value");
+                result = EC_UnexpectedVR;
+            } else {
+                /* copy object from search stack */
+                result = delem.copyFrom(*stack.top());
+                /* we need a reference to the original element in order to determine the Specific Character Set */
+                if (!checkElementValue(OFstatic_cast(DcmElement *, stack.top()), tagKey, vm, type, result, moduleName, acceptViolation))
+                    result = SR_EC_InvalidValue;
+            }
         } else
             result = EC_CorruptedData;
     }
@@ -1258,10 +1300,14 @@ OFCondition DSRTypes::getAndCheckStringValueFromDataset(DcmItem &dataset,
         if (stack.top()->isElement())
         {
             DcmElement *delem = OFstatic_cast(DcmElement *, stack.top());
-            /* we need a reference to the original element in order to determine the Specific Character Set */
-            if (!checkElementValue(delem, tagKey, vm, type, result, moduleName, acceptViolation))
-                result = SR_EC_InvalidValue;
-            delem->getOFString(stringValue, 0);
+            if (checkVRForStringValue(*delem, (moduleName == NULL) ? "SR document" : moduleName))
+            {
+                /* we need a reference to the original element in order to determine the Specific Character Set */
+                if (!checkElementValue(delem, tagKey, vm, type, result, moduleName, acceptViolation))
+                    result = SR_EC_InvalidValue;
+                delem->getOFString(stringValue, 0);
+            } else
+                result = EC_UnexpectedVR;
         } else
             result = EC_CorruptedData;
     } else {

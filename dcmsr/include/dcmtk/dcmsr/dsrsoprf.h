@@ -201,7 +201,8 @@ class DCMTK_DCMSR_EXPORT DSRSOPInstanceReferenceList
      *  Internally, an item representing the given dataset is inserted into the hierarchical
      *  structure of studies, series and instances, if not already contained in the list.
      *  In any case, the specified item is selected as the current one.  See addItem()
-     *  above for details on the returned status.
+     *  above for details on the returned status.  A UID that cannot be used because of
+     *  its VR (e.g. UN) is regarded as empty, see DSRTypes::getStringValueFromDataset().
      ** @param  dataset  reference to DICOM dataset from which the relevant UIDs are retrieved
      *  @param  check    if enabled, check values for validity before adding them.  See
      *                   checkSOPInstance() method for details.  An empty value is never
