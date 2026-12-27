@@ -54,6 +54,11 @@ div.contents ol > li > code:first-child {
   margin-bottom: 3px;
 }
 
+/* smaller indentation of nested lists */
+div.textblock li ul {
+  padding-left: 20px;
+}
+
 /* larger inner and outer spacing of code fragments (left border aligned
    with the running text) */
 div.fragment {
