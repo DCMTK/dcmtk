@@ -154,6 +154,10 @@ class DCMTK_DCMSR_EXPORT DSRDocument
      *  Patient ID and the Issuer of Patient ID, this requires the flag RF_ignoreUnexpectedVR.
      *  Without this flag, an error is returned for these attributes, since the patient
      *  could not be identified otherwise.
+     *  Attributes that are missing in the dataset are not changed, unless the dataset
+     *  belongs to a different patient, i.e. if the Patient ID or the Issuer of Patient ID
+     *  is available in both the document and the dataset, but with different values.  In
+     *  this case, all attributes that can be read by this method are cleared first.
      *  Other data is not changed, so be careful when using this method.
      *  @param  dataset  reference to DICOM dataset from which the data should be read
      *  @param  flags    optional flag used to customize the reading process (see DSRTypes::RF_xxx),
@@ -172,6 +176,11 @@ class DCMTK_DCMSR_EXPORT DSRDocument
      *  Study Module" and "Patient Study Module" in the member variable section of this class.
      *  Regarding the character set and the VR, see readPatientData().  An unexpected VR
      *  is also an error for the Study Instance UID.
+     *  Attributes that are missing in the dataset are handled in the same way as by
+     *  readPatientData().  The study-related attributes (including the attributes from the
+     *  Patient Study Module) are also cleared first if the dataset belongs to a different
+     *  study, but not if the Study Instance UID of the document has been generated, e.g.
+     *  when the document was created.
      *  Other data is not changed, so be careful when using this method.
      *  This method is also called by read(), which fails if an error is returned.  Therefore,
      *  a derived class that overrides it should pass on the given flags to the base class.
@@ -1326,6 +1335,38 @@ class DCMTK_DCMSR_EXPORT DSRDocument
      */
     void readPatientModule(DcmItem &dataset);
 
+    /** check whether the given dataset belongs to a different patient than this document.
+     *  The Patient ID and the Issuer of Patient ID are compared, independent of the character
+     *  set.  Values that are missing or that cannot be compared are not regarded as different.
+     *  A value with an unexpected VR is treated like a missing one.
+     ** @param  dataset  reference to DICOM dataset to be checked
+     ** @return OFTrue if at least one of the values is different, OFFalse otherwise
+     */
+    OFBool isDifferentPatient(DcmItem &dataset) const;
+
+    /** check whether the given dataset belongs to a different study than this document.
+     *  A Study Instance UID that is missing or has an unexpected VR is not regarded as
+     *  different.  The same applies if the one of this document has been generated, i.e. if
+     *  it does not refer to a study that already exists.
+     ** @param  dataset  reference to DICOM dataset to be checked
+     ** @return OFTrue if the Study Instance UID is different, OFFalse otherwise
+     */
+    OFBool isDifferentStudy(DcmItem &dataset) const;
+
+    /** clear all patient-related data, i.e.\ all attributes of the Patient Module.
+     *  This method is called before the data of a different patient is read.  A derived
+     *  class that manages additional patient attributes should override it.
+     */
+    virtual void clearPatientData();
+
+    /** clear all study-related data, i.e.\ all attributes of the General Study Module
+     *  (including the Study Instance UID) and the Patient Study Module.
+     *  This method is called before the data of a different patient or study is read, and
+     *  when creating a new study.  A derived class that manages additional study attributes
+     *  should override it.
+     */
+    virtual void clearStudyData();
+
     /** read attributes of the SR Document Series Module from dataset.
      *  See DICOM PS 3.3, Table C.17-1.  The Modality is expected to be checked already.
      ** @param  dataset  DICOM dataset from which the attributes should be read
@@ -1538,6 +1579,8 @@ class DCMTK_DCMSR_EXPORT DSRDocument
     E_VerificationFlag VerificationFlagEnum;
     /// defined term: see class DSRTypes
     E_CharacterSet     SpecificCharacterSetEnum;
+    /// Study Instance UID that has been generated for this document (might be outdated)
+    OFString           GeneratedStudyInstanceUID;
 
     // DICOM attributes are listed ordered by Module.
     // The comments for each attribute describe "Name: (VR, VM, Type)".

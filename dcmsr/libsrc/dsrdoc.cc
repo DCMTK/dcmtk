@@ -107,6 +107,20 @@ static OFCondition checkCharacterSet(DcmItem &attributes,
 }
 
 
+// get the value of an attribute from the dataset.  An empty value is returned if the attribute is
+// missing or if its VR differs from the given element, since such a value is never read.
+static void getValueWithSameVR(DcmItem &dataset,
+                               const DcmElement &delem,
+                               OFString &stringValue)
+{
+    DcmElement *element = NULL;
+    if (dataset.findAndGetElement(delem.getTag(), element).good() && (element->ident() == delem.ident()))
+        DSRTypes::getStringValueFromElement(*element, stringValue);
+    else
+        stringValue.clear();
+}
+
+
 // type used for the fast lookup of composite objects (SOP Instance UID -> SOP Class UID)
 typedef OFMap<OFString, OFString> CompositeObjectMap;
 
@@ -330,6 +344,7 @@ DSRDocument::DSRDocument(const E_DocumentType documentType)
     CompletionFlagEnum(CF_invalid),
     VerificationFlagEnum(VF_invalid),
     SpecificCharacterSetEnum(CS_default),
+    GeneratedStudyInstanceUID(),
     SOPClassUID(DCM_SOPClassUID),
     SOPInstanceUID(DCM_SOPInstanceUID),
     SpecificCharacterSet(DCM_SpecificCharacterSet),
@@ -404,6 +419,8 @@ void DSRDocument::clear()
     CompletionFlagEnum = CF_invalid;
     VerificationFlagEnum = VF_invalid;
     SpecificCharacterSetEnum = CS_default;
+    /* clear internal values */
+    GeneratedStudyInstanceUID.clear();
     /* clear all DICOM attributes */
     SOPClassUID.clear();
     SOPInstanceUID.clear();
@@ -1030,6 +1047,67 @@ OFCondition DSRDocument::copyAndConvertAttributes(DcmItem &dataset,
 }
 
 
+OFBool DSRDocument::isDifferentPatient(DcmItem &dataset) const
+{
+    OFBool result = OFFalse;
+    OFString documentCharset, datasetCharset;
+    getStringValueFromElement(SpecificCharacterSet, documentCharset, -1 /* all components */);
+    dataset.findAndGetOFStringArray(DCM_SpecificCharacterSet, datasetCharset);
+    const DcmLongString *elements[] = { &PatientID, &IssuerOfPatientID };
+    const size_t numElements = sizeof(elements) / sizeof(elements[0]);
+    for (size_t i = 0; (i < numElements) && !result; ++i)
+    {
+        OFString documentValue, datasetValue;
+        getStringValueFromElement(*elements[i], documentValue);
+        getValueWithSameVR(dataset, *elements[i], datasetValue);
+        /* a missing value does not mean that the patient is different */
+        if (!documentValue.empty() && !datasetValue.empty())
+        {
+            /* the same applies to values that cannot be compared */
+            OFBool sameText = OFFalse;
+            result = DcmSpecificCharacterSet::compareStrings(documentValue, documentCharset, datasetValue, datasetCharset, sameText).good() && !sameText;
+        }
+    }
+    return result;
+}
+
+
+OFBool DSRDocument::isDifferentStudy(DcmItem &dataset) const
+{
+    OFString documentUID, datasetUID;
+    getStringValueFromElement(StudyInstanceUID, documentUID);
+    getValueWithSameVR(dataset, StudyInstanceUID, datasetUID);
+    /* a UID that has been generated for this document does not refer to an existing study */
+    return !documentUID.empty() && !datasetUID.empty() && (documentUID != datasetUID) && (documentUID != GeneratedStudyInstanceUID);
+}
+
+
+void DSRDocument::clearPatientData()
+{
+    PatientName.clear();
+    PatientID.clear();
+    IssuerOfPatientID.clear();
+    PatientBirthDate.clear();
+    PatientSex.clear();
+}
+
+
+void DSRDocument::clearStudyData()
+{
+    StudyInstanceUID.clear();
+    StudyDate.clear();
+    StudyTime.clear();
+    ReferringPhysicianName.clear();
+    StudyID.clear();
+    AccessionNumber.clear();
+    StudyDescription.clear();
+    /* also need to clear the attributes from the Patient Study Module */
+    PatientAge.clear();
+    PatientSize.clear();
+    PatientWeight.clear();
+}
+
+
 void DSRDocument::readPatientModule(DcmItem &dataset)
 {
     // --- Patient Module ---
@@ -1051,6 +1129,12 @@ OFCondition DSRDocument::readPatientData(DcmItem &dataset,
     OFCondition result = copyAndConvertAttributes(dataset, tagKeys, flags, attributes);
     if (result.good())
     {
+        /* do not mix data of different patients, since some attributes might be missing in the dataset */
+        if (isDifferentPatient(attributes))
+        {
+            DCMSR_DEBUG("Dataset belongs to a different patient, clearing patient data of the document");
+            clearPatientData();
+        }
         readPatientModule(attributes);
     }
     return result;
@@ -1073,6 +1157,18 @@ OFCondition DSRDocument::readStudyData(DcmItem &dataset,
     OFCondition result = copyAndConvertAttributes(dataset, tagKeys, flags, attributes);
     if (result.good())
     {
+        /* do not mix data of different patients or studies, see also readPatientData() */
+        if (isDifferentPatient(attributes))
+        {
+            DCMSR_DEBUG("Dataset belongs to a different patient, clearing patient and study data of the document");
+            clearPatientData();
+            clearStudyData();
+        }
+        else if (isDifferentStudy(attributes))
+        {
+            DCMSR_DEBUG("Dataset belongs to a different study, clearing study data of the document");
+            clearStudyData();
+        }
         // --- General Study Module ---
         getAndCheckElementFromDataset(attributes, StudyInstanceUID, "1", "1", "GeneralStudyModule");
         getAndCheckElementFromDataset(attributes, StudyDate, "1", "2", "GeneralStudyModule");
@@ -3389,18 +3485,8 @@ OFCondition DSRDocument::setAccessionNumber(const OFString &value,
 
 void DSRDocument::createNewStudy()
 {
-    /* clear all study-related attributes */
-    StudyInstanceUID.clear();
-    StudyDate.clear();
-    StudyTime.clear();
-    ReferringPhysicianName.clear();
-    StudyID.clear();
-    AccessionNumber.clear();
-    StudyDescription.clear();
-    /* also need to clear the attributes from the Patient Study Module */
-    PatientAge.clear();
-    PatientSize.clear();
-    PatientWeight.clear();
+    /* clear all study-related attributes (including the Patient Study Module) */
+    clearStudyData();
     /* the following method also creates new a study (since UID is empty) and SOP Instance */
     createNewSeries();
 }
@@ -3705,6 +3791,8 @@ void DSRDocument::updateAttributes(const OFBool updateAll,
             if (verboseMode)
                 DCMSR_DEBUG("  Generating new value for StudyInstanceUID");
             StudyInstanceUID.putString(dcmGenerateUniqueIdentifier(uid, SITE_STUDY_UID_ROOT));
+            /* remember this value, see isDifferentStudy() */
+            GeneratedStudyInstanceUID = uid;
         }
         /* create new Series Instance UID if required */
         if (SeriesInstanceUID.isEmpty())

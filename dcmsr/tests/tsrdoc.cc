@@ -183,6 +183,99 @@ OFTEST(dcmsr_readStudyDataAllAttributes)
 }
 
 
+OFTEST(dcmsr_readStudyDataWithMissingAttributes)
+{
+    /* make sure data dictionary is loaded */
+    DCMDATA_REQUIRE_DICTIONARY();
+    OFString value, generatedUID;
+    DcmDataset dataset;
+    OFCHECK(dataset.putAndInsertString(DCM_StudyInstanceUID, "1.2.3").good());
+    OFCHECK(dataset.putAndInsertString(DCM_PatientName, "Doe^John").good());
+    /* values that have been set before are not changed */
+    DSRDocument doc;
+    OFCHECK(doc.setPatientID("P1").good());
+    OFCHECK(doc.setAccessionNumber("A1").good());
+    OFCHECK(doc.getStudyInstanceUID(generatedUID).good());
+    OFCHECK(generatedUID != "1.2.3");
+    OFCHECK(doc.readStudyData(dataset).good());
+    OFCHECK(doc.getPatientName(value).good());
+    OFCHECK_EQUAL(value, "Doe^John");
+    OFCHECK(doc.getPatientID(value).good());
+    OFCHECK_EQUAL(value, "P1");
+    OFCHECK(doc.getAccessionNumber(value).good());
+    OFCHECK_EQUAL(value, "A1");
+    /* the same patient and study, i.e. further values are added */
+    OFCHECK(dataset.putAndInsertString(DCM_PatientID, "P1").good());
+    OFCHECK(dataset.putAndInsertString(DCM_PatientBirthDate, "19600707").good());
+    OFCHECK(dataset.putAndInsertString(DCM_PatientWeight, "80").good());
+    OFCHECK(doc.readStudyData(dataset).good());
+    OFCHECK(dataset.findAndDeleteElement(DCM_PatientBirthDate).good());
+    OFCHECK(dataset.findAndDeleteElement(DCM_PatientWeight).good());
+    OFCHECK(doc.readStudyData(dataset).good());
+    OFCHECK(doc.getPatientBirthDate(value).good());
+    OFCHECK_EQUAL(value, "19600707");
+    OFCHECK(doc.getPatientWeight(value).good());
+    OFCHECK_EQUAL(value, "80");
+    OFCHECK(doc.getAccessionNumber(value).good());
+    OFCHECK_EQUAL(value, "A1");
+    /* the same patient but a different study, i.e. only the patient data is kept */
+    OFCHECK(dataset.putAndInsertString(DCM_StudyInstanceUID, "1.2.4").good());
+    OFCHECK(doc.readStudyData(dataset).good());
+    OFCHECK(doc.getStudyInstanceUID(value).good());
+    OFCHECK_EQUAL(value, "1.2.4");
+    OFCHECK(doc.getPatientBirthDate(value).good());
+    OFCHECK_EQUAL(value, "19600707");
+    OFCHECK(doc.getPatientWeight(value).good());
+    OFCHECK(value.empty());
+    OFCHECK(doc.getAccessionNumber(value).good());
+    OFCHECK(value.empty());
+    /* a different patient, but only the patient data is read */
+    OFCHECK(doc.setAccessionNumber("A2").good());
+    OFCHECK(dataset.putAndInsertString(DCM_PatientID, "P2").good());
+    OFCHECK(dataset.putAndInsertString(DCM_IssuerOfPatientID, "Hospital 1").good());
+    OFCHECK(doc.readPatientData(dataset).good());
+    OFCHECK(doc.getPatientID(value).good());
+    OFCHECK_EQUAL(value, "P2");
+    OFCHECK(doc.getPatientBirthDate(value).good());
+    OFCHECK(value.empty());
+    OFCHECK(doc.getAccessionNumber(value).good());
+    OFCHECK_EQUAL(value, "A2");
+    /* the same Patient ID from a different issuer is also a different patient */
+    OFCHECK(doc.setPatientSex("F").good());
+    OFCHECK(dataset.putAndInsertString(DCM_IssuerOfPatientID, "Hospital 2").good());
+    OFCHECK(doc.readStudyData(dataset).good());
+    OFCHECK(doc.getIssuerOfPatientID(value).good());
+    OFCHECK_EQUAL(value, "Hospital 2");
+    OFCHECK(doc.getPatientSex(value).good());
+    OFCHECK(value.empty());
+    OFCHECK(doc.getAccessionNumber(value).good());
+    OFCHECK(value.empty());
+    /* the Study Instance UID is generated again for a new study */
+    doc.createNewStudy();
+    OFCHECK(doc.setAccessionNumber("A3").good());
+    OFCHECK(doc.readStudyData(dataset).good());
+    OFCHECK(doc.getAccessionNumber(value).good());
+    OFCHECK_EQUAL(value, "A3");
+    /* the Patient ID is compared independent of the character set (this requires a conversion library) */
+    if (DcmSpecificCharacterSet::isSupportedCharacterSet("ISO_IR 100"))
+    {
+        DSRDocument doc2;
+        OFCHECK(doc2.setSpecificCharacterSetType(DSRTypes::CS_UTF8).good());
+        OFCHECK(doc2.setPatientID("J\303\266rg").good());
+        OFCHECK(doc2.setPatientSex("M").good());
+        createPatientStudyData(dataset, "ISO_IR 100", "Doe^John", "Test");
+        OFCHECK(dataset.putAndInsertString(DCM_PatientID, "J\366rg").good());
+        OFCHECK(doc2.readStudyData(dataset, DSRTypes::RF_convertCharacterSet).good());
+        OFCHECK(doc2.getPatientSex(value).good());
+        OFCHECK_EQUAL(value, "M");
+        OFCHECK(dataset.putAndInsertString(DCM_PatientID, "J\374rg").good());
+        OFCHECK(doc2.readStudyData(dataset, DSRTypes::RF_convertCharacterSet).good());
+        OFCHECK(doc2.getPatientSex(value).good());
+        OFCHECK(value.empty());
+    }
+}
+
+
 OFTEST(dcmsr_readStudyDataWithCharacterSet)
 {
     /* make sure data dictionary is loaded */

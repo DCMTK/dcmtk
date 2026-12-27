@@ -97,6 +97,7 @@ OFTEST_REGISTER(dcmsr_extractAndInsertInvalidDocTree);
 OFTEST_REGISTER(dcmsr_setAndGetPatientData);
 OFTEST_REGISTER(dcmsr_setSpecificCharacterSet);
 OFTEST_REGISTER(dcmsr_readStudyDataAllAttributes);
+OFTEST_REGISTER(dcmsr_readStudyDataWithMissingAttributes);
 OFTEST_REGISTER(dcmsr_readStudyDataWithCharacterSet);
 OFTEST_REGISTER(dcmsr_readStudyDataWithUnexpectedVR);
 OFTEST_REGISTER(dcmsr_getStringValueWithUnexpectedVR);
