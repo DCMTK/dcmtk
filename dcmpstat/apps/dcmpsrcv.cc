@@ -100,8 +100,7 @@ static void cleanChildren()
         {
             if (errno != ECHILD)
             {
-                char buf[256];
-                OFLOG_ERROR(dcmpsrcvLogger, "wait for child failed: " << OFStandard::strerror(errno, buf, sizeof(buf)));
+                OFLOG_ERROR(dcmpsrcvLogger, "wait for child failed: " << OFStandard::getLastSystemErrorCode().message());
             }
         }
     }

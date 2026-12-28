@@ -316,14 +316,12 @@ int OFstub_main(int argc, char** argv, const char *stubName, const char *appName
     (void) execve(newpath.c_str(), argv, environ);
 
     // execv() only returns in case of an error, which is then stored in errno.
-    char buf[256];
-    const char *message = OFStandard::strerror(errno, buf, sizeof(buf));
-    if (message == NULL) message = "(unknown error)";
+    OFString message = OFStandard::getLastSystemErrorCode().message();
 
 #ifdef DCMTK_USE_OFLOG_LOGGER_IN_STUB
     OFLOG_FATAL(logger, "Cannot execute " << newpath << ": " << message);
 #else
-    fprintf(stderr, "F: Cannot execute %s: %s\n", newpath.c_str(), message);
+    fprintf(stderr, "F: Cannot execute %s: %s\n", newpath.c_str(), message.c_str());
 #endif
 
   // if we have reached this point, then execve() has failed

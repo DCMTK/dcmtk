@@ -262,8 +262,7 @@ OFCondition DcmDocumentDecapsulator::executeCommand()
              */
             if (waitpid(pid, NULL, 0) < 0)
             {
-                char buf[256];
-                DCMDATA_WARN("wait for child failed: " << OFStandard::strerror(errno, buf, sizeof(buf)));
+                DCMDATA_WARN("wait for child failed: " << OFStandard::getLastSystemErrorCode().message());
             }
         }
         else // in case we are the child process, execute the command.

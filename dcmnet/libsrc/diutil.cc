@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1994-2025, OFFIS e.V.
+ *  Copyright (C) 1994-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were partly developed by
@@ -864,8 +864,7 @@ void DU_logSelectResult(int selectReturnValue)
     }
     else
     {
-      char buf[256];
-      DCMNET_DEBUG("Error while waiting for incoming network data: " << OFStandard::strerror(errno, buf, 256));
+      DCMNET_DEBUG("Error while waiting for incoming network data: " << OFStandard::getLastNetworkErrorCode().message());
     }
 #endif
   }

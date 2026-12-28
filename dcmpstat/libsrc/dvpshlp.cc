@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1998-2025, OFFIS e.V.
+ *  Copyright (C) 1998-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -134,8 +134,7 @@ void DVPSHelper::cleanChildren()
       {
         if ((errno != ECHILD) && (errno != 0))
         {
-          char buf[256];
-          DCMPSTAT_ERROR("wait for child failed: " << OFStandard::strerror(errno, buf, sizeof(buf)));
+          DCMPSTAT_ERROR("wait for child failed: " << OFStandard::getLastSystemErrorCode().message());
         }
       }
     }

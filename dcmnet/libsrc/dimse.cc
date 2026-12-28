@@ -610,9 +610,8 @@ sendStraightFileData(
 
     f = fopen(dataFileName, "rb");
     if (f == NULL) {
-        char buf[256];
         DCMNET_WARN(DIMSE_warn_str(assoc) << "sendStraightFileData: cannot open DICOM file ("
-            << dataFileName << "): " << OFStandard::strerror(errno, buf, sizeof(buf)));
+            << dataFileName << "): " << OFStandard::getLastSystemErrorCode().message());
         cond = DIMSE_SENDFAILED;
     }
 

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1993-2024, OFFIS e.V.
+ *  Copyright (C) 1993-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -196,8 +196,7 @@ void DcmQueryRetrieveProcessTable::cleanChildren()
         }
         else if (errno != 0)
         {
-          char buf[256];
-          DCMQRDB_ERROR("wait for child process failed: " << OFStandard::strerror(errno, buf, sizeof(buf)));
+          DCMQRDB_ERROR("wait for child process failed: " << OFStandard::getLastSystemErrorCode().message());
         }
       }
       else if (child > 0)

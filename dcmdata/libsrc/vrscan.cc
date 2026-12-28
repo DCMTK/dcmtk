@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2010-2021, OFFIS e.V.
+ *  Copyright (C) 2010-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -24,7 +24,7 @@
 
 #include "dcmtk/dcmdata/vrscan.h"
 #include "dcmtk/ofstd/ofbmanip.h"
-#include "dcmtk/ofstd/ofstd.h"        /* For OFString::strerror() */
+#include "dcmtk/ofstd/ofstd.h"        /* For OFStandard::getLastSystemErrorCode() */
 #include "dcmtk/dcmdata/dctypes.h"    /* For DCMDATA_WARN() */
 #include "dcmtk/ofstd/ofdiag.h"
 

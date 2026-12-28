@@ -2755,8 +2755,7 @@ static void cleanChildren(pid_t /* pid */, OFBool synch)
       {
         if (errno != ECHILD)
         {
-          char buf[256];
-          OFLOG_WARN(storescpLogger, "wait for child failed: " << OFStandard::strerror(errno, buf, sizeof(buf)));
+          OFLOG_WARN(storescpLogger, "wait for child failed: " << OFStandard::getLastSystemErrorCode().message());
         }
       }
       // only the first call may block, afterwards just collect the
