@@ -579,6 +579,13 @@ validateMessage(
 ** However, finding out where the Metaheader ends means parsing the
 ** whole file in the current implementation.  It is thus not worth
 ** the effort!
+**
+** Further known limitations:
+** - No PDV is marked as the last one if the file size is a multiple of
+**   the buffer size.
+** - Read errors are not detected, i.e. the data might be incomplete.
+** - Unlike in sendDcmDataset(), the maximum size of outgoing PDUs (see
+**   dcmMaxOutgoingPDUSize) is not taken into account.
 */
 static OFCondition
 sendStraightFileData(
@@ -643,7 +650,7 @@ sendStraightFileData(
         }
     }
 
-    fclose(f);
+    if (f != NULL) fclose(f);
 
     return cond;
 }
