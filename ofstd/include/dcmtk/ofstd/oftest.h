@@ -62,9 +62,14 @@ static OFLogger testLogger = OFLog::getLogger("dcmtk.test");
 #endif
 
 // output a warning in the same format as the other warnings of the test
-// framework, i.e. independent of the current log level (always visible)
+// framework, i.e. independent of the current log level (always visible).
+// The message is output as a single string since CERR is unbuffered, i.e. other
+// output could otherwise appear in the middle of the message (e.g. in CTest)
 #define OFTEST_LOG_WARN(msg) do { \
-    CERR << "WARNING: " << msg << OFendl; \
+    OFOStringStream oss___; \
+    oss___ << "WARNING: " << msg << "\n" << OFStringStream_ends; \
+    OFSTRINGSTREAM_GETOFSTRING(oss___, str___) \
+    CERR << str___; \
 } while (0)
 
 /** @file oftest.h
