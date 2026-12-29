@@ -29,6 +29,10 @@ DCMTK_ANDROID_SHELL(DCMTK_ANDROID_EMULATOR_INSTANCE
 
 # We cannot forward the result value to CTest, so print it instead and let CMake
 # return with code '1' or whatever it deems appropriate to notify about an error.
-if(RESULT)
+# The result is empty if the test could not be executed at all, e.g. because there
+# is no running emulator. This must not be reported as a passed test.
+if("${RESULT}" STREQUAL "")
+    message(FATAL_ERROR "Test command could not be executed on the Android device emulator")
+elseif(NOT "${RESULT}" STREQUAL "0")
     message(FATAL_ERROR "Test command returned: ${RESULT}")
 endif()
