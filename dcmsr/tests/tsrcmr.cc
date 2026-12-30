@@ -1262,6 +1262,8 @@ OFTEST(dcmsr_KeyObjectSelectionDocumentIOD_readOtherDocuments)
         OFStandard::deleteFile(filename);
     } else
         OFCHECK_FAIL("cannot create temporary file");
+#else
+    OFTEST_LOG_PARTIALLY_SKIPPED("libxml");
 #endif
 }
 
