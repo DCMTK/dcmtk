@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 1997-2024, OFFIS e.V.
+ *  Copyright (C) 1997-2026, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -142,7 +142,7 @@ OFTEST(ofstd_atof)
 
 #ifndef ENABLE_OLD_OFSTD_ATOF_IMPLEMENTATION
   // Exact equality matters when comparing a stored DICOM double to ASCII input.
-  OFCHECK_EQUAL(OFStandard::atof("3.14159", &r), 3.14159);
+  OFCHECK_EQUAL(OFStandard::atof("3.14159", &r), OFstatic_cast(double, 3.14159));
   OFCHECK(r);
 #endif
 
