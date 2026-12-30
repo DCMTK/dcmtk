@@ -94,6 +94,10 @@
 */
 
 /*!
+    \page unit_tests Unit Tests
+*/
+
+/*!
     \page command_line_tools Command Line Tools
 
     This page lists the documentation of all command line tools of the DCMTK in

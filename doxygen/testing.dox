@@ -1,0 +1,155 @@
+/*!
+
+\page unit_tests Unit Tests
+
+Most modules of the DCMTK contain unit tests, which can be found in the
+sub-directory \e tests of the module. They are based on a simple test framework
+that is part of the module \ref mod_ofstd "ofstd" (see oftest.h).
+
+\section unit_tests_writing Writing Tests
+
+New tests can be written with the <tt>OFTEST()</tt> macro and checks can be
+implemented with the <tt>OFCHECK()</tt>, <tt>OFCHECK_EQUAL()</tt> and
+<tt>OFCHECK_FAIL()</tt> macros. If an argument has side effects,
+<tt>OFCHECK_EQUAL_ONCE()</tt> should be used instead of
+<tt>OFCHECK_EQUAL()</tt>. Each test then has to be registered with
+<tt>OFTEST_REGISTER()</tt> in a separate source file (usually \c tests.cc) calling
+<tt>\ref OFTEST_MAIN "OFTEST_MAIN"("name_of_module")</tt>.
+
+Here is an example of a test (where all checks fail):
+
+\code
+OFTEST(dcmdata_Example)
+{
+    // If possible, use this. In case of errors, the error message
+    // will contain both values.
+    OFCHECK_EQUAL(1, 2);
+    // The error message here will just say that "1 == 2" failed. If you are
+    // comparing variables, the values will be unknown.
+    OFCHECK(1 == 2);
+    // This just prints a message of your choice.
+    if (1 != 2)
+        OFCHECK_FAIL("1 does not equal 2");
+}
+\endcode
+
+The separate source file for running this test looks like this:
+
+\code
+#include "dcmtk/config/osconfig.h"
+#include "dcmtk/ofstd/oftest.h"
+
+OFTEST_REGISTER(dcmdata_Example);
+OFTEST_MAIN("dcmdata")
+\endcode
+
+New source files have to be added to the files \c CMakeLists.txt and
+\c Makefile.in in the sub-directory \e tests, i.e. for both build systems.
+
+A test that requires an optional feature should always be registered and report
+that it has been skipped if this feature is not available. The registration
+should not be enclosed in a preprocessor condition (e.g. <tt>\#ifdef</tt>), since
+CMake ignores such conditions when searching \c tests.cc for registered tests.
+
+\code
+OFTEST(dcmdata_ExampleWithThreads)
+{
+#ifdef WITH_THREADS
+    // perform the checks
+#else
+    OFTEST_LOG_SKIPPED("thread");
+#endif
+}
+\endcode
+
+If only some of the checks are skipped, <tt>OFTEST_LOG_PARTIALLY_SKIPPED()</tt>
+should be used. Both macros also have a variant for specifying a different
+reason, i.e. <tt>OFTEST_LOG_SKIPPED_BECAUSE()</tt> and
+<tt>OFTEST_LOG_PARTIALLY_SKIPPED_BECAUSE()</tt>.
+
+Tests that can never be run on particular platforms, e.g. because they check
+functionality that is not available on Windows, should be registered with
+<tt>OFTEST_REGISTER_IF()</tt>. Possible conditions are \c WINDOWS and
+\c NOT_WINDOWS. If the condition is not met, the test is not registered at all,
+but it still has to be compilable:
+
+\code
+OFTEST(dcmdata_ExampleNotOnWindows)
+{
+#ifndef _WIN32
+    // perform the checks
+#endif
+}
+\endcode
+
+This test is registered as follows:
+
+\code
+OFTEST_REGISTER_IF(NOT_WINDOWS, dcmdata_ExampleNotOnWindows);
+\endcode
+
+Slow tests should be defined with <tt>OFTEST_FLAGS()</tt> and the flag
+<tt>\ref OFTestTest::EF_Slow "EF_Slow"</tt>, e.g.
+<tt>OFTEST_FLAGS(dcmdata_SlowExample, EF_Slow)</tt>. They are only run
+in exhaustive mode (see below).
+
+Tests that depend on the DICOM data dictionary should start with the macro
+<tt>DCMDATA_REQUIRE_DICTIONARY()</tt>, which is defined in the module dcmdata
+(see dctest.h).
+
+\section unit_tests_running Running Tests
+
+After building DCMTK, the tests can be run as follows (with CMake, the
+<tt>make</tt> calls require the Makefile generator):
+
+| Tests to run               | CMake                                 | Autoconf                                           |
+|----------------------------|---------------------------------------|----------------------------------------------------|
+| All tests                  | <tt>make test</tt>                    | <tt>make check</tt>                                |
+| All tests, incl. slow ones | <tt>make test-exhaustive</tt>         | <tt>make check-exhaustive</tt>                     |
+| Tests of a module          | <tt>ctest -L dcmdata</tt>             | <tt>make dcmdata-check</tt>                        |
+| Same, incl. slow ones      | <tt>make dcmdata-test-exhaustive</tt> | <tt>make dcmdata-check-exhaustive</tt>             |
+| Single test                | <tt>ctest -R "^dcmdata_Example$"</tt> | <tt>dcmdata/tests/tests dcmdata_Example</tt>       |
+| Tests with a name pattern  | <tt>ctest -R dcmdata_Example</tt>     | <tt>dcmdata/tests/tests "dcmdata_Example*"</tt>    |
+| List of a module's tests   | <tt>ctest -N -L dcmdata</tt>          | <tt>dcmdata/tests/tests \--list \--exhaustive</tt> |
+
+The test programs are not installed, i.e. all calls refer to the build directory.
+With Autoconf, the <tt>make</tt> calls also build the test programs if needed. More
+information on running the tests can be found in the \ref file_install "INSTALL"
+file (see section F.1).
+
+The last three calls for Autoconf start the test program of the module directly,
+which is also useful for debugging. With CMake, this program can be found in
+\c bin/dcmdata_tests. The names of the tests to be run are specified as
+parameters, where "?" and "*" (only at the end) can be used as wildcards. Option
+<tt>\--exhaustive</tt> also enables the slow tests. Without this option,
+<tt>\--list</tt> does not show the slow tests either. As long as DCMTK is not
+installed, the environment variable <tt>\ref file_envvars "DCMDICTPATH"</tt> might
+have to be set, since otherwise the data dictionary is possibly not found.
+
+Failed checks and warnings on skipped tests are output to the standard error
+stream (stderr). For the examples above, this looks as follows on Linux if DCMTK
+is compiled without thread support:
+
+\code{.unparsed}
+FAILED test 'dcmdata_Example' at texample.cc:8: (1) should equal (2)
+FAILED test 'dcmdata_Example' at texample.cc:11: 1 == 2
+FAILED test 'dcmdata_Example' at texample.cc:14: 1 does not equal 2
+WARNING: DCMTK compiled without thread support, unit test dcmdata_ExampleWithThreads skipped
+\endcode
+
+The summary is output to the standard output stream (stdout):
+
+\code{.unparsed}
+Test results for module 'dcmdata': 1 succeeded, 1 failed, 1 skipped.
+\endcode
+
+Tests that succeed are only counted in the summary. With option
+<tt>\--verbose</tt>, the name of each test is output before it is run. The exit
+code of the program is the number of failed tests (at most 254). By default,
+CTest does not show the output of failed tests, but this can be enabled with
+option <tt>\--output-on-failure</tt>.
+
+The results of the nightly builds on various platforms are published on the
+<a href="https://dashboard.dcmtk.org/">DCMTK dashboard</a> (based on CDash).
+
+*/

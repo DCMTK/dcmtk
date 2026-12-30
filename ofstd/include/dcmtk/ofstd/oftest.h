@@ -74,7 +74,7 @@ static OFLogger testLogger = OFLog::getLogger("dcmtk.test");
 
 /** @file oftest.h
  *  @brief simple framework for writing and running test cases
- *  @see @ref ofstd_testing "Testing" for an introduction and examples
+ *  @see @ref unit_tests for an introduction and examples
  */
 
 /** A single test case which can be run */
