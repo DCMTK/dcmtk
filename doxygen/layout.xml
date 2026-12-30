@@ -13,6 +13,7 @@
       <tab type="user" visible="yes" url="@ref file_install" title="Installation"/>
       <tab type="user" visible="yes" url="@ref release_announcements" title="Release Announcements"/>
       <tab type="user" visible="yes" url="@ref dcmtk_examples" title="Examples"/>
+      <tab type="user" visible="yes" url="@ref ofstd_testing" title="Unit Tests"/>
       <tab type="user" visible="yes" url="@ref deprecated" title="Deprecated List"/>
       <tab type="user" visible="yes" url="@ref modern_cxx_support" title="Modern C++ Support"/>
       <tab type="user" visible="yes" url="@ref md_CONTRIBUTING" title="Contributing"/>
