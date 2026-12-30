@@ -10,6 +10,9 @@
 #        if the feature is not available (see OFTEST_LOG_SKIPPED() and
 #        OFTEST_REGISTER() in ofstd/include/dcmtk/ofstd/oftest.h).
 #
+# Tests that can only be run on particular platforms are registered with the
+# macro OFTEST_REGISTER_IF() in tests.cc, the condition is evaluated below.
+#
 function(DCMTK_ADD_TESTS MODULE)
     if(BUILD_APPS AND DCMTK_RUN_CTEST_SCRIPT)
         set(TEST_EXECUTABLE "$<TARGET_FILE:${MODULE}_tests>")
@@ -31,11 +34,18 @@ function(DCMTK_ADD_TESTS MODULE)
         list(APPEND DCMTK_TEST_EXECUTABLES "${TEST_EXECUTABLE}")
         list(REMOVE_DUPLICATES DCMTK_TEST_EXECUTABLES)
         set(DCMTK_TEST_EXECUTABLES ${DCMTK_TEST_EXECUTABLES} CACHE INTERNAL "List of executables needed to run the unit tests")
-        file(STRINGS tests.cc AVAIL_TESTS REGEX "OFTEST_REGISTER\\([^)]*\\)")
+        # conditions of OFTEST_REGISTER_IF() that are met, separated by "|" (see oftest.h)
+        if(WIN32)
+            set(TEST_CONDITIONS "WINDOWS")
+        else()
+            set(TEST_CONDITIONS "NOT_WINDOWS")
+        endif()
+        set(REGISTER_REGEX "OFTEST_REGISTER(\\(|_IF\\((${TEST_CONDITIONS}), *)")
+        file(STRINGS tests.cc AVAIL_TESTS REGEX "${REGISTER_REGEX}[^)]*\\)")
         foreach(TEST_LINE ${AVAIL_TESTS})
             # TODO: How can we parse tests.cc in a saner way?
-            string(REGEX MATCH "OFTEST_REGISTER\\([^)]*" TEST "${TEST_LINE}")
-            string(REPLACE "OFTEST_REGISTER(" "" TEST ${TEST})
+            string(REGEX MATCH "${REGISTER_REGEX}[^)]*" TEST "${TEST_LINE}")
+            string(REGEX REPLACE "${REGISTER_REGEX}" "" TEST "${TEST}")
             # skip tests that are excluded by the caller (e.g. not compiled)
             if("${TEST}" IN_LIST ARGN)
                 continue()

@@ -553,12 +553,43 @@ public: \
 /** Register a test to the test manager.
  *  Please note that the CMake build system parses the file tests.cc in order to
  *  register all tests with CTest, ignoring any preprocessor conditions.
- *  Therefore, OFTEST_REGISTER() should not be used conditionally.
+ *  Therefore, OFTEST_REGISTER() should not be used conditionally. For tests that
+ *  can only be run on particular platforms, use OFTEST_REGISTER_IF() instead.
  *  @param testName name of the test to register
  */
 #define OFTEST_REGISTER(testName) \
     OFTEST_CLASS(testName); \
     OFTEST_REGISTER_INT(testName)
+
+/** Register a test to the test manager, but only on particular platforms.
+ *  This macro should be used for tests that can never be run on other platforms,
+ *  e.g. because they check functionality that is only available on Windows. On
+ *  these other platforms, the test is not registered, i.e. it is neither listed
+ *  nor reported as skipped. The test case itself still has to be compilable on
+ *  all platforms, i.e. platform-specific code requires a preprocessor condition
+ *  inside the test case.
+ *  If a test only requires an optional feature that could be enabled on the
+ *  current platform, use OFTEST_REGISTER() and OFTEST_LOG_SKIPPED() instead.
+ *  Please note that the function DCMTK_ADD_TESTS() of the CMake build system
+ *  also evaluates the condition, i.e. new conditions have to be added there, too.
+ *  The condition WINDOWS is met if _WIN32 is defined, e.g. with Visual Studio or
+ *  MinGW. Cygwin is treated like a Unix system, i.e. NOT_WINDOWS is met there.
+ *  @param condition platforms on which the test is registered, either WINDOWS or
+ *    NOT_WINDOWS (other values cause a compiler error)
+ *  @param testName name of the test to register
+ */
+#define OFTEST_REGISTER_IF(condition, testName) \
+    OFTEST_REGISTER_IF_ ## condition(testName)
+
+// internal macros for OFTEST_REGISTER_IF(), don't use yourself! If the condition
+// is not met, the class is only declared, i.e. the test is not registered
+#ifdef _WIN32
+#define OFTEST_REGISTER_IF_WINDOWS(testName) OFTEST_REGISTER(testName)
+#define OFTEST_REGISTER_IF_NOT_WINDOWS(testName) OFTEST_CLASS(testName)
+#else
+#define OFTEST_REGISTER_IF_WINDOWS(testName) OFTEST_CLASS(testName)
+#define OFTEST_REGISTER_IF_NOT_WINDOWS(testName) OFTEST_REGISTER(testName)
+#endif
 
 /** Macro to define a new test case. Internally this defines a new class
  *  inheriting from OFTest.
