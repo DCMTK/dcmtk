@@ -35,28 +35,68 @@ In addition, this module contains a simple XML parser (see \subpage xmlparser).
 
 \section ofstd_testing Testing
 
-This module also contains a simple test framework.
+This module also contains a simple test framework (see oftest.h).
 
-New tests can be written with the \c OF_TEST macro and checks can be implemented
-with the \c OF_CHECK, \c OF_CHECK_EQUAL and \c OF_FAIL macros. Each test then
-has to be registered with <tt>OF_TEST_REGISTER()</tt> in a source file calling
-<tt>OF_TEST_MAIN("name_of_module")</tt>.
+New tests can be written with the <tt>OFTEST()</tt> macro and checks can be
+implemented with the <tt>OFCHECK()</tt>, <tt>OFCHECK_EQUAL()</tt> and
+<tt>OFCHECK_FAIL()</tt> macros. If an argument has side effects,
+<tt>OFCHECK_EQUAL_ONCE()</tt> should be used instead of
+<tt>OFCHECK_EQUAL()</tt>. Each test then has to be registered with
+<tt>OFTEST_REGISTER()</tt> in a separate source file (usually \c tests.cc) calling
+<tt>\ref OFTEST_MAIN "OFTEST_MAIN"("name_of_module")</tt>.
 
-Here is an example which uses all these macros:
+Here is an example of a test (where all checks fail):
 
 \code
-OF_TEST(ofstd_Example)
+OFTEST(dcmdata_Example)
 {
     // If possible, use this. In case of errors, the error message
     // will contain both values.
-    OF_CHECK_EQUAL(1, 2);
+    OFCHECK_EQUAL(1, 2);
     // The error message here will just say that "1 == 2" failed. If you are
     // comparing variables, the values will be unknown.
-    OF_CHECK(1 == 2);
+    OFCHECK(1 == 2);
     // This just prints a message of your choice.
     if (1 != 2)
-        OF_FAIL("1 does not equal 2");
+        OFCHECK_FAIL("1 does not equal 2");
 }
 \endcode
+
+The separate source file for running this test looks like this:
+
+\code
+#include "dcmtk/config/osconfig.h"
+#include "dcmtk/ofstd/oftest.h"
+
+OFTEST_REGISTER(dcmdata_Example);
+OFTEST_MAIN("dcmdata")
+\endcode
+
+A test that requires an optional feature should always be registered and report
+that it has been skipped if this feature is not available:
+
+\code
+OFTEST(dcmdata_ExampleWithThreads)
+{
+#ifdef WITH_THREADS
+    // perform the checks
+#else
+    OFTEST_LOG_SKIPPED("thread");
+#endif
+}
+\endcode
+
+If only some of the checks are skipped, <tt>OFTEST_LOG_PARTIALLY_SKIPPED()</tt>
+should be used. Both macros also have a variant for specifying a different
+reason, i.e. <tt>OFTEST_LOG_SKIPPED_BECAUSE()</tt> and
+<tt>OFTEST_LOG_PARTIALLY_SKIPPED_BECAUSE()</tt>.
+
+Tests that can never be run on particular platforms, e.g. because they check
+Windows-specific functionality, should be registered with
+<tt>OFTEST_REGISTER_IF()</tt>.
+
+Tests that depend on the DICOM data dictionary should start with the macro
+<tt>DCMDATA_REQUIRE_DICTIONARY()</tt>, which is defined in the module dcmdata
+(see dctest.h).
 
 */
