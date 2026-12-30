@@ -1653,7 +1653,7 @@ static const int numberOfDcmModalityTableEntries = OFstatic_cast(int, sizeof(mod
 const char *dcmSOPClassUIDToModality(const char *sopClassUID,
                                      const char *defaultValue)
 {
-    if (sopClassUID == NULL) return NULL;
+    if (sopClassUID == NULL) return defaultValue;
     /* check for known SOP class */
     for (int i = 0; i < numberOfDcmModalityTableEntries; i++)
     {

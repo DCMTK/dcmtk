@@ -1515,7 +1515,7 @@ static OFCondition storeSCP(
 #endif
     } else {
         OFStandard::snprintf(imageFileName, sizeof(imageFileName), "%s.%s",
-            dcmSOPClassUIDToModality(req->AffectedSOPClassUID),
+            dcmSOPClassUIDToModality(req->AffectedSOPClassUID, "UNKNOWN"),
             req->AffectedSOPInstanceUID);
         OFStandard::sanitizeFilename(imageFileName);
     }

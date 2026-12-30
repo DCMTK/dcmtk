@@ -80,6 +80,25 @@ OFTEST(dcmdata_lookupUIDs)
   OFCHECK(dcmFindNameOfUID(NULL) == NULL);
 }
 
+OFTEST(dcmdata_lookupModalityOfSOPClassUID)
+{
+  /* check that there is a modality identifier for all storage SOP Classes */
+  for (int i = 0; i < numberOfDcmAllStorageSOPClassUIDs; ++i)
+    OFCHECK_MSG(dcmSOPClassUIDToModality(dcmAllStorageSOPClassUIDs[i]) != NULL, OFString("no modality identifier for storage SOP Class: ") + dcmAllStorageSOPClassUIDs[i]);
+  /* check some selected UIDs */
+  OFCHECK_EQUAL(OFString(dcmSOPClassUIDToModality(UID_CTImageStorage, "")), "CT");
+  OFCHECK_EQUAL(OFString(dcmSOPClassUIDToModality(UID_HangingProtocolStorage, "")), "HP");
+  /* check the default value for unknown and missing UIDs */
+  OFCHECK_EQUAL(OFString(dcmSOPClassUIDToModality("1.2.3.4", "UNKNOWN")), "UNKNOWN");
+  OFCHECK_EQUAL(OFString(dcmSOPClassUIDToModality(UID_VerificationSOPClass, "UNKNOWN")), "UNKNOWN");
+  OFCHECK(dcmSOPClassUIDToModality("1.2.3.4") == NULL);
+  const char *modality = dcmSOPClassUIDToModality(NULL, "UNKNOWN");
+  OFCHECK(modality != NULL);
+  if (modality != NULL)
+    OFCHECK_EQUAL(OFString(modality), "UNKNOWN");
+  OFCHECK(dcmSOPClassUIDToModality(NULL) == NULL);
+}
+
 OFTEST(dcmdata_checkUIDCategories)
 {
   DcmUIDProperties properties;
