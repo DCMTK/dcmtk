@@ -11,7 +11,7 @@ on the machine host1.
 Step 1:
 
 Make sure that basic TCP/IP connectivity is available.  Use the
-ping command which is available on almost all system.
+ping command which is available on almost all systems.
 e.g.
 	host1> ping host2
 
@@ -44,7 +44,7 @@ to port 5678) and will send a C-ECHO request and await a C-ECHO
 response from host1.  See echoscu documentation for more information
 on the echoscu application.
 
-Step 3:
+Step 4:
 
 Send a DICOM image to host1.
 e.g.
