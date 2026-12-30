@@ -140,6 +140,12 @@ OFTEST(ofstd_atof)
     }
   }
 
+#ifndef ENABLE_OLD_OFSTD_ATOF_IMPLEMENTATION
+  // Exact equality matters when comparing a stored DICOM double to ASCII input.
+  OFCHECK_EQUAL(OFStandard::atof("3.14159", &r), 3.14159);
+  OFCHECK(r);
+#endif
+
   // try to activate a locale that uses ',' as a decimal point.
   // If activating the locale fails, we still continue with the test
   std::setlocale(LC_ALL, "de_DE");
