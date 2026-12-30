@@ -1529,7 +1529,7 @@ static const DcmModalityTable modalities[] = {
     { UID_OphthalmicVisualFieldStaticPerimetryMeasurementsStorage, "OPp",  4096 },
     { UID_ParametricMapStorage,                                    "PM",   256 * 256 * 4 },
     { UID_PatientRadiationDoseSRStorage,                           "SRq",  4096 },
-    { UID_PerformedImagingAgentAdministrationSRStorage,            "SRi",  4096 },
+    { UID_PerformedImagingAgentAdministrationSRStorage,            "SRk",  4096 },  /* was SRi */
     { UID_PhotoacousticImageStorage,                               "PA",   256 * 512 * 512 },
     { UID_PlannedImagingAgentAdministrationSRStorage,              "SRj",  4096 },
     { UID_PositronEmissionTomographyImageStorage,                  "PI",   512 * 512 * 2 },

@@ -23,6 +23,7 @@
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 
 #include "dcmtk/ofstd/oftest.h"
+#include "dcmtk/ofstd/ofmap.h"
 #include "dcmtk/dcmdata/dcuid.h"
 
 
@@ -97,6 +98,23 @@ OFTEST(dcmdata_lookupModalityOfSOPClassUID)
   if (modality != NULL)
     OFCHECK_EQUAL(OFString(modality), "UNKNOWN");
   OFCHECK(dcmSOPClassUIDToModality(NULL) == NULL);
+}
+
+OFTEST(dcmdata_checkUniqueModalityIdentifiers)
+{
+  OFMap<OFString, OFString> identifiers;
+  /* check that no modality identifier is used for more than one storage SOP Class */
+  for (int i = 0; i < numberOfDcmAllStorageSOPClassUIDs; ++i)
+  {
+    const OFString name = dcmFindNameOfUID(dcmAllStorageSOPClassUIDs[i], "");
+    const OFString identifier = dcmSOPClassUIDToModality(dcmAllStorageSOPClassUIDs[i], "");
+    const OFMap<OFString, OFString>::const_iterator other = identifiers.find(identifier);
+    if (other == identifiers.end())
+      identifiers[identifier] = name;
+    /* some CT images "for processing" intentionally use the same identifier as "for presentation" */
+    else if ((name != other->second + "ForProcessing") && (other->second != name + "ForProcessing"))
+      OFCHECK_FAIL(OFString("modality identifier \"") + identifier + "\" used for both " + other->second + " and " + name);
+  }
 }
 
 OFTEST(dcmdata_checkUIDCategories)
