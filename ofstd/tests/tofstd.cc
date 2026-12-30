@@ -449,9 +449,8 @@ OFTEST(ofstd_OFStandard_dirExists)
     OFCHECK(!OFStandard::dirExists("does_not_exist"));
     OFCHECK(!OFStandard::dirExists(""));
 
-#ifdef HAVE_WINDOWS_H
-    OFTEST_LOG_PARTIALLY_SKIPPED_BECAUSE("read permission of directories cannot be removed on Windows");
-#else
+    // on Windows, the read permission of directories cannot be removed
+#ifndef HAVE_WINDOWS_H
     // a directory without read permission also exists, and sub-directories can be created
     // (this check always succeeds for the superuser)
     const OFString dirName("unreadable_test_dir");
@@ -484,9 +483,8 @@ OFTEST(ofstd_OFStandard_searchDirectoryRecursively)
     OFCHECK_EQUAL(OFStandard::searchDirectoryRecursively(dirName, fileList, "", "", OFFalse /*recurse*/), 0u);
     OFCHECK_EQUAL(OFStandard::searchDirectoryRecursively("does_not_exist", fileList, "", ""), 0u);
 
-#ifdef HAVE_WINDOWS_H
-    OFTEST_LOG_PARTIALLY_SKIPPED_BECAUSE("read permission of directories cannot be removed on Windows");
-#else
+    // on Windows, the read permission of directories cannot be removed
+#ifndef HAVE_WINDOWS_H
     // a directory that cannot be opened is added to the list (instead of the files in it)
     OFCHECK_EQUAL(chmod(subDirName.c_str(), S_IWUSR | S_IXUSR), 0);
     if (OFStandard::isReadable(subDirName))
@@ -625,7 +623,7 @@ OFTEST(ofstd_testPaths_sameObject)
     OFCHECK(OFStandard::removeRootDirFromPathname(name, L"", name).good());
     OFCHECK_EQUAL(OFFILENAME_TO_OFSTRING(name), expected);
     OFCHECK(name.usesWideChars());
-#else
+#elif defined(_WIN32)
     OFTEST_LOG_PARTIALLY_SKIPPED("wide character file I/O");
 #endif
 }

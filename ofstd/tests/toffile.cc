@@ -489,7 +489,7 @@ OFTEST(ofstd_OFFilename)
   OFCHECK(wcscmp(wideName.getWideCharPointer(), L"file.dcm") == 0);
   wideName.set(wideName.getWideCharPointer());
   OFCHECK_EQUAL(OFString(wideName.getCharPointer()), "file.dcm");
-#else
+#elif defined(_WIN32)
   OFTEST_LOG_PARTIALLY_SKIPPED("wide character");
 #endif
 }

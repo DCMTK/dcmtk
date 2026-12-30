@@ -754,6 +754,8 @@ void OFTestCheckEqual(const T& val1,
  *  compiled without support for a particular feature. The message is output
  *  as a warning in the form "DCMTK compiled without FEATURE support, unit test
  *  NAME partially skipped". Can only be used inside OFTEST().
+ *  This macro should only be used if the feature could be enabled on the current
+ *  platform. Otherwise, the warning could never be avoided.
  *  @param feature name of the feature that is not supported, e.g. "zlib"
  */
 #define OFTEST_LOG_PARTIALLY_SKIPPED(feature) \
