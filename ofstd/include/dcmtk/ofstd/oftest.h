@@ -36,8 +36,16 @@
 #include "dcmtk/ofstd/ofstring.h"   /* for class OFString */
 #include "dcmtk/ofstd/oftypes.h"    /* for OFBool */
 
-// use this macro if the tests are run in a module where the logger from oflog
-// and the macros from dcmdata are not accessible, i.e. ofstd and oficonv.
+/** @def OFTEST_LOG_VERBOSE(msg)
+ *  Output a message with details on the execution of the tests. This macro is
+ *  used internally by OFTestManager and should not be used in test cases.
+ *  The message is reported to the logger "dcmtk.test" with log level INFO. If
+ *  OFTEST_OFSTD_ONLY is defined, it is output to the standard output stream
+ *  instead, but only if the option "--verbose" is given.
+ *  @param msg message to be output, can be composed with the operator<<
+ */
+
+// see file documentation below for the macros that have an effect on this header
 #ifdef OFTEST_OFSTD_ONLY
 
 #define OFTEST_LOG_VERBOSE(msg) do { \
@@ -61,10 +69,14 @@ static OFLogger testLogger = OFLog::getLogger("dcmtk.test");
 
 #endif
 
-// output a warning in the same format as the other warnings of the test
-// framework, i.e. independent of the current log level (always visible).
-// The message is output as a single string since CERR is unbuffered, i.e. other
-// output could otherwise appear in the middle of the message (e.g. in CTest)
+/** Output a warning in the same format as the other warnings of the test
+ *  framework, i.e.\ independent of the current log level (always visible).
+ *  The message is output as a single string since CERR is unbuffered, i.e. other
+ *  output could otherwise appear in the middle of the message (e.g. in CTest).
+ *  In order to report that a test case is skipped, use OFTEST_LOG_SKIPPED() or
+ *  one of the related macros instead.
+ *  @param msg message to be output, can be composed with the operator<<
+ */
 #define OFTEST_LOG_WARN(msg) do { \
     OFOStringStream oss___; \
     oss___ << "WARNING: " << msg << "\n" << OFStringStream_ends; \
@@ -74,6 +86,15 @@ static OFLogger testLogger = OFLog::getLogger("dcmtk.test");
 
 /** @file oftest.h
  *  @brief simple framework for writing and running test cases
+ *
+ *  The following macros can be defined before including this header file:
+ *  - \c OFTEST_OFSTD_ONLY has to be defined if the macros from dcmdata (and
+ *    possibly the logger from oflog) are not accessible, i.e. in the tests of
+ *    the modules ofstd, oficonv and oflog.
+ *  - \c OFTEST_INCLUDE_IPC_OPTION adds the internal option "--ipc", which is
+ *    needed for testing the class OFIPCMessageQueueServer. It is only evaluated
+ *    if \c OFTEST_OFSTD_ONLY is also defined, and it is only used in ofstd.
+ *
  *  @see @ref unit_tests for an introduction and examples
  */
 
@@ -88,6 +109,7 @@ public:
      *  of a bitwise or of these individual flags.
      */
     enum E_Flags {
+        /// No special flags, this is the default used by OFTEST().
         EF_None = 0x0,
         /// Slow test which should only be run in exhaustive mode.
         EF_Slow = 0x1
@@ -593,7 +615,7 @@ public: \
 #endif
 
 /** Macro to define a new test case. Internally this defines a new class
- *  inheriting from OFTest.
+ *  inheriting from OFTestTest.
  *  This is equivalent to OFTEST_FLAGS(testName, EF_None).
  *  @param testName name describing the test
  *  @see OFTEST_FLAGS
@@ -601,9 +623,9 @@ public: \
 #define OFTEST(testName) OFTEST_FLAGS(testName, EF_None)
 
 /** Macro to define a new test case. Internally this defines a new class
- *  inheriting from OFTest.
- *  @param flags flags that should be set for this test
+ *  inheriting from OFTestTest.
  *  @param testName name describing the test
+ *  @param flags flags that should be set for this test (see OFTestTest::E_Flags)
  *  @see OFTEST
  */
 #define OFTEST_FLAGS(testName, flags) \
