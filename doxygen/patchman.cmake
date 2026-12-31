@@ -22,6 +22,9 @@ foreach(MANPAGE ${MANPAGES})
     # Remove spaces at the beginning of a line after a line break (".br"), which
     # would be shown as an additional indentation.
     string(REGEX REPLACE "(\n[.]br\r?\n) +" "\\1" CONTENT "${CONTENT}")
+    # Use bold instead of constant-width font for code, since the latter is not
+    # visible on a terminal.
+    string(REPLACE "\\fC" "\\fB" CONTENT "${CONTENT}")
     file(WRITE "${MANPAGE}" "${CONTENT}")
   endif()
 endforeach()
