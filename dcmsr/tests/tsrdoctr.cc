@@ -34,7 +34,6 @@
 #include "dcmtk/dcmsr/dsrnumtn.h"
 #include "dcmtk/dcmsr/dsrtextn.h"
 #include "dcmtk/dcmsr/dsrstpl.h"
-#include "dcmtk/dcmsr/dsrunktn.h"
 
 #include "dcmtk/dcmdata/dcbytstr.h"
 #include "dcmtk/dcmdata/dcdatset.h"

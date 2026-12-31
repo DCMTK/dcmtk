@@ -26,7 +26,9 @@
 #include "dcmtk/dcmsr/dsrdoc.h"       /* for main interface class DSRDocument */
 #include "dcmtk/dcmsr/codes/ucum.h"
 
-#include "dcmtk/dcmdata/dctk.h"       /* for typical set of "dcmdata" headers */
+#include "dcmtk/dcmdata/dcdict.h"     /* for global data dictionary */
+#include "dcmtk/dcmdata/dcfilefo.h"   /* for DcmFileFormat */
+#include "dcmtk/dcmdata/dcuid.h"      /* for SOP Class UIDs */
 
 
 // forward declarations

@@ -28,7 +28,6 @@
 #include "dcmtk/dcmsr/dsrxmld.h"
 
 #include "dcmtk/dcmdata/dcdeftag.h"
-#include "dcmtk/dcmdata/dcuid.h"
 
 
 DSRCompositeTreeNode::DSRCompositeTreeNode(const E_RelationshipType relationshipType)

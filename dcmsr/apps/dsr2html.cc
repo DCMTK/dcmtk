@@ -25,8 +25,12 @@
 
 #include "dcmtk/dcmsr/dsrdoc.h"       /* for main interface class DSRDocument */
 
-#include "dcmtk/dcmdata/dctk.h"       /* for typical set of "dcmdata" headers */
+#include "dcmtk/dcmdata/cmdlnarg.h"   /* for prepareCmdLineArgs */
+#include "dcmtk/dcmdata/dcdeftag.h"   /* for tag constants */
+#include "dcmtk/dcmdata/dcdict.h"     /* for global data dictionary */
+#include "dcmtk/dcmdata/dcfilefo.h"   /* for DcmFileFormat */
 #include "dcmtk/dcmdata/dctagnam.h"   /* for DcmTagWithName */
+#include "dcmtk/dcmdata/dcuid.h"      /* for dcmtk version name */
 
 #include "dcmtk/ofstd/ofstream.h"
 #include "dcmtk/ofstd/ofconapp.h"

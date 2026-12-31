@@ -25,7 +25,6 @@
 
 #include "dcmtk/dcmsr/dsrtypes.h"
 #include "dcmtk/dcmsr/dsrtpltn.h"
-#include "dcmtk/dcmsr/dsrstpl.h"
 #include "dcmtk/dcmsr/dsrxmld.h"
 
 
