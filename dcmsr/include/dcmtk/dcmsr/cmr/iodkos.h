@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2026, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2026-2027, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  Header file for class DSRKeyObjectSelectionDocumentIOD
@@ -81,7 +81,7 @@
  *  document has to be duplicated for each of these studies.  Otherwise, write() fails.
  *
  *  Example (most error handling code has been omitted for better readability, also
- *  see this \ref dcmsr_example_kos "example" in the documentation of the
+ *  see this \ref dcmsr_kos_create "example" in the documentation of the
  *  \ref dcmsr_cmr "submodule cmr"):
  *  \code
  *  DSRKeyObjectSelectionDocumentIOD kos;
@@ -273,7 +273,7 @@ class DCMTK_CMR_EXPORT DSRKeyObjectSelectionDocumentIOD
      *  This class takes over the ownership of the checker, i.e. the caller cannot access
      *  it afterwards.  In order to get any results from the checker, e.g. the number of
      *  rejected objects, a reference to a variable of the caller can be passed to the
-     *  constructor of the derived class (see this \ref dcmsr_example_counting_checker
+     *  constructor of the derived class (see this \ref dcmsr_kos_consistency_count
      *  "example").  This variable has to exist as long as the checker is used.  OFmove()
      *  is needed if the pointer is stored in a variable (as in this example), but not if
      *  it is created directly in the method call.

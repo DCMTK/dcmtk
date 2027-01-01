@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2026, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2026-2027, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -337,7 +337,7 @@ OFTEST(dcmsr_checkSingleStudy)
 
 
 // compare the name and birth date of the patient instead of the Patient ID
-// (the marked part of the source code is used in the documentation, see cmr.dox)
+// (the marked part of the source code is used in the documentation, see kos.dox)
 //! [name and birth date checker]
 class NameAndBirthDateChecker
   : public DSRConsistencyChecker

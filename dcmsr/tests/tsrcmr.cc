@@ -1359,7 +1359,7 @@ OFTEST(dcmsr_KeyObjectSelectionDocumentIOD_checkPatientOfObjects)
 
 
 // count all objects that are rejected by the consistency checks
-// (the marked parts of the source code are used in the documentation, see cmr.dox)
+// (the marked parts of the source code are used in the documentation, see kos.dox)
 //! [counting checker]
 class CountingConsistencyChecker
   : public DSRConsistencyChecker
@@ -1451,7 +1451,7 @@ OFTEST(dcmsr_KeyObjectSelectionDocumentIOD_setConsistencyChecker)
 
 
 // also take over attributes that are not supported by the base class
-// (the marked parts of the source code are used in the documentation, see cmr.dox)
+// (the marked parts of the source code are used in the documentation, see kos.dox)
 //! [additional attributes]
 class ExtendedKeyObjectSelectionDocument
   : public DSRKeyObjectSelectionDocumentIOD

@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2026, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2026-2027, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -57,8 +57,8 @@
  *  Otherwise, details are only reported as a debug message.
  *
  *  The default checks can be replaced by deriving a class and overriding one or more of
- *  the virtual methods.  Some \ref dcmsr_cmr_examples_consistency "examples" can be
- *  found in the documentation of the \ref dcmsr_cmr "submodule cmr".
+ *  the virtual methods.  Some \ref dcmsr_kos_consistency "examples" can be found in the
+ *  documentation of the \ref dcmsr_cmr "submodule cmr".
  */
 class DCMTK_DCMSR_EXPORT DSRConsistencyChecker
 {

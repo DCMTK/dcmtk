@@ -66,15 +66,13 @@ The following SR IODs are supported by dedicated classes (see base class
 \b DSRBaseIOD), which only provide the methods applicable to the IOD and
 create the content of a new document based on the root template (e.g.
 TID 2010 for the Key Object Selection Document):
-\li \b DSRKeyObjectSelectionDocumentIOD
+\li \b DSRKeyObjectSelectionDocumentIOD (see page \subpage dcmsr_kos)
 
 \section dcmsr_cmr_examples Examples
 
-Most error handling code has been omitted from the following examples for
-better readability.
-
 The following example shows how to deal with SR templates, e.g. when creating a
-DICOM Structured Report that is based on TID 1500 (Measurement Report):
+DICOM Structured Report that is based on TID 1500 (Measurement Report).  Most
+error handling code has been omitted for better readability:
 
 \code
 TID1500_MeasurementReport report(CMR_CID7021::ImagingMeasurementReport);
@@ -98,117 +96,7 @@ else
   cerr << "Error: cannot set template content as document tree" << endl;
 \endcode
 
-The next example creates the same Key Object Selection Document as the third one
-of the \ref dcmsr_examples "examples" for the module dcmsr, but this time based
-on TID 2010 (Key Object Selection):
-
-\code
-TID2010_KeyObjectSelection kos(CMR_CID7010::OfInterest);
-DSRImageReferenceValue imageRef(UID_UltrasoundMultiframeImageStorage, /* image UID */,
-                                UID_GrayscaleSoftcopyPresentationStateStorage, /* GSPS UID */);
-imageRef.getFrameList().addItem(2);
-imageRef.getFrameList().addItem(5);
-kos.addImageReference(imageRef);
-kos.addPersonObserver(TID2010_KeyObjectSelection::PersonObserver("Doe^Jane"));
-/* ... */
-DSRDocument document;
-/* add all referenced objects to the Current Requested Procedure Evidence, e.g. by
-   calling addItem() with the dataset of each object, and verify with checkEvidence() */
-/* ... */
-if (document.setTreeFromRootTemplate(kos).good())
-  document.print(cout, DSRTypes::PF_printTemplateIdentification);
-else
-  cerr << "Error: cannot set template content as document tree" << endl;
-\endcode
-
-\anchor dcmsr_example_kos
-The following example uses class \b DSRKeyObjectSelectionDocumentIOD, which also
-adds the referenced objects to the Current Requested Procedure Evidence and
-checks the evidence before writing the document:
-
-\code
-OFVector<OFFilename> filenames;   /* images from the same patient and study */
-/* ... */
-DSRKeyObjectSelectionDocumentIOD kos;
-kos.createNewDocument(CMR_CID7010::OfInterest);
-kos.getTemplateContent().setKeyObjectDescription("Some description");
-/* add references to all images */
-OFCondition status = EC_Normal;
-for (size_t i = 0; (i < filenames.size()) && status.good(); ++i)
-{
-  DcmFileFormat image;
-  status = image.loadFile(filenames[i]);
-  /* take over patient and study data (incl. the character set) from the first image */
-  if (status.good() && (i == 0))
-    status = kos.readStudyData(*image.getDataset());
-  if (status.good())
-    status = kos.addObjectReference(*image.getDataset());
-}
-/* ... */
-DcmFileFormat fileformat;
-if (status.good())
-  status = kos.write(*fileformat.getDataset());
-if (status.good())
-  status = fileformat.saveFile("kos.dcm", EXS_LittleEndianExplicit);
-if (status.bad())
-  cerr << "Error: cannot create Key Object Selection Document (" << status.text() << ")" << endl;
-\endcode
-
-A more comprehensive example, which also deals with different character sets,
-is the source code of the command line tool \ref dsrmkkos "dsrmkkos".
-
-\subsection dcmsr_cmr_examples_consistency Consistency Checks
-
-Before an object is added to a Key Object Selection Document with class
-\b DSRKeyObjectSelectionDocumentIOD, class \b DSRConsistencyChecker checks
-whether both are consistent (e.g. whether they belong to the same patient).
-These checks can be replaced by using another class.  The following examples
-are taken from the unit tests in \c dcmsr/tests (files \c tsrconck.cc and
-\c tsrcmr.cc).
-
-The first example uses class \b DSRSingleStudyConsistencyChecker, which also
-rejects objects of a different study:
-
-\snippet{trimleft} tsrcmr.cc use single study checker
-
-The checks can also be customized by deriving a class.  The second example
-compares the name and birth date of the patient instead of the Patient ID:
-
-\snippet tsrconck.cc name and birth date checker
-
-\anchor dcmsr_example_counting_checker
-The third example counts all objects that are rejected:
-
-\snippet tsrcmr.cc counting checker
-
-The document takes over the ownership of the checker, so the result is stored in
-a variable of the caller:
-
-\snippet{trimleft} tsrcmr.cc use counting checker
-
-The command line tool \ref dsrmkkos "dsrmkkos" also uses a derived class, which
-only accepts objects of a single study and adds the filenames to the log
-messages of the consistency checks.
-
-\subsection dcmsr_cmr_examples_attributes Additional Attributes
-
-The classes for SR documents only support a fixed list of attributes, e.g. for
-the patient and study data.  Other attributes of a dataset are ignored.  If they
-are needed, a class can be derived that manages lists of additional attributes.
-The following example, which is also taken from the unit tests, takes over the
-birth time, the comments on the patient and the issuer of the accession number:
-
-\snippet tsrcmr.cc additional attributes
-
-The method copyAndConvertAttributes() also takes care of the character set, so
-the values can be written to the document unchanged.  The base class calls
-clearPatientData() and clearStudyData() when needed, e.g. before the data of a
-different patient is read.  Please note that the additional attributes are not
-checked, that they are not read by readPatientData(), and that they are ignored
-by print(), readXML(), writeXML() and renderHTML().
-
-The lists must not contain any attributes that are already written by the base
-class, e.g. the Patient ID or the SOP Instance UID.  Otherwise, the value in the
-document would be replaced by the one from the dataset.
+Examples for creating a Key Object Selection Document can be found on a
+\ref dcmsr_kos "separate page".
 
 */
