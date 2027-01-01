@@ -33,15 +33,16 @@ if(DCMTK_WITH_DOXYGEN)
   else()
     set(DOXYGEN_DEV_VERSION_BANNER "#")
   endif()
-  # use input filter that creates links to error codes such as EC_Normal, but only
-  # if "sed" can be called (usually not the case on Windows). The variable is used
-  # as a prefix of the corresponding line in htmldocs.cfg (see above).
+  # use input filters that create links to error codes such as EC_Normal and add a
+  # table of contents to the man pages, but only if "sed" can be called (usually not
+  # the case on Windows). The variable is used as a prefix of the corresponding line
+  # in htmldocs.cfg (see above).
   execute_process(COMMAND sed -f "${CMAKE_CURRENT_SOURCE_DIR}/autolink.sed" "${CMAKE_CURRENT_SOURCE_DIR}/groups.dox"
                   RESULT_VARIABLE SED_RESULT OUTPUT_QUIET ERROR_QUIET)
   if(SED_RESULT EQUAL 0)
-    set(DOXYGEN_AUTOLINK_FILTER "")
+    set(DOXYGEN_SED_FILTERS "")
   else()
-    set(DOXYGEN_AUTOLINK_FILTER "#")
+    set(DOXYGEN_SED_FILTERS "#")
   endif()
   set(DOXYGEN_INPUT_DIR "${CMAKE_SOURCE_DIR}")
   set(DOXYGEN_DATA_DIR "${CMAKE_CURRENT_SOURCE_DIR}")

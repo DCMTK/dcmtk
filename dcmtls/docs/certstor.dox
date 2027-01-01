@@ -2,6 +2,8 @@
 
 \page dcmtls_certstore Certificate and CA Management in dcmtls
 
+\tableofcontents
+
 \section dcmtls_certstore_system_cert System certificate and private key
 
 The TLS protocol requires that a server (that is, an application that accepts
