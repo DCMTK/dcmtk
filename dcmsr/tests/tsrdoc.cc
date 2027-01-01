@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2014-2026, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2014-2027, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -1759,7 +1759,7 @@ OFTEST(dcmsr_readDuplicateReferences)
             }
         }
         OFCHECK(refList.read(dataset, "1" /*type*/, 0 /*flags*/).good());
-        OFCHECK_EQUAL(refList.getNumberOfStudies(), (emptyStudy == 0) ? 1 : 2);
+        OFCHECK_EQUAL(refList.getNumberOfStudies(), (emptyStudy == 0) ? 1u : 2u);
         OFCHECK_EQUAL(refList.getNumberOfInstances(), 2);
         OFCHECK(refList.gotoItem(UID_CTImageStorage, (emptyStudy == 0) ? "1.2.3.4.4" : "1.2.3.4.1").good());
         refList.clear();
