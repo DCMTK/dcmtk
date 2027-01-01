@@ -11,7 +11,7 @@ to create, load and save them. Several checks (as possible) make sure
 that only valid Enhanced CT objects are written. This module makes heavy use of
 the \ref mod_dcmiod "dcmiod" module for managing common IOD attribute as well
 as the \ref mod_dcmfg "dcmfg" module to manage the functional groups required
-forEnhanced CT objects.
+for Enhanced CT objects.
 
 The main class of this module is:
 \li \b EctEnhancedCT
@@ -57,7 +57,7 @@ or to a DICOM file (EctEnhancedCT::writeDataset() versus EctEnhancedCT::saveFile
 
 An existing Enhanced CT object can be read using the static methods
 EctEnhancedCT::loadFile() (load from DICOM file) or EctEnhancedCT::loadDataset()
-(reading from an existing \b DcmItem object in memory).
+(reading from an existing \b DcmDataset object in memory).
 
 For compression see section \ref dcmect_compression "on compression".
 
@@ -103,7 +103,7 @@ When saving, EctEnhancedCT::saveFile() writes the file in Little Endian Explicit
 transfer syntax. By setting its parameter \em writeXfer to a compressed transfer
 syntax, \ref mod_dcmect "dcmect" tries to compress the file before writing. As when
 reading a dataset or file, this only works if the user registered the related
-decompression codecs first.
+compression codecs first.
 
 \section dcmect_supported_modules Supported Modules
 
@@ -122,7 +122,7 @@ The following modules of the Enhanced CT IOD are supported:
 \li Multi-frame Functional Groups Module
 \li Multi-frame Dimension Module
 \li Acquisition Context Module
-\li Enhanced CT Module
+\li Enhanced CT Image Module
 \li SOP Common Module
 \li Common Instance Reference Module
 
