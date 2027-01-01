@@ -28,6 +28,32 @@ div.contents h3 {
   font-size: 105%;
 }
 
+/* larger spacing above headings in the running text, except at the beginning of
+   a page and directly below another heading */
+div.textblock :not(h1):not(h2) + h1,
+div.textblock :not(h1):not(h2) + h2,
+div.textblock :not(h1):not(h2) + h3 {
+  margin-top: 28px;
+}
+
+/* same spacing on all sides of the text in the table of contents */
+div.toc {
+  padding: 20px;
+}
+
+div.toc > ul {
+  margin-bottom: 0;
+}
+
+/* do not place the table of contents beside the text on small screens */
+@media (max-width: 767px) {
+  div.toc {
+    float: none;
+    width: auto;
+    margin: 0 8px 16px 2px;
+  }
+}
+
 /* avoid ligatures (e.g. for "==" or "!=") in code */
 code, tt, kbd, samp, pre, div.fragment, div.line {
   font-variant-ligatures: none;
