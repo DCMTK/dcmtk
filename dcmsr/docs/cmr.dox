@@ -190,4 +190,25 @@ The command line tool \ref dsrmkkos "dsrmkkos" also uses a derived class, which
 only accepts objects of a single study and adds the filenames to the log
 messages of the consistency checks.
 
+\subsection dcmsr_cmr_examples_attributes Additional Attributes
+
+The classes for SR documents only support a fixed list of attributes, e.g. for
+the patient and study data.  Other attributes of a dataset are ignored.  If they
+are needed, a class can be derived that manages lists of additional attributes.
+The following example, which is also taken from the unit tests, takes over the
+birth time, the comments on the patient and the issuer of the accession number:
+
+\snippet tsrcmr.cc additional attributes
+
+The method copyAndConvertAttributes() also takes care of the character set, so
+the values can be written to the document unchanged.  The base class calls
+clearPatientData() and clearStudyData() when needed, e.g. before the data of a
+different patient is read.  Please note that the additional attributes are not
+checked, that they are not read by readPatientData(), and that they are ignored
+by print(), readXML(), writeXML() and renderHTML().
+
+The lists must not contain any attributes that are already written by the base
+class, e.g. the Patient ID or the SOP Instance UID.  Otherwise, the value in the
+document would be replaced by the one from the dataset.
+
 */

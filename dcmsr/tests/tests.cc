@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2012-2026, OFFIS e.V.
+ *  Copyright (C) 2012-2027, OFFIS e.V.
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation were developed by
@@ -200,6 +200,7 @@ OFTEST_REGISTER(dcmsr_KeyObjectSelectionDocumentIOD_readOtherDocuments);
 OFTEST_REGISTER(dcmsr_KeyObjectSelectionDocumentIOD_transferTemplateContent);
 OFTEST_REGISTER(dcmsr_KeyObjectSelectionDocumentIOD_checkPatientOfObjects);
 OFTEST_REGISTER(dcmsr_KeyObjectSelectionDocumentIOD_setConsistencyChecker);
+OFTEST_REGISTER(dcmsr_KeyObjectSelectionDocumentIOD_additionalAttributes);
 OFTEST_REGISTER(dcmsr_KeyObjectSelectionDocumentIOD_addObjectWithUnexpectedVR);
 OFTEST_REGISTER(dcmsr_CMR_SRNumericMeasurementValue);
 OFTEST_REGISTER(dcmsr_CMR_SRNumericMeasurementValueWithUnits_baselineGroup);

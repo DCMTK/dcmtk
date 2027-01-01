@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) 2015-2026, J. Riesmeier, Oldenburg, Germany
+ *  Copyright (C) 2015-2027, J. Riesmeier, Oldenburg, Germany
  *  All rights reserved.  See COPYRIGHT file for details.
  *
  *  This software and supporting documentation are maintained by
@@ -28,9 +28,11 @@
 #include "dcmtk/ofstd/oftempf.h"
 #include "dcmtk/ofstd/ofstd.h"
 #include "dcmtk/ofstd/ofstream.h"
+#include "dcmtk/ofstd/ofvector.h"
 
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcdatset.h"
+#include "dcmtk/dcmdata/dcspchrs.h"
 #include "dcmtk/dcmdata/dctest.h"     /* for DCMDATA_REQUIRE_DICTIONARY() */
 
 #include "dcmtk/dcmsr/dsrdoc.h"
@@ -1445,6 +1447,135 @@ OFTEST(dcmsr_KeyObjectSelectionDocumentIOD_setConsistencyChecker)
     OFCHECK(object.putAndInsertString(DCM_PatientID, "4712").good());
     OFCHECK(kos.addObjectReference(object) == SR_EC_DifferentStudy);
     OFCHECK_EQUAL(kos.getCurrentRequestedProcedureEvidence().getNumberOfInstances(), 1);
+}
+
+
+// also take over attributes that are not supported by the base class
+// (the marked parts of the source code are used in the documentation, see cmr.dox)
+//! [additional attributes]
+class ExtendedKeyObjectSelectionDocument
+  : public DSRKeyObjectSelectionDocumentIOD
+{
+
+  public:
+
+    ExtendedKeyObjectSelectionDocument()
+      : TagKeys({ DCM_PatientBirthTime, DCM_PatientComments }),
+        Attributes()
+    {
+    }
+
+    virtual void clear()
+    {
+        DSRKeyObjectSelectionDocumentIOD::clear();
+        Attributes.clear();
+    }
+
+    /* this method is also called by read() */
+    virtual OFCondition readStudyData(DcmItem &dataset,
+                                      const size_t flags = 0)
+    {
+        /* attributes that are missing in the dataset are skipped */
+        DcmDataset attributes;
+        OFCondition result = copyAndConvertAttributes(dataset, TagKeys, flags, attributes);
+        if (result.good())
+            result = DSRKeyObjectSelectionDocumentIOD::readStudyData(dataset, flags);
+        if (result.good())
+            Attributes = attributes;
+        return result;
+    }
+
+    virtual OFCondition write(DcmItem &dataset,
+                              DcmStack *markedItems = NULL)
+    {
+        OFCondition result = DSRKeyObjectSelectionDocumentIOD::write(dataset, markedItems);
+        /* also write a copy of each additional attribute */
+        for (size_t i = 0; (i < TagKeys.size()) && result.good(); ++i)
+        {
+            if (Attributes.tagExists(TagKeys[i]))
+                result = Attributes.findAndInsertCopyOfElement(TagKeys[i], &dataset, OFTrue /*replaceOld*/);
+        }
+        return result;
+    }
+
+  protected:
+
+    /* do not mix data of different patients */
+    virtual void clearPatientData()
+    {
+        DSRKeyObjectSelectionDocumentIOD::clearPatientData();
+        Attributes.clear();
+    }
+
+  private:
+
+    OFVector<DcmTagKey> TagKeys;
+    DcmDataset Attributes;
+};
+//! [additional attributes]
+
+
+OFTEST(dcmsr_KeyObjectSelectionDocumentIOD_additionalAttributes)
+{
+    /* check that the data dictionary is loaded (required by this test) */
+    DCMDATA_REQUIRE_DICTIONARY();
+
+    OFString value;
+    DcmDataset object, dataset;
+    ExtendedKeyObjectSelectionDocument kos;
+    createCompositeObject(object, UID_CTImageStorage, "1.2.3.4.5.6.7.11", "1.2.3.4.5.6.7.101", "1.2.3.4.5.6.7.100");
+    OFCHECK(object.putAndInsertString(DCM_PatientID, "4711").good());
+    OFCHECK(object.putAndInsertString(DCM_PatientBirthTime, "1200").good());
+    OFCHECK(kos.createNewDocument(CMR_CID7010::OfInterest).good());
+    OFCHECK(kos.readStudyData(object).good());
+    OFCHECK(kos.addObjectReference(object).good());
+    OFCHECK(kos.write(dataset).good());
+    OFCHECK(dataset.findAndGetOFString(DCM_PatientBirthTime, value).good());
+    OFCHECK_EQUAL(value, "1200");
+    OFCHECK(!dataset.tagExists(DCM_PatientComments));
+    /* the attributes are also kept when reading and writing the document */
+    ExtendedKeyObjectSelectionDocument kos2;
+    OFCHECK(kos2.read(dataset).good());
+    OFCHECK(dataset.clear().good());
+    OFCHECK(kos2.write(dataset).good());
+    OFCHECK(dataset.findAndGetOFString(DCM_PatientBirthTime, value).good());
+    OFCHECK_EQUAL(value, "1200");
+    /* data of different patients is not mixed */
+    DcmDataset patient;
+    OFCHECK(patient.putAndInsertString(DCM_PatientID, "4712").good());
+    OFCHECK(kos2.readPatientData(patient).good());
+    OFCHECK(dataset.clear().good());
+    OFCHECK(kos2.write(dataset).good());
+    OFCHECK(!dataset.tagExists(DCM_PatientBirthTime));
+    /* but it is kept if only the study is different */
+    kos.createNewStudy();
+    OFCHECK(dataset.clear().good());
+    OFCHECK(kos.write(dataset).good());
+    OFCHECK(dataset.tagExists(DCM_PatientBirthTime));
+    /* a new document does not contain any of the attributes */
+    OFCHECK(kos2.readStudyData(object).good());
+    OFCHECK(kos2.createNewDocument(CMR_CID7010::OfInterest).good());
+    OFCHECK(kos2.setPatientID("4711").good());
+    OFCHECK(kos2.addObjectReference(object).good());
+    OFCHECK(dataset.clear().good());
+    OFCHECK(kos2.write(dataset).good());
+    OFCHECK(!dataset.tagExists(DCM_PatientBirthTime));
+    /* check whether the values are converted to the character set of the document */
+    if (DcmSpecificCharacterSet::isSupportedCharacterSet("ISO_IR 100"))
+    {
+        OFCHECK(object.putAndInsertString(DCM_SpecificCharacterSet, "ISO_IR 100").good());
+        OFCHECK(object.putAndInsertString(DCM_PatientComments, "K\366ln").good());
+        OFCHECK(kos.createNewDocument(CMR_CID7010::OfInterest).good());
+        OFCHECK(kos.setSpecificCharacterSetType(DSRTypes::CS_UTF8).good());
+        OFCHECK(kos.readStudyData(object, DSRTypes::RF_convertCharacterSet).good());
+        OFCHECK(kos.addObjectReference(object).good());
+        OFCHECK(dataset.clear().good());
+        OFCHECK(kos.write(dataset).good());
+        OFCHECK(dataset.findAndGetOFString(DCM_SpecificCharacterSet, value).good());
+        OFCHECK_EQUAL(value, "ISO_IR 192");
+        OFCHECK(dataset.findAndGetOFString(DCM_PatientComments, value).good());
+        OFCHECK_EQUAL(value, "K\303\266ln");
+    }
 }
 
 
