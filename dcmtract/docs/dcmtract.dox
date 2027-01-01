@@ -29,6 +29,7 @@ object and dump an overview of the contained data:
 
 \code
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
+#include "dcmtk/ofstd/ofconsol.h"
 #include "dcmtk/dcmtract/trctractographyresults.h"
 #include "dcmtk/dcmtract/trctrack.h"
 
@@ -73,10 +74,10 @@ int main(int argc, char *argv[])
       TrcTrack* track = sets[ts]->getTracks()[t];
       const Float32* vals = NULL;
       size_t numPoints = track->getTrackData(vals);
-      COUT << "    Track #" << t << "'s first 3/" <<  numTracks << " points: ";
+      COUT << "    Track #" << t << "'s first 3/" <<  numPoints << " points: ";
       for (size_t v = 0; (v < 3) && (v < numPoints); v++)
       {
-        COUT << "(" << vals[v]  << "," << vals[v+1]  << "," << vals[v+2]  << ") " ;
+        COUT << "(" << vals[v*3]  << "," << vals[v*3+1]  << "," << vals[v*3+2]  << ") " ;
       }
       COUT << OFendl;
     }
@@ -93,6 +94,7 @@ examples:
 
 \code
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
+#include "dcmtk/dcmdata/dcuid.h"
 #include "dcmtk/dcmtract/trctractographyresults.h"
 
 // Main routine of test app
@@ -115,11 +117,14 @@ int main(int argc, char *argv[])
   TrcTractographyResults::create(id, contentDate, contentTime, equipment, refs, trc);
 
   // Create track set
-  CodeWithModifiers anatomy;
+  CodeWithModifiers anatomy("3");
   anatomy.set("T-A0095", "SRT", "White matter of brain and spinal cord");
   // Every CodeSequenceMacro has: Code Value, Coding Scheme Designator, Code Meaning
   CodeSequenceMacro diffusionModel("113231", "DCM", "Single Tensor");
-  CodeSequenceMacro algorithmId("113211", "DCM", "Deterministic");
+  AlgorithmIdentificationMacro algorithmId;
+  algorithmId.getAlgorithmFamilyCode().set("113211", "DCM", "Deterministic");
+  algorithmId.setAlgorithmName("Example Algorithm");
+  algorithmId.setAlgorithmVersion("1.0");
   TrcTrackSet *set = NULL;
   trc->addTrackSet("First and last Track Set", "Mini description", anatomy, diffusionModel, algorithmId, set);
 
@@ -143,6 +148,9 @@ int main(int argc, char *argv[])
 
   // Frame of Reference is required; could be the same as from related MR series
   trc->getFrameOfReference().setFrameOfReferenceUID("10.11.12");
+
+  // Series Number is required
+  trc->getSeries().setSeriesNumber("1");
 
   // Set some optional data
   trc->getPatient().setPatientID("4711");

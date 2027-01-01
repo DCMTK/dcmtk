@@ -4,7 +4,7 @@
 
 This module contains classes to create, load, access and store DICOM Parametric
 Map objects, which have originally been introduced to the DICOM standard with
-<a href="ftp://medical.nema.org/medical/dicom/final/sup172_ft2.pdf">Supplement
+<a href="https://dicom.nema.org/medical/dicom/final/sup172_ft2.pdf">Supplement
 172</a> in 2014.
 
 In the standard, the data inside each Parametric Map object must rely on one of
@@ -49,6 +49,8 @@ the Real World Value Mapping defined in the file.
 
 \code
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
+#include "dcmtk/ofstd/ofconsol.h"
+#include "dcmtk/dcmfg/fgrealworldvaluemapping.h"
 #include "dcmtk/dcmpmap/dpmparametricmapiod.h"
 
 static void dumpRWVM(const unsigned long frameNumber,
@@ -66,7 +68,7 @@ static void dumpRWVM(const unsigned long frameNumber,
       item->getLUTLabel(label);
       item->getLUTExplanation(expl);
       COUT << "    RWVM Mapping #" << m << ":" << OFendl;
-      COUT << "      LUT Label: << " << label << OFendl;
+      COUT << "      LUT Label: " << label << OFendl;
       COUT << "      LUT Explanation: " << expl << OFendl;
       COUT << "      Measurement Units Code: " << item->getMeasurementUnitsCode().toString() << OFendl;
       size_t numQuant = item->getEntireQuantityDefinitionSequence().size();
@@ -101,7 +103,7 @@ public:
   template<typename T>
   OFBool operator()(DPMParametricMapIOD::Frames<T>& frames)
   {
-    dumpDataType(frames);
+    dumpHeader(frames);
     for (unsigned long f = 0; f < m_Map->getNumberOfFrames(); f++)
     {
       COUT << "Dumping info of frame #" << f << ":" << OFendl;
@@ -156,15 +158,6 @@ public:
     (void)frames;
     COUT << "File has 64 Bit float data" << OFendl;
     return OFTrue;
-  }
-
-  template<typename T>
-  OFBool dumpDataType(DPMParametricMapIOD::Frames<T>& frames)
-  {
-    // Avoid compiler warning
-    (void)frames;
-    CERR << "Type of data samples not supported" << OFendl;
-    return OFFalse;
   }
 
   DPMParametricMapIOD* m_Map;
@@ -280,8 +273,8 @@ default.
 Of course, often you might want to put the new instance into an existing Series
 instead, or place the brand-new Series into an existing Study or at least assign
 it to an existing Patient. The easiest way to do that is to use the call
-\c import() that imports Patient or even Study, Series and Frame of Reference
-information from an existing file, i.e. place it under an existing Patient,
+\c importHierarchy() that imports Patient or even Study, Series and Frame of
+Reference information from an existing file, i.e. place it under an existing Patient,
 Study and/or Series.
 
 When adding information to the Parametric Map using the public API, some basic
@@ -301,7 +294,7 @@ groups or making sure that all required element values are set.
 #include "dcmtk/dcmfg/fgplanor.h"
 #include "dcmtk/dcmfg/fgfracon.h"
 #include "dcmtk/dcmfg/fgframeanatomy.h"
-#include "dcmtk/dcmfg/fgidentpixeltransform.h"
+#include "dcmtk/dcmfg/fgpixeltransform.h"
 #include "dcmtk/dcmfg/fgframevoilut.h"
 #include "dcmtk/dcmfg/fgrealworldvaluemapping.h"
 #include "dcmtk/dcmfg/fgparametricmapframetype.h"
@@ -355,7 +348,8 @@ static OFCondition addSharedFunctionalGroups(DPMParametricMapIOD& map)
   FGFrameAnatomy frameAnaFG;
   frameAnaFG.setLaterality(FGFrameAnatomy::LATERALITY_UNPAIRED);
   frameAnaFG.getAnatomy().getAnatomicRegion().set("T-A0100", "SRT", "Brain");
-  FGIdentityPixelValueTransformation idTransFG;
+  FGPixelValueTransformation idTransFG;
+  idTransFG.setFGType(FGPixelValueTransformation::E_PixelValTrans_Identity);
   FGParametricMapFrameType frameTypeFG;
   frameTypeFG.setFrameType("DERIVED\\PRIMARY\\VOLUME\\MTT");
 
@@ -376,7 +370,7 @@ static OFCondition addDimensions(DPMParametricMapIOD& map)
 {
   IODMultiframeDimensionModule& mod = map.getIODMultiframeDimensionModule();
   OFString dimUID = DcmIODUtil::createUID(0);
-  OFCondition result = mod.addDimensionIndex(DCM_ImagePositionPatient, dimUID, DCM_RealWorldValueMappingSequence, "Frame position");
+  OFCondition result = mod.addDimensionIndex(DCM_ImagePositionPatient, dimUID, DCM_PlanePositionSequence, "Frame position");
   return result;
 }
 
@@ -421,7 +415,7 @@ static OFCondition addFrame(DPMParametricMapIOD& map,
   CodeSequenceMacro* qCodeName = new CodeSequenceMacro("G-C1C6", "SRT", "Quantity");
   CodeSequenceMacro* qSpec = new CodeSequenceMacro("110805", "SRT", "T2 Weighted MR Signal Intensity");
   ContentItemMacro* quantity = new ContentItemMacro;
-  if (!quantity || !qSpec || !quantity)
+  if (!qCodeName || !qSpec || !quantity)
     return EC_MemoryExhausted;
   quantity->getEntireConceptNameCodeSequence().push_back(qCodeName);
   quantity->getEntireConceptCodeSequence().push_back(qSpec);
@@ -445,7 +439,6 @@ static OFCondition addFrame(DPMParametricMapIOD& map,
     groups.push_back(fgPlanePos.get());
     groups.push_back(fgFracon.get());
     groups.push_back(fgRVWM.get());
-    groups.push_back(fgPlanePos.get());
     DPMParametricMapIOD::FramesType frames = map.getFrames();
     result = OFget<DPMParametricMapIOD::Frames<PixelType> >(&frames)->addFrame(&*data.begin(), NUM_VALUES_PER_FRAME, groups);
   }
